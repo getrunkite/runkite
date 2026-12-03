@@ -58,7 +58,7 @@ claim that every underlying database write shares one transaction.
 
 ## Evaluation dependency audit
 
-Keep promptfoo 0.125.1 pinned while qualifying this contract. Its unmodified closure included four vulnerable packages on 2026-11-16, with propagated audit findings through parents. The example pins overrides to the official patched releases:
+Keep promptfoo 0.125.1 pinned while qualifying this contract. Its unmodified closure included four vulnerable packages on 2026-11-16, with propagated audit findings through parents. The November 16 baseline selected these official patched releases. Later dependency refreshes are recorded separately below:
 
 - `@hono/node-server` 2.1.6 fixes [WebSocket upgrade reset](https://github.com/advisories/GHSA-qv5m-9pm6-hqp3) and [backslash path parsing](https://github.com/advisories/GHSA-jpvv-r467-5p4w). The original promptfoo dependency pinned 2.1.5. This example never starts the promptfoo web server.
 - `basic-ftp` 6.2.4 fixes [listing parser CPU growth](https://github.com/advisories/GHSA-c475-qrg2-pj4r), [control character exception](https://github.com/advisories/GHSA-r4jh-29pc-gfqr) and [MLSD inherited handler lookup](https://github.com/advisories/GHSA-5pm8-86m8-9m6r). The path is promptfoo → proxy-agent → pac-proxy-agent → get-uri → basic-ftp. The [6.0 breaking change](https://github.com/patrickjuchli/basic-ftp/blob/v6.2.4/CHANGELOG.md) disables separate FTP transfer hosts by default. The managed provider uses native fetch, fixed HTTPS and no FTP/PAC path.
@@ -66,8 +66,8 @@ Keep promptfoo 0.125.1 pinned while qualifying this contract. Its unmodified clo
 
 ### Watcher dependency removal, November 18, 2026
 
-The reviewed [picomatch advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
-now covers every published version through 4.0.7 and lists no fixed release.
+At the time of this review, the [picomatch advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+covered every published version through 4.0.7 and listed no fixed release.
 Our old example lock reached picomatch 2.3.2 through Nunjucks 3.2.4's optional
 Chokidar 3 watcher, producing six propagated high findings. Upgrading picomatch
 within that affected range would not resolve it.
@@ -75,15 +75,15 @@ within that affected range would not resolve it.
 Promptfoo 0.125.1 already selects Chokidar 5.0.0 for Nunjucks in
 [its own package overrides](https://github.com/promptfoo/promptfoo/blob/0.125.1/package.json).
 Overrides inside a dependency do not propagate to a consuming project's root.
-The example now mirrors that resolution with `nunjucks: { chokidar: "5.0.0" }`,
+The November 18 change mirrored that resolution with `nunjucks: { chokidar: "5.0.0" }`,
 keeping promptfoo and all existing security pins unchanged. The regenerated npm
 10.9.3 lock removes the old watcher closure, including every picomatch copy;
 it introduces no new package artifacts. This removes affected code rather than
 ignoring an advisory or replacing it with an unreviewed fork.
 
-Fresh `npm ci` and `npm audit --audit-level=low` report zero findings at all
-severities on this date. All 32 example tests pass. The actual promptfoo CLI
-passes both baseline and scoped profiles on Node 26.11.0, with four distinct
+Fresh `npm ci` and `npm audit --audit-level=low` reported zero findings at all
+severities on November 18. All 32 example tests passed. The actual promptfoo CLI
+passed both baseline and scoped profiles on Node 26.11.0, with four distinct
 managed runs and four reference-pinned waits per profile. Retained local
 receipts are under `outputs/runkite-pr93-picomatch-20261118/`; hosted CI must
 qualify the committed follow-up separately.
@@ -92,7 +92,32 @@ The qualified evaluator renders without template watching. Generic Nunjucks
 watcher compatibility is outside this recipe: `NodeResolveLoader({ watch: true })`
 calls Chokidar without paths, which version 5 rejects. This change does not
 qualify arbitrary Nunjucks applications, watch mode or promptfoo's web server.
-The separate Admin Vite build dependency still reaches affected picomatch;
-a clean promptfoo audit does not resolve that release gate.
+The separate Admin Vite build dependency still reached picomatch at that review;
+a clean promptfoo audit did not resolve the separate Admin release gate.
+
+### Transitive security refresh, December 3, 2026
+
+The current source refresh keeps promptfoo 0.125.1 and the Hono, FTP and Nunjucks
+overrides above. It updates five transitive resolutions in response to newly
+reported findings:
+
+- `glob` 14.0.7 addresses [unbounded brace expansion in ignore patterns](https://github.com/advisories/GHSA-qxr8-q827-836c). `minimatch` 11.0.10 addresses [quadratic pattern compilation](https://github.com/advisories/GHSA-cf2h-pxjq-68xw) and [incorrect literal escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+- `cross-spawn` 7.1.2 addresses [Windows batch command injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), including an upstream SDK's exact older pin. The override stays on major version 7.
+- `engine.io` 6.6.13 addresses [an unhandled upgrade error](https://github.com/advisories/GHSA-v775-f652-7rv6). `ws` 8.23.1 addresses [unbounded automatic pong responses](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The explicit `ws` override also covers client and adapter branches whose version ranges would otherwise retain the older release.
+
+The picomatch advisory was withdrawn on November 18 as not a security issue,
+according to its current advisory record checked on December 3. The earlier
+watcher change and its dated test results remain historical evidence. Withdrawal
+does not validate this new dependency graph or qualify Nunjucks watch mode.
+
+Local verification of the refreshed lockfile passed on December 3 with Node
+26.11.0 and npm 10.9.3: fresh `npm ci`, a separate
+`npm audit --audit-level=low` with zero findings, and all 32 example tests,
+including the installed class loader and scheduler. Both real-CLI native
+profiles passed with Go 1.26.11 and `CGO_ENABLED=0`. Each completed four
+evaluations as four distinct managed runs against SQLite and the in-process
+scripted worker, with no model calls. Hosted CI must qualify the committed
+refresh separately. The November 16 and 18 receipts above remain evidence for
+their earlier graphs. No audit threshold or exception is relaxed by this refresh.
 
 Use the committed lockfile with `npm ci`; do not use `npm audit fix --force`, silently downgrade promptfoo or assume unused paths justify shipping known findings. Repeat the audit and native qualification when changing this dependency closure. Promptfoo's broad optional ecosystem remains outside this example's feature claim.

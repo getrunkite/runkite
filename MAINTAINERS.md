@@ -7,9 +7,12 @@ decisions under that process.
 
 ## Current maintainer
 
-- **Sharan Harsoor**, founder and maintainer, [@sharanharsoor](https://github.com/sharanharsoor).
-  Participates in a personal capacity. Contact:
-  [sharanharsoor@gmail.com](mailto:sharanharsoor@gmail.com).
+| Name | GitHub ID | Company/Organization |
+| --- | --- | --- |
+| Sharan Harsoor | [@sharanharsoor](https://github.com/sharanharsoor) | Personal capacity (no employer representation) |
+
+Sharan is the founder and current maintainer. Contact:
+[sharanharsoor@gmail.com](mailto:sharanharsoor@gmail.com).
 
 The repository's [.github/CODEOWNERS](.github/CODEOWNERS) currently names
 `@sharanharsoor` as the default owner. Runkite is currently solo-maintained, as
@@ -38,7 +41,10 @@ update to this file. Repository access, release access and credentials are
 separate permissions and must be explicitly granted for the agreed scope.
 
 An appointment should list the person's public handle, agreed responsibilities
-and review or release scope. Publish an email address only with that person's
+and review or release scope. Keep the table's Name, GitHub ID and
+Company/Organization columns, and record the capacity in which the person
+participates with their consent. A project organization is not evidence of
+employer diversity. Publish an email address only with that person's
 consent. Keep this file and `CODEOWNERS` aligned with the responsibilities that
 have actually been accepted.
 

@@ -17,7 +17,8 @@ membership. These documents do not establish any of those bodies.
 ## Contributions and decisions
 
 Anyone can open an issue, propose a focused pull request, review a change or
-contribute tests and documentation. Follow [CONTRIBUTING.md](CONTRIBUTING.md),
+contribute tests and documentation. Follow the
+[Code of Conduct](CODE_OF_CONDUCT.md) and [CONTRIBUTING.md](CONTRIBUTING.md),
 including its existing Apache-2.0 contribution terms and testing expectations.
 This governance document adds no contributor agreement or copyright assignment.
 
@@ -83,7 +84,7 @@ Invite public review before the current maintainer records a decision. A future
 change to shared decision authority should explicitly define who accepts that
 responsibility and how decisions and succession will work.
 
-Preparing or submitting an Agentic AI Foundation application does not establish
+Preparing or submitting an AAIF, CNCF or other foundation application does not establish
 admission, endorsement, membership or Linux Foundation affiliation. It does not
 transfer copyright, trademarks, domains, repositories or credentials. Any future
 foundation participation or asset transfer requires its own accepted process,

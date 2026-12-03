@@ -70,9 +70,16 @@ Feature availability follows [CHANGELOG](../CHANGELOG.md), not the presence of a
 README or packaging metadata. Checkout-only adapters, independent governance
 helpers and managed runner packages have separate installation contracts.
 
-[AAIF Sandbox application materials](foundation/README.md) describe the project's
+The [December dependency security refresh](internal/dependency-security-refresh-dec2026.md)
+records the unreleased OpenTelemetry and Admin updates, historical audit-test
+inputs and the difference between a source fix and a deployed artifact.
+
+[Foundation review materials](foundation/README.md) describe the project's
 intended users, current stewardship, dependency review scope and community
-roadmap. This is application preparation, not a foundation admission claim.
+roadmap. They link the active AAIF application and the
+[CNCF Sandbox preparation checklist](foundation/cncf-readiness.md). CNCF
+submission remains pending eligibility and evidence review. Neither record is
+a foundation admission claim.
 
 - [Identity and distribution qualification](internal/identity-distribution-qualification.md): executed maintainer checks and remaining external gates for v0.8.0.
 - [Node fetch and TLS compatibility](internal/node-fetch-tls-compatibility.md): the Node 22 dispatcher failure found by hosted qualification, its dependency adapter and regression coverage.

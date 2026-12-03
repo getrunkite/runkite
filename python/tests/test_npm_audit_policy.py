@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = ROOT / "scripts/admin-audit-exception.json"
+APPROVED_INPUTS = ROOT / "python/tests/fixtures/admin-audit-nov2026"
 spec = importlib.util.spec_from_file_location("npm_audit_policy_under_test", ROOT / "scripts/npm_audit_policy.py")
 audit = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = audit
@@ -151,7 +152,9 @@ class PolicyFixture(unittest.TestCase):
         self.admin = self.repo / "admin-ui"
         self.admin.mkdir(parents=True)
         for name in ("package.json", "package-lock.json"):
-            shutil.copy2(ROOT / "admin-ui" / name, self.admin / name)
+            # The exception is bound to historical bytes, not today's manifest.
+            # These data fixtures are never installed or used by the real CLI.
+            shutil.copy2(APPROVED_INPUTS / (name + ".fixture"), self.admin / name)
         self.report = known_report()
         self.policy = active_policy()
 
@@ -170,6 +173,19 @@ class PolicyFixture(unittest.TestCase):
 
 
 class ConditionalAdminPolicyTests(PolicyFixture):
+    def test_historical_fixture_bytes_match_the_recorded_approval(self):
+        for name, expected in (("package.json", MANIFEST_HASH), ("package-lock.json", LOCK_HASH)):
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256((self.admin / name).read_bytes()).hexdigest(), expected)
+
+    def test_current_admin_inputs_cannot_borrow_the_historical_exception(self):
+        for name in ("package.json", "package-lock.json"):
+            shutil.copy2(ROOT / "admin-ui" / name, self.admin / name)
+        self.assert_blocked(self.decision())
+        result = self.decision(report=clean_report(), now=datetime(2026, 12, 3, tzinfo=timezone.utc))
+        self.assertEqual(result.exit_code, 0, result.message)
+        self.assertFalse(result.accepted_risk)
+
     def test_exact_qualified_fixture_is_accepted_and_explicitly_marked_as_risk(self):
         result = self.decision()
         self.assertEqual(result.exit_code, 0, result.message)

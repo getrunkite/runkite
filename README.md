@@ -372,3 +372,9 @@ For the scope and release checks, see the
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to get started. Report security issues
 privately following [SECURITY.md](SECURITY.md).
+
+Read the [Code of Conduct](CODE_OF_CONDUCT.md),
+[project governance](GOVERNANCE.md) and [maintainer responsibilities](MAINTAINERS.md).
+[Foundation review materials](docs/foundation/README.md) record the active AAIF
+application and preparation for possible CNCF Sandbox submission. Runkite is
+not an admitted project of either foundation.

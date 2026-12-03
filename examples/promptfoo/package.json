@@ -16,8 +16,11 @@
   "overrides": {
     "@hono/node-server": "2.1.6",
     "basic-ftp": "6.2.4",
-    "glob": "14.0.2",
-    "minimatch": "11.0.1",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
+    "cross-spawn": "7.1.2",
+    "engine.io": "6.6.13",
+    "ws": "8.23.1",
     "nunjucks": {
       "chokidar": "5.0.0"
     }
