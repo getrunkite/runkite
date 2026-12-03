@@ -19,6 +19,11 @@ These dependency updates add no database migration or protocol change; the
 existing upgrade requirements for your starting release still apply.
 Published v0.10.0 artifacts retain their original dependencies.
 
+For the checkout-only promptfoo example, use a revision containing the refreshed
+`examples/promptfoo/package-lock.json` and run `npm ci` with its declared npm
+client. The [example guide](../examples/promptfoo/README.md) documents its audit
+and qualification. Updating the public website does not update a copied example.
+
 <a id="mcp-and-operator-flow-upgrade-planned-v090"></a>
 
 ## MCP and operator flow upgrade (v0.9.0)

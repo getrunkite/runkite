@@ -13,6 +13,9 @@ analysis identified GO-2026-6974 in OpenTelemetry. Both dependencies were
 already present in the base revision. Passing earlier qualification did not
 establish their status against newly published advisory data.
 
+The dependency change triggered the broader runtime integration checks, which
+also found new audit findings in the existing promptfoo example closure.
+
 The chosen fix uses upstream patched packages and the existing checks. It
 does not add an audit exclusion, extend an expired exception or replace the
 router or tracing implementation.
@@ -50,6 +53,22 @@ that the SSR-specific attack paths are reachable in this browser application.
 The upgrade removes the audited affected resolution without asserting that
 every reported exploit was possible here.
 
+## Keep the promptfoo provider contract, repair its closure
+
+The promptfoo example retains its exact 0.125.1 pin. It refreshes the existing
+glob/minimatch overrides and adds upstream fixes within the selected
+cross-spawn, Engine.IO and ws majors. Some dependency edges pin older versions,
+so an ordinary lockfile refresh alone would retain affected nested copies.
+The root overrides cover those copies; they do not waive the audit.
+
+The [provider engineering record](promptfoo-managed-provider.md#evaluation-dependency-audit)
+records versions, advisory links and the qualified CLI boundary. Do not use
+`npm audit fix --force` to substitute a different promptfoo release for the
+one the custom loader and retry contract were tested against. The provider
+tests and both real-CLI profiles need to run against the new closure. They do
+not establish Windows batch-spawn behavior or every optional promptfoo
+provider's compatibility.
+
 ## Why historical dependency files remain in tests
 
 The November Admin exception binds exact manifest and lockfile hashes. The
@@ -74,6 +93,11 @@ different risk acceptance and was rejected.
   reported zero vulnerabilities. Vite retained its existing large-chunk warning.
 - Audit policy: 35 Python tests passed, including the historical-input and
   current-input separation regressions.
+- Promptfoo: clean installation with Node 26.11.0/npm 10.9.3, a separate
+  audit at `--audit-level=low` and all 32 provider tests passed. Both native
+  CLI profiles passed against SQLite and an in-process scripted worker, with
+  four fresh runs and four successful evaluations per profile. No model was
+  called. These checks do not qualify live models or every optional provider.
 - Go 1.26.11 with `CGO_ENABLED=0`: tracing, policy, API, command and bridge
   package tests passed. External-service tests that require separately
   configured databases or queues were skipped, not qualified by this run.
@@ -98,6 +122,11 @@ the Go dependencies and embedded Admin. Every serving replica needs that build.
 A static website deployment, source merge or unchanged v0.10.0 download does
 not deliver the fixes. No tag is moved and no registry package is republished
 under an existing version.
+
+The promptfoo changes belong to the checkout example, not a published Runkite
+npm package. Select a checkout containing the refreshed lockfile, run `npm ci`
+with its declared npm client and repeat the example's audit and qualification
+instructions before using a different dependency resolution.
 
 The [operations runbook](../ops-runbook.md#dependency-security-refresh-unreleased-december-2026)
 and [foundation dependency scope](../foundation/dependency-scope.md) link this

@@ -27,7 +27,8 @@ completed foundation IP-policy audit.
 CI on the preparation branch subsequently identified dependency advisories.
 The [December security refresh](../internal/dependency-security-refresh-dec2026.md)
 updates OpenTelemetry to 1.47.0, its required Go dependencies and Admin's React
-Router to 8.5.3. The original version-specific license observations below remain
+Router to 8.5.3, plus the promptfoo example's affected transitive packages.
+The original version-specific license observations below remain
 historical. Review the new resolved graph and built artifacts before making a
 foundation compliance statement; a passing vulnerability scan is not license
 clearance.

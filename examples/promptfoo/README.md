@@ -47,6 +47,24 @@ Text mode accepts only one unambiguous final assistant string. It rejects tool r
 
 The total observation deadline defaults to 60 seconds (maximum 5 minutes), each request to 10 seconds (maximum 30 seconds), and each JSON response to 1 MiB. Native `options.abortSignal` is honored. Timeout or cancellation detaches observation. It does not prove the managed worker stopped, and the example never automatically sends a cancellation request. The saved handle remains available for read-only recovery.
 
+## December 3 dependency refresh
+
+The current source keeps promptfoo 0.125.1 and refreshes the transitive pins to
+`glob` 14.0.7, `minimatch` 11.0.10, `cross-spawn` 7.1.2, `engine.io` 6.6.13 and
+`ws` 8.23.1. The existing Hono, FTP and Nunjucks overrides remain. These are
+dependency security updates, not new provider or red-team capabilities.
+
+Local verification passed on December 3 using Node 26.11.0 and npm 10.9.3:
+fresh `npm ci`, a separate zero-finding `npm audit --audit-level=low`, all 32
+example tests and both native profiles below. With Go 1.26.11 and
+`CGO_ENABLED=0`, each profile completed four evaluations as four distinct managed
+runs against SQLite and a scripted worker, with no model calls. Hosted CI must
+qualify the committed refresh separately. The dated November receipts describe
+the previous graph. The old picomatch advisory has since been withdrawn as not
+a security issue; that withdrawal does not validate the new graph. See the
+[dated engineering evidence](../../docs/internal/promptfoo-managed-provider.md#transitive-security-refresh-december-3-2026)
+for advisory links, override rationale and qualification scope.
+
 Validation:
 
 ```sh

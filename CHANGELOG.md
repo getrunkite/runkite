@@ -6,6 +6,8 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 - Update the control plane to OpenTelemetry 1.47.0 for GO-2026-6974 and rebuild
   the embedded Admin with React Router 8.5.3 for upstream security fixes.
+  Refresh the promptfoo example's affected transitive packages while retaining
+  its qualified 0.125.1 provider contract.
   Preserve the old audit inputs only as historical test fixtures; no exception
   is renewed or extended. These source changes require new artifacts and do
   not alter published v0.10.0 downloads. See the
