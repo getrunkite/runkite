@@ -1,9 +1,15 @@
 # Runkite community roadmap
 
-Updated on 6 November 2026. This roadmap sets priorities and targets, not
+Updated on 3 December 2026. This roadmap sets priorities and targets, not
 delivery guarantees. Runkite is applying for AAIF Sandbox consideration; it is
 not an admitted AAIF project. The milestones below are measured from admission
 if the application succeeds. Useful work can start before that decision.
+
+The AAIF application remains active. [CNCF Sandbox preparation](docs/foundation/cncf-readiness.md)
+is a parallel readiness exercise, not a submitted second application or a
+change to the conditional AAIF milestones below. It records the repository-age
+gate and remaining IP, asset and evidence review. Clear community conduct and
+maintainer documentation are useful regardless of a foundation decision.
 
 The priority is to make the existing operating model easier to adopt and
 maintain across independent teams. Adding framework names is less useful than

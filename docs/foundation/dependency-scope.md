@@ -7,6 +7,31 @@ that foundation intellectual property requirements have been satisfied.
 Reviewed on 2026-11-06 against main commit
 `edf36c133955aeea3d9c28b353e64b0a64a3a3b4`.
 
+## CNCF preparation update, 3 December 2026
+
+The original license-text review below remains dated to its source revision.
+During preparation against `c60f41b2`, the current manifests were inspected:
+the MySQL and HashiCorp LRU Go module versions remain as listed below, and the
+Python runner still leaves its base dependency resolution unpinned. The
+TypeScript governance helper has no declared runtime dependencies; the Python
+governance helper has no base dependencies and an optional pinned Microsoft
+Agent Framework extra. That does not clear their build tools, optional
+dependencies or distributed artifacts.
+
+The [CNCF readiness record](cncf-readiness.md#dependency-review-and-exception-evidence)
+adds current allowlist and scoped-exception findings, including the distinction
+between the HashiCorp base path and `/v2`. It records which full-artifact checks
+are still required. Neither the old text review nor this manifest refresh is a
+completed foundation IP-policy audit.
+
+CI on the preparation branch subsequently identified dependency advisories.
+The [December security refresh](../internal/dependency-security-refresh-dec2026.md)
+updates OpenTelemetry to 1.47.0, its required Go dependencies and Admin's React
+Router to 8.5.3. The original version-specific license observations below remain
+historical. Review the new resolved graph and built artifacts before making a
+foundation compliance statement; a passing vulnerability scan is not license
+clearance.
+
 ## First-party source and published versions
 
 Current first-party source and v0.6.1 use Apache-2.0. The v0.6.0 release and

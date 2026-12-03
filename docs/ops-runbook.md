@@ -8,6 +8,17 @@ both to `0.10.0` for this upgrade, or select matching images built from the same
 source. Do not combine new configuration or schema changes with older released
 writers. See [release verification](releasing.md).
 
+## Dependency security refresh (unreleased, December 2026)
+
+The [dependency refresh record](internal/dependency-security-refresh-dec2026.md)
+tracks the OpenTelemetry 1.47.0 and React Router 8.5.3 updates. A source merge
+does not update an installed binary or its embedded Admin. Deploy newly built,
+qualified control-plane artifacts on every serving replica to receive these
+fixes. Rebuilding only the public static website does not update Admin.
+These dependency updates add no database migration or protocol change; the
+existing upgrade requirements for your starting release still apply.
+Published v0.10.0 artifacts retain their original dependencies.
+
 <a id="mcp-and-operator-flow-upgrade-planned-v090"></a>
 
 ## MCP and operator flow upgrade (v0.9.0)

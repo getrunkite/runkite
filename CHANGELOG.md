@@ -4,6 +4,19 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Update the control plane to OpenTelemetry 1.47.0 for GO-2026-6974 and rebuild
+  the embedded Admin with React Router 8.5.3 for upstream security fixes.
+  Preserve the old audit inputs only as historical test fixtures; no exception
+  is renewed or extended. These source changes require new artifacts and do
+  not alter published v0.10.0 downloads. See the
+  [dependency refresh record](docs/internal/dependency-security-refresh-dec2026.md).
+
+- Prepare CNCF Sandbox application materials and a dated submission checklist,
+  add the community Code of Conduct, and make maintainer participation explicit
+  in the required table. Keep the AAIF application active and foundation status
+  accurate. This is documentation preparation, not a submitted CNCF application,
+  foundation admission or runtime release.
+
 - Make Pages deployments use one artifact name per workflow attempt and wait
   briefly for the uploaded artifact's metadata before deployment. Retrying a
   failed job no longer collides with an artifact retained from its first attempt.
