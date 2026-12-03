@@ -160,6 +160,11 @@ bounded fault rehearsal without presenting it as a production capacity result.
 
 ## Keep the notebook useful
 
+The proposed [control plane hardening plan](../control-plane-hardening-plan.md)
+records the 4 December 2026 source review and the next security and operator
+work. Its proposal IDs describe planned changes, not shipped features. Start
+with the policy synchronization reproduction before the larger feature work.
+
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering
 caller or failure, the smallest counterexample, the invariant, rejected

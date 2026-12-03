@@ -1,0 +1,398 @@
+# Control plane hardening plan
+
+Status: proposed implementation sequence, 4 December 2026.
+
+Strengthen Runkite's shared authority and operations boundary across existing
+frameworks. Start by making policy synchronization reliable, then make
+enforcement, policy changes, recovery and investigation easier to verify.
+Langflow provides useful implementation patterns; its workflow editor, runtime,
+identity integrations and component catalog should remain separate products.
+
+## Source and evidence
+
+The Runkite baseline is public main
+[`8087ace`](https://github.com/getrunkite/runkite/commit/8087ace52aa752dfd21c75ab06919752b552daff),
+version 0.10.0. Its tree was compared locally with the inspected `6777806`
+checkout and is identical. Langflow references pin the `release-1.14.0`
+candidate at
+[`a9ddf9a`](https://github.com/langflow-ai/langflow/commit/a9ddf9ab6770c510d2913f4e0653d0002275ca7d).
+The cited candidate code is not proof of availability in every stable Langflow
+installation. The later candidate changes were inspected without changing our
+outstanding upstream PR branch.
+
+This is a bounded source review of policy, identity, connections, outbound
+transport, worker recovery, human continuation, audit and operator surfaces.
+The failure scenarios and acceptance tests below have not been executed for
+this review. CPH-01 identifies a source-level correctness problem that needs a
+deterministic reproduction before its patch is accepted. No production access,
+live credential checks or comparative security benchmark was performed.
+
+## Existing capabilities to retain
+
+Runkite already has external identity integration, authenticated workloads,
+run incarnation and generation fencing, scoped specialist callers, connector
+grants, argument predicates, bound approvals and review quorum, optional
+required audit, action evidence and its delivery outbox, Vault database leases,
+constrained token exchange, offline policy fixtures and an experimental external
+execution bridge. These are existing foundations, not new roadmap features.
+
+Langflow also implements substantial runtime and governance functionality.
+Relevant patterns include an immutable policy bundle with conditional
+publication, explicit worker-loss replay policy, connection lifecycle and
+health separation, caller-specific capabilities, and a filtered audit feed.
+Its OSS authorization extension point requires an enforcement plugin; its
+catalog restrictions are a separate enforced mechanism. Neither a capability
+flag nor a hidden button establishes a security boundary.
+
+Runkite's differentiation should be a verifiable contract that works across
+supported native framework runners and explicitly integrated application loops.
+Direct runner network calls and tools that skip the gate remain outside that
+contract. Model content scanning, universal provider egress control and arbitrary
+code sandboxing do not follow from these proposals.
+
+## Tracking and implementation order
+
+CPH-01 through CPH-08 are local proposal identifiers, not GitHub issue numbers.
+The existing identity and distribution RFEs are #45 through #52; #53 separately
+tracks dependency maintenance. Create and link an actual RFE at the start of
+each approved implementation slice. Keep related qualification under
+[RFE #47](https://github.com/getrunkite/runkite/issues/47) and independent review
+under [RFE #52](https://github.com/getrunkite/runkite/issues/52), without treating
+these new features as completion of either RFE.
+
+1. **CPH-01: apply one complete policy snapshot before acknowledging it.**
+2. **CPH-02: enforce explicit connector destination policy at the network dial.**
+3. **CPH-03: report effective enforcement and its freshness.**
+4. **CPH-04: preview and publish versioned policy changes.**
+5. **CPH-05: make automatic execution after worker loss an agent policy.**
+6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
+7. **CPH-07: join existing records into an operation investigation view.**
+8. **CPH-08: provide bounded, scoped evidence downloads.**
+
+CPH-01 is the first correctness patch and does not depend on the feature work.
+CPH-02 precedes any network-based credential check. CPH-03 supplies status for
+CPH-04 and CPH-06. CPH-04 reuses the atomic application path from CPH-01.
+CPH-07 can use the recovery disposition from CPH-05, and CPH-08 reuses its
+authorized investigation queries. Each item can have several small PRs; one
+large change mixing all eight would obscure the security contracts.
+
+## CPH-01 Apply policy snapshots reliably
+
+Priority: first. Scope: focused policy synchronization correctness.
+
+**Source finding.** The [poller][rk-poll] reads grants and mandatory-HITL rows
+to compute a fingerprint, then calls two reload methods that independently read
+the rows again. [Grant reload][rk-reload] and [HITL reload][rk-hitl] log and
+return on read errors. The poller still advances its fingerprint. A later poll
+with unchanged rows can therefore skip the unapplied restriction indefinitely.
+The startup seed also records a fingerprint without applying those rows.
+Separate [engine swaps][rk-engine] permit an intermediate combination of new
+grants and old approval requirements. These are source-level failure scenarios,
+not a reproduced production incident.
+
+Load one coherent SQL snapshot and apply its exact rows together under one
+engine lock or immutable snapshot swap. Acknowledge its fingerprint and report
+success only after application. Initialize through that same path. Preserve
+baseline merge semantics, exact tenant identity, revision-bound approvals and
+decision-cache invalidation. Keep this patch smaller than CPH-04.
+Use a backend-appropriate consistent read or validated single-version snapshot;
+two queries inside a default read-committed transaction are insufficient.
+This makes application of a database snapshot atomic; it does not combine
+separate Admin CRUD requests into one business-policy transaction. CPH-04 adds
+that publication contract.
+
+**Acceptance:** fault-inject read failures, a startup write race and concurrent
+grant/HITL changes. The next successful poll must recover without another Admin
+write. For a coupled change committed as one database transaction, decisions
+must observe the old restrictive state or the new restrictive state, never an
+intermediate allow introduced by the loader. Failed loads must change neither the active
+snapshot nor its acknowledged marker. Qualify the two-replica Postgres path in
+addition to deterministic SQLite tests.
+
+**Rollout and docs:** upgrade every HTTP replica. State the observed convergence
+contract rather than immediate fleet-wide revocation. Update
+`docs/trust-governance.md`, policy configuration, the operations runbook and the
+authority notebook. This first change needs no new management page or runtime
+version promise in the landing site.
+
+## CPH-02 Restrict connector destinations at the actual dial
+
+Priority: next security boundary. Scope: connector transport, not a process sandbox.
+
+Langflow's [pinned-address transport][lf-dial] connects to validated addresses
+while retaining hostname checks. Runkite already [refuses redirects][rk-http],
+uses TLS defaults and deadlines, withholds managed MCP credentials and binds
+approvals to configured targets. The incremental gap is an operator-owned
+destination policy at connection time. Destinations are currently configured by
+operators; this review does not establish an unauthenticated public SSRF exploit.
+
+Add a hardened connector profile for schemes, hosts, ports and address ranges.
+Resolve and validate addresses, then dial the validated address while preserving
+the original TLS hostname. Share that contract across JSON MCP, Streamable HTTP
+and the relevant token acquisition paths. Define proxy behavior explicitly.
+Allow explicitly configured private services, which are central to self-hosting.
+Retain redirect refusal, response bounds and sanitized errors.
+Include the configured destination-profile revision in the appropriate target
+or policy binding so a configuration change cannot silently reuse old authority.
+
+**Acceptance:** exercise loopback, link-local and metadata addresses, IPv6 and
+mapped addresses, mixed DNS answers, rebinding and proxy paths. A forbidden
+destination must receive no credential-bearing request. An authorized private
+MCP service with a valid certificate must still work. Require parity across both
+MCP transports and token endpoints. Test approval behavior after a destination
+profile changes, without treating ordinary permitted DNS rotation as attestation
+of the remote implementation.
+
+**Rollout and docs:** introduce an explicit hardened profile with migration
+guidance. Do not silently break existing private connectors. Document the
+profile in connector configuration, the security assessment and Admin connector
+details. Direct `fetch` or `httpx` calls from an SDK worker remain outside it.
+
+## CPH-03 Show what is actually enforced
+
+Priority: operator clarity before broader policy publication.
+
+Langflow's [caller capabilities endpoint][lf-caps] separates discoverable
+features from UI assumptions. Runkite already has separate Admin and scoped
+Review surfaces, agent capability descriptors and documented backend limits.
+Add an authorized, read-only effective-posture response and an Admin view that
+distinguish configured, active, unavailable, stale and unverified controls.
+
+Report policy enabled state, supported backend, active policy revision and last
+successful apply time, required-audit mode, action evidence mode, observed runner
+protocol/profile, and the management rights of the authenticated caller.
+Separate declared agent capabilities from fresh worker observations and recorded
+qualification. Missing or stale information must stay unknown. UI visibility
+must never supply server authorization or expose global status to tenant Review.
+
+**Acceptance:** test policy omitted versus enabled, unsupported backend, stale
+replica, unavailable worker, audit persistence failure and missing capability
+data. Test an old client against an unknown capability response. Hidden controls
+must remain denied through direct API calls. Browser-check both Admin and tenant
+Review for information leaks, reload and partial failures.
+
+**Rollout and docs:** add response fields before the UI; older deployments display
+unknown. Link each indicator to its enforcement boundary and remedy in support
+docs. A green process-health endpoint must not imply effective policy or a
+verified sandbox. Reuse the existing capabilities and security guides.
+
+## CPH-04 Preview and publish policy changes safely
+
+Priority: after CPH-01 and the applied-state model in CPH-03.
+
+Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
+Runkite's existing [policy revision][rk-revision] and [offline fixtures][rk-policy-test].
+Begin with a side-effect-free diff and fixture preview for the exact baseline
+and candidate revision. It must not call a model, Vault, a tool, a remote policy
+webhook or the live `runkite sim` path. Remote-policy-dependent results remain
+indeterminate unless represented by an explicit fixture.
+
+Then add one SQL transaction to publish a coherent overlay set with an expected
+revision, actor, reason and history. Start with supported SQL grants and
+mandatory-HITL overlays. Config-only predicates and external PDP behavior must
+remain explicitly outside that publication scope until their ownership and
+revision contract is designed. Rollback publishes old content as a new revision;
+it must not resurrect historical approvals or cached authorization.
+Include a fresh publication identity in approval and cache authority, not just
+the existing content-derived hash, which can repeat when old content is restored.
+
+**Acceptance:** concurrent publishers cannot both win the same expected revision.
+A failed transaction leaves policy and history unchanged. A crash after commit
+is recovered by snapshot synchronization. A partitioned replica reports its old
+applied revision. Preview results bind to the evaluated revision and cannot
+authorize execution. Old approvals remain invalid after incompatible policy
+change and rollback.
+
+**Rollout and docs:** split preview from publication. Define replica membership
+before claiming fleet-wide acknowledgement; show only observed replicas and the
+observation time. A later strict-freshness mode needs an explicit availability
+tradeoff. Update Admin, policy API contracts, support/manual pages and the
+authority notebook together. Do not add a second policy evaluator or copy
+Langflow's component/model catalog into Runkite.
+
+## CPH-05 Choose crash recovery according to the agent
+
+Priority: next runtime feature after the policy changes above.
+
+Langflow's [worker-loss handling][lf-recovery] distinguishes explicitly
+repeatable work from work that should fail for investigation. Runkite already
+has generation fencing, original-record identity, committed-result recovery,
+global reclaim ceilings and conservative isolated-launch handling. Those do not
+deduplicate an ordinary SDK tool's external effect before its receipt commits.
+
+Add a trusted per-agent recovery policy, captured in the admitted run manifest.
+Specify compatible existing reclaim and conservative no-automatic-reexecution
+after-start modes. First recover authoritative delivered terminal results;
+otherwise retain an explicit unknown/reconciliation disposition before a
+replacement receives executable work. A caller must not weaken this policy with
+run metadata. A `retry_safe` declaration is an operator assertion, not proof of
+downstream idempotency.
+Define the boundary using observable delivery/attempt evidence. An attempt can
+be recorded before delivery, and an uncertain handoff cannot prove that native
+execution never began. Preserve any stricter adapter rule, including refusal to
+relaunch an isolated workload with an uncertain durable launch intent.
+
+**Acceptance:** use a synthetic external counter and real packaged workers.
+Kill after the effect but before commit; conservative recovery must not increment
+again. Test repeatable work with bounded attempts, death before execution, a
+committed receipt, concurrent reapers, cancellation, storage/broker failure and
+run-ID reuse. Preserve existing fencing, settlement and terminal recovery.
+Test committed receipt replay and retained isolated intents under both proposed
+modes. The compatibility mode must not weaken an existing adapter guard.
+
+**Rollout and docs:** define whether a conservative profile intentionally refuses
+to inspect an adapter-specific receipt. Preserve existing configurations on the
+first compatible rollout and document migration. All participating planes and
+runners must understand the policy. Qualify SQLite and Postgres/Redis with real
+Python and TypeScript workers; other transports remain separately qualified.
+Update Run Detail, runner manuals, recovery notebook and limitations. No
+exactly-once external-effect or instant process-termination claim follows.
+
+## CPH-06 Separate credential lifecycle from verified health
+
+Priority: operator safety, after CPH-02 and CPH-03.
+
+Langflow's [connection health checks][lf-connection] separate reusable handles,
+authorization lifecycle and health observations. Its [generation check][lf-health]
+prevents stale rejection from overwriting a reauthorized connection. Runkite
+already has credential withholding, constrained
+delegation, Vault lease registration/reconciliation and lifecycle states. Extend
+their operator view rather than introducing a vault or an OAuth provider catalog.
+
+Show the configured provider reference, lifecycle, last relevant observation and
+whether the exact target/credential version and required permissions have been
+verified. Configuration alone is unverified. Old observations must not overwrite
+health after rotation. Distinguish local removal, attempted provider revocation,
+confirmed provider revocation and an unknown result.
+
+An explicit authorized verification action may use a documented harmless read
+against the exact endpoint, identity, grant and scopes. Keep secrets out of
+responses, logs and exports. A Vault database `GET /creds` issues credentials;
+never call it on page load or describe it as a read-only health probe. If no safe
+probe exists, show unverified. Bind any verification to the tested target,
+credential generation and timestamp, with bounded expiry.
+
+**Acceptance:** prove a page read issues no lease and makes no provider call.
+Test rotation during a slow probe, expired lease, insufficient scopes, changed
+target, unavailable provider and partial revocation. Check tenant visibility,
+output redaction, destination policy, timeouts and rate limits. Test each provider
+separately rather than inheriting one provider's success.
+
+**Rollout and docs:** metadata-only display comes first; provider-specific probes
+follow separately. Update Admin, credential lifecycle and support guides. Do not
+replace the existing IdP, add secrets to exported configuration, or claim that a
+stored credential works without an actual scoped check.
+
+## CPH-07 Explain an operation using the records already present
+
+Priority: investigation and safe continuation, after the authority/status work.
+
+Langflow's [pending human input and continuation records][lf-hitl] make request
+ownership explicit. Runkite already has pending detail, approval guidance and a
+connector action timeline. Extend them with one read-only investigation summary
+joined by tenant, original run incarnation, action identity and binding revision.
+
+Separate awaiting review, approved and awaiting caller, dispatch recorded,
+response observed, outcome unknown, original run unavailable and unsupported
+continuation. Show whether the app, managed caller or operator owns the next
+step. Preserve the distinction between an app-owned decision and a managed run.
+Reuse the current durable continuation examples and approval database.
+
+**Acceptance:** approve without another invocation and verify that the UI never
+says executed. Poll an app decision without manufacturing a run. Delete and
+recreate a public run ID and prove that old evidence cannot join the replacement.
+Test stale approvals, changed policy, quorum races, expiry and one failed data
+source. Tenant Review must not expose conversations, raw arguments or global
+lease records. Unknown outcomes must remain visible after reload.
+
+**Rollout and docs:** ship a read-only view first and browser-test it. Do not add
+an arbitrary callback URL, generic Resume button or a universal framework
+continuation engine. Update Admin, tenant Review, connector-action support and
+the app-owned governance walkthrough.
+
+## CPH-08 Export bounded investigation evidence
+
+Priority: after CPH-07's authorized query contract.
+
+Langflow's [combined audit feed][lf-audit] demonstrates typed filters, ordered
+cursors and streamed export. Runkite already has durable SQL audit/action
+records and a push outbox. Add an operator pull/export path using those records;
+retain separate decision, dispatch and observation event kinds.
+
+Export a bounded metadata bundle for one authorized tenant and investigation.
+Include source versions, filters, time window, original identities, event
+ordering, row/byte limits, truncation and relevant revision metadata. Use an
+explicit allowlist of fields. Bind cursors to filters and authorization scope.
+An upper timestamp is a time window, not a transactional database snapshot:
+late commits and retention can change later batches. Describe that precisely.
+
+**Acceptance:** reject cursor reuse with changed filters or tenant, malformed
+pagination, oversized requests and expired authorization. Test equal event
+timestamps, late commits, pruning, disconnects and partial streams. Verify
+redaction and CSV formula escaping if CSV is offered. A capped detail view must
+not be presented as complete history. Reauthorize every batch and retain the
+existing outbox's delivery semantics.
+Require a machine-readable terminal completeness record. A successful HTTP
+status or initial metadata must not make a disconnected, capped or failed
+collection appear complete.
+
+**Rollout and docs:** start with Admin-only metadata export; add scoped tenant
+reviewer export only after its field-level contract is explicit. Show completeness
+limits in the file and UI. Update audit/support manuals and the authority
+notebook. A file digest checks bytes; it is not an independent attestation or
+proof of downstream business success.
+
+## Qualification and documentation for every slice
+
+Use the current evaluator, runtime and test fixtures. Add regression tests for
+new failure modes, not tests that merely reproduce UI text. For authority changes,
+test direct API access as well as hidden controls. Test unsupported backends and
+mixed versions explicitly. Preserve existing denial, approval, accounting,
+cancellation and original-record identity regressions.
+
+For each slice record the RFE, invariant, smallest failure scenario, rejected
+alternative, changed boundary, exact tested versions/backend and remaining
+qualification. Update engineering notes, support/user manuals, API and generated
+types, Admin/Review UI and examples in the same PR where relevant. Add landing
+page wording only after the feature is available and its scope is qualified.
+Keep planned, source-only, experimental and published labels distinct.
+
+At milestone qualification, exercise one managed Python agent, one managed
+TypeScript agent and the Langflow MCP specialist caller against the same policy
+contract on the Supported SQL profile. Include a denied connector, changed
+policy, stale approval, rotated credential and uncertain worker outcome.
+Confirm that the Langflow workflow and any app-owned loop retain their own
+execution responsibility. A Langflow specialist call must not be presented as
+governance over every surrounding Langflow tool.
+
+Run appropriate local checks before each personal-account commit/push, then
+inspect hosted CI and review feedback. Release qualification remains a separate
+step. Maintainer tests do not complete independent assessment under RFE #52 or
+establish a security ranking. Preserve the existing AAIF application and generic
+foundation-neutral project roadmap.
+
+## First implementation handoff
+
+Start CPH-01 with deterministic failing tests for second-read failure and startup
+seeding, then verify the coupled snapshot race. Fix only the proven paths using
+the current evaluator. Record the actual result, qualify replica convergence and
+update the affected docs. Review that small PR before beginning connector
+destination policy. Do not bundle the remaining seven proposals into that fix.
+
+## Source anchors
+
+[rk-poll]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/cmd/policy_overlay_poll.go#L83
+[rk-reload]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/internal/api/admin_policy.go#L34
+[rk-hitl]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/internal/api/admin_mandatory_hitl.go#L31
+[rk-engine]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/internal/policy/policy.go#L229
+[rk-http]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/internal/connector/httpclient.go#L17
+[rk-revision]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/internal/policy/revision.go#L36
+[rk-policy-test]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/cmd/policy_test_cli.go#L25
+[lf-dial]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/lfx/src/lfx/utils/ssrf_transport.py#L34
+[lf-caps]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/api/v1/authz_capabilities.py
+[lf-bundle]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/services/policy_bundle.py#L289
+[lf-recovery]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/services/background_execution/db_backend.py#L154
+[lf-hitl]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/api/v2/hitl.py#L50
+[lf-audit]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/services/audit/feed.py#L443
+[lf-connection]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/services/connection/service.py#L599
+[lf-health]: https://github.com/langflow-ai/langflow/blob/a9ddf9ab6770c510d2913f4e0653d0002275ca7d/src/backend/base/langflow/services/connection/health.py#L17
