@@ -7,10 +7,24 @@ import (
 	"testing"
 
 	"github.com/getrunkite/runkite/internal/models"
+	"github.com/getrunkite/runkite/internal/state"
 	"github.com/getrunkite/runkite/internal/state/conformance"
 	"github.com/getrunkite/runkite/internal/state/migrate"
 	"github.com/getrunkite/runkite/internal/tenant"
 )
+
+func TestPolicyAuthoritySQLite(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "authority.db")
+	store, err := New(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	if err := store.Init(tenant.SystemContext(t.Context())); err != nil {
+		t.Fatal(err)
+	}
+	conformance.RunPolicyAuthority(t, store, func(context.Context) (state.Store, error) { return New(path) })
+}
 
 func TestPolicyLedgerSQLite(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "ledger.db")

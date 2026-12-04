@@ -1,5 +1,6 @@
 import type { AdminPolicyPreviewResult, AdminPolicyPreviewSource, PreviewOutcome } from "../api/types.ts";
 import { postureTime } from "./securityPosture.ts";
+import { parseOverlayAuthority, sameOverlayAuthority } from "./overlayAuthority.ts";
 
 export const MAX_POLICY_PREVIEW_BYTES = 1 << 20;
 export const OMITTED_PREVIEW_GATES = ["admission", "audit_persistence", "credentials", "tool_execution", "fleet_rollout"] as const;
@@ -35,11 +36,13 @@ function envelope(value: Record<string, unknown>): boolean {
 export function parsePolicyPreviewSource(value: unknown): AdminPolicyPreviewSource | null {
   const source = object(value);
   if (!source || !envelope(source) || source.preview_only !== true || source.authorizes_execution !== false || !digest(source.source_digest, "preview-source-v1-") || !digest(source.policy_revision, "policy-v1-") || !digest(source.overlay_digest, "preview-overlays-v1-") || !overlays(source.overlays) || typeof source.remote_policy !== "boolean" || !clean(source.remote_policy_revision, true)) return null;
+  if (source.overlay_authority !== undefined && !parseOverlayAuthority(source.overlay_authority)) return null;
   return {
     schema_version: 1, source: "active_http_process_policy", instance_id: source.instance_id as string, sampled_at: source.sampled_at as string,
     preview_only: true, authorizes_execution: false,
     source_digest: source.source_digest, policy_revision: source.policy_revision, overlay_digest: source.overlay_digest,
     overlays: source.overlays as AdminPolicyPreviewSource["overlays"], remote_policy: source.remote_policy, remote_policy_revision: source.remote_policy_revision,
+    ...(source.overlay_authority === undefined ? {} : { overlay_authority: parseOverlayAuthority(source.overlay_authority)! }),
   };
 }
 
@@ -73,6 +76,8 @@ function rowDiff(value: unknown): boolean {
 export function parsePolicyPreviewResult(value: unknown, source: AdminPolicyPreviewSource, caseIDs: readonly string[]): AdminPolicyPreviewResult | null {
   const response = object(value), report = object(response?.preview);
   if (!response || !envelope(response) || !report || report.schema_version !== 1 || report.preview_only !== true || report.applied !== false || report.authorizes_execution !== false || report.evaluation_scope !== "active_policy_evaluator" || report.source_digest !== source.source_digest || report.baseline_policy_revision !== source.policy_revision || report.baseline_overlay_digest !== source.overlay_digest || !digest(report.candidate_policy_revision, "policy-v1-") || !digest(report.candidate_overlay_digest, "preview-overlays-v1-")) return null;
+  if (!sameOverlayAuthority(source.overlay_authority, report.baseline_overlay_authority)) return null;
+  if ((report.candidate_revision_scope !== undefined || source.overlay_authority !== undefined) && report.candidate_revision_scope !== "hypothetical_from_baseline") return null;
   if (!Array.isArray(report.omitted_live_gates) || report.omitted_live_gates.length !== OMITTED_PREVIEW_GATES.length || !OMITTED_PREVIEW_GATES.every((gate) => report.omitted_live_gates instanceof Array && report.omitted_live_gates.includes(gate))) return null;
   const diff = object(report.diff);
   if (!diff || !rowDiff(diff.grants) || !rowDiff(diff.mandatory_hitl) || !Array.isArray(report.cases) || report.cases.length !== caseIDs.length || !report.cases.every((item, i) => { const row = object(item); return row?.id === caseIDs[i] && outcome(row.baseline) && outcome(row.candidate); })) return null;

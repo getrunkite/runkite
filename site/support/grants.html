@@ -99,7 +99,13 @@
           shared durable head/history transaction under <a href="https://github.com/getrunkite/runkite/issues/121">RFE #121</a>.
           Forms still save immediately. <a href="admin-guide.html#recorded-policy-changes">Recorded policy changes</a>
           reads SQL history without publishing or restoring policy. Drift blocks participating writes until explicit internal
-          acknowledgement; runtime generation binding is later work. Published v0.10.0 lacks this foundation.</p>
+          acknowledgement. The separate applied SQL identity contract below describes local runtime binding. Published v0.10.0 lacks this foundation.</p>
+
+        <p class="note"><strong>Unreleased applied SQL identity:</strong> after a valid newer publication tuple applies locally,
+          returning SQL rules to earlier content does not revive the earlier approval hash. The <code>policy-v1-</code> format stays fixed.
+          Read <a href="admin-guide.html#applied-sql-authority">process-local identity and freshness</a> separately from history.
+          Upgrade every HTTP replica; missing/legacy binding, stale replicas and config/PDP/full-restore cases require their stated limits.
+          No public Publish/Restore action is added. Published v0.10.0 is unchanged.</p>
 
         <h2>What it is</h2>
             <p>

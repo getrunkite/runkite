@@ -8,7 +8,6 @@ import (
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/pagecursor"
-	"github.com/getrunkite/runkite/internal/policy"
 	"github.com/getrunkite/runkite/internal/tenant"
 )
 
@@ -198,21 +197,4 @@ func validateMandatoryHITL(r *models.MandatoryHITLRule) error {
 		return errString("connector is required")
 	}
 	return nil
-}
-
-func modelMandatoryHITLToPolicy(rows []*models.MandatoryHITLRule) []policy.MandatoryHITLRule {
-	out := make([]policy.MandatoryHITLRule, 0, len(rows))
-	for _, r := range rows {
-		if r == nil {
-			continue
-		}
-		out = append(out, policy.MandatoryHITLRule{
-			ID:        r.ID,
-			TenantID:  r.TenantID,
-			AgentID:   r.AgentID,
-			Connector: r.Connector,
-			Tools:     append([]string(nil), r.Tools...),
-		})
-	}
-	return out
 }

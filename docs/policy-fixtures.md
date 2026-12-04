@@ -21,6 +21,16 @@ This is separate from [`runkite sim`](sim.md). Live simulation creates real
 managed runs and allowed cases can call real connectors. Offline policy tests
 exercise logical decisions from a declared snapshot only.
 
+## Applied authority is separate from declared fixture content
+
+The unreleased RFE #123 Admin preview reports its captured process-local SQL
+binding when present and labels candidate revision scope
+`hypothetical_from_baseline`. It never creates a candidate publication ID or
+applies a policy. Missing authority on an older server is not reported. The
+v0.10.0 CLI below still evaluates an operator-declared fixture, not a live SQL
+publication, so it cannot establish an active authority generation. See
+[the current process contract](admin.md#applied-sql-policy-identity-unreleased).
+
 ## Active-source Admin comparison (unreleased)
 
 The separate [Policy preview page](admin.md#policy-preview-unreleased) in source

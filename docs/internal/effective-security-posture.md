@@ -12,6 +12,15 @@ pending. Published v0.10.0 artifacts do not expose this report. The preceding de
 [PR #114](https://github.com/getrunkite/runkite/pull/114) as `0b8ae600`; a runtime
 release remains separate.
 
+## Subsequent applied SQL identity (unreleased, 5 December 2026)
+
+[RFE #123](https://github.com/getrunkite/runkite/issues/123) adds optional process-
+scoped overlay authority captured under the same engine lock as policy revision.
+It distinguishes content-only/unreported metadata from a valid applied SQL tuple,
+without turning a stale check into a fresh one or an active local engine into
+fleet health. See the [B3 record](policy-authority-generation.md). Its separate
+qualification does not alter the dated CPH-03 evidence below.
+
 ## The question that a saved setting cannot answer
 
 An operator can save a restrictive grant while a serving replica still uses its

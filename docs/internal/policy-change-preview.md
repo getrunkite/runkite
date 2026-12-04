@@ -8,6 +8,16 @@ merged as `78ee6c4a` after all 18 checks passed. Runtime release remains pending
 this API/page. CPH-03 merged through [PR #116](https://github.com/getrunkite/runkite/pull/116)
 as `557657ef` after all 18 checks passed; that does not qualify this new slice.
 
+## Subsequent baseline authority metadata (unreleased, 5 December 2026)
+
+[RFE #123](https://github.com/getrunkite/runkite/issues/123) adds optional captured
+`overlay_authority` and matching `baseline_overlay_authority`, plus current-server
+`candidate_revision_scope: "hypothetical_from_baseline"`. The candidate mints no
+future publication identity. Both authority fields absent supports older servers;
+one-sided/malformed metadata does not silently establish a binding. The policy
+hash format remains unchanged. See the [B3 record](policy-authority-generation.md);
+this later work is qualified separately from the original preview below.
+
 ## Preview first, publication later
 
 An operator should be able to compare proposed grants and mandatory review

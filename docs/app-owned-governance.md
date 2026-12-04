@@ -245,6 +245,24 @@ effect, use a downstream idempotency key or use its existing outbox. An operatio
 request open for a human review; return promptly and resume through a later
 authenticated application request. `resolve()` is only a bounded-wait option.
 
+### SQL publication generation after local application (unreleased)
+
+RFE #123 includes the applied durable SQL identity inside the existing
+`policy-v1-` hash. After a process applies a newer SQL generation, returning its
+rules to prior content does not restore an older review's revision. All HTTP
+replicas must upgrade and synchronize before relying on their local fences;
+a stale replica can retain earlier authority. No helper wire argument changes.
+Poll before continuation, hold rejected/mismatched operations and obtain a new
+decision/review without replaying uncertain effects. The app still owns exact
+proposal persistence, deadlines and idempotency.
+
+No ledger head is explicit content-only compatibility, not proof of protection.
+Config-only/PDP-label A-to-B-to-A and full backup restore/restart remain outside
+this SQL-generation guarantee. A response already handed to the app cannot be
+recalled. See [Admin observation](admin.md#applied-sql-policy-identity-unreleased)
+and the [engineering record](internal/policy-authority-generation.md).
+Published v0.10.0 remains unchanged.
+
 ### Policy changes during human review (unreleased)
 
 The CPH-04B1 source correction binds each app-owned approval to the exact local

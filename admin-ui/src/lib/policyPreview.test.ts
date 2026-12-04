@@ -59,3 +59,24 @@ test("reports remain preview-only, source-bound and explicit about indeterminate
   assert.equal(parsePolicyPreviewResult(impossible, source, ["case-one"]), null);
   assert.equal(parsePolicyPreviewResult(reportFixture(), source, ["another-case"]), null);
 });
+
+test("preview baseline authority matches the captured optional source without minting candidate publication authority", () => {
+  const authority = { mode: "sql_publication", head: { lineage_id: "00000000-0000-4000-8000-000000000001", generation: "9007199254740993", publication_id: "00000000-0000-4000-8000-000000000002", content_digest: digest("policy-content-v1-"), rows_fingerprint: "g:0|m:0", committed_at: "2026-12-04T09:00:00Z" } };
+  const source = parsePolicyPreviewSource({ ...sourceFixture(), overlay_authority: authority })!;
+  assert.equal(source.overlay_authority?.head?.generation, "9007199254740993");
+  const value = reportFixture();
+  const report = { ...value, preview: { ...value.preview, baseline_overlay_authority: authority, candidate_revision_scope: "hypothetical_from_baseline" } };
+  assert.ok(parsePolicyPreviewResult(report, source, ["case-one"]));
+  assert.equal(parsePolicyPreviewResult({ ...report, preview: { ...report.preview, candidate_revision_scope: undefined } }, source, ["case-one"]), null);
+  assert.equal(parsePolicyPreviewResult({ ...report, preview: { ...report.preview, candidate_revision_scope: "durable_publication" } }, source, ["case-one"]), null);
+  assert.equal(parsePolicyPreviewResult({ ...value, preview: { ...value.preview, candidate_revision_scope: "unknown" } }, parsePolicyPreviewSource(sourceFixture())!, ["case-one"]), null);
+  assert.equal(parsePolicyPreviewResult(value, source, ["case-one"]), null);
+  assert.equal(parsePolicyPreviewResult(report, parsePolicyPreviewSource(sourceFixture())!, ["case-one"]), null);
+  const changed = { ...authority, head: { ...authority.head, generation: "9007199254740994" } };
+  assert.equal(parsePolicyPreviewResult({ ...value, preview: { ...value.preview, baseline_overlay_authority: changed } }, source, ["case-one"]), null);
+  for (const bad of [null, { mode: "sql_publication", head: null }, { mode: "future", head: null }]) assert.equal(parsePolicyPreviewSource({ ...sourceFixture(), overlay_authority: bad }), null);
+  const contentOnly = { mode: "content_only", head: null };
+  const unboundSource = parsePolicyPreviewSource({ ...sourceFixture(), overlay_authority: contentOnly })!;
+  assert.ok(parsePolicyPreviewResult({ ...value, preview: { ...value.preview, baseline_overlay_authority: contentOnly, candidate_revision_scope: "hypothetical_from_baseline" } }, unboundSource, ["case-one"]));
+  assert.ok(parsePolicyPreviewResult(value, parsePolicyPreviewSource(sourceFixture())!, ["case-one"]));
+});

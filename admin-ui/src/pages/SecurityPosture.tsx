@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useSecurityPosture } from "../api/useSecurityPosture";
 import { postureAuditResult, postureBoolean, postureOverlayState, posturePolicyState, postureReportAge, postureState, postureText, postureTime } from "../lib/securityPosture";
+import { OverlayAuthority } from "../components/overlay-authority";
 import { DocsLink, PageHeader, supportPage } from "../components/common";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -50,6 +51,7 @@ export function SecurityPosture() {
         <Field label="Time since receipt">{Math.floor(read.elapsedSeconds)} seconds</Field>
         <Field label="Report freshness"><Badge variant={historical ? "warning" : "outline"}>{historical ? "Stale retained report" : age === "recent" ? "Recently received" : "Freshness unknown"}</Badge></Field>
       </dl><p className="mt-4 text-xs text-muted-foreground">A recent HTTP response does not establish a recent policy check. Compare this process ID when reading through a load balancer. Complete reports replace each other; rows are not combined across processes.</p></CardContent></Card>
+      <OverlayAuthority value={report.policy?.overlay_authority} historical={historical} />
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Section title="Policy engine" note="Configured intent and the local engine's active state are separate facts.">
           <Field label="Configured">{postureBoolean(report.policy?.configured, "Configured", "Not configured")}</Field>

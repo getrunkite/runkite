@@ -58,27 +58,6 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 	if err != nil {
 		return nil, false, err
 	}
-	var overlays []policy.Grant
-	for _, grant := range snapshot.Grants {
-		if grant == nil {
-			continue
-		}
-		row := policy.Grant{ID: grant.ID, TenantID: grant.TenantID, AgentID: grant.AgentID, Connector: grant.Connector}
-		if grant.Tools != nil {
-			row.Tools = &policy.ToolFilter{Allow: append([]string(nil), grant.Tools.Allow...), Deny: append([]string(nil), grant.Tools.Deny...)}
-		}
-		overlays = append(overlays, row)
-	}
-	var mhitlOverlays []policy.MandatoryHITLRule
-	for _, rule := range snapshot.MandatoryHITLRules {
-		if rule == nil {
-			continue
-		}
-		mhitlOverlays = append(mhitlOverlays, policy.MandatoryHITLRule{
-			ID: rule.ID, TenantID: rule.TenantID, AgentID: rule.AgentID, Connector: rule.Connector,
-			Tools: append([]string(nil), rule.Tools...),
-		})
-	}
 
 	hasWebhook := p.Webhook != nil && p.Webhook.URL != ""
 	// Any non-nil "policy" section enables the engine — including
@@ -101,14 +80,12 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 	}
 
 	pcfg := policy.Config{
-		DefaultEffect:         p.DefaultEffect,
-		FailClosed:            p.FailClosed,
-		Auditor:               auditor,
-		AuditRequired:         p.AuditRequired,
-		ActionEvidence:        p.ActionEvidence,
-		Overlays:              overlays,
-		MandatoryHITLOverlays: mhitlOverlays,
-		ForceEnable:           true,
+		DefaultEffect:  p.DefaultEffect,
+		FailClosed:     p.FailClosed,
+		Auditor:        auditor,
+		AuditRequired:  p.AuditRequired,
+		ActionEvidence: p.ActionEvidence,
+		ForceEnable:    true,
 	}
 	if p.Approvals != nil {
 		count := p.Approvals.RequiredApprovals
@@ -178,6 +155,9 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 	if eng == nil {
 		return nil, false, nil
 	}
+	if _, _, err := eng.ApplyPolicyOverlaySnapshot(snapshot); err != nil {
+		return nil, false, fmt.Errorf("apply initial policy overlay snapshot: %w", err)
+	}
 
 	runEvents = true
 	if p.RunEvents != nil {
@@ -198,9 +178,9 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 
 	slog.Info("policy: enabled",
 		"grants", len(pcfg.Grants),
-		"overlays", len(overlays),
+		"overlays", len(snapshot.Grants),
 		"mandatory_hitl", len(pcfg.MandatoryHITL),
-		"mandatory_hitl_overlays", len(mhitlOverlays),
+		"mandatory_hitl_overlays", len(snapshot.MandatoryHITLRules),
 		"predicates", len(pcfg.Predicates),
 		"webhook", pcfg.Webhook != nil,
 		"default_effect", pcfg.DefaultEffect,

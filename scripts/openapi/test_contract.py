@@ -5,7 +5,70 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class OverlayAuthorityContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_current_contract(self):
+        self.assertEqual(_check_overlay_authority_contract(self.spec), [])
+
+    def test_unknown_authority_modes_and_payloads_are_rejected(self):
+        authority = self.spec["components"]["schemas"]["OverlayAuthority"]
+        authority["properties"]["mode"]["enum"].append("fleet_qualified")
+        authority["additionalProperties"] = True
+        authority["properties"]["execution_token"] = {"type": "string"}
+        problems = _check_overlay_authority_contract(self.spec)
+        for phrase in ("known content-only", "undeclared authority payloads", "fields or required fields differ"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_nullable_head_must_still_be_present(self):
+        self.spec["components"]["schemas"]["OverlayAuthority"]["required"].remove("head")
+        self.assertTrue(any("required fields differ" in p for p in _check_overlay_authority_contract(self.spec)))
+
+    def test_content_only_and_sql_head_shapes_cannot_be_interchanged(self):
+        for index, head in ((0, {"$ref": "#/components/schemas/OverlayAuthorityHead"}), (1, {"type": "null"})):
+            with self.subTest(index=index):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"]["OverlayAuthority"]["oneOf"][index]["properties"]["head"] = head
+                self.assertTrue(any("mode must distinguish" in p for p in _check_overlay_authority_contract(changed)))
+
+    def test_sql_head_is_closed_and_complete(self):
+        head = self.spec["components"]["schemas"]["OverlayAuthorityHead"]
+        head["required"].remove("committed_at")
+        head["additionalProperties"] = True
+        problems = _check_overlay_authority_contract(self.spec)
+        self.assertTrue(any("required fields differ" in p for p in problems))
+        self.assertTrue(any("undeclared authority payloads" in p for p in problems))
+
+    def test_generation_cannot_round_overflow_or_accept_noncanonical_values(self):
+        for replacement in ({"type": "integer"}, {"type": "string", "minLength": 1, "maxLength": 19, "pattern": "^[0-9]{1,19}$"},
+                            {"type": "string", "minLength": 1, "maxLength": 19, "pattern": "^[1-9][0-9]{0,18}$"}):
+            with self.subTest(replacement=replacement):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"]["OverlayAuthorityHead"]["properties"]["generation"] = replacement
+                self.assertTrue(any("exact positive decimal" in p for p in _check_overlay_authority_contract(changed)))
+
+    def test_head_identity_and_fingerprint_are_not_generic_text(self):
+        head = self.spec["components"]["schemas"]["OverlayAuthorityHead"]["properties"]
+        head["lineage_id"] = {"type": "string", "format": "uuid"}
+        head["content_digest"] = {"type": "string"}
+        head["rows_fingerprint"]["pattern"] = "^g:0|m:0$"
+        head["committed_at"] = {"type": "string"}
+        problems = _check_overlay_authority_contract(self.spec)
+        for phrase in ("canonical nonzero UUID", "policy-content-v1", "literal separator", "commit timestamp"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_consumers_keep_authority_optional_and_typed(self):
+        for name, field in (("SecurityPosturePolicy", "overlay_authority"), ("PolicyPreviewSource", "overlay_authority"),
+                            ("PolicyPreviewReport", "baseline_overlay_authority")):
+            with self.subTest(name=name):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"][name]["required"].append(field)
+                changed["components"]["schemas"][name]["properties"][field] = {"type": "object"}
+                self.assertTrue(any("optional typed local" in p for p in _check_overlay_authority_contract(changed)))
 
 
 class PolicyHistoryContractTests(unittest.TestCase):
@@ -67,6 +130,14 @@ class PolicyPreviewContractTests(unittest.TestCase):
         problems = _check_policy_preview_contract(self.spec)
         for phrase in ("non-authorizing", "applied publication", "omitted live gates"):
             self.assertTrue(any(phrase in p for p in problems))
+
+    def test_candidate_revision_cannot_claim_a_future_committed_publication(self):
+        report = self.spec["components"]["schemas"]["PolicyPreviewReport"]
+        report["required"].remove("candidate_revision_scope")
+        report["properties"]["candidate_revision_scope"]["const"] = "committed_publication"
+        problems = _check_policy_preview_contract(self.spec)
+        self.assertTrue(any("required fields differ" in p for p in problems))
+        self.assertTrue(any("explicitly hypothetical" in p for p in problems))
 
     def test_indeterminate_cannot_mean_allow(self):
         self.spec["components"]["schemas"]["PolicyPreviewOutcome"]["oneOf"].pop()

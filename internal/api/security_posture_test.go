@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -176,7 +177,7 @@ func TestSecurityPostureHasNoReviewOrPublicAnalogueAndCannotMutate(t *testing.T)
 		}
 	}
 	after := decodePosture(t, postureTestRequest(h, http.MethodGet, securityPosturePath, "synthetic-admin"))
-	if before.Policy != after.Policy || before.InstanceID != after.InstanceID || !before.InstanceStartedAt.Equal(after.InstanceStartedAt) {
+	if !reflect.DeepEqual(before.Policy, after.Policy) || before.InstanceID != after.InstanceID || !before.InstanceStartedAt.Equal(after.InstanceStartedAt) {
 		t.Fatal("read-only route or rejected mutation changed report identity/policy")
 	}
 }

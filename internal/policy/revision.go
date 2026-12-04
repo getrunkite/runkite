@@ -66,7 +66,8 @@ func (e *Engine) revisionLocked() string {
 		MandatoryHITL             []MandatoryHITLRule
 		Webhook                   *webhookRevision
 		Approval                  ApprovalRequirements
-	}{evaluatorSemantics, e.defaultEffect, e.failClosed, e.auditRequired, grants, e.predicates, e.mandatoryHITL, webhook, e.approvalRequirements}
+		PublicationAuthority      *overlayRevisionAuthority `json:",omitempty"`
+	}{evaluatorSemantics, e.defaultEffect, e.failClosed, e.auditRequired, grants, e.predicates, e.mandatoryHITL, webhook, e.approvalRequirements, revisionAuthority(e.overlayAuthority)}
 	raw, err := json.Marshal(descriptor)
 	if err != nil {
 		return ""

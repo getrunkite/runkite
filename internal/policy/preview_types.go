@@ -29,13 +29,14 @@ type PreviewOverlaySet struct {
 // The independent private bundle preserves the configured baseline, predicates
 // and declared remote contract without exposing its URL or signing secret.
 type PreviewSource struct {
-	SchemaVersion        int               `json:"schema_version"`
-	SourceDigest         string            `json:"source_digest"`
-	PolicyRevision       string            `json:"policy_revision"`
-	OverlayDigest        string            `json:"overlay_digest"`
-	Overlays             PreviewOverlaySet `json:"overlays"`
-	RemotePolicy         bool              `json:"remote_policy"`
-	RemotePolicyRevision string            `json:"remote_policy_revision,omitempty"`
+	SchemaVersion        int                       `json:"schema_version"`
+	SourceDigest         string                    `json:"source_digest"`
+	PolicyRevision       string                    `json:"policy_revision"`
+	OverlayDigest        string                    `json:"overlay_digest"`
+	Overlays             PreviewOverlaySet         `json:"overlays"`
+	RemotePolicy         bool                      `json:"remote_policy"`
+	RemotePolicyRevision string                    `json:"remote_policy_revision,omitempty"`
+	OverlayAuthority     *OverlayAuthoritySnapshot `json:"overlay_authority,omitempty"`
 	bundle               *previewBundle
 }
 
@@ -76,19 +77,21 @@ type PreviewRemoteFixture struct {
 }
 
 type PreviewReport struct {
-	SchemaVersion           int                 `json:"schema_version"`
-	PreviewOnly             bool                `json:"preview_only"`
-	Applied                 bool                `json:"applied"`
-	AuthorizesExecution     bool                `json:"authorizes_execution"`
-	EvaluationScope         string              `json:"evaluation_scope"`
-	OmittedLiveGates        []string            `json:"omitted_live_gates"`
-	SourceDigest            string              `json:"source_digest"`
-	BaselinePolicyRevision  string              `json:"baseline_policy_revision"`
-	CandidatePolicyRevision string              `json:"candidate_policy_revision"`
-	BaselineOverlayDigest   string              `json:"baseline_overlay_digest"`
-	CandidateOverlayDigest  string              `json:"candidate_overlay_digest"`
-	Diff                    PreviewDiff         `json:"diff"`
-	Cases                   []PreviewCaseResult `json:"cases"`
+	SchemaVersion            int                       `json:"schema_version"`
+	PreviewOnly              bool                      `json:"preview_only"`
+	Applied                  bool                      `json:"applied"`
+	AuthorizesExecution      bool                      `json:"authorizes_execution"`
+	EvaluationScope          string                    `json:"evaluation_scope"`
+	OmittedLiveGates         []string                  `json:"omitted_live_gates"`
+	SourceDigest             string                    `json:"source_digest"`
+	BaselinePolicyRevision   string                    `json:"baseline_policy_revision"`
+	BaselineOverlayAuthority *OverlayAuthoritySnapshot `json:"baseline_overlay_authority,omitempty"`
+	CandidatePolicyRevision  string                    `json:"candidate_policy_revision"`
+	CandidateRevisionScope   string                    `json:"candidate_revision_scope"`
+	BaselineOverlayDigest    string                    `json:"baseline_overlay_digest"`
+	CandidateOverlayDigest   string                    `json:"candidate_overlay_digest"`
+	Diff                     PreviewDiff               `json:"diff"`
+	Cases                    []PreviewCaseResult       `json:"cases"`
 }
 
 // PreviewDiff is a bounded exact-content diff. Lists identify overlay rows,

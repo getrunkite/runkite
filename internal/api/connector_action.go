@@ -29,7 +29,9 @@ type recordedConnectorAction struct {
 }
 
 func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Request, registry *connector.Registry, name string, userCtx map[string]interface{}, rpc *connector.MCPRequest, targetRevision, toolRevision string) {
+	engine := s.activePolicyEngine()
 	in := s.policyInput(r.Context(), policy.StageToolCall, name, rpc.Tool)
+	in.PolicyRevision = engine.Revision()
 	in.TargetRevision = targetRevision
 	in.ToolRevision = toolRevision
 	var err error
@@ -44,7 +46,7 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 	}
 	binding := auth.RunBindingFromContext(r.Context())
 	store, ok := s.store.(state.ProtectedActionStore)
-	if binding == nil || !ok || !s.policy.AuditRequired() {
+	if binding == nil || !ok || !engine.AuditRequired() {
 		writeConnectorActionUnavailable(w, false)
 		return
 	}
@@ -173,11 +175,14 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 		_, _ = w.Write(result.Body)
 		return
 	}
+	authorityCurrent := func() bool {
+		return in.PolicyRevision != "" && in.PolicyRevision == engine.Revision() && s.activePolicyEngine() == engine
+	}
 	authorize := func(ctx context.Context) error {
 		// Recheck the shared assignment after potentially slow preparation.
 		// SQL Prepare fences the stored attempt separately. Neither check can
 		// atomically commit an external service's effects.
-		if s.queue == nil || in.PolicyRevision == "" || in.PolicyRevision != s.policy.Revision() {
+		if s.queue == nil || !authorityCurrent() {
 			return connector.ErrMCPDispatchBlocked
 		}
 		live, err := s.queue.LookupInflight(ctx, in.RunID)
@@ -201,6 +206,9 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 		if binding.RunIncarnationID != "" && live.RunIncarnationID != binding.RunIncarnationID {
 			return connector.ErrMCPDispatchBlocked
 		}
+		if !authorityCurrent() {
+			return connector.ErrMCPDispatchBlocked
+		}
 		if action.receipt != nil {
 			// This receipt is private to this HTTP request. It authorizes no
 			// replay and cannot be supplied through headers or a tool body.
@@ -208,7 +216,7 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 				return connector.ErrMCPDispatchBlocked
 			}
 			current, currentErr := store.GetConnectorAction(ctx, id)
-			if currentErr != nil || current.State != models.ConnectorActionDispatchIntent || current.DispatchID != action.receipt.DispatchID || current.Version != action.receipt.Version || current.DispatchDeadlineAt == nil || !current.DispatchDeadlineAt.After(time.Now()) {
+			if currentErr != nil || current.State != models.ConnectorActionDispatchIntent || current.DispatchID != action.receipt.DispatchID || current.Version != action.receipt.Version || current.DispatchDeadlineAt == nil || !current.DispatchDeadlineAt.After(time.Now()) || !authorityCurrent() {
 				return connector.ErrMCPDispatchBlocked
 			}
 			return nil
@@ -218,6 +226,11 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 			return connector.ErrMCPDispatchBlocked
 		}
 		action.receipt = receipt
+		// The intent may have committed while authority changed. Retain its
+		// receipt for conservative evidence, but hand no stale authority to MCP.
+		if !authorityCurrent() {
+			return connector.ErrMCPDispatchBlocked
+		}
 		return nil
 	}
 	observed := connector.NewMCPActionTrace(authorize)
@@ -270,7 +283,7 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 	}
 	if err := action.finish(r.Context(), ob); err != nil {
 		slog.Warn("connector action observation persistence failed", "connector_action_id", id)
-		writeConnectorActionUnavailable(w, ob.DispatchStarted)
+		writeConnectorActionUnavailable(w, ob.DispatchStarted || action.receipt != nil)
 		return
 	}
 	if forwardErr != nil {
@@ -279,7 +292,7 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 			return
 		}
 		if errors.Is(forwardErr, connector.ErrMCPDispatchBlocked) {
-			writeConnectorActionUnavailable(w, false)
+			writeConnectorActionUnavailable(w, ob.DispatchStarted || action.receipt != nil)
 			return
 		}
 		reason := "connector_preparation_failed"

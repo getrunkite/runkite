@@ -24,6 +24,42 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## SQL policy authority generation (unreleased)
+
+RFE #123 binds a valid applied SQL publication tuple into existing policy hashes.
+It adds no schema migration/configuration switch beyond the B2 ledger (Postgres/
+SQLite 24, MySQL 25). Deploy the qualified source build to every HTTP replica and
+custom store/engine integration before relying on it. Old binaries can still use
+content-only checks; the unchanged `policy-v1-` prefix is not proof of support.
+Published v0.10.0 does not include this fence.
+
+1. In **Security posture**, read the reported applied identity on the responding
+   process. Missing is Not reported. Explicit content-only/null head is a legacy
+   or uninitialized snapshot, not empty policy. A real SQL binding has positive
+   generation and a full tuple; do not infer it from a revision's prefix.
+2. Read successful-check start/completion and last apply separately from commit
+   and sample times. A failed loader can retain older local enforcement. Reasons
+   `overlay_authority_conflict`, `overlay_authority_required` and
+   `overlay_snapshot_invalid` require investigation of snapshot lineage,
+   generation/content consistency and writers. No GET repairs it and no new
+   deny-all-on-read-failure mode is implied.
+3. Do not backfill guessed authority into historical approvals. A newer applied
+   SQL generation changes policy identity even when rules return to prior content;
+   obtain a fresh decision/review where the old operation no longer matches.
+   Preserve app-owned continuation deadlines/idempotency and reconcile effects
+   already attempted. Never automatically replay an uncertain write.
+4. Preview baseline identity is captured, candidate identity hypothetical.
+   Recorded history is a separate SQL observation. Neither constitutes a future
+   commit, latest fleet application or public restore command.
+
+Audit/export callbacks can record an older captured evaluation before a final
+post-callback policy-change veto returns deny. An audit allow is not proof of
+returned allow or executed effect; inspect the operation's final evidence.
+Config/PDP-label A-to-B-to-A without SQL advancement and full database restore
+followed by restart remain outside this guarantee. Stop traffic/writers and use
+reviewed lineage/review invalidation for restore. See the
+[design and learning record](internal/policy-authority-generation.md).
+
 ## Policy history foundation (unreleased)
 
 RFE #121 adds SQL ledger migration 24 on Postgres/SQLite and 25 on MySQL in current
@@ -58,8 +94,9 @@ an old receipt's content. New operation retries must read a fresh SQL snapshot.
 Downgrade/backup restore requires reviewed maintenance and matching binaries;
 editing schema stamps or restoring an old lineage is not a safe live rollback.
 See the [record and remaining B3 requirements](internal/policy-history-foundation.md).
-A-to-B-to-A runtime authority reuse remains unresolved until fresh generation
-reaches every approval/cache/action/dispatch consumer.
+B2 alone did not close runtime A-to-B-to-A reuse. Follow the separate
+[applied SQL authority procedure](#sql-policy-authority-generation-unreleased)
+for that local guarantee and its config/PDP/fleet/restore limits.
 
 ## App-owned approval policy binding (unreleased)
 
@@ -86,8 +123,10 @@ remains separate from a managed connector capability.
 
 Polling checks the responding process's configured revision and current review
 plan without calling the PDP or re-evaluating tool grants. It proves neither
-fleet synchronization nor actual remote rules/health. A-to-B-to-A content reuse,
-durable publication/history and safe restore remain future work. See the
+fleet synchronization nor actual remote rules/health. B1 alone does not solve
+A-to-B-to-A reuse. Read-only history and the separate
+[applied SQL authority contract](#sql-policy-authority-generation-unreleased)
+do not add public publication or safe restore. See the
 [design and deferred ledger contract](internal/embedded-approval-policy-binding.md).
 
 ## Policy preview (unreleased)

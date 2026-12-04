@@ -5,7 +5,8 @@ import "time"
 // PolicyOverlaySnapshot is one consistent view of the durable policy overlays.
 // Both collections must be applied together before acknowledging the snapshot.
 type PolicyOverlaySnapshot struct {
-	// Head is optional durable SQL metadata, not a runtime authority binding.
+	// Head becomes a runtime SQL authority binding only after checked atomic
+	// application with these exact rows. Nil retains content-only behavior.
 	Head               *PolicyPublicationHead
 	Grants             []*PolicyGrant
 	MandatoryHITLRules []*MandatoryHITLRule

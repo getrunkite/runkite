@@ -19,6 +19,7 @@ type policySnapshotFaultStore struct {
 	*sqlite.SQLiteStore
 	fail        bool
 	nilSnapshot bool
+	headless    bool
 }
 
 func (s *policySnapshotFaultStore) LoadPolicyOverlaySnapshot(ctx context.Context) (*models.PolicyOverlaySnapshot, error) {
@@ -28,7 +29,11 @@ func (s *policySnapshotFaultStore) LoadPolicyOverlaySnapshot(ctx context.Context
 	if s.nilSnapshot {
 		return nil, nil
 	}
-	return s.SQLiteStore.LoadPolicyOverlaySnapshot(ctx)
+	snapshot, err := s.SQLiteStore.LoadPolicyOverlaySnapshot(ctx)
+	if snapshot != nil && s.headless {
+		snapshot.Head = nil
+	}
+	return snapshot, err
 }
 
 func policySnapshotAPI(t *testing.T) (*Server, *policySnapshotFaultStore, *policy.Engine) {
@@ -82,6 +87,8 @@ func TestPolicySnapshotReloadFailurePreservesAuthorityAndRetries(t *testing.T) {
 
 func TestPolicySnapshotRefreshUsesActualAppliedIdentity(t *testing.T) {
 	server, store, engine := policySnapshotAPI(t)
+	// An explicitly unversioned provider retains the original repair behavior.
+	store.headless = true
 	rule := &models.MandatoryHITLRule{ID: "review", TenantID: "a", Connector: "files", Tools: []string{"write"}}
 	if err := store.UpsertMandatoryHITLRule(t.Context(), rule); err != nil {
 		t.Fatal(err)

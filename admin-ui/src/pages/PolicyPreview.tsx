@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { PreviewOutcome, PreviewRowDiff } from "../api/types";
 import { usePolicyPreview } from "../api/usePolicyPreview";
 import { postureTime } from "../lib/securityPosture";
+import { OverlayAuthority } from "../components/overlay-authority";
 import { DocsLink, PageHeader, supportPage } from "../components/common";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -47,6 +48,7 @@ export function PolicyPreview() {
         <Identity label="Remote policy configured" value={source.remote_policy ? "Yes; reached calls need a declared fixture or remain indeterminate" : "No"} />
         <Identity label="Declared remote contract revision" value={source.remote_policy_revision || "No revision declared"} />
       </dl>
+      <OverlayAuthority value={source.overlay_authority} baseline />
       <details><summary className="cursor-pointer text-sm text-muted-foreground">Read-only source projection JSON</summary><pre className="mt-2 max-h-72 overflow-auto rounded-sm bg-muted/50 p-3 font-mono text-xs">{JSON.stringify(source, null, 2)}</pre></details>
     </CardContent></Card>}
     {hasDraft && <Card><CardHeader><CardTitle className="text-base">Draft overlay replacement and fixture cases</CardTitle><p className="text-xs text-muted-foreground">Only grants and mandatory HITL change in this draft. Empty arrays remove that overlay layer, not the private configuration baseline. Editing either input invalidates the result and aborts its request.</p></CardHeader><CardContent className="space-y-4">
@@ -63,9 +65,11 @@ export function PolicyPreview() {
         <dl className="grid gap-4 md:grid-cols-2">
           <Identity label="Evaluation process" value={result.instance_id} /><Identity label="Server sampled at (UTC)" value={postureTime(result.sampled_at)!} />
           <Identity label="Bound source digest" value={report.source_digest} /><Identity label="Evaluation scope" value={report.evaluation_scope} />
-          <Identity label="Baseline policy revision" value={report.baseline_policy_revision} /><Identity label="Candidate policy revision" value={report.candidate_policy_revision} />
+          <Identity label="Baseline policy revision" value={report.baseline_policy_revision} /><Identity label="Candidate policy revision (hypothetical)" value={report.candidate_policy_revision} />
           <Identity label="Baseline overlay digest" value={report.baseline_overlay_digest} /><Identity label="Candidate overlay digest" value={report.candidate_overlay_digest} />
         </dl>
+        <OverlayAuthority value={report.baseline_overlay_authority} baseline />
+        <p className="text-xs text-muted-foreground">Candidate revision is hypothetical under this captured baseline. It is not the identity of a future durable publication.</p>
         <p className="text-xs text-muted-foreground">Omitted live gates: admission, audit persistence, credentials, tool execution and fleet rollout. These declared outcomes do not create runs, approvals or capabilities and do not prove future runtime authorization.</p>
       </CardContent></Card>
       <div className="grid gap-4 xl:grid-cols-2"><RowDiff title="Grant row diff" diff={report.diff.grants} /><RowDiff title="Mandatory HITL row diff" diff={report.diff.mandatory_hitl} /></div>

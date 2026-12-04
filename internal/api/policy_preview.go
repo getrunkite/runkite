@@ -16,18 +16,19 @@ import (
 // any future internal configuration fields. It is an active local snapshot,
 // not a read of the latest database contents or a publication receipt.
 type policyPreviewSourceResponse struct {
-	SchemaVersion        int                      `json:"schema_version"`
-	Source               string                   `json:"source"`
-	InstanceID           string                   `json:"instance_id"`
-	SampledAt            time.Time                `json:"sampled_at"`
-	PreviewOnly          bool                     `json:"preview_only"`
-	AuthorizesExecution  bool                     `json:"authorizes_execution"`
-	SourceDigest         string                   `json:"source_digest"`
-	PolicyRevision       string                   `json:"policy_revision"`
-	OverlayDigest        string                   `json:"overlay_digest"`
-	Overlays             policy.PreviewOverlaySet `json:"overlays"`
-	RemotePolicy         bool                     `json:"remote_policy"`
-	RemotePolicyRevision string                   `json:"remote_policy_revision"`
+	SchemaVersion        int                              `json:"schema_version"`
+	Source               string                           `json:"source"`
+	InstanceID           string                           `json:"instance_id"`
+	SampledAt            time.Time                        `json:"sampled_at"`
+	PreviewOnly          bool                             `json:"preview_only"`
+	AuthorizesExecution  bool                             `json:"authorizes_execution"`
+	SourceDigest         string                           `json:"source_digest"`
+	PolicyRevision       string                           `json:"policy_revision"`
+	OverlayDigest        string                           `json:"overlay_digest"`
+	Overlays             policy.PreviewOverlaySet         `json:"overlays"`
+	RemotePolicy         bool                             `json:"remote_policy"`
+	RemotePolicyRevision string                           `json:"remote_policy_revision"`
+	OverlayAuthority     *policy.OverlayAuthoritySnapshot `json:"overlay_authority,omitempty"`
 }
 
 type policyPreviewResponse struct {
@@ -86,7 +87,7 @@ func (s *Server) handleAdminPolicyPreviewSource(w http.ResponseWriter, r *http.R
 		SchemaVersion: 1, Source: "active_http_process_policy", InstanceID: s.postureInstanceID, SampledAt: time.Now().UTC(),
 		PreviewOnly: true, AuthorizesExecution: false,
 		SourceDigest: source.SourceDigest, PolicyRevision: source.PolicyRevision, OverlayDigest: source.OverlayDigest,
-		Overlays: source.Overlays, RemotePolicy: source.RemotePolicy, RemotePolicyRevision: source.RemotePolicyRevision,
+		Overlays: source.Overlays, RemotePolicy: source.RemotePolicy, RemotePolicyRevision: source.RemotePolicyRevision, OverlayAuthority: source.OverlayAuthority,
 	})
 }
 

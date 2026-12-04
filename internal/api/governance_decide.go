@@ -61,7 +61,8 @@ func (s *Server) handleGovernanceDecide(w http.ResponseWriter, r *http.Request) 
 		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
 		return
 	}
-	if !s.policy.Enabled() {
+	engine := s.activePolicyEngine()
+	if !engine.Enabled() {
 		writeError(w, http.StatusConflict, "policy engine is not enabled")
 		return
 	}
@@ -118,10 +119,14 @@ func (s *Server) handleGovernanceDecide(w http.ResponseWriter, r *http.Request) 
 		ArgsDigest: digest,
 		ArgsMeta:   meta,
 	}
-	dec := s.policy.Decide(r.Context(), in)
+	dec := engine.Decide(r.Context(), in)
+	if (dec.Effect == policy.EffectAllow || dec.Effect == policy.EffectPending) && !s.currentGovernanceDecision(engine, dec) {
+		writeGovernanceRevisionChanged(w)
+		return
+	}
 
 	if dec.Effect == policy.EffectPending {
-		s.writeGovernancePending(w, r, in, dec)
+		s.writeGovernancePending(w, r, engine, in, dec)
 		return
 	}
 	effect := dec.Effect
@@ -139,8 +144,18 @@ func (s *Server) handleGovernanceDecide(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
-func (s *Server) writeGovernancePending(w http.ResponseWriter, r *http.Request, in policy.PolicyInput, dec policy.PolicyDecision) {
-	if s.policy.ApprovalRequirements().ExcludeRequester && !auth.HasVerifiedIdentity(auth.FromContext(r.Context())) {
+func (s *Server) currentGovernanceDecision(engine *policy.Engine, dec policy.PolicyDecision) bool {
+	return models.ValidPolicyRevision(dec.PolicyRevision) && dec.PolicyRevision == engine.Revision() && s.activePolicyEngine() == engine
+}
+
+func writeGovernanceRevisionChanged(w http.ResponseWriter) {
+	writeJSON(w, http.StatusOK, governanceDecideResponse{
+		Effect: policy.EffectDeny, Reason: "policy changed during evaluation; resubmit the operation", ReasonCode: "policy_revision_changed",
+	})
+}
+
+func (s *Server) writeGovernancePending(w http.ResponseWriter, r *http.Request, engine *policy.Engine, in policy.PolicyInput, dec policy.PolicyDecision) {
+	if engine.ApprovalRequirements().ExcludeRequester && !auth.HasVerifiedIdentity(auth.FromContext(r.Context())) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"message": "a verified requester identity is required for separation of duties", "reason_code": "verified_requester_required"})
 		return
 	}
@@ -157,10 +172,20 @@ func (s *Server) writeGovernancePending(w http.ResponseWriter, r *http.Request, 
 		handleStoreError(w, err)
 		return
 	}
+	if !s.currentGovernanceDecision(engine, dec) {
+		writeGovernanceRevisionChanged(w)
+		return
+	}
 	expires := time.Now().UTC().Add(governancePendingTTL)
 	id, err := s.persistPendingAction(r.Context(), in, in.Connector, in.Tool, dec, &expires)
 	if err != nil {
 		handleStoreError(w, err)
+		return
+	}
+	// SQL creation may have completed after this process replaced its engine.
+	// Retain any pending history, but return no authority from that evaluation.
+	if !s.currentGovernanceDecision(engine, dec) {
+		writeGovernanceRevisionChanged(w)
 		return
 	}
 	writeJSON(w, http.StatusOK, governanceDecideResponse{

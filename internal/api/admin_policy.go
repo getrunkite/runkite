@@ -8,7 +8,6 @@ import (
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/pagecursor"
-	"github.com/getrunkite/runkite/internal/policy"
 	"github.com/getrunkite/runkite/internal/tenant"
 )
 
@@ -207,20 +206,3 @@ func validatePolicyGrant(g *models.PolicyGrant) error {
 type errString string
 
 func (e errString) Error() string { return string(e) }
-
-func modelGrantsToPolicy(rows []*models.PolicyGrant) []policy.Grant {
-	out := make([]policy.Grant, 0, len(rows))
-	for _, g := range rows {
-		if g == nil {
-			continue
-		}
-		pg := policy.Grant{
-			ID: g.ID, TenantID: g.TenantID, AgentID: g.AgentID, Connector: g.Connector,
-		}
-		if g.Tools != nil {
-			pg.Tools = &policy.ToolFilter{Allow: g.Tools.Allow, Deny: g.Tools.Deny}
-		}
-		out = append(out, pg)
-	}
-	return out
-}

@@ -7,10 +7,31 @@ import (
 	"testing"
 
 	"github.com/getrunkite/runkite/internal/models"
+	"github.com/getrunkite/runkite/internal/state"
 	"github.com/getrunkite/runkite/internal/state/conformance"
 	"github.com/getrunkite/runkite/internal/state/sqlcompletion"
 	"github.com/getrunkite/runkite/internal/tenant"
 )
+
+func TestPolicyAuthorityPostgresLive(t *testing.T) {
+	dsn := os.Getenv("POSTGRES_DSN")
+	if dsn == "" {
+		t.Skip("POSTGRES_DSN is not configured")
+	}
+	ctx := tenant.SystemContext(t.Context())
+	store, err := New(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	if err := store.Init(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.TruncateAll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	conformance.RunPolicyAuthority(t, store, func(ctx context.Context) (state.Store, error) { return New(ctx, dsn) })
+}
 
 func TestPolicyLedgerPostgresLive(t *testing.T) {
 	dsn := os.Getenv("POSTGRES_DSN")

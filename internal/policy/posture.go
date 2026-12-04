@@ -5,12 +5,13 @@ import "time"
 // PostureSnapshot reports configured facts and real, process-local audit-write
 // observations. It does not probe a backend or attest any other HTTP replica.
 type PostureSnapshot struct {
-	Enabled         bool
-	Revision        string
-	AuditRequired   bool
-	ActionEvidence  bool
-	AuditorAttached bool
-	Audit           AuditWriteObservation
+	Enabled          bool
+	Revision         string
+	AuditRequired    bool
+	ActionEvidence   bool
+	AuditorAttached  bool
+	OverlayAuthority OverlayAuthoritySnapshot
+	Audit            AuditWriteObservation
 }
 
 // AuditWriteObservation contains no decision context or raw persistence error.
@@ -39,6 +40,7 @@ func (e *Engine) Posture() PostureSnapshot {
 	result.AuditRequired = e.auditRequired
 	result.ActionEvidence = e.actionEvidence
 	result.AuditorAttached = e.auditor != nil
+	result.OverlayAuthority = authoritySnapshot(e.overlayAuthority)
 	e.mu.RUnlock()
 	if observation := e.auditObservation.Load(); observation != nil {
 		result.Audit = cloneAuditWriteObservation(*observation)

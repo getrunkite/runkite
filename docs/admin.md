@@ -128,8 +128,9 @@ The reader bounds each request to ten seconds and each response to 2 MiB; the
 server bounds requests to 1 MiB and evaluation to five seconds.
 
 Existing **Grants** and **Mandatory HITL** editors still save immediately through
-separate CRUD requests. Preview does not gate those saves. Transactional
-publication, history and rollback remain future work. See the
+separate CRUD requests. Preview does not gate those saves. Public transactional
+publication and rollback remain future work; read-only SQL history is
+available separately. See the
 [API contract](api.md#policy-preview-unreleased),
 [operator workflow](ops-runbook.md#policy-preview-unreleased) and
 [design/learning record](internal/policy-change-preview.md).
@@ -217,6 +218,31 @@ approve/deny and connector-action list/detail. It never derives scope from an
 editable tenant filter. SQL is required for durable approval/evidence operations.
 See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
+## Applied SQL policy identity (unreleased)
+
+Security posture now reports optional `policy.overlay_authority`, captured with
+the policy revision from the same local engine snapshot. **SQL publication
+identity on this process** shows the applied lineage, exact decimal generation,
+publication record, content digest/fingerprint and recorded commit time. This
+is an applied local tuple, not the latest durable head or a fresh SQL check.
+Keep last successful check, last apply, commit and report sample times separate.
+An active engine can retain an older tuple when synchronization fails.
+
+`content_only` with null head means no durable publication identity is attached
+(for example an uninitialized ledger). Missing metadata means **Not reported**,
+not unbound or protected. Unsupported/incomplete metadata stays unknown.
+The `policy-v1-` prefix is unchanged and cannot identify support by itself.
+No new configuration switch or migration is added beyond the B2 ledger.
+
+Preview shows its captured baseline identity and labels the candidate revision
+hypothetical; it creates no future publication ID. Recorded policy history is
+still a storage observation and does not attest local application. Tenant Review
+gains no global fetch. See [API](api.md#applied-sql-policy-identity-unreleased),
+[rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and the
+[RFE #123 record](internal/policy-authority-generation.md). Published v0.10.0
+does not contain this change; public Publish/Restore and fleet acknowledgements
+remain future work.
+
 ## Recorded policy changes (unreleased)
 
 Open **Platform → Recorded policy changes** at `/admin/policy-history`, then
@@ -229,7 +255,8 @@ durable head: database lineage, exact decimal storage generation, publication
 record ID, content digest, row fingerprint and commit time. Generation is stored
 and displayed as a string so values beyond JavaScript's safe integer range stay
 exact. `runtime_authority_bound: false` and `authorizes_execution: false` are
-explicit. B2 generation is not yet used by approvals, caches, actions or dispatch.
+explicit for this storage projection. Read applied generation binding separately
+in [Security posture](#applied-sql-policy-identity-unreleased).
 
 Previous/Next navigates a page boundary fixed at the first upper generation,
 even if the latest head advances. **View record** loads historical detail on
