@@ -188,6 +188,9 @@ func (d Driver) ApprovePendingAction(ctx context.Context, id, actor string) erro
 	if a.ExcludeRequester && (strings.TrimSpace(a.RequesterIdentity) == "" || actor == a.RequesterIdentity) {
 		return conflict("requester cannot approve this operation")
 	}
+	if a.ExpiresAt != nil && !models.ValidPolicyRevision(a.PolicyRevision) {
+		return conflict("historical embedded policy binding requires fresh review")
+	}
 	if a.ExpiresAt == nil {
 		if !models.ValidConnectorTargetRevision(a.TargetRevision) || !models.ValidPolicyRevision(a.PolicyRevision) || !models.ValidToolRevision(a.ToolRevision) {
 			return conflict("historical approval binding requires fresh review")

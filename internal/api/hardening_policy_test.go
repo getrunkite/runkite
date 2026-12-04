@@ -28,7 +28,7 @@ func TestHardeningLegacyApprovalCannotContinueThroughPoll(t *testing.T) {
 	// This is a historical standalone decision, whose operation ID never
 	// represented a managed run. Its legacy argument binding must still fail.
 	expires := time.Now().Add(time.Hour)
-	a := &models.PendingAction{ID: "pending-old-binding", RunID: "old-operation", TenantID: "default", AgentID: "agent", Connector: "bank", Tool: "transfer", ArgsDigest: "legacy", Status: models.PendingStatusPending, ExpiresAt: &expires}
+	a := &models.PendingAction{ID: "pending-old-binding", PolicyRevision: server.policy.Revision(), RunID: "old-operation", TenantID: "default", AgentID: "agent", Connector: "bank", Tool: "transfer", ArgsDigest: "legacy", Status: models.PendingStatusPending, ExpiresAt: &expires}
 	if err := store.CreatePendingAction(context.Background(), a); err != nil {
 		t.Fatal(err)
 	}

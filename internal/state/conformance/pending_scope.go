@@ -26,8 +26,8 @@ func RunPendingTenantScope(t *testing.T, s pendingScopeStore) {
 	b := tenant.ScopedContext(system, "review-b-"+uuid.NewString())
 	expiry := time.Now().UTC().Add(time.Hour)
 	rows := []*models.PendingAction{
-		{ID: uuid.NewString(), RunID: uuid.NewString(), TenantID: tenant.FromContext(a), AgentID: "agent", Connector: "files", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expiry},
-		{ID: uuid.NewString(), RunID: uuid.NewString(), TenantID: tenant.FromContext(b), AgentID: "agent", Connector: "files", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expiry},
+		{ID: uuid.NewString(), RunID: uuid.NewString(), TenantID: tenant.FromContext(a), AgentID: "agent", Connector: "files", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expiry, PolicyRevision: pendingPolicyRevision},
+		{ID: uuid.NewString(), RunID: uuid.NewString(), TenantID: tenant.FromContext(b), AgentID: "agent", Connector: "files", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expiry, PolicyRevision: pendingPolicyRevision},
 	}
 	for _, row := range rows {
 		if err := s.CreatePendingAction(system, row); err != nil {

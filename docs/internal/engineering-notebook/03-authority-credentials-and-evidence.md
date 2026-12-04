@@ -394,3 +394,22 @@ and fresh publication identity are required before claiming safe rollback.
 Recall: when can two identical effective hashes represent different editing
 baselines? Why does a successful preview not fence the next Admin save, authenticate
 a declared principal, or prove that a remote provider will accept credentials?
+
+
+## An app-owned approval also needs a policy owner (unreleased)
+
+The [CPH-04B1 record](../embedded-approval-policy-binding.md) closes a consumer
+gap before adding bulk policy publication. Expiring app-owned rows previously
+lost their policy revision in shared SQL handling; current-plan polling could
+then keep returning approved after configured authority changed. The correction
+retains the exact decision revision through persistence, pending identity, review
+and active polling. It preserves exact proposal bytes and historical votes; it
+does not retag old decisions with new authority.
+
+App-owned execution still happens outside the plane. Polling checks the current
+local revision without contacting the PDP, and cannot recall a response already
+handed to the app. A-to-B protection is also not A-to-B-to-A protection: restoring
+content can restore a content hash. The later durable-head and fresh-generation
+work must cover all writers and approval/cache/action/dispatch consumers before
+a Publish or Restore control is justified. A successful SQL commit and an active
+local replica will remain different observations.

@@ -32,7 +32,7 @@ func TestRLS_ApprovalHistoryAndActionDeliveries(t *testing.T) {
 	system := tenant.SystemContext(ctx)
 	foreign := tenant.ScopedContext(ctx, tenant.FromContext(ctx)+"-foreign")
 	expires := time.Now().UTC().Add(time.Hour)
-	p := &models.PendingAction{ID: uuid.NewString(), TenantID: tenant.FromContext(ctx), AgentID: "agent", RunID: "app-owned", Connector: "fixture", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expires, RequiredApprovals: 2, RequesterIdentity: "requester", ExcludeRequester: true}
+	p := &models.PendingAction{ID: uuid.NewString(), TenantID: tenant.FromContext(ctx), AgentID: "agent", RunID: "app-owned", Connector: "fixture", Tool: "write", ArgsDigest: "digest", ExpiresAt: &expires, PolicyRevision: "policy-v1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", RequiredApprovals: 2, RequesterIdentity: "requester", ExcludeRequester: true}
 	if err := s.CreatePendingAction(ctx, p); err != nil {
 		t.Fatal(err)
 	}

@@ -13,7 +13,7 @@ export function ApprovalPlan({ action }: { action: AdminPendingAction }) {
       <EvidenceField label="Requester">{action.requester_identity || "No authenticated requester recorded"}</EvidenceField>
       <EvidenceField label="Reviews"><ApprovalProgress action={action} /></EvidenceField>
       <EvidenceField label="Separation">{action.exclude_requester ? "Requester excluded from approval" : "Requester exclusion is not required"}</EvidenceField>
-      <EvidenceField label="Policy revision"><code className="text-xs">{action.policy_revision || (action.expires_at != null ? "App-owned decision" : "Legacy unbound policy")}</code></EvidenceField>
+      <EvidenceField label="Stored policy revision"><code className="break-all text-xs" title="Recorded policy content only. The server must check its current local revision; this does not prove fleet convergence or remote PDP state.">{action.policy_revision || "No supported binding. Fresh submission required."}</code></EvidenceField>
       <EvidenceField label="Tool schema"><code className="text-xs">{action.tool_revision || "No tool schema pin recorded"}</code></EvidenceField>
     </dl>
     <p className="text-xs text-muted-foreground">{approvalAuthorityDescription(action)}</p>

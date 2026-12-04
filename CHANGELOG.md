@@ -4,6 +4,8 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Bind app-owned expiring approvals to the exact policy revision that produced pending ([RFE #119](https://github.com/getrunkite/runkite/issues/119), CPH-04B1). Preserve that revision through SQL deduplication, require current authority for review and reject active polling under missing, unavailable or changed policy. Keep historical votes and app-owned execution/idempotency, surface stored binding in Admin and document coordinated upgrade. This adds no publication ledger, rollback or A-to-B-to-A authority generation.
+
 - Add Admin-only, side-effect-free policy preview under [RFE #117](https://github.com/getrunkite/runkite/issues/117): bind a captured active HTTP-process evaluator and raw policy layers to an exact candidate overlay pair, compare bounded declared cases, retain indeterminate remote-policy results, and show identities/diff without publishing or authorizing execution. Add raw JSON editing, stale-response/access clearing and support/engineering guidance. Transactional publication, history and rollback remain future work.
 
 - Add the read-only Admin security posture report under

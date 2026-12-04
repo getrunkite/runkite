@@ -52,14 +52,6 @@ func policyPreviewAccess(w http.ResponseWriter, r *http.Request, strict bool) bo
 	return true
 }
 
-func (s *Server) policyPreviewEngine() *policy.Engine {
-	publication := s.securityPosture.Load()
-	if publication == nil {
-		return nil
-	}
-	return publication.engine
-}
-
 func writePolicyPreviewError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
 	response := policyPreviewError{"preview_failed", "The policy preview could not be completed."}
@@ -80,7 +72,7 @@ func (s *Server) handleAdminPolicyPreviewSource(w http.ResponseWriter, r *http.R
 	if !policyPreviewAccess(w, r, s.strictPermissions) {
 		return
 	}
-	engine := s.policyPreviewEngine()
+	engine := s.activePolicyEngine()
 	if engine == nil {
 		writePolicyPreviewError(w, policy.ErrPreviewUnavailable)
 		return
@@ -124,7 +116,7 @@ func (s *Server) handleAdminPolicyPreview(w http.ResponseWriter, r *http.Request
 		writePolicyPreviewError(w, err)
 		return
 	}
-	engine := s.policyPreviewEngine()
+	engine := s.activePolicyEngine()
 	if engine == nil {
 		writePolicyPreviewError(w, policy.ErrPreviewUnavailable)
 		return
@@ -141,7 +133,7 @@ func (s *Server) handleAdminPolicyPreview(w http.ResponseWriter, r *http.Request
 		writePolicyPreviewError(w, err)
 		return
 	}
-	if s.policyPreviewEngine() != engine {
+	if s.activePolicyEngine() != engine {
 		writePolicyPreviewError(w, policy.ErrPreviewConflict)
 		return
 	}

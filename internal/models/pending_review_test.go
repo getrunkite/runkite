@@ -42,10 +42,9 @@ func TestApprovalRevisionValidationAndPlanNamespace(t *testing.T) {
 	base.ExpiresAt = &expiry
 	embedded := PendingActionKey(&base)
 	base.TargetRevision = "arbitrary"
-	base.PolicyRevision = "arbitrary"
 	base.ToolRevision = "arbitrary"
 	if PendingActionKey(&base) != embedded {
-		t.Fatal("standalone namespace depends on managed revisions")
+		t.Fatal("standalone namespace depends on managed target/tool revisions")
 	}
 	base.RequiredApprovals = 2
 	if PendingActionKey(&base) == embedded {

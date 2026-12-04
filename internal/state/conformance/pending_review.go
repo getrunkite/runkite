@@ -216,8 +216,8 @@ func RunPendingReviewSecurity(t *testing.T, store state.Store) {
 		if err := pending.CreatePendingAction(ctx, standalone); err != nil {
 			t.Fatal(err)
 		}
-		if standalone.TargetRevision != "" || standalone.PolicyRevision != "" || standalone.ToolRevision != "" || standalone.RunIncarnationID != "" || standalone.RequesterIdentity != "requester" {
-			t.Fatal("standalone acquired managed provenance")
+		if standalone.TargetRevision != "" || standalone.PolicyRevision != pendingPolicyRevision || standalone.ToolRevision != "" || standalone.RunIncarnationID != "" || standalone.RequesterIdentity != "requester" {
+			t.Fatal("standalone lost policy authority or acquired managed provenance")
 		}
 		if err := pending.SetPendingActionApproved(ctx, standalone.ID, "requester"); err == nil {
 			t.Fatal("standalone self-approval accepted")

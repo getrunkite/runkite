@@ -2,9 +2,13 @@
 
 Status: CPH-01 merged in PR #112. CPH-02 merged in PR #114 as `0b8ae600`.
 CPH-03 merged in PR #116 as `557657ef`, after all 18 hosted checks passed.
-CPH-04A passed bounded local qualification under RFE #117: detached preview only.
-Hosted CI and merge remain pending. Transactional
-publication/history/rollback and CPH-05 through CPH-08 remain proposals.
+CPH-04A merged through PR #118 as `78ee6c4a`, after all 18 checks passed:
+detached preview only. CPH-04B1 closes app-owned approval revision binding under
+[RFE #119](https://github.com/getrunkite/runkite/issues/119);
+bounded local qualification passed; hosted CI/merge remain pending.
+Durable conditional head/history (B2), fresh
+authority generation across all consumers (B3), public publication/restore and
+CPH-05 through CPH-08 remain proposals.
 Runtime release remains deferred.
 Updated 4 December 2026.
 
@@ -90,9 +94,11 @@ these new features as completion of either RFE.
    [implementation record](effective-security-posture.md). Runtime release pending.
 4. **CPH-04: preview and publish versioned policy changes.** CPH-04A implements
    preview only under [#117](https://github.com/getrunkite/runkite/issues/117),
-   with bounded local qualification in the [record](policy-change-preview.md);
-   hosted CI and merge remain pending.
-   Transactional publication/history/rollback remain unimplemented.
+   merged through [PR #118](https://github.com/getrunkite/runkite/pull/118) as
+   `78ee6c4a` after all 18 checks passed; see its [record](policy-change-preview.md).
+   CPH-04B1 binds app-owned approvals to current policy, with bounded local qualification
+   in the [prerequisite/ledger design](embedded-approval-policy-binding.md).
+   Durable head/history, fresh generation, publication and restore remain future.
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
 7. **CPH-07: join existing records into an operation investigation view.**
@@ -264,6 +270,18 @@ unfixtured remote outcomes indeterminate. Bounded local qualification passed in 
 [engineering record](policy-change-preview.md). No publication transaction,
 history, rollback, new approval authority or fleet acknowledgement is included.
 The following larger proposal remains the later acceptance baseline.
+
+**Prerequisite CPH-04B1** ([RFE #119](https://github.com/getrunkite/runkite/issues/119)): bind app-owned expiring approvals to the configured
+policy revision that produced pending, including persistence, deduplication,
+review and active polling. Bounded local qualification passed in the
+[implementation and ledger design](embedded-approval-policy-binding.md).
+This closes a current-revision consumer gap before adding a new writer. It does
+not solve content-derived A-to-B-to-A reuse. B2 must add atomic durable head/CAS,
+all-writer history and lost-acknowledgement reconciliation; B3 must carry a fresh
+generation through every approval/cache/action/dispatch consumer before any
+public Publish/Restore control. Old replicas and untracked SQL writes cannot be
+silently treated as protocol participants. Keep legacy defaults until activation
+and coordinated rollout are designed and qualified.
 
 Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
 Runkite's existing [policy revision][rk-revision] and [offline fixtures][rk-policy-test].

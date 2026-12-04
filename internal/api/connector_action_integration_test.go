@@ -556,7 +556,7 @@ func TestUnboundManagedApprovalsRequireFreshReview(t *testing.T) {
 
 func TestIndependentDecideApprovalBindingDoesNotRequireRunIncarnation(t *testing.T) {
 	expires := time.Now().Add(time.Minute)
-	action := &models.PendingAction{ID: pendingActionIDPrefix + "fixture", ArgsDigest: "digest", ExpiresAt: &expires}
+	action := &models.PendingAction{ID: pendingActionIDPrefix + "fixture", ArgsDigest: "digest", PolicyRevision: "policy-v1-" + strings.Repeat("a", 64), ExpiresAt: &expires}
 	if !currentPendingBinding(action) {
 		t.Fatal("independent decide approval was forced to register a managed run")
 	}

@@ -83,9 +83,11 @@ func (d Driver) BindPendingAction(ctx context.Context, a *models.PendingAction) 
 	a.ApprovalCount = 0
 	a.Approvals = nil
 	if a.ExpiresAt != nil {
+		if !models.ValidPolicyRevision(a.PolicyRevision) {
+			return conflict("embedded approval policy revision binding required")
+		}
 		a.RunIncarnationID = ""
 		a.TargetRevision = ""
-		a.PolicyRevision = ""
 		a.ToolRevision = ""
 	} else {
 		if !models.ValidConnectorTargetRevision(a.TargetRevision) || !models.ValidPolicyRevision(a.PolicyRevision) || !models.ValidToolRevision(a.ToolRevision) {

@@ -31,7 +31,9 @@ type PendingAction struct {
 	// Embedded decisions leave it empty because they do not create a run.
 	RunIncarnationID string `json:"run_incarnation_id,omitempty"`
 	// TargetRevision pins managed authority to a nonsecret connector target descriptor.
-	TargetRevision    string                  `json:"target_revision,omitempty"`
+	TargetRevision string `json:"target_revision,omitempty"`
+	// PolicyRevision binds both managed and app-owned approval decisions to
+	// the evaluated policy. App-owned rows still have no managed tool target.
 	PolicyRevision    string                  `json:"policy_revision,omitempty"`
 	ToolRevision      string                  `json:"tool_revision,omitempty"`
 	RequesterIdentity string                  `json:"requester_identity,omitempty"`
@@ -125,6 +127,8 @@ func PendingActionKey(a *PendingAction) string {
 		} else if a.RunIncarnationID != "" {
 			parts = append(parts, a.RunIncarnationID)
 		}
+	} else if a.PolicyRevision != "" {
+		parts = append(parts, []any{"embedded-policy-authority-v1", a.PolicyRevision, a.RequesterIdentity, required, a.ExcludeRequester})
 	} else if a.RequesterIdentity != "" || required != 1 || a.ExcludeRequester {
 		parts = append(parts, []any{"approval-plan-v1", a.RequesterIdentity, required, a.ExcludeRequester})
 	}

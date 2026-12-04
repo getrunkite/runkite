@@ -57,6 +57,23 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## App-owned review revision fence (unreleased)
+
+CPH-04B1 binds expiring app-owned pending rows to the exact policy revision that
+returned pending. Creation, review and active-row polling cannot silently reuse
+that row after a different local policy becomes active. Legacy unbound records
+need fresh submission/review; no historical author or authority is reconstructed.
+This adds no managed run, target/schema binding, tool execution or SQL migration.
+
+Polling compares current local revision and review plan, without calling a PDP
+or re-evaluating grants. It does not consume approval or atomically fence the
+app's continuation. Already returned decisions and effects cannot be revoked by
+this correction. Content-derived policy identity still permits A-to-B-to-A reuse;
+fresh durable publication generation and every authority consumer remain later
+work. Published v0.10.0 lacks this fence. See
+[operator setup](app-owned-governance.md#policy-changes-during-human-review-unreleased)
+and the [engineering record](internal/embedded-approval-policy-binding.md).
+
 ## Policy preview (unreleased)
 
 The Admin-only [policy preview](admin.md#policy-preview-unreleased) compares

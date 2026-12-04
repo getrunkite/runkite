@@ -202,10 +202,19 @@ func (s *Server) handleGovernanceGetAction(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, governanceActionResponse{ActionID: a.ID, Status: "rejected", Reason: "resubmit the operation for fresh approval", ReasonCode: "approval_binding_legacy"})
 		return
 	}
-	requirements := s.policy.ApprovalRequirements()
 	if a.Status == models.PendingStatusPending || a.Status == models.PendingStatusApproved {
+		engine := s.activePolicyEngine()
+		if !engine.Enabled() {
+			writeJSON(w, http.StatusOK, governanceActionResponse{ActionID: a.ID, Status: "rejected", Reason: "policy is unavailable; resubmit after it is restored", ReasonCode: "policy_unavailable"})
+			return
+		}
+		requirements := engine.ApprovalRequirements()
 		if a.RequiredApprovals != requirements.RequiredApprovals || a.ExcludeRequester != requirements.ExcludeRequester {
 			writeJSON(w, http.StatusOK, governanceActionResponse{ActionID: a.ID, Status: "rejected", Reason: "approval requirements changed; resubmit for fresh review", ReasonCode: "approval_requirements_changed"})
+			return
+		}
+		if a.PolicyRevision != engine.Revision() {
+			writeJSON(w, http.StatusOK, governanceActionResponse{ActionID: a.ID, Status: "rejected", Reason: "policy revision changed; resubmit for fresh review", ReasonCode: "policy_revision_changed"})
 			return
 		}
 	}

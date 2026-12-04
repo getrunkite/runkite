@@ -1027,7 +1027,7 @@ def _build_public_spec() -> dict:
                 "Requires permission governance:decide (admin implies it; write, read, and agents:<id>:run do not). "
                 "Tenant is the authenticated key's tenant. "
                 "An engine effect of pending is returned as pending with action_id when run_id is set. "
-                "The same run_id, generation 0, connector, tool, argument digest and immutable requester/review plan reuse the open row. "
+                "The same run_id, generation 0, connector, tool, argument digest, captured local policy revision and immutable requester/review plan reuse the open row. "
                 "Poll GET /governance/actions/{action_id}. Admin or an own-tenant approver records review; partial quorum remains pending. "
                 "Embedded rows expire after 24h if still pending. Connector HITL rows do not."
             ),
@@ -1047,7 +1047,7 @@ def _build_public_spec() -> dict:
                     "content": {"application/json": {"schema": _ref("ErrorResponse")}},
                 },
                 "409": {
-                    "description": "Policy engine is not enabled",
+                    "description": "Policy engine is not enabled, or its revision changed before a pending decision could be captured",
                     "content": {"application/json": {"schema": _ref("ErrorResponse")}},
                 },
                 "429": {
@@ -1073,7 +1073,12 @@ def _build_public_spec() -> dict:
                 "Legacy pending/approved rows return rejected with reason_code "
                 "approval_binding_legacy; resubmit the operation for fresh review. A changed "
                 "separation/quorum plan returns HTTP 200 with status rejected and "
-                "reason_code approval_requirements_changed, including formerly approved rows."
+                "reason_code approval_requirements_changed, including formerly approved rows. "
+                "Unreleased RFE #119 also binds app-owned rows to the decision's exact local policy revision: "
+                "an unavailable engine returns rejected with policy_unavailable; changed revision returns "
+                "rejected with policy_revision_changed. Empty/unsupported legacy policy bindings are rejected. "
+                "This poll checks revision and review plan only; it does not call the PDP, reevaluate tool grants, "
+                "verify provider health, consume authority or revoke a result already returned to an app."
             ),
             "operationId": "governance_get_action",
             "parameters": [_path_param("action_id", "The pending action id.", fmt="")],
