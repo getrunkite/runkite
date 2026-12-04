@@ -169,10 +169,14 @@ Its bounded candidate qualification is separate; it merged through
 [PR #114](https://github.com/getrunkite/runkite/pull/114) as `0b8ae600`, with runtime
 release pending. The [posture observation record](../effective-security-posture.md)
 tracks CPH-03 under [RFE #115](https://github.com/getrunkite/runkite/issues/115);
-it now has bounded local qualification, with hosted CI, merge and release
-pending. The record distinguishes the desktop fixture from the final unit/build
-qualification of later display guards. Later proposal IDs
-describe planned changes, not shipped features. Runtime release stays deferred.
+it merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
+`557657ef` after all 18 checks passed, with runtime release pending. The record distinguishes the desktop fixture from the final unit/build
+qualification of later display guards. The [policy preview record](../policy-change-preview.md)
+tracks the first CPH-04 phase under [RFE #117](https://github.com/getrunkite/runkite/issues/117):
+frozen raw-layer source identity, exact candidate transport and indeterminate
+remote assumptions. Its bounded local qualification passed; hosted CI/merge remain
+pending. Publication/history/rollback
+and later proposal IDs describe planned changes, not shipped features. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering

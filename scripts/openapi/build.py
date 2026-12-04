@@ -117,6 +117,81 @@ def _security_posture_schemas() -> dict:
     }
 
 
+def _policy_preview_schemas() -> dict:
+    def obj(properties, optional=()):
+        return {"type": "object", "additionalProperties": False, "properties": properties,
+                "required": [name for name in properties if name not in optional]}
+
+    text = {"type": "string", "maxLength": 256}
+    identity = {"type": "string", "minLength": 1, "maxLength": 256, "description": "Exact identity bytes are retained; this is not whitespace normalization."}
+    stamp = {"type": "string", "format": "date-time"}
+    source_id = {"type": "string", "pattern": "^preview-source-v1-[0-9a-f]{64}$"}
+    policy_id = {"type": "string", "pattern": "^policy-v1-[0-9a-f]{64}$"}
+    overlay_id = {"type": "string", "pattern": "^preview-overlays-v1-[0-9a-f]{64}$"}
+    tools = {"type": "array", "items": identity, "maxItems": 128, "uniqueItems": True}
+    rows = lambda name: {"type": "array", "items": _ref(name), "maxItems": 256}
+    ids = {"type": "array", "items": identity, "maxItems": 256}
+    effects = {"type": "string", "enum": ["allow", "deny", "pending"]}
+    return {
+        "PolicyPreviewGrant": obj({"id": identity, "tenant_id": identity, "agent_id": identity,
+                                   "connector": identity, "tools": _ref("PolicyPreviewToolFilter")}, ("tools",)),
+        "PolicyPreviewToolFilter": obj({"allow": tools, "deny": tools}, ("allow", "deny")),
+        "PolicyPreviewHITL": obj({"id": identity, "tenant_id": identity, "agent_id": text,
+                                  "connector": identity, "tools": tools}, ("agent_id", "tools")),
+        "PolicyPreviewOverlaySet": obj({"grants": rows("PolicyPreviewGrant"), "mandatory_hitl": rows("PolicyPreviewHITL")}),
+        "PolicyPreviewSource": obj({
+            "schema_version": {"type": "integer", "const": 1},
+            "source": {"type": "string", "const": "active_http_process_policy"},
+            "instance_id": {"type": "string", "format": "uuid"}, "sampled_at": stamp,
+            "preview_only": {"type": "boolean", "const": True}, "authorizes_execution": {"type": "boolean", "const": False},
+            "source_digest": source_id, "policy_revision": policy_id, "overlay_digest": overlay_id,
+            "overlays": _ref("PolicyPreviewOverlaySet"), "remote_policy": {"type": "boolean"}, "remote_policy_revision": text,
+        }),
+        "PolicyPreviewRequest": obj({
+            "schema_version": {"type": "integer", "const": 1},
+            "expected_source_digest": source_id, "expected_policy_revision": policy_id,
+            "candidate": _ref("PolicyPreviewOverlaySet"),
+            "cases": {"type": "array", "minItems": 1, "maxItems": 256, "items": _ref("PolicyPreviewCase")},
+        }),
+        "PolicyPreviewCase": obj({"id": identity, "input": _ref("PolicyPreviewInput"),
+                                  "baseline_remote": _ref("PolicyPreviewRemoteFixture"), "candidate_remote": _ref("PolicyPreviewRemoteFixture")},
+                                 ("baseline_remote", "candidate_remote")),
+        "PolicyPreviewInput": obj({
+            "stage": {"type": "string", "enum": ["run.create", "connector.session", "tool.call"]},
+            "tenant_id": identity, "principal": identity, "agent_id": identity, "connector": identity, "tool": identity,
+            "args": {"type": "object", "description": "Tool-call JSON object, at most 64 KiB and depth 32. Duplicate keys reject. Send exact JSON numbers without browser reserialization."},
+        }, ("connector", "tool", "args")),
+        "PolicyPreviewRemoteFixture": obj({"contract_revision": text, "effect": effects, "reason_code": text, "rule_id": text},
+                                          ("reason_code", "rule_id")),
+        "PolicyPreviewResponse": obj({
+            "schema_version": {"type": "integer", "const": 1},
+            "source": {"type": "string", "const": "active_http_process_policy"},
+            "instance_id": {"type": "string", "format": "uuid"}, "sampled_at": stamp, "preview": _ref("PolicyPreviewReport"),
+        }),
+        "PolicyPreviewReport": obj({
+            "schema_version": {"type": "integer", "const": 1},
+            "preview_only": {"type": "boolean", "const": True}, "applied": {"type": "boolean", "const": False},
+            "authorizes_execution": {"type": "boolean", "const": False},
+            "evaluation_scope": {"type": "string", "const": "active_policy_evaluator"},
+            "omitted_live_gates": {"type": "array", "const": ["admission", "audit_persistence", "credentials", "tool_execution", "fleet_rollout"], "items": {"type": "string"}},
+            "source_digest": source_id, "baseline_policy_revision": policy_id, "candidate_policy_revision": policy_id,
+            "baseline_overlay_digest": overlay_id, "candidate_overlay_digest": overlay_id,
+            "diff": _ref("PolicyPreviewDiff"), "cases": rows("PolicyPreviewCaseResult"),
+        }),
+        "PolicyPreviewDiff": obj({"grants": _ref("PolicyPreviewRowDiff"), "mandatory_hitl": _ref("PolicyPreviewRowDiff")}),
+        "PolicyPreviewRowDiff": obj({"added": ids, "removed": ids, "changed": ids}),
+        "PolicyPreviewCaseResult": obj({"id": identity, "baseline": _ref("PolicyPreviewOutcome"), "candidate": _ref("PolicyPreviewOutcome")}),
+        "PolicyPreviewOutcome": {
+            **obj({"status": {"type": "string", "enum": ["determinate", "indeterminate"]},
+                   "effect": effects, "reason_code": text, "rule_id": text, "remote_fixture": {"type": "boolean"}},
+                  ("effect", "reason_code", "rule_id")),
+            "oneOf": [{"properties": {"status": {"const": "determinate"}}, "required": ["effect"]},
+                      {"properties": {"status": {"const": "indeterminate"}}, "not": {"required": ["effect"]}}],
+        },
+        "PolicyPreviewError": obj({"code": text, "message": {"type": "string"}}),
+    }
+
+
 def _path_param(name: str, desc: str, fmt: str = "uuid") -> dict:
     schema: dict = {"type": "string", "title": name.replace("_", " ").title()}
     if fmt:
@@ -1430,6 +1505,7 @@ def _build_admin_spec() -> dict:
                 },
                 "ErrorResponse": {"type": "object", "properties": {"message": {"type": "string"}}, "title": "ErrorResponse"},
                 **_security_posture_schemas(),
+                **_policy_preview_schemas(),
                 "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
@@ -1779,6 +1855,19 @@ def _build_admin_spec() -> dict:
                 },
             },
             "/admin-api/overview": {"get": {"tags": ["Admin"], "summary": "Admin Overview", "operationId": "admin_overview", "responses": {**_json_response("200", "Success", _ref("AdminOverview"))}}},
+            "/admin-api/policy-preview": {
+                "get": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}], "tags": ["Admin"], "summary": "Capture an active local policy preview source", "operationId": "admin_policy_preview_source",
+                        "description": "Captures the current engine's separate configured baseline and applied overlay layers. It performs no SQL read, reload, audit or upstream call, and does not attest latest durable state or fleet convergence.",
+                        "responses": {"200": {"description": "Preview-only source", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyPreviewSource")}}},
+                                      **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Admin access required", _ref("ErrorResponse")), **_json_response("409", "Preview source unavailable", _ref("PolicyPreviewError"))}},
+                "post": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": [], "AdminCSRF": []}], "tags": ["Admin"], "summary": "Evaluate a candidate overlay without applying it", "operationId": "admin_policy_preview",
+                         "description": "One-MiB strict version-1 JSON request. Exact schema keys, unique object keys, bounded depth/rules/cases and full non-null candidate arrays are required. Reuses the existing policy evaluator without live cache, audit, exports, SQL, model, Vault, tool or PDP calls. Reached remote dependencies stay indeterminate without a declared per-side fixture. Pending creates no approval. Normal Admin cookie CSRF applies.",
+                         "requestBody": {"required": True, "content": {"application/json": {"schema": _ref("PolicyPreviewRequest")}}},
+                         "responses": {"200": {"description": "Non-authorizing preview", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyPreviewResponse")}}},
+                                       **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Admin access or CSRF denied", _ref("ErrorResponse")),
+                                       **_json_response("409", "Source changed or unavailable; explicit reload required", _ref("PolicyPreviewError")), **_json_response("413", "Request exceeds one MiB", _ref("PolicyPreviewError")),
+                                       **_json_response("415", "application/json required", _ref("PolicyPreviewError")), **_json_response("422", "Invalid preview request", _ref("PolicyPreviewError")), **_json_response("503", "Preview interrupted", _ref("PolicyPreviewError"))}},
+            },
             "/admin-api/security-posture": {"get": {
                 "tags": ["Admin"], "summary": "Read local security posture observations", "operationId": "admin_security_posture",
                 "description": "Read-only cached observations for the responding HTTP process. Performs no store or upstream probe. Configured controls, active local policy and observation freshness are separate facts. Recent synchronization is not fleet acknowledgement or current provider health; unknown worker/profile and qualification observations remain unknown. Open and legacy Admin conventions are reported explicitly.",

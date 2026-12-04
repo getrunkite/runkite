@@ -16,6 +16,17 @@ snapshot service, policy installer or approval system. No upstream runtime,
 model-assisted annotator, waiver logic or policy execution engine is imported.
 The operator owns an explicit fixture snapshot and expected results.
 
+## Subsequent active-source preview (unreleased, 4 December 2026)
+
+[RFE #117](https://github.com/getrunkite/runkite/issues/117) adds a separate
+Admin-only [active-source comparison](policy-change-preview.md). Its private
+frozen capture and public applied-overlay projection do not alter this CLI's
+operator-declared input, expectations or exit codes. The new comparison keeps
+configured baselines/predicates fixed, accepts explicit contract-bound remote
+fixtures, and leaves reached unfixtured remote behavior indeterminate. It creates
+no publication, rollback, approval or execution authority. The historical
+implementation discussion below describes v0.10.0, not this later source work.
+
 ## Implementation
 
 `cmd/policy_test_fixture.go` defines a strict versioned JSON input adapter for
@@ -24,7 +35,8 @@ argument predicates, mandatory HITL and a default effect. Rule semantics come
 from `internal/policy.Engine.Decide`. `policy.ValidatePredicate` runs before
 construction so invalid fixture rows are errors rather than silently skipped.
 
-There is no existing engine snapshot/export interface. `Engine.Revision`
+At the v0.10.0 implementation boundary there was no engine snapshot/export
+interface. `Engine.Revision`
 fingerprints its configured authority, while `Exporter` is an asynchronous
 side-effect interface for live decision events. The fixture command does not
 attach an exporter or add a snapshot subsystem. Operators supply the effective

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { KeyRound, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -206,6 +207,7 @@ export function PolicyGrants() {
         subtitle="Durable connector overlays (SQL backends). DB rows win over langgraph.json on the same tenant/agent/connector. Amount or destination gates are policy.predicates in langgraph.json — not this form."
         actions={
           <>
+            <Button variant="outline" size="sm" asChild><Link to="/admin/policy-preview">Open policy preview</Link></Button>
             <DocsLink href={supportPage("grants.html#argument-predicates")}>Docs: argument predicates →</DocsLink>
             <DocsLink href={supportPage("admin-guide.html#9-grants-policy-grants")}>Docs: grants →</DocsLink>
             <Button size="sm" onClick={openCreate}>

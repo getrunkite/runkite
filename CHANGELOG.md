@@ -4,6 +4,8 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Add Admin-only, side-effect-free policy preview under [RFE #117](https://github.com/getrunkite/runkite/issues/117): bind a captured active HTTP-process evaluator and raw policy layers to an exact candidate overlay pair, compare bounded declared cases, retain indeterminate remote-policy results, and show identities/diff without publishing or authorizing execution. Add raw JSON editing, stale-response/access clearing and support/engineering guidance. Transactional publication, history and rollback remain future work.
+
 - Add the read-only Admin security posture report under
   [#115](https://github.com/getrunkite/runkite/issues/115), separating configuration,
   active local policy, synchronization freshness and actual audit-write observations.

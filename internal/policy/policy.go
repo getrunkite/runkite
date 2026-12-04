@@ -458,7 +458,19 @@ func recordPolicySpanEvent(ctx context.Context, in PolicyInput, dec PolicyDecisi
 	span.AddEvent("policy.decide", trace.WithAttributes(attrs...))
 }
 
+type webhookDecisionResolver func(context.Context, PolicyInput, bool) PolicyDecision
+
 func (e *Engine) decide(ctx context.Context, in PolicyInput, snapshot decisionSnapshot) PolicyDecision {
+	var resolve webhookDecisionResolver
+	if snapshot.webhook != nil {
+		resolve = snapshot.webhook.Decide
+	}
+	return e.decideWithWebhook(ctx, in, snapshot, resolve)
+}
+
+// Preview supplies an offline resolver on a detached, cache-free engine. Live
+// evaluation keeps the same provider, ordering and cache behavior through decide.
+func (e *Engine) decideWithWebhook(ctx context.Context, in PolicyInput, snapshot decisionSnapshot, resolve webhookDecisionResolver) PolicyDecision {
 	if strings.TrimSpace(in.TenantID) == "" || strings.TrimSpace(in.AgentID) == "" {
 		return PolicyDecision{
 			Effect:     EffectDeny,
@@ -482,7 +494,7 @@ func (e *Engine) decide(ctx context.Context, in PolicyInput, snapshot decisionSn
 	// run.create is not keyed by connector — skip static grants so a
 	// connector-only policy section does not deny every run create.
 	if in.Stage == StageRunCreate {
-		return e.decideRunCreate(ctx, in, webhook, failClosed)
+		return e.decideRunCreate(ctx, in, webhook, failClosed, resolve)
 	}
 
 	var staticAllow *PolicyDecision
@@ -510,7 +522,7 @@ func (e *Engine) decide(ctx context.Context, in PolicyInput, snapshot decisionSn
 	}
 
 	if webhook != nil {
-		dec := webhook.Decide(ctx, in, failClosed)
+		dec := resolve(ctx, in, failClosed)
 		if dec.Effect != EffectAllow {
 			// Never cache pending — approve + retry must re-evaluate / see capability.
 			if dec.Effect != EffectPending {
@@ -550,9 +562,9 @@ func (e *Engine) decide(ctx context.Context, in PolicyInput, snapshot decisionSn
 
 // decideRunCreate skips connector grants. Optional webhook can still deny;
 // pending is treated as deny (HITL is connector-only).
-func (e *Engine) decideRunCreate(ctx context.Context, in PolicyInput, webhook *Webhook, failClosed bool) PolicyDecision {
+func (e *Engine) decideRunCreate(ctx context.Context, in PolicyInput, webhook *Webhook, failClosed bool, resolve webhookDecisionResolver) PolicyDecision {
 	if webhook != nil {
-		dec := webhook.Decide(ctx, in, failClosed)
+		dec := resolve(ctx, in, failClosed)
 		if dec.Effect == EffectPending {
 			out := PolicyDecision{
 				Effect:     EffectDeny,

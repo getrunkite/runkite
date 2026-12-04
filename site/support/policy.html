@@ -99,6 +99,22 @@
           </section>
         </div>
 
+        <h2 id="policy-preview">Compare a policy candidate (unreleased)</h2>
+        <p><strong>Platform → Policy preview</strong> compares the responding HTTP process's active policy with a
+          detached replacement of its applied grants and mandatory-HITL overlays. Published v0.10.0 does not include it.
+          <strong>Load source</strong> reports process/time, effective revision, raw-layer source digest and overlay digest;
+          it does not reload SQL. Private configured baselines and predicates remain fixed in both sides.</p>
+        <p>Edit both complete overlay arrays and declared cases as raw JSON, then select <strong>Evaluate preview</strong>.
+          Exact strings and numbers are preserved. Empty arrays remove that overlay layer in the comparison, not its
+          configured baseline. Review the row-ID diff and both outcomes. A reached external policy webhook is never called;
+          without an explicit per-side contract-bound fixture its result is <strong>Indeterminate</strong>.</p>
+        <p>Preview neither publishes nor applies policy, writes audit/approval records nor authorizes execution. It omits
+          admission, audit persistence, credentials, tool execution and fleet rollout. Existing Grants/HITL editors still
+          save immediately and independently. A source conflict requires a manual reload, which resets editors.
+          Nothing is saved in browser storage. See the <a href="admin-guide.html#policy-preview">operator guide</a> and
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md">RFE #117 design record</a>.
+          Transactional publication, history and rollback remain future work.</p>
+
         <h2 id="security-posture">Observe local policy state (unreleased)</h2>
         <p>The <a href="admin-guide.html#security-posture">Admin Security posture page</a> reports configured policy,
           the responding process's active revision and separate SQL check/apply times. A recent response does not prove

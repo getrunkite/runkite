@@ -25,6 +25,37 @@ export interface AdminSecurityPosture {
   qualification?: { state?: string; reason_code?: string };
 }
 
+export interface PreviewGrant {
+  id?: string; tenant_id: string; agent_id: string; connector: string;
+  tools?: { allow?: string[]; deny?: string[] };
+}
+export interface PreviewHITL {
+  id?: string; tenant_id: string; agent_id?: string; connector: string; tools?: string[];
+}
+export interface PreviewOverlays { grants: PreviewGrant[]; mandatory_hitl: PreviewHITL[] }
+export interface AdminPolicyPreviewSource {
+  schema_version: 1; source: "active_http_process_policy"; instance_id: string; sampled_at: string;
+  preview_only: true; authorizes_execution: false;
+  source_digest: string; policy_revision: string; overlay_digest: string;
+  overlays: PreviewOverlays; remote_policy: boolean; remote_policy_revision: string;
+}
+export interface PreviewOutcome {
+  status: "determinate" | "indeterminate"; effect?: "allow" | "deny" | "pending";
+  reason_code?: string; rule_id?: string; remote_fixture: boolean;
+}
+export interface PreviewRowDiff { added: string[]; removed: string[]; changed: string[] }
+export interface AdminPolicyPreviewResult {
+  schema_version: 1; source: "active_http_process_policy"; instance_id: string; sampled_at: string;
+  preview: {
+    schema_version: 1; preview_only: true; applied: false; authorizes_execution: false;
+    evaluation_scope: "active_policy_evaluator"; omitted_live_gates: string[];
+    source_digest: string; baseline_policy_revision: string; candidate_policy_revision: string;
+    baseline_overlay_digest: string; candidate_overlay_digest: string;
+    diff: { grants: PreviewRowDiff; mandatory_hitl: PreviewRowDiff };
+    cases: { id: string; baseline: PreviewOutcome; candidate: PreviewOutcome }[];
+  };
+}
+
 export interface AdminOverview {
   total_agents: number;
   total_threads: number;

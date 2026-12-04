@@ -1,11 +1,14 @@
 # A posture report is a dated observation, not a green shield
 
-Status: locally qualified, unreleased CPH-03 candidate, 4 December 2026.
+Status: merged through [PR #116](https://github.com/getrunkite/runkite/pull/116)
+as `557657ef` after all 18 hosted checks passed, 4 December 2026.
+Fresh merged-main smoke checks passed. A runtime release remains pending;
+published v0.10.0 does not include CPH-03.
 Tracking: [RFE #115](https://github.com/getrunkite/runkite/issues/115) in the
 [hardening plan](control-plane-hardening-plan.md#cph-03-show-what-is-actually-enforced).
 The bounded local results below qualify the exercised candidate and environments;
-hosted CI, merge and release remain pending. Published v0.10.0 artifacts do
-not expose this report. The preceding destination-policy slice merged through
+the subsequent hosted CI and merge are recorded above. Runtime release remains
+pending. Published v0.10.0 artifacts do not expose this report. The preceding destination-policy slice merged through
 [PR #114](https://github.com/getrunkite/runkite/pull/114) as `0b8ae600`; a runtime
 release remains separate.
 
@@ -126,7 +129,8 @@ available; a required assignment identity version is a plane contract.
 
 The following checks completed on 4 December 2026 for the working candidate on
 `feat/effective-security-posture`, based on merged `0b8ae600`. This is not a
-claim that CPH-03 is merged, deployed or present in published v0.10.0. Earlier
+claim that these local checks establish deployment or availability in published
+v0.10.0. The later merge is recorded above. Earlier
 CPH-01/02 results do not qualify this observation path.
 
 - The full `./internal/...` and `./cmd/...` Go suites passed with Go 1.26.11 and
@@ -183,8 +187,9 @@ network evidence. The UI receipt lists exact commands, tool versions, asset/
 source hashes and the two repaired initial typecheck failures. Their overwritten
 initial raw logs are not claimed as retained red evidence.
 
-Hosted CPH-03 CI, merge, artifact builds and release verification remain
-separate. No production deployment, real external IdP/model provider, live
+Subsequently, CPH-03 merged through PR #116 as `557657ef` after all 18 hosted
+checks passed. Fresh merged-main smoke checks passed. Artifact builds and runtime
+release verification remain separate and pending. No production deployment, real external IdP/model provider, live
 provider credential combination, remote SQL-service outage, fleet soak or
 performance benchmark was qualified. Browser evidence is desktop-only;
 narrow/mobile layouts have no executed visual qualification in this record.

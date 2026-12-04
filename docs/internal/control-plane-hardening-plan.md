@@ -1,8 +1,11 @@
 # Control plane hardening plan
 
 Status: CPH-01 merged in PR #112. CPH-02 merged in PR #114 as `0b8ae600`.
-CPH-03 is locally qualified under RFE #115; hosted CI, merge and release are pending.
-CPH-04 through CPH-08 remain unimplemented proposals. Runtime release remains deferred.
+CPH-03 merged in PR #116 as `557657ef`, after all 18 hosted checks passed.
+CPH-04A passed bounded local qualification under RFE #117: detached preview only.
+Hosted CI and merge remain pending. Transactional
+publication/history/rollback and CPH-05 through CPH-08 remain proposals.
+Runtime release remains deferred.
 Updated 4 December 2026.
 
 Strengthen Runkite's shared authority and operations boundary across existing
@@ -28,8 +31,9 @@ transport, worker recovery, human continuation, audit and operator surfaces.
 The original review proposed the failure scenarios and acceptance tests below.
 CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
 [implementation record](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
-CPH-02 now has its own bounded qualification and merged source. CPH-03 is locally
-qualified; CPH-04 through CPH-08 remain proposals. Earlier results do not qualify
+CPH-02 and CPH-03 have their own bounded qualification and merged source.
+CPH-04A is a preview-only implementation with bounded local qualification;
+publication/history/rollback and CPH-05 through CPH-08 remain proposals. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -65,7 +69,9 @@ tracks dependency maintenance. CPH-01 is tracked by
 [PR #112](https://github.com/getrunkite/runkite/pull/112). CPH-02 is tracked by
 [RFE #113](https://github.com/getrunkite/runkite/issues/113), merged by
 [PR #114](https://github.com/getrunkite/runkite/pull/114). CPH-03 is tracked by
-[RFE #115](https://github.com/getrunkite/runkite/issues/115). Create and link an
+[RFE #115](https://github.com/getrunkite/runkite/issues/115), merged by
+[PR #116](https://github.com/getrunkite/runkite/pull/116). CPH-04A is tracked by
+[RFE #117](https://github.com/getrunkite/runkite/issues/117). Create and link an
 actual RFE at the start of each further approved implementation slice. Keep related qualification under
 [RFE #47](https://github.com/getrunkite/runkite/issues/47) and independent review
 under [RFE #52](https://github.com/getrunkite/runkite/issues/52), without treating
@@ -79,9 +85,14 @@ these new features as completion of either RFE.
    [#113](https://github.com/getrunkite/runkite/issues/113);
    candidate qualification is tracked in the [design record](connector-destination-policy.md).
 3. **CPH-03: report effective enforcement and its freshness.**
-   Locally qualified under [#115](https://github.com/getrunkite/runkite/issues/115);
-   [implementation record](effective-security-posture.md), hosted CI/merge/release pending.
-4. **CPH-04: preview and publish versioned policy changes.**
+   Merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
+   `557657ef` after all 18 checks passed; see the
+   [implementation record](effective-security-posture.md). Runtime release pending.
+4. **CPH-04: preview and publish versioned policy changes.** CPH-04A implements
+   preview only under [#117](https://github.com/getrunkite/runkite/issues/117),
+   with bounded local qualification in the [record](policy-change-preview.md);
+   hosted CI and merge remain pending.
+   Transactional publication/history/rollback remain unimplemented.
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
 7. **CPH-07: join existing records into an operation investigation view.**
@@ -202,7 +213,8 @@ details. Direct `fetch` or `httpx` calls from an SDK worker remain outside it.
 
 Priority: operator clarity before broader policy publication.
 
-**Current status:** implemented and locally qualified under
+**Current status:** merged through [PR #116](https://github.com/getrunkite/runkite/pull/116)
+as `557657ef`, after all 18 hosted checks passed, under
 [RFE #115](https://github.com/getrunkite/runkite/issues/115). The
 [engineering record](effective-security-posture.md) describes the cached
 Admin-only process report, separate configured/active/observation states,
@@ -210,8 +222,8 @@ check-start freshness, actual audit-write provenance and unknown worker/
 qualification boundary. Native Go, named Linux race suites, Admin unit/build,
 OpenAPI/static-site and actual desktop Admin/Review fixture checks passed within
 that record's stated scope and sequence. Final frontend provenance guards passed
-new unit/build checks after the browser exercise. Hosted CI, merge and release
-remain pending. The following proposal remains the acceptance baseline, not a
+new unit/build checks after the browser exercise. Merged-main smoke checks
+passed; a runtime release remains pending. The following proposal remains the acceptance baseline, not a
 shipped-feature claim.
 
 Langflow's [caller capabilities endpoint][lf-caps] separates discoverable
@@ -243,6 +255,15 @@ verified sandbox. Reuse the existing capabilities and security guides.
 ## CPH-04 Preview and publish policy changes safely
 
 Priority: after CPH-01 and the applied-state model in CPH-03.
+
+**Current first phase:** CPH-04A implements detached Admin preview under
+[RFE #117](https://github.com/getrunkite/runkite/issues/117). It exports only the
+active local overlay pair, binds hidden fixed layers through a separate source
+digest, compares exact candidate identities and declared cases, and keeps
+unfixtured remote outcomes indeterminate. Bounded local qualification passed in the
+[engineering record](policy-change-preview.md). No publication transaction,
+history, rollback, new approval authority or fleet acknowledgement is included.
+The following larger proposal remains the later acceptance baseline.
 
 Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
 Runkite's existing [policy revision][rk-revision] and [offline fixtures][rk-policy-test].

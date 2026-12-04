@@ -153,8 +153,9 @@ The browser must preserve this reasoning under failure. A transient error can
 leave one clearly stale historical report visible, but 401/403 must erase global
 data. A new process report replaces the whole old report, rather than mixing
 favorable rows from different replicas. This is an unreleased candidate with
-bounded local qualification, not a claim of deployed security health. Hosted
-CI, merge and release remain pending. The implementation record preserves
+bounded local qualification, not a claim of deployed security health.
+[PR #116](https://github.com/getrunkite/runkite/pull/116) merged as `557657ef`
+after all 18 checks passed; runtime release remains pending. The implementation record preserves
 the sequence: desktop browser flow checks preceded the final frontend
 provenance guards, which passed new unit/build checks.
 
@@ -370,3 +371,26 @@ those guarantees.
 4. Why can a known old lease be cleaned up while unknown issuance remains unresolved? Read [`Manager.Reconcile`](../../../internal/credentials/manager.go) alongside `TestUnknownIssuanceSurvivesRestartWithoutRetry`.
 5. What can a policy synchronization fingerprint establish? Explain why failed application must not advance it, why a late older apply invalidates a poller's private marker, and why local ordering does not prove fleet-wide revocation. Which valid NULL/empty shapes must a strict snapshot reader preserve? Follow [RFE #111](https://github.com/getrunkite/runkite/issues/111) and [the synchronization record](../policy-overlay-synchronization.md).
 6. Why is a preliminary DNS lookup insufficient for a credential-bearing request? Explain the socket, pool, proxy and cancellation boundaries, then distinguish a configured profile from verified reachability. Follow [RFE #113](https://github.com/getrunkite/runkite/issues/113) and [the destination-policy record](../connector-destination-policy.md).
+
+
+## Preview proves a comparison, not publication (unreleased)
+
+CPH-03 merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
+`557657ef`, after all 18 checks passed, with runtime release pending. The first
+CPH-04 phase, [RFE #117](https://github.com/getrunkite/runkite/issues/117), compares
+a frozen active HTTP-process evaluator with replacement grants/HITL overlays.
+Its [record](../policy-change-preview.md) explains why the effective policy hash
+is insufficient as the editing baseline: a hidden configured layer can change
+underneath the same overriding row. A separate source digest binds those raw
+layer boundaries; the overlay digest identifies editable content.
+
+Raw JSON draft transport preserves exact strings and numbers. Reusing the live
+evaluator avoids a second policy language, but external PDP behavior still needs
+an explicit revision-bound fixture or remains indeterminate. The report omits
+admission, persistence, credentials, execution and rollout, and grants no runtime
+authority. Existing CRUD still saves immediately. A later publication transaction
+and fresh publication identity are required before claiming safe rollback.
+
+Recall: when can two identical effective hashes represent different editing
+baselines? Why does a successful preview not fence the next Admin save, authenticate
+a declared principal, or prove that a remote provider will accept credentials?

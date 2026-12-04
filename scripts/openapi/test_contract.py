@@ -5,7 +5,63 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class PolicyPreviewContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_current_contract(self):
+        self.assertEqual(_check_policy_preview_contract(self.spec), [])
+
+    def test_source_binding_and_candidate_pair_cannot_be_optional(self):
+        request = self.spec["components"]["schemas"]["PolicyPreviewRequest"]
+        request["required"].remove("expected_source_digest")
+        request["properties"]["expected_policy_revision"] = {"type": "string"}
+        self.spec["components"]["schemas"]["PolicyPreviewOverlaySet"]["properties"]["grants"]["type"] = ["array", "null"]
+        problems = _check_policy_preview_contract(self.spec)
+        self.assertTrue(any("required fields differ" in p for p in problems))
+        self.assertTrue(any("source binding" in p for p in problems))
+        self.assertTrue(any("replacement arrays" in p for p in problems))
+
+    def test_no_publication_or_authorization_claim(self):
+        report = self.spec["components"]["schemas"]["PolicyPreviewReport"]["properties"]
+        report["applied"]["const"] = True
+        report["authorizes_execution"]["const"] = True
+        report["omitted_live_gates"]["const"].remove("credentials")
+        problems = _check_policy_preview_contract(self.spec)
+        for phrase in ("non-authorizing", "applied publication", "omitted live gates"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_indeterminate_cannot_mean_allow(self):
+        self.spec["components"]["schemas"]["PolicyPreviewOutcome"]["oneOf"].pop()
+        self.assertTrue(any("indeterminate outcome" in p for p in _check_policy_preview_contract(self.spec)))
+
+    def test_private_source_payload_cannot_leak(self):
+        source = self.spec["components"]["schemas"]["PolicyPreviewSource"]
+        source["properties"]["webhook_secret"] = {"type": "string"}
+        source["additionalProperties"] = True
+        problems = _check_policy_preview_contract(self.spec)
+        self.assertTrue(any("fields differ" in p for p in problems))
+        self.assertTrue(any("undeclared preview" in p for p in problems))
+
+    def test_csrf_is_not_an_authentication_alternative(self):
+        path = self.spec["paths"]["/admin-api/policy-preview"]
+        for method in ("get", "post"):
+            path[method]["security"] = [{"AdminCSRF": []}]
+        problems = _check_policy_preview_contract(self.spec)
+        self.assertEqual(sum("must retain Admin authentication" in p for p in problems), 2)
+
+    def test_actual_endpoint_and_cookie_csrf_remain_checked(self):
+        path = self.spec["paths"]["/admin-api/policy-preview"]
+        path["post"]["security"] = [{"AdminSessionAuth": []}]
+        path["post"]["requestBody"]["content"]["application/json"]["schema"] = {}
+        path["get"]["responses"]["200"]["headers"] = {}
+        self.spec["paths"]["/review-api/policy-preview"] = {}
+        problems = _check_policy_preview_contract(self.spec)
+        for phrase in ("CSRF", "typed source-bound request", "no-store", "another API surface"):
+            self.assertTrue(any(phrase in p for p in problems))
 
 
 class SecurityPostureContractTests(unittest.TestCase):
