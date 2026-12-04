@@ -120,4 +120,39 @@ scripted worker, with no model calls. Hosted CI must qualify the committed
 refresh separately. The November 16 and 18 receipts above remain evidence for
 their earlier graphs. No audit threshold or exception is relaxed by this refresh.
 
+### Mongoose audit repair, December 4, 2026
+
+The [PR #112 managed-provider check](https://github.com/getrunkite/runkite/actions/runs/47274081818/job/144843481388)
+installed the locked example successfully, then failed its strict audit before
+provider tests or native CLI qualification ran. This is a new Mongoose finding,
+not a recurrence of the November picomatch gate. The locked dependency chain is
+promptfoo 0.125.1, its optional `natural` package, then Mongoose 9.12.1 through
+Natural's `^9.2.1` range.
+
+Two advisories added to the GitHub Advisory Database on December 4 affect that
+resolution. The upstream advisories were published on November 23:
+
+- [GHSA-25v4-hrwm-qj9f](https://github.com/advisories/GHSA-25v4-hrwm-qj9f) describes a `sanitizeFilter` bypass using MongoDB internal query operators.
+- [GHSA-xfcm-rmv3-crmq](https://github.com/advisories/GHSA-xfcm-rmv3-crmq) describes a `sanitizeProjection` bypass that can include fields marked `select: false`.
+
+The upstream patch is Mongoose 9.12.2. The repair refreshes that allowed
+transitive resolution while keeping promptfoo 0.125.1 and the existing overrides.
+It does not renew the expired, historical Admin-only picomatch exception or
+relax the example's `npm audit --audit-level=low` gate. An optional dependency
+finding does not establish that these query behaviors are reachable through
+Runkite's provider; no Runkite exploit was demonstrated by the audit.
+
+Local qualification of this new resolution passed on December 4 with Node
+26.11.0 and npm 10.9.3: fresh `npm ci`, strict
+`npm audit --audit-level=low` with zero findings at every severity, and all 32
+provider tests. Both real-CLI native profiles passed against authenticated
+Runkite HTTP handlers, SQLite and the scripted worker. Each created four fresh
+threads/runs and completed four reference-pinned waits, with zero boundary
+violations or model calls; the scoped profile also rejected all six unrelated
+route probes. The retained workspace evidence is under
+`outputs/runkite-pr112-recovery-20261204`. This is bounded provider qualification,
+not a live MongoDB exploit test, real-model run or every optional promptfoo
+integration. Hosted CI must qualify the committed repair separately. The
+December 3 results remain evidence for the earlier graph.
+
 Use the committed lockfile with `npm ci`; do not use `npm audit fix --force`, silently downgrade promptfoo or assume unused paths justify shipping known findings. Repeat the audit and native qualification when changing this dependency closure. Promptfoo's broad optional ecosystem remains outside this example's feature claim.
