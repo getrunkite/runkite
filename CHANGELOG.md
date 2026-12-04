@@ -4,6 +4,8 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Keep MySQL policy-history rollback qualification compatible with database-scoped CI accounts by using a temporary CHECK constraint instead of a trigger requiring server-wide privileges. Preserve the real history-insert failure and atomic rollback assertions; see the [qualification correction](docs/internal/policy-history-foundation.md#hosted-ci-correction-test-faults-must-fit-the-database-account).
+
 - Make the custom-routes example/CI Python dependency profile explicit: retain FastAPI 0.165.1 with compatible OpenTelemetry API/SDK/OTLP exporter family `>=1.45.2,<1.46` and run `pip check`. Repair the reproduced post-merge framework telemetry HTTP 500 without disabling telemetry or real HTTP tests. Runtime optional dependency ranges remain unchanged; see the [compatibility record](docs/internal/python-custom-app-telemetry-compatibility.md).
 
 - Add the SQL policy head/history foundation under [RFE #121](https://github.com/getrunkite/runkite/issues/121), sharing atomic ledger transactions across conditional internal replacement and all four grant/HITL CRUD writers. Add bounded Admin-only recorded-change GETs and read-only UI with explicit bootstrap, drift, metadata-only and storage-versus-runtime distinctions. Public publication/restore and fresh runtime authority generation remain future work; add engineering/support/upgrade guidance.

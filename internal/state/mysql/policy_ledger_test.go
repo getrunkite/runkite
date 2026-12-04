@@ -2,9 +2,11 @@ package mysql
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/state/conformance"
@@ -30,16 +32,37 @@ func TestPolicyLedgerMySQLLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	fault := func(enabled bool) error {
-		if _, err := s.db.ExecContext(ctx, `DROP TRIGGER IF EXISTS policy_ledger_fixture_fail`); err != nil {
+		// Cleanup must remain possible after the test context is canceled. A
+		// CHECK constraint needs only database-scoped ALTER, including with
+		// binary logging enabled; a trigger can require server-wide SUPER.
+		fixtureCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		var existing int
+		if err := s.db.QueryRowContext(fixtureCtx, `SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema=DATABASE() AND table_name='policy_overlay_commits' AND constraint_name='policy_ledger_fixture_fail' AND constraint_type='CHECK'`).Scan(&existing); err != nil {
 			return err
 		}
+		if existing != 0 {
+			if _, err := s.db.ExecContext(fixtureCtx, `ALTER TABLE policy_overlay_commits DROP CHECK policy_ledger_fixture_fail`); err != nil {
+				return err
+			}
+		}
 		if enabled {
-			_, err := s.db.ExecContext(ctx, `CREATE TRIGGER policy_ledger_fixture_fail BEFORE INSERT ON policy_overlay_commits FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='policy ledger fixture'`)
+			var maximum int64
+			if err := s.db.QueryRowContext(fixtureCtx, `SELECT COALESCE(MAX(generation),0) FROM policy_overlay_commits`).Scan(&maximum); err != nil {
+				return err
+			}
+			// The captured integer keeps every existing history row valid while
+			// making the next generation's INSERT fail after policy row work.
+			_, err := s.db.ExecContext(fixtureCtx, fmt.Sprintf(`ALTER TABLE policy_overlay_commits ADD CONSTRAINT policy_ledger_fixture_fail CHECK (generation <= %d)`, maximum))
 			return err
 		}
 		return nil
 	}
-	t.Cleanup(func() { _ = fault(false) })
+	t.Cleanup(func() {
+		if err := fault(false); err != nil {
+			t.Errorf("remove policy ledger fault constraint: %v", err)
+		}
+	})
 	head := conformance.RunPolicyLedger(t, s, func(ctx context.Context, id string) error {
 		_, err := s.db.ExecContext(ctx, `UPDATE policy_grants SET tools='{"deny":["manual"]}' WHERE id=?`, id)
 		return err

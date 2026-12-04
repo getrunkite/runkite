@@ -203,7 +203,7 @@ application database or unrelated container was used or stopped.
 
 The shared conformance exercises first-write bootstrap, all four immediate CRUD
 writers, missing-delete no-op, exact full-pair preconditions, competing CAS and
-CRUD/CAS writers, actual trigger-induced history insertion failure with row/head
+CRUD/CAS writers, actual database-induced history insertion failure with row/head
 rollback, drift refusal/reconciliation, restart and metadata-only archives.
 Separate real-SQL tests cover lost commit acknowledgement followed by later
 writes and exact retry, dangling-head corruption, portable 255-byte identities,
@@ -251,6 +251,38 @@ the preceding merge does not deploy these unmerged changes. This slice does
 not qualify mixed-version writers, backup-restore lineage safety, live provider
 access, fresh runtime authority, public conditional publication, safe restore
 or fleet convergence. No version, release tag or published artifact was changed.
+
+## Hosted CI correction: test faults must fit the database account
+
+The first [PR #122](https://github.com/getrunkite/runkite/pull/122) full-suite run
+failed only `TestPolicyLedgerMySQLLive`. MySQL error 1419 reported that creating
+its fault-injection trigger needed server-wide `SUPER` with binary logging
+enabled. CI uses a database-scoped account; the earlier local full MySQL run used
+root. Passing under that broader account did not qualify the fixture's privilege
+requirements in CI. This was a test setup gap, not evidence of a runtime ledger
+transaction failure or permission to grant broader CI access.
+
+The MySQL fault fixture now installs a temporary named CHECK constraint capped
+at the current maximum recorded generation. Existing history remains valid;
+the next conditional commit still replaces candidate rows and then fails on a
+real history INSERT. The existing before/after snapshot comparison continues to
+require rollback of both overlay collections and the durable head. Install/drop
+occurs outside the transaction being tested. Cleanup checks the exact current
+schema/table/name/type and uses a fresh bounded context after test cancellation.
+No trigger, `SUPER` grant, binary-log trust change, runtime change or test skip
+is needed.
+
+Local old-red/new-green qualification used a fresh MySQL 8.4.13 instance with
+`log_bin=1`, `log_bin_trust_function_creators=0`, and a user granted privileges
+only on its disposable test database. The exact previous trigger test reproduced
+1419. The corrected ledger, migration-retry and strict-snapshot tests passed
+three native repetitions with that same account. Scoped lint reported zero
+issues. Three further repetitions passed under Linux arm64 Go 1.26.11 with
+CGO and the race detector (8.027 seconds); the scoped account and binary-log
+settings stayed the same. No fault constraint remained afterward. Fresh hosted
+qualification is still required; earlier full-suite results do not turn this
+new test revision green automatically.
+Evidence is retained in the workspace's `pr122-mysql-scoped-*` logs.
 
 ## Questions for later recall
 
