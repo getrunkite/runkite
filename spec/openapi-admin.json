@@ -802,6 +802,380 @@
         },
         "title": "ErrorResponse"
       },
+      "SecurityPosture": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "scope": {
+            "type": "string",
+            "const": "http_process"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instance_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "caller": {
+            "$ref": "#/components/schemas/SecurityPostureCaller"
+          },
+          "backend": {
+            "$ref": "#/components/schemas/SecurityPostureBackend"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SecurityPosturePolicy"
+          },
+          "overlays": {
+            "$ref": "#/components/schemas/SecurityPostureOverlays"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/SecurityPostureAudit"
+          },
+          "action_evidence": {
+            "$ref": "#/components/schemas/SecurityPostureEvidence"
+          },
+          "workers": {
+            "$ref": "#/components/schemas/SecurityPostureWorkers"
+          },
+          "qualification": {
+            "$ref": "#/components/schemas/SecurityPostureUnknown"
+          }
+        },
+        "required": [
+          "schema_version",
+          "scope",
+          "instance_id",
+          "instance_started_at",
+          "sampled_at",
+          "caller",
+          "backend",
+          "policy",
+          "overlays",
+          "audit",
+          "action_evidence",
+          "workers",
+          "qualification"
+        ]
+      },
+      "SecurityPostureCaller": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "authenticated": {
+            "type": "boolean"
+          },
+          "strict_permissions": {
+            "type": "boolean"
+          },
+          "management_access": {
+            "type": "string",
+            "enum": [
+              "explicit_admin",
+              "legacy_unrestricted",
+              "open"
+            ]
+          },
+          "can_manage_governance": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "authenticated",
+          "strict_permissions",
+          "management_access",
+          "can_manage_governance"
+        ]
+      },
+      "SecurityPostureBackend": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "overlay_snapshots": {
+            "type": "boolean"
+          },
+          "decision_audit": {
+            "type": "boolean"
+          },
+          "protected_actions": {
+            "type": "boolean"
+          },
+          "action_deliveries": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "overlay_snapshots",
+          "decision_audit",
+          "protected_actions",
+          "action_deliveries"
+        ]
+      },
+      "SecurityPosturePolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled",
+              "unknown"
+            ]
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "const": "local_policy_engine"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "configured",
+          "state",
+          "reason_code",
+          "source"
+        ]
+      },
+      "SecurityPostureOverlays": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "recent",
+              "stale",
+              "unavailable",
+              "unknown",
+              "disabled",
+              "unsupported"
+            ]
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "const": "http_process_policy_loader"
+          },
+          "freshness_window_seconds": {
+            "type": "integer",
+            "const": 60,
+            "description": "Informational age threshold measured from the successful check start. It is not a revocation deadline or authorization setting."
+          },
+          "applied_fingerprint": {
+            "type": "string"
+          },
+          "applied_policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "last_attempt_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_attempt_completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_attempt_outcome": {
+            "type": "string",
+            "enum": [
+              "never_observed",
+              "checking",
+              "applied",
+              "unchanged",
+              "failed",
+              "manual_applied",
+              "disabled",
+              "unsupported"
+            ]
+          },
+          "last_successful_check_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_successful_check_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_applied_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "supported",
+          "state",
+          "reason_code",
+          "source",
+          "freshness_window_seconds",
+          "last_attempt_outcome"
+        ]
+      },
+      "SecurityPostureAudit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "auditor_attached": {
+            "type": "boolean"
+          },
+          "enforcement": {
+            "type": "string",
+            "enum": [
+              "required",
+              "best_effort",
+              "disabled"
+            ]
+          },
+          "last_write": {
+            "$ref": "#/components/schemas/SecurityPostureAuditWrite"
+          }
+        },
+        "required": [
+          "required",
+          "auditor_attached",
+          "enforcement",
+          "last_write"
+        ]
+      },
+      "SecurityPostureAuditWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "not_observed",
+              "succeeded",
+              "failed",
+              "unknown"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_success_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_failure_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "clock_anomaly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "result",
+          "clock_anomaly"
+        ]
+      },
+      "SecurityPostureEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "store_supported": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "configured",
+              "unavailable"
+            ]
+          },
+          "reason_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "configured",
+          "store_supported",
+          "state",
+          "reason_code"
+        ]
+      },
+      "SecurityPostureWorkers": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "unknown"
+          },
+          "reason_code": {
+            "type": "string",
+            "const": "no_worker_observation_feed"
+          },
+          "required_assignment_identity_version": {
+            "type": "integer",
+            "const": 1,
+            "description": "Required bridge contract, not an observation of a connected worker."
+          }
+        },
+        "required": [
+          "state",
+          "reason_code",
+          "required_assignment_identity_version"
+        ]
+      },
+      "SecurityPostureUnknown": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "unknown"
+          },
+          "reason_code": {
+            "type": "string",
+            "const": "no_live_qualification_feed"
+          }
+        },
+        "required": [
+          "state",
+          "reason_code"
+        ]
+      },
       "ConnectorDestinationPolicy": {
         "type": "object",
         "additionalProperties": false,
@@ -2384,6 +2758,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/security-posture": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Read local security posture observations",
+        "operationId": "admin_security_posture",
+        "description": "Read-only cached observations for the responding HTTP process. Performs no store or upstream probe. Configured controls, active local policy and observation freshness are separate facts. Recent synchronization is not fleet acknowledgement or current provider health; unknown worker/profile and qualification observations remain unknown. Open and legacy Admin conventions are reported explicitly.",
+        "responses": {
+          "200": {
+            "description": "Versioned process-local report",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityPosture"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }

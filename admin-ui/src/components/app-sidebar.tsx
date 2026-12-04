@@ -56,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Platform",
     items: [
+      { to: "/admin/security-posture", label: "Security posture", icon: Shield },
       { to: "/admin/connectors", label: "Connectors", icon: Plug },
       { to: "/admin/cron", label: "Cron", icon: Clock },
       { to: "/admin/webhooks", label: "Webhooks", icon: WebhookIcon },

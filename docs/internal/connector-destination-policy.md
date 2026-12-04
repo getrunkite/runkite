@@ -1,11 +1,12 @@
 # Bind connector routing to the socket that sends the credential
 
-Status: locally qualified, unreleased CPH-02 candidate, 4 December 2026.
+Status: merged CPH-02 source, runtime release pending, 4 December 2026.
 Tracking: [RFE #113](https://github.com/getrunkite/runkite/issues/113) in the
 [control plane hardening plan](control-plane-hardening-plan.md#cph-02-restrict-connector-destinations-at-the-actual-dial).
 The local checks below qualify the exercised candidate and environments.
-CPH-02 hosted CI, merge and release remain pending. Published v0.10.0 artifacts
-do not contain this profile.
+[PR #114](https://github.com/getrunkite/runkite/pull/114) merged as `0b8ae600` after
+the candidate qualification. Published v0.10.0 artifacts do not contain this
+profile; source merge does not update installed binaries.
 
 ## The missing fact was the destination of the actual connection
 
@@ -193,8 +194,9 @@ subsequent network calls are outside this transport.
 
 The candidate on `feat/connector-destination-policy`, based on merged CPH-01
 `69b374e1`, passed the following local checks on 4 December 2026. These are
-CPH-02 results, separate from the earlier CPH-01 qualification. They do not
-establish that this candidate is in main, deployed or released.
+CPH-02 results, separate from the earlier CPH-01 qualification. They describe
+the local qualification before PR #114 merged; they do not establish deployment
+or release availability.
 
 - The full `./internal/...` and `./cmd/...` Go suites passed on Darwin arm64
   with Go 1.26.11 and `CGO_ENABLED=0` after the final reference-loader EOF and
@@ -251,7 +253,8 @@ all three independently reproduced loader authority-loss probes passed after
 the fixes. `qualification.json` consolidates the final results and log hashes.
 The red probes are test counterexamples, not evidence of a production incident.
 
-Hosted CPH-02 CI, merge, artifact builds and release verification remain required.
+PR #114 subsequently merged as `0b8ae600`. New artifact builds and release
+verification remain required.
 No real VPC routing, live-provider credential combination, deployed Admin browser
 session, coordinated production rollout, extended fleet soak or performance
 benchmark was qualified by these checks. Global Vault clients and arbitrary

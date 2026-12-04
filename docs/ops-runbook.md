@@ -24,6 +24,45 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## Security posture (unreleased)
+
+Use **Platform → Security posture** on a qualified source build containing
+[RFE #115](https://github.com/getrunkite/runkite/issues/115). Published v0.10.0
+does not include this view. `GET /admin-api/security-posture` is Admin-only;
+Review remains tenant-scoped and has no global report. This read does not apply
+policy, write an audit event or probe dependencies.
+
+1. Record `instance_id`, process start and server sample time. Behind a load
+   balancer, compare complete reports from the intended serving processes. One
+   response establishes neither fleet membership nor all-replica convergence.
+2. Read policy configuration/active revision separately from SQL observation.
+   A recent successful unchanged check can coexist with an old apply time. The
+   server's 60-second freshness window starts when the successful check began,
+   so a slow read cannot turn old data into a fresh observation on completion.
+3. For stale or unavailable SQL state, inspect the fixed reason, last attempt,
+   successful-check times and process logs. Verify backend access and normal
+   synchronization recovery. A failed refresh retains its prior active snapshot;
+   do not repeat a committed Admin mutation merely to chase an applied badge.
+   Unsupported snapshot interfaces require a supported backend/implementation.
+4. For required audit without an attached auditor or unavailable evidence wiring,
+   repair deployment configuration. Actual audit-write observations are historical
+   and carry their own revision. A prior success does not verify the next write;
+   unknown/clock-anomalous observations do not establish success. Do not add live
+   writes merely to make this read-only page look favorable.
+5. Missing/future reports mean unreported posture, including on older binaries.
+   Upgrade every relevant HTTP process to a matching qualified build. A transient
+   browser error marks retained data stale; access denial erases the prior report.
+   Refresh report repeats only a GET. Worker observations and deployment
+   qualification remain unknown without separate dated evidence.
+
+The caller panel distinguishes explicit Admin, legacy unrestricted and open
+access. Enable authentication and strict permissions for the intended production
+boundary; a page label supplies no authorization. A green `/health`, `/livez`
+or `/readyz` result is not proof of effective policy, provider credentials or
+worker isolation. Follow [Admin details](admin.md#security-posture-unreleased),
+[trust boundaries](trust-governance.md#security-posture-unreleased) and the
+[engineering record](internal/effective-security-posture.md).
+
 ## Connector destination policy (unreleased)
 
 [RFE #113](https://github.com/getrunkite/runkite/issues/113) adds an opt-in

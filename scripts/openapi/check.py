@@ -232,6 +232,55 @@ def _check_connector_action_contract(spec: dict) -> list[str]:
     return problems
 
 
+def _check_security_posture_contract(spec: dict) -> list[str]:
+    """Keep the global read-only report bounded and its missing evidence optional."""
+    source = (REPO_ROOT / "internal/api/security_posture.go").read_text()
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    models = {
+        "securityPostureResponse": "SecurityPosture", "securityPostureCaller": "SecurityPostureCaller",
+        "securityPostureBackend": "SecurityPostureBackend", "securityPosturePolicy": "SecurityPosturePolicy",
+        "securityPostureOverlays": "SecurityPostureOverlays", "securityPostureAudit": "SecurityPostureAudit",
+        "securityPostureAuditWrite": "SecurityPostureAuditWrite", "securityPostureEvidence": "SecurityPostureEvidence",
+        "securityPostureUnknown": "SecurityPostureUnknown", "securityPostureWorkers": "SecurityPostureWorkers",
+    }
+    for model, name in models.items():
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        if not match:
+            problems.append(f"cannot find Go posture projection {model}")
+            continue
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1))
+        expected = {tag.split(",", 1)[0] for tag in tags}
+        expected_required = {tag.split(",", 1)[0] for tag in tags if "omitempty" not in tag.split(",")[1:]}
+        schema = schemas.get(name, {})
+        fields, required = _schema_shape(spec, schema)
+        if fields != expected:
+            problems.append(f"{name} fields differ from Go posture projection")
+        if required != expected_required:
+            problems.append(f"{name} required fields differ from Go posture projection")
+        if schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared posture payloads")
+    report = schemas.get("SecurityPosture", {}).get("properties", {})
+    if report.get("schema_version", {}).get("const") != 1 or report.get("scope", {}).get("const") != "http_process":
+        problems.append("posture must remain a versioned HTTP-process observation")
+    for name in ("SecurityPostureWorkers", "SecurityPostureUnknown"):
+        if schemas.get(name, {}).get("properties", {}).get("state", {}).get("const") != "unknown":
+            problems.append(f"{name} must not invent unobserved readiness")
+    path = spec.get("paths", {}).get("/admin-api/security-posture", {})
+    methods = set(path) & {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+    if methods != {"get"}:
+        problems.append("posture must expose only the Admin GET operation")
+    response = path.get("get", {}).get("responses", {}).get("200", {})
+    if response.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref") != "#/components/schemas/SecurityPosture":
+        problems.append("posture GET must return its typed report")
+    if response.get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
+        problems.append("posture GET must document no-store")
+    for other in spec.get("paths", {}):
+        if other != "/admin-api/security-posture" and other.endswith("/security-posture"):
+            problems.append("posture must not be exposed through another API surface")
+    return problems
+
+
 def _check_review_contract(spec: dict) -> list[str]:
     """Guard the scoped response projection and credential boundary."""
     schemas = spec.get("components", {}).get("schemas", {})
@@ -406,6 +455,7 @@ def main() -> None:
     integrity.extend(_check_run_manifest_contract(admin, "AdminRunView"))
     integrity.extend(_check_connector_action_contract(admin))
     integrity.extend(_check_review_contract(admin))
+    integrity.extend(_check_security_posture_contract(admin))
     integrity.extend(_check_security_completion_contract(admin))
 
     if missing or integrity:

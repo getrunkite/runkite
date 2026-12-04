@@ -17,20 +17,40 @@ import (
 func (s *Server) ApplyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapshot) error {
 	s.policyOverlayMu.Lock()
 	defer s.policyOverlayMu.Unlock()
-	return s.applyPolicyOverlaySnapshot(snapshot)
+	next := s.beginOverlayObservation()
+	if !s.policy.Enabled() {
+		s.finishOverlayObservation(next, "disabled", "policy_disabled")
+		return nil
+	}
+	revision, err := s.applyPolicyOverlaySnapshot(snapshot)
+	if err != nil {
+		s.finishOverlayObservation(next, "failed", "overlay_apply_failed")
+		return err
+	}
+	appliedAt := s.policyPostureTime()
+	next.observeClock(appliedAt)
+	next.observation.LastAppliedAt = overlayTimePointer(appliedAt)
+	next.observation.AppliedFingerprint = s.policyOverlayID
+	next.observation.AppliedPolicyRevision = revision
+	// An externally supplied snapshot proves application, not a successful
+	// read of the current database state. Retain check history as history only.
+	next.observation.DatabaseCheckValid = false
+	next.checkFailureReason = ""
+	s.finishOverlayObservation(next, "manual_applied", "overlay_check_required")
+	return nil
 }
 
 // Caller holds policyOverlayMu, including while advancing the applied identity.
-func (s *Server) applyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapshot) error {
+func (s *Server) applyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapshot) (string, error) {
 	if !s.policy.Enabled() {
-		return nil
+		return "", nil
 	}
 	if snapshot == nil {
-		return errors.New("policy overlay snapshot is nil")
+		return "", errors.New("policy overlay snapshot is nil")
 	}
-	s.policy.ReplacePolicyOverlays(modelGrantsToPolicy(snapshot.Grants), modelMandatoryHITLToPolicy(snapshot.MandatoryHITLRules))
+	revision := s.policy.ReplacePolicyOverlaysWithRevision(modelGrantsToPolicy(snapshot.Grants), modelMandatoryHITLToPolicy(snapshot.MandatoryHITLRules))
 	s.policyOverlayID = models.PolicyOverlaySnapshotFingerprint(snapshot)
-	return nil
+	return revision, nil
 }
 
 // RefreshPolicyOverlays serializes the complete read and publication with Admin
@@ -39,30 +59,45 @@ func (s *Server) applyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapsh
 func (s *Server) RefreshPolicyOverlays(ctx context.Context) (fingerprint string, changed bool, err error) {
 	s.policyOverlayMu.Lock()
 	defer s.policyOverlayMu.Unlock()
+	next := s.beginOverlayObservation()
 	if !s.policy.Enabled() {
+		s.finishOverlayObservation(next, "disabled", "policy_disabled")
 		return "", false, nil
 	}
 	store, ok := s.store.(state.PolicyOverlayStore)
 	if !ok {
+		s.finishOverlayObservation(next, "unsupported", "overlay_backend_unsupported")
 		return "", false, errors.New("state backend does not support consistent policy overlay snapshots")
 	}
 	snapshot, err := store.LoadPolicyOverlaySnapshot(tenant.SystemContext(ctx))
 	if err != nil {
+		s.finishOverlayObservation(next, "failed", "overlay_load_failed")
 		return "", false, fmt.Errorf("load policy overlays: %w", err)
 	}
 	if snapshot == nil {
+		s.finishOverlayObservation(next, "failed", "overlay_snapshot_missing")
 		return "", false, errors.New("policy overlay snapshot is nil")
 	}
 	fingerprint = models.PolicyOverlaySnapshotFingerprint(snapshot)
 	if fingerprint == "" {
+		s.finishOverlayObservation(next, "failed", "overlay_snapshot_invalid")
 		return "", false, errors.New("cannot fingerprint policy overlay snapshot")
 	}
 	if fingerprint == s.policyOverlayID {
+		s.finishOverlayObservation(next, "unchanged", "")
 		return fingerprint, false, nil
 	}
-	if err := s.applyPolicyOverlaySnapshot(snapshot); err != nil {
+	revision, err := s.applyPolicyOverlaySnapshot(snapshot)
+	if err != nil {
+		s.finishOverlayObservation(next, "failed", "overlay_apply_failed")
 		return "", false, err
 	}
+	appliedAt := s.policyPostureTime()
+	next.observeClock(appliedAt)
+	next.observation.LastAppliedAt = overlayTimePointer(appliedAt)
+	next.observation.AppliedFingerprint = fingerprint
+	next.observation.AppliedPolicyRevision = revision
+	s.finishOverlayObservation(next, "applied", "")
 	return fingerprint, true, nil
 }
 

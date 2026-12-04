@@ -16,6 +16,7 @@ import { ThreadDetail } from "./pages/ThreadDetail";
 import { Runs } from "./pages/Runs";
 import { RunDetail } from "./pages/RunDetail";
 import { Connectors } from "./pages/Connectors";
+import { SecurityPosture } from "./pages/SecurityPosture";
 import { Cron } from "./pages/Cron";
 import { Webhooks } from "./pages/Webhooks";
 import { PolicyGrants } from "./pages/PolicyGrants";
@@ -69,6 +70,7 @@ function Gate() {
         <Route path="runs" element={<Runs />} />
         <Route path="runs/:runId" element={<RunDetail />} />
         <Route path="connectors" element={<Connectors />} />
+        <Route path="security-posture" element={<SecurityPosture />} />
         <Route path="cron" element={<Cron />} />
         <Route path="webhooks" element={<Webhooks />} />
         <Route path="grants" element={<PolicyGrants />} />

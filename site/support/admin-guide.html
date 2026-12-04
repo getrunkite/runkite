@@ -103,7 +103,7 @@
         <div class="card">
           <strong>How this page is organized</strong>
           <p style="margin-top: 8px">
-            The Admin dashboard has 16 screens, grouped the same way the left-hand nav inside
+            The Admin dashboard screens are grouped the same way as the left-hand nav inside
             Admin groups them: <strong>Overview</strong>, then <strong>Resources</strong> (agents,
             registry, threads, runs), <strong>Platform</strong> (connectors through spend and
             governance), and <strong>Playground</strong> (Try agent, exercise a registered graph,
@@ -148,6 +148,25 @@
           Admin shows that sign out was not confirmed. Retry after the service recovers;
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
+
+        <h2 id="security-posture">Security posture (unreleased)</h2>
+        <p>Open <strong>Platform → Security posture</strong> for a read-only report from the responding HTTP process.
+          Published v0.10.0 does not include this page. It adds no tenant Review route, policy editor or automatic repair.</p>
+        <p>Compare <strong>Configured</strong> intent, the active local revision and the separate SQL observation.
+          Read the process ID, start time, server sample, reported source and successful-check times.
+          A recent response can contain a stale policy check. The server uses a 60-second window from check start;
+          a successful unchanged check advances freshness without changing last apply time.</p>
+        <p>A failed refresh can leave the previous revision active. Backend support and action-evidence wiring are not
+          connectivity or persistence health. Audit results come from actual writes, with their own start, completion
+          and policy revision. Previous success is historical; clock anomalies remain unknown.
+          Worker observations and deployment qualification remain <strong>Unknown</strong> without a separate feed.</p>
+        <p><strong>Refresh report</strong> repeats only a GET. Requests use no-store, a five-second deadline and a 64-KiB cap,
+          with serial 15-second automatic reads. A transient failure labels retained data stale. Access denial clears
+          the global report; unsupported server versions or report formats clear it and show unreported posture.
+          Nothing is stored in browser storage. Open/legacy management access is shown separately from explicit Admin permission.</p>
+        <p>Use <a href="security.html#security-posture">the trust boundary guide</a> and the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#security-posture-unreleased">investigation runbook</a>
+          for stale, unknown or unsupported states. A green health/readiness check does not verify policy, workers or provider credentials.</p>
 
         <h2 id="1-overview">1. Overview</h2>
         <p>

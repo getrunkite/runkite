@@ -54,14 +54,18 @@ type Server struct {
 	policyRunEvents    bool                            // emit tool_auth RunEvents on policy denials
 	policyOverlayMu    sync.Mutex                      // serializes snapshot load and publication
 	policyOverlayID    string                          // last snapshot installed through this server
-	rateLimit          *ratelimit.Limiter              // nil-safe: nil behaves as disabled
-	hooks              *hooks.Dispatcher               // nil-safe: nil Dispatch/HasSinks are no-ops
-	customProxy        http.Handler                    // nil if no custom_routes configured
-	customMount        string                          // external prefix (default /custom); read on every request
-	vectors            vectorstore.VectorStore         // nil if no vector_store configured; /vectors/* 501s
-	a2aMaxDepth        int                             // 0 means "use the default" -- see SetA2AMaxDepth
-	a2aMaxBreadth      int                             // 0 means "use the default" -- see SetA2AMaxBreadth
-	admissionLimits    *AdmissionLimits                // nil/disabled = unlimited occupancy/quota
+	securityPosture    atomic.Pointer[securityPosturePublication]
+	postureInstanceID  string
+	postureStartedAt   time.Time
+	postureClock       func() time.Time        // immutable after construction; tests may inject before use
+	rateLimit          *ratelimit.Limiter      // nil-safe: nil behaves as disabled
+	hooks              *hooks.Dispatcher       // nil-safe: nil Dispatch/HasSinks are no-ops
+	customProxy        http.Handler            // nil if no custom_routes configured
+	customMount        string                  // external prefix (default /custom); read on every request
+	vectors            vectorstore.VectorStore // nil if no vector_store configured; /vectors/* 501s
+	a2aMaxDepth        int                     // 0 means "use the default" -- see SetA2AMaxDepth
+	a2aMaxBreadth      int                     // 0 means "use the default" -- see SetA2AMaxBreadth
+	admissionLimits    *AdmissionLimits        // nil/disabled = unlimited occupancy/quota
 	// strictPermissions is the same bit auth middleware uses
 	// (auth.strict_permissions). Stored at construction so fixture-replay
 	// checks do not re-read langgraph.json per request. Default false.
@@ -110,10 +114,12 @@ type Server struct {
 // NewServer creates the HTTP API server.
 func NewServer(store state.Store, queue transport.JobQueue, broker transport.EventBroker, cancel transport.CancelBroker) *Server {
 	return &Server{
-		store:  store,
-		queue:  queue,
-		broker: broker,
-		cancel: cancel,
+		store:             store,
+		queue:             queue,
+		broker:            broker,
+		cancel:            cancel,
+		postureInstanceID: uuid.NewString(),
+		postureStartedAt:  time.Now().UTC(),
 	}
 }
 
@@ -137,6 +143,7 @@ func (s *Server) SetPolicyEngine(e *policy.Engine) {
 	defer s.policyOverlayMu.Unlock()
 	s.policy = e
 	s.policyOverlayID = ""
+	s.securityPosture.Store(&securityPosturePublication{engine: e})
 }
 
 // SetPolicyRunEvents toggles publishing method "tool_auth" RunEvents
@@ -459,6 +466,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /review-api/connector-actions", s.handleReviewListConnectorActions)
 	mux.HandleFunc("GET /review-api/connector-actions/{actionID}", s.handleReviewGetConnectorAction)
 	mux.HandleFunc("GET /admin-api/overview", s.handleAdminOverview)
+	mux.HandleFunc("GET /admin-api/security-posture", s.handleAdminSecurityPosture)
 	mux.HandleFunc("GET /admin-api/agents", s.handleAdminListAgents)
 	mux.HandleFunc("GET /admin-api/agents/{agentID}", s.handleAdminGetAgent)
 	mux.HandleFunc("GET /admin-api/agents/{agentID}/schemas", s.handleAdminGetAgentSchemas)

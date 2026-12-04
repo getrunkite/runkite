@@ -191,6 +191,16 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### Security posture (unreleased)
+
+The read-only Admin posture report adds no deployment configuration switch,
+migration or runner message. It projects existing policy/audit/evidence wiring,
+backend interface support and dated process-local check/write observations.
+The server defines a 60-second SQL-check freshness window; this is separate
+from apply time and the browser's report receipt. Worker observations and live
+deployment qualification remain unknown. See the [Admin guide](admin.md#security-posture-unreleased)
+and [RFE #115 record](internal/effective-security-posture.md).
+
 ### Connector destination policy (unreleased)
 
 A connector can opt into `destination_policy` beside `auth` and `mcp`, either

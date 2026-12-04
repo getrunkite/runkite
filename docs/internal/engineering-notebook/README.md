@@ -165,8 +165,13 @@ the 4 December 2026 source review and subsequent work. CPH-01 merged in
 [PR #112](https://github.com/getrunkite/runkite/pull/112) after its local and
 hosted checks; the [destination-policy record](../connector-destination-policy.md)
 tracks CPH-02 under [RFE #113](https://github.com/getrunkite/runkite/issues/113).
-Its bounded local candidate qualification is separate; hosted CPH-02 CI, merge
-and release remain pending. Later proposal IDs
+Its bounded candidate qualification is separate; it merged through
+[PR #114](https://github.com/getrunkite/runkite/pull/114) as `0b8ae600`, with runtime
+release pending. The [posture observation record](../effective-security-posture.md)
+tracks CPH-03 under [RFE #115](https://github.com/getrunkite/runkite/issues/115);
+it now has bounded local qualification, with hosted CI, merge and release
+pending. The record distinguishes the desktop fixture from the final unit/build
+qualification of later display guards. Later proposal IDs
 describe planned changes, not shipped features. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add

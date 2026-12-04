@@ -57,6 +57,27 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## Security posture (unreleased)
+
+The read-only Admin report in [RFE #115](https://github.com/getrunkite/runkite/issues/115)
+separates configured controls, active local policy and dated synchronization/
+audit observations. It describes one responding HTTP process, not a tenant's
+effective per-operation authorization or fleet-wide state. A policy decision
+still requires its normal current server checks; capability/UI visibility is
+never authority. Review gains no global endpoint or navigation.
+
+SQL freshness is separate from apply time and report sampling. Unchanged checks
+can remain recent; failed checks retain the prior installed revision. Audit-write
+observations carry the write's own start/completion/revision and remain historical.
+Backend support and evidence wiring are not persistence probes. Worker state
+and deployment qualification remain unknown without their own evidence.
+
+The [Admin guide](admin.md#security-posture-unreleased) and
+[runbook](ops-runbook.md#security-posture-unreleased) explain stale/unknown values,
+access-revocation clearing and process scope. This report performs no live service
+probe and adds no sandbox, fleet barrier or independent security certification.
+Published v0.10.0 does not include it.
+
 ## Connector destination policy (unreleased)
 
 The opt-in per-connector `destination_policy` binds the plane's MCP and OAuth

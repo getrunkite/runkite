@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Add the read-only Admin security posture report under
+  [#115](https://github.com/getrunkite/runkite/issues/115), separating configuration,
+  active local policy, synchronization freshness and actual audit-write observations.
+  Preserve unknown worker/qualification state and the separate Review boundary;
+  document sources, timestamps and limits in the [engineering record](docs/internal/effective-security-posture.md).
+
 - Add the opt-in connector destination policy under
   [#113](https://github.com/getrunkite/runkite/issues/113), with direct pinned-IP
   MCP/OAuth routing, explicit private ranges and target/cache binding. Surface

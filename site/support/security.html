@@ -92,6 +92,18 @@
           see and enforce actually are.
         </p>
 
+        <h2 id="security-posture">Read the responding process's posture (unreleased)</h2>
+        <p><strong>Admin → Platform → Security posture</strong> separates configured controls, active local policy and
+          dated synchronization/audit observations. Read the process identity and server timestamps before comparing reports.
+          One replica's report is not a fleet barrier or per-operation authorization. Review gains no global report.</p>
+        <p>A recent unchanged SQL check can coexist with an old apply time. A failed check can leave the previous
+          revision active. Audit observations describe actual historical writes, not ongoing storage health.
+          Backend interface support, configured framework profiles and the required protocol version do not attest a live worker,
+          sandbox or provider credential. Unknown worker/qualification state stays unknown.</p>
+        <p>See the <a href="admin-guide.html#security-posture">posture page guide</a> and
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/effective-security-posture.md">engineering rationale</a>.
+          Published v0.10.0 does not include the report. It adds no new permission or independent security certification.</p>
+
         <h2>Layer 1, can you talk to the plane at all?</h2>
         <p>
           Protected API requests need a credential (an API key or JWT) unless you've deliberately
