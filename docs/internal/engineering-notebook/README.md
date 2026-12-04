@@ -160,10 +160,14 @@ bounded fault rehearsal without presenting it as a production capacity result.
 
 ## Keep the notebook useful
 
-The proposed [control plane hardening plan](../control-plane-hardening-plan.md)
-records the 4 December 2026 source review and the next security and operator
-work. Its proposal IDs describe planned changes, not shipped features. Start
-with the policy synchronization reproduction before the larger feature work.
+The [control plane hardening plan](../control-plane-hardening-plan.md) records
+the 4 December 2026 source review and subsequent work. CPH-01 merged in
+[PR #112](https://github.com/getrunkite/runkite/pull/112) after its local and
+hosted checks; the [destination-policy record](../connector-destination-policy.md)
+tracks CPH-02 under [RFE #113](https://github.com/getrunkite/runkite/issues/113).
+Its bounded local candidate qualification is separate; hosted CPH-02 CI, merge
+and release remain pending. Later proposal IDs
+describe planned changes, not shipped features. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering

@@ -46,7 +46,7 @@ func oauthTokenRequest(ctx context.Context, tokenURL string, data url.Values) ([
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
-	resp, err := httpClient.Do(req)
+	resp, err := destinationHTTPClient(ctx).Do(req)
 	if err != nil {
 		return nil, safeConnectorRequestError(ctx, "token request failed", err)
 	}

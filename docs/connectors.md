@@ -1,5 +1,109 @@
 # Connectors
 
+## Connector destination policy (unreleased)
+
+Availability: candidate source under [RFE #113](https://github.com/getrunkite/runkite/issues/113).
+Published v0.10.0 artifacts do not recognize this new enforcement contract.
+Upgrade every HTTP replica to a qualified matching build before enabling it.
+Runtime qualification for the candidate is tracked in the
+[engineering record](internal/connector-destination-policy.md).
+
+Add `destination_policy` beside `auth` and `mcp` in a connector YAML file, or in
+an inline connector entry in `langgraph.json`:
+
+```yaml
+auth:
+  type: bearer
+  secret_ref: file:/run/secrets/mcp-service
+mcp:
+  url: https://mcp.internal.example.org:8443/mcp
+  transport: streamable_http
+destination_policy:
+  name: private-mcp
+  revision: network-1
+  schemes: [https]
+  allowed_hosts: [mcp.internal.example.org]
+  allowed_ports: [8443]
+  allowed_private_cidrs: [10.42.0.0/16, "fd12:3456:789a::/48"]
+  proxy_mode: direct
+```
+
+The fields define routing for the plane's connector MCP and OAuth HTTP requests:
+
+- `name` and `revision` are nonsecret, nonempty printable ASCII text, at most
+  128 characters each. Their values and the actual normalized policy contents
+  participate in target identity.
+- `schemes` accepts `https` and, only when explicitly selected, `http`. Omission
+  means HTTPS. Selecting HTTP permits plaintext on that allowed route; it does
+  not relax a separately configured constrained-exchange HTTPS requirement.
+- `allowed_hosts` is required and exact. Use ASCII DNS names or IP literals,
+  without wildcards, a scheme, port, path or user information. DNS case and a
+  terminal DNS dot are normalized; ambiguous numeric IP spellings and IPv6
+  zones are refused.
+- `allowed_ports` is required and lists explicit integer ports from 1 through
+  65535. A URL without a port uses its scheme's effective port.
+- `allowed_private_cidrs` is optional. Each prefix must fit wholly inside
+  RFC1918 IPv4 or IPv6 ULA. Omission allows ordinary public destinations only.
+  Loopback, link-local, metadata and other special-purpose addresses remain
+  denied, including `fd00:ec2::254` even inside a permitted ULA prefix.
+- `proxy_mode` supports only `direct`, which is also the default. The hardened
+  client does not inherit environment proxies. Configure a supported direct
+  route rather than assuming a remote proxy preserves local address pinning.
+
+Lists are bounded to 64 hosts, ports and private prefixes, and two schemes.
+Unknown, duplicate and ambiguous keys inside the policy are refused. At the
+enclosing connector boundary, keys whose lowercase form begins `destination` after
+removing underscores, hyphens and spaces are reserved; only exact
+`destination_policy` is valid. Duplicate policy fields, including a later
+`null`, and destination fields misplaced inside `auth` or `mcp` are rejected.
+The JSON loader also rejects duplicate connector names and duplicate or
+noncanonical `connectors` fields, including Unicode case-folding aliases.
+Destination fields at the root of `langgraph.json` are invalid because this is
+a per-connector control. `config_ref` must appear at most once with that exact
+spelling; duplicate, case, camel-case or separator variants cannot replace a
+guarded reference with another file, empty value or null. With `config_ref`, put
+the profile inside that file; a non-null inline sibling is rejected. A referenced
+file must contain exactly one YAML/JSON document. A second document, concatenated
+value or trailing garbage is rejected, including an extra empty document.
+Trailing comments and whitespace remain accepted. Write the
+YAML profile value directly, without an alias or a merge carrying destination
+fields. A whole connector alias that resolves safely remains supported.
+
+A single explicit `destination_policy: null` still means absent. A single
+canonical empty or null `config_ref` keeps its existing inline/absence semantics.
+Unrelated extension fields and legacy YAML auth/MCP anchors without destination fields
+keep their prior decoding behavior. This reserved namespace is not a detector
+for every possible spelling mistake or universal strict configuration parsing.
+If OAuth is used,
+include the actual token endpoint's host and port as well as the MCP target.
+An issuer-derived token URL is subject to the same routing rule.
+
+At every new connection the client validates the complete DNS answer set,
+then dials only a validated IP while retaining the original TLS hostname and
+HTTP Host. One forbidden answer denies the operation; it does not select a
+convenient allowed subset. The per-operation client has an isolated pool, a
+30-second HTTP limit and a 10-second total resolution/connect budget, shortened
+by an earlier cancellation or deadline. Redirect and response-size limits
+remain in force. Existing connections stay attached to the address validated
+for that connection; the profile is not a per-request DNS freshness probe.
+
+A profile change uses `target-v5-` and requires fresh managed approval. Token
+caches are isolated by profile and token-target identity. Without a profile,
+existing behavior and v1 through v4 target encodings remain unchanged. For
+rollout and synthetic verification, follow the
+[runbook](ops-runbook.md#connector-destination-policy-unreleased).
+
+Admin **Connectors** shows the reported profile name, revision and direct
+MCP/OAuth HTTP scope as **Configured**. This is configuration, not measured
+reachability, health or fleet rollout. Missing or unsupported metadata is
+**Not reported**, since an older response cannot establish absence of a policy.
+
+This profile does not govern global Vault KV or lease-provider clients,
+arbitrary runner or model-provider networking, or app-owned tool execution.
+Those retain their separate trust boundaries. It adds no code sandbox or
+universal credential-delivery guarantee. Existing connectors without the field
+retain their earlier routing and proxy behavior.
+
 <a id="constrained-delegated-exchange-and-correlation-next-release"></a>
 
 ## Constrained delegated exchange and correlation (v0.8.0)

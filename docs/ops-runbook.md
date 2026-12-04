@@ -24,6 +24,59 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## Connector destination policy (unreleased)
+
+[RFE #113](https://github.com/getrunkite/runkite/issues/113) adds an opt-in
+connector MCP/OAuth HTTP routing profile. Use a qualified matching source build;
+published v0.10.0 does not provide it. This is deployment configuration, with no
+new SQL migration or Runner Protocol message. Qualification is recorded in the
+[engineering note](internal/connector-destination-policy.md).
+
+1. Inventory every HTTP replica and every actual MCP and OAuth token endpoint
+   used by the connector, including issuer-derived token URLs. Upgrade all
+   serving replicas before adding the profile. Do not rely on an older binary
+   rejecting a field it does not understand.
+2. Select exact allowed hosts and effective ports. Prefer HTTPS. Add only the
+   private prefixes required by trusted internal services; prefixes must fit
+   wholly within RFC1918 or ULA. Loopback, metadata, link-local and conservative
+   special-purpose exclusions remain denied. Confirm a permitted direct route:
+   hardened mode does not inherit environment proxies or support proxy forwarding.
+3. Keep credentials in their existing secret references and deploy the
+   [documented profile](connectors.md#connector-destination-policy-unreleased)
+   with a nonsecret name/revision. Write it inside `config_ref` when using a
+   referenced connector. Resolve rejected duplicate, misplaced or reserved
+   destination-name variants instead of deleting the restriction to make the
+   configuration load. Use one exact `config_ref` field; a duplicate or alternate
+   spelling cannot replace a guarded reference. Each referenced file must contain
+   one document, with no second document or trailing value. YAML profile values must be direct
+   definitions, without aliases or destination-bearing merges. A profile changes managed target identity to
+   v5 and isolates token-cache authority. Inventory held approvals before rollout
+   and resubmit changed operations for fresh review. Do not edit stored hashes
+   to preserve old approval across a new routing contract.
+4. On each replica, use an isolated synthetic request to verify the actual
+   permitted private/public service and the expected denied destination. Check
+   the MCP transport and OAuth grant modes used in your deployment. A saved
+   config, DNS lookup, Admin badge or successful token request alone does not
+   verify the final MCP socket path.
+5. Confirm normal TLS trust and hostname verification for the original service
+   name. Repair the trust chain, hostname or routing configuration when it
+   fails. Do not disable certificate validation or weaken a private prefix to
+   make an unrelated destination pass.
+
+For a denied request, inspect the configured host/port and the resolver's
+complete answer set through your normal trusted network tooling. One forbidden
+answer denies the set. Correct the endpoint or intended private range, then
+verify a fresh synthetic operation; a transport failure is not permission to
+replay an operation that may already have reached a tool. Existing cancellation,
+response bounds and no-replay rules still apply.
+
+The profile has a 30-second HTTP operation limit and a 10-second total
+resolution/connect budget, shortened by earlier cancellation/deadline. A
+resolver stall is part of that budget. Admin's **Configured** label describes
+reported intent, not a live probe; **Not reported** leaves the metadata unknown.
+The profile does not extend to global Vault KV/lease clients, worker/provider
+networking or an app-owned executor. Keep their existing independent controls.
+
 ## Policy overlay synchronization (unreleased)
 
 The grant and mandatory-HITL correction requires a matching source build;

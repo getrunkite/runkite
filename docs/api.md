@@ -311,6 +311,36 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Connector destination metadata (unreleased)
+
+Connector list and detail responses under `/internal/connectors` and
+`/admin-api/connectors` can include an optional `destination_policy` summary:
+
+```json
+{
+  "destination_policy": {
+    "name": "private-mcp",
+    "revision": "network-1",
+    "proxy_mode": "direct",
+    "scope": "mcp_oauth_http"
+  }
+}
+```
+
+These four fields describe a supported configured profile on the responding
+replica. The summary omits destination hosts, private ranges, resolved addresses
+and credentials, and performs no network probe. Admin labels this metadata
+**Configured**, which establishes neither reachability nor health or fleet
+rollout. Missing or unsupported metadata is **Not reported**; older servers may
+omit the field, so absence does not prove that no profile exists.
+
+The opt-in profile binds connector MCP and OAuth HTTP routing and adds
+`target-v5-` managed approval identity. Existing no-profile target descriptors
+are unchanged. Published v0.10.0 artifacts do not contain this contract. Upgrade
+every HTTP replica to a qualified matching build before enabling it. Follow
+[connector setup and limits](connectors.md#connector-destination-policy-unreleased)
+and the generated Admin/internal OpenAPI schemas for the supported fields.
+
 <a id="tools-only-connector-profile-unreleased"></a>
 
 ### Tools-only connector profile (v0.10.0)
@@ -329,7 +359,9 @@ but each new proxy request still checks its configured profile. A separate
 session request can already have acquired credentials before a method is
 rejected locally. Connector list/detail projections add `mcp_tools_only`, used
 by Admin's **Tools only** badge. An omitted/false setting keeps existing
-fingerprints; opt-in uses `target-v4-` and matching managed approval targets.
+fingerprints. Without a destination policy, tools-only opt-in uses `target-v4-`
+and matching managed approval targets; the unreleased destination profile adds
+the `target-v5-` layer described above.
 See [configuration and rollout](connectors.md#tools-only-mcp-profile-unreleased).
 
 Laptop proof for the governance announce bar: `make smoke-governance`.
@@ -353,8 +385,10 @@ and the [operator manual](../site/support/connector-actions.html).
 ### Managed MCP target binding (v0.7.0)
 
 Managed connector tool calls pin their configured MCP target before policy and
-approval consumption. Pending actions and recorded attempts expose
-`target_revision`, a `target-v1-` SHA-256 fingerprint. An approved capability
+approval consumption. v0.7.0 introduced the `target-v1-` SHA-256 fingerprint in
+`target_revision` on pending actions and recorded attempts. Later optional
+profiles add versioned descriptors; the unreleased destination profile uses
+`target-v5-` without reinterpreting earlier versions. An approved capability
 matches that target as well as the tenant, agent, original run incarnation,
 generation, connector, tool and exact arguments, including when evidence capture
 is off. Changing the target produces a different pending action, with fresh

@@ -105,6 +105,50 @@
           enforced by the plane instead of by code inside every agent.
         </p>
 
+        <h2 id="destination-policy">Destination policy (unreleased)</h2>
+        <p><strong>Candidate source, RFE <a href="https://github.com/getrunkite/runkite/issues/113">#113</a>:</strong>
+          an optional <code>destination_policy</code> restricts the plane's connector MCP and OAuth HTTP routing.
+          Published v0.10.0 does not include this profile. Upgrade every HTTP replica to a qualified matching build before enabling it.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md">Engineering rationale and qualification</a> remain separate from release availability.</p>
+        <pre class="mono-block">auth:
+  type: bearer
+  secret_ref: file:/run/secrets/mcp-service
+mcp:
+  url: https://mcp.internal.example.org:8443/mcp
+  transport: streamable_http
+destination_policy:
+  name: private-mcp
+  revision: network-1
+  schemes: [https]
+  allowed_hosts: [mcp.internal.example.org]
+  allowed_ports: [8443]
+  allowed_private_cidrs: [10.42.0.0/16, "fd12:3456:789a::/48"]
+  proxy_mode: direct</pre>
+        <p>Hosts match exactly after DNS case/terminal-dot normalization. Wildcards, URL user information,
+          ambiguous numeric IPs and IPv6 zones are refused. Ports must be explicitly listed; schemes default to HTTPS.
+          Only explicit RFC1918/ULA prefixes permit private services. Loopback, link-local, metadata and conservative
+          special-purpose address exclusions remain denied, including AWS IPv6 metadata inside an allowed ULA range.</p>
+        <p>Write the profile directly beside <code>auth</code> and <code>mcp</code>, inside the referenced file when using
+          <code>config_ref</code>. Duplicate fields, reserved destination-name variants and misplaced destination fields
+          are rejected, as are aliases of a YAML profile value or destination-bearing merges.
+          Use one exact <code>config_ref</code> field; duplicate or alternate spellings cannot replace a guarded file.
+          A referenced file must contain exactly one YAML/JSON document; trailing comments and whitespace are allowed,
+          but a second document, extra value or trailing garbage is rejected.
+          Whole safely resolved connector aliases remain supported. A single explicit null profile remains absent;
+          unrelated extension fields keep their earlier behavior. The full reference specifies the reserved namespace
+          and compatibility limits.</p>
+        <p>The client validates every DNS answer and dials a validated IP while retaining the original TLS hostname and HTTP Host.
+          Mixed allowed/forbidden answer sets fail; redirects and implicit environment proxies are refused.
+          Each operation owns its client/pool, with a 30-second HTTP limit and a 10-second total DNS/connect budget,
+          shortened by earlier cancellation or deadline. Include the actual OAuth token endpoint's host and port too.</p>
+        <p>A profile change uses <code>target-v5-</code>, requires fresh managed approval and isolates cached-token authority.
+          An absent profile keeps the earlier routing behavior and target encodings. Admin reports the name/revision
+          as <strong>Configured</strong>, not reachable or healthy; missing/unsupported metadata is <strong>Not reported</strong>.
+          This protects the plane's connector MCP/OAuth path, not global Vault KV/lease clients or arbitrary worker/model-provider networking.</p>
+        <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md#connector-destination-policy-unreleased">full field and boundary reference</a>
+          and <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#connector-destination-policy-unreleased">rollout and synthetic verification procedure</a>.
+          A saved config, Admin badge or successful token request alone does not verify the final MCP path.</p>
+
         <h2>Step 1: configure the connector</h2>
         <p>
           A connector is a small YAML file, referenced by name from <code>langgraph.json</code>.

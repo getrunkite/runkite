@@ -29,7 +29,7 @@ import (
 // URL, so every tools/call request -- regardless of which MCP client
 // library the agent's own code uses -- passes through here, where a
 // denied tool never reaches the downstream server at all. This also
-// fixes a real correctness bug in allowedTools() along the way: a
+// fixes a real correctness bug in allowedToolsForConfig() along the way: a
 // deny-only filter (no allow list) couldn't be represented in the
 // advisory tools list at session-creation time without knowing the full
 // tool universe the downstream server exposes -- this proxy CAN
@@ -125,6 +125,12 @@ func (r *Registry) ProxyMCPRequest(ctx context.Context, name string, userCtx map
 			return deniedToolResult(req.ID, name, req.Tool)
 		}
 	}
+	ctx, releaseDestination, err := withDestinationPolicy(ctx, cfg)
+	if err != nil {
+		trace.notDispatched("connector_destination_denied")
+		return nil, err
+	}
+	defer releaseDestination()
 
 	if !c.breaker.Allow() {
 		trace.notDispatched("connector_circuit_open")
@@ -134,13 +140,18 @@ func (r *Registry) ProxyMCPRequest(ctx context.Context, name string, userCtx map
 	if req.Method == "tools/call" {
 		if err := r.recheckToolRevision(ctx, target, req.Tool, userCtx); err != nil {
 			trace.notDispatched("connector_tool_revision_changed")
+			c.breaker.abandonTrial()
 			return nil, err
 		}
 	}
 	authorization, err := mcpAuthorization(ctx, c, cfg, userCtx, req.Method)
 	if err != nil {
 		trace.notDispatched("connector_credentials_unavailable")
-		c.breaker.RecordFailure()
+		if destinationRequestError(err) != nil {
+			c.breaker.abandonTrial()
+		} else {
+			c.breaker.RecordFailure()
+		}
 		return nil, err
 	}
 
@@ -152,7 +163,7 @@ func (r *Registry) ProxyMCPRequest(ctx context.Context, name string, userCtx map
 		respBody, statusCode, err = forwardMCPRequestAuthorization(ctx, cfg.MCP.URL, authorization, body)
 	}
 	if err != nil {
-		if errors.Is(err, ErrMCPDispatchBlocked) {
+		if errors.Is(err, ErrMCPDispatchBlocked) || destinationRequestError(err) != nil {
 			c.breaker.abandonTrial()
 		} else {
 			c.breaker.RecordFailure()
@@ -245,7 +256,7 @@ func forwardMCPRequestAuthorization(ctx context.Context, url, authorization stri
 		return nil, 0, err
 	}
 
-	resp, err := httpClient.Do(req)
+	resp, err := destinationHTTPClient(ctx).Do(req)
 	if err != nil {
 		trace.failure("connector_transport_failed")
 		return nil, 0, safeConnectorRequestError(ctx, "MCP request failed", err)
@@ -263,7 +274,7 @@ func forwardMCPRequestAuthorization(ctx context.Context, url, authorization stri
 
 // filterToolsListResponse filters a tools/list response's tool array
 // against filter, using the DOWNSTREAM SERVER'S OWN real tool list --
-// unlike allowedTools() (registry.go), which only has a static allow
+// unlike allowedToolsForConfig() (registry.go), which only has a static allow
 // list to work with at session-creation time and can't correctly
 // represent a deny-only filter without knowing the full tool universe.
 // Passes the response through unchanged if it doesn't parse as expected

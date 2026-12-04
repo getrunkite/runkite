@@ -33,6 +33,21 @@ _ERR_422 = {
 }
 
 
+def _connector_destination_schema() -> dict:
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "description": "Supported configured destination policy on this replica for connector MCP and OAuth HTTP only. This is not a connection health check, fleet rollout acknowledgement, worker network policy or global Vault-client policy. Absence means no supported policy metadata was reported.",
+        "required": ["name", "revision", "proxy_mode", "scope"],
+        "properties": {
+            "name": {"type": "string", "minLength": 1, "maxLength": 128},
+            "revision": {"type": "string", "minLength": 1, "maxLength": 128},
+            "proxy_mode": {"type": "string", "const": "direct"},
+            "scope": {"type": "string", "const": "mcp_oauth_http"},
+        },
+    }
+
+
 def _path_param(name: str, desc: str, fmt: str = "uuid") -> dict:
     schema: dict = {"type": "string", "title": name.replace("_", " ").title()}
     if fmt:
@@ -1176,7 +1191,7 @@ def _connector_action_schemas() -> dict:
         "break_glass_id": {"type": "string", "description": "Reference to the authorizing break-glass window, when used."},
         "pending_action_id": {"type": "string", "description": "Reference to an existing approval record, not this connector action ID."},
         "policy_revision": {"type": "string", "description": "Optional authoritative revision reference. Omitted when unavailable; absence does not establish revision pinning."},
-        "target_revision": {"type": "string", "pattern": "^target-v[1234]-[0-9a-f]{64}$", "minLength": 74, "maxLength": 74, "description": "Fingerprint of the configured MCP target snapshot used for this attempt. Secret values are excluded. Omitted on historical records; this does not attest remote implementation or tool schema."},
+        "target_revision": {"type": "string", "pattern": "^target-v[12345]-[0-9a-f]{64}$", "minLength": 74, "maxLength": 74, "description": "Fingerprint of the configured MCP target snapshot used for this attempt. Secret values are excluded. Omitted on historical records; this does not attest remote implementation or tool schema."},
         "tool_revision": {"type": "string", "description": "Optional tool revision reference. Omitted when unavailable."},
         "credential_ref": {"type": "string", "description": "Optional safe credential provenance reference. Never a credential value; omitted when unavailable."},
         "trace_id": {"type": "string"},
@@ -1345,10 +1360,12 @@ def _build_admin_spec() -> dict:
                     "title": "RedeliverWebhookResponse",
                 },
                 "ErrorResponse": {"type": "object", "properties": {"message": {"type": "string"}}, "title": "ErrorResponse"},
+                "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
                     "properties": {
                         "name": {"type": "string"}, "type": {"type": "string"},
+                        "destination_policy": _ref("ConnectorDestinationPolicy"),
                         "mcp": {"type": "string"}, "mcp_tools_only": {"type": "boolean", "description": "Configured tools-only MCP method profile on this replica; false or absent preserves the existing transport behavior."}, "circuit_breaker_state": {"type": "string"},
                     },
                     "title": "ConnectorInfo",
@@ -1425,7 +1442,7 @@ def _build_admin_spec() -> dict:
                         "id": {"type": "string"},
                         "run_id": {"type": "string"},
                         "run_incarnation_id": {"type": "string", "description": "Opaque database identity of the original managed run. Absent on standalone decision operations and legacy unbound rows; managed approval authority requires an exact match to the current stored incarnation."},
-                        "target_revision": {"type": "string", "pattern": "^target-v[1234]-[0-9a-f]{64}$", "minLength": 74, "maxLength": 74, "description": "Configured target fingerprint for a managed MCP approval. A missing, malformed or changed managed target requires fresh submission and review. Absent on standalone expiring decisions and historical unbound rows. Credential values are excluded; remote implementation changes require the operator's mcp.revision update."},
+                        "target_revision": {"type": "string", "pattern": "^target-v[12345]-[0-9a-f]{64}$", "minLength": 74, "maxLength": 74, "description": "Configured target fingerprint for a managed MCP approval. A missing, malformed or changed managed target requires fresh submission and review. Absent on standalone expiring decisions and historical unbound rows. Credential values are excluded; remote implementation changes require the operator's mcp.revision update."},
                         "generation": {"type": "integer", "format": "int64"},
                         "tenant_id": {"type": "string"},
                         "agent_id": {"type": "string"},
@@ -2043,10 +2060,12 @@ def _build_internal_spec() -> dict:
                     },
                     "title": "AgentSchemaReport",
                 },
+                "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
                     "properties": {
                         "name": {"type": "string"}, "type": {"type": "string"},
+                        "destination_policy": _ref("ConnectorDestinationPolicy"),
                         "mcp": {"type": "string"}, "mcp_tools_only": {"type": "boolean", "description": "Configured tools-only MCP method profile on this replica; false or absent preserves the existing transport behavior."}, "circuit_breaker_state": {"type": "string"},
                     },
                     "title": "ConnectorInfo",
@@ -2055,6 +2074,7 @@ def _build_internal_spec() -> dict:
                     "type": "object",
                     "properties": {
                         "name": {"type": "string"}, "type": {"type": "string"},
+                        "destination_policy": _ref("ConnectorDestinationPolicy"),
                         "mcp": {"type": "string"}, "mcp_tools_only": {"type": "boolean", "description": "Configured tools-only MCP method profile on this replica."}, "errors": {"type": "object"},
                         "tools": {"type": "object"}, "circuit_breaker_state": {"type": "string"},
                     },
@@ -2356,7 +2376,7 @@ def _add_security_completion(spec: dict) -> None:
     stamp = {"type": "string", "format": "date-time"}
     text = {"type": "string"}
     revision = lambda prefix: {"type": "string", "pattern": f"^{prefix}-[0-9a-f]{{64}}$", "minLength": len(prefix) + 65, "maxLength": len(prefix) + 65}
-    target = revision("target-v[1234]")
+    target = revision("target-v[12345]")
     target.update(minLength=74, maxLength=74)
     policy = revision("policy-v1")
     tool = {"type": "string", "pattern": "^(?:|tool-v1-[0-9a-f]{64})$", "maxLength": 72, "description": "Optional actual MCP tool contract digest. Empty means no pinned schema, never a wildcard. Does not attest remote implementation."}

@@ -1,7 +1,8 @@
 # Control plane hardening plan
 
-Status: CPH-01 implemented and locally qualified, pending hosted CI, review,
-merge and release. CPH-02 through CPH-08 remain unimplemented proposals.
+Status: CPH-01 merged in PR #112 after 18 hosted checks passed. CPH-02 is locally
+qualified under RFE #113; its hosted CI, merge and release are pending. CPH-03 through
+CPH-08 remain unimplemented proposals. Runtime release remains deferred.
 Updated 4 December 2026.
 
 Strengthen Runkite's shared authority and operations boundary across existing
@@ -27,9 +28,9 @@ transport, worker recovery, human continuation, audit and operator surfaces.
 The original review proposed the failure scenarios and acceptance tests below.
 CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
 [implementation record](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
-The other seven slices are not implemented or qualified by that result. No
-production access, live credential checks or comparative security benchmark
-was performed.
+CPH-02 now has its own bounded local qualification; CPH-03 through CPH-08 remain
+proposals. The CPH-01 result does not qualify those slices. No production access, live credential
+checks or comparative security benchmark was performed.
 
 ## Existing capabilities to retain
 
@@ -59,16 +60,20 @@ code sandboxing do not follow from these proposals.
 CPH-01 through CPH-08 are local proposal identifiers, not GitHub issue numbers.
 The existing identity and distribution RFEs are #45 through #52; #53 separately
 tracks dependency maintenance. CPH-01 is tracked by
-[RFE #111](https://github.com/getrunkite/runkite/issues/111). Create and link an
+[RFE #111](https://github.com/getrunkite/runkite/issues/111), closed by
+[PR #112](https://github.com/getrunkite/runkite/pull/112). CPH-02 is tracked by
+[RFE #113](https://github.com/getrunkite/runkite/issues/113). Create and link an
 actual RFE at the start of each further approved implementation slice. Keep related qualification under
 [RFE #47](https://github.com/getrunkite/runkite/issues/47) and independent review
 under [RFE #52](https://github.com/getrunkite/runkite/issues/52), without treating
 these new features as completion of either RFE.
 
 1. **CPH-01: apply one complete policy snapshot before acknowledging it.**
-   Implemented and locally qualified under [#111](https://github.com/getrunkite/runkite/issues/111);
-   hosted CI, review, merge and release remain separate gates.
+   Merged by [PR #112](https://github.com/getrunkite/runkite/pull/112) after all
+   18 hosted checks passed on `2abbf81`; release remains pending.
 2. **CPH-02: enforce explicit connector destination policy at the network dial.**
+   In progress under [#113](https://github.com/getrunkite/runkite/issues/113);
+   candidate qualification is tracked in the [design record](connector-destination-policy.md).
 3. **CPH-03: report effective enforcement and its freshness.**
 4. **CPH-04: preview and publish versioned policy changes.**
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
@@ -87,11 +92,14 @@ large change mixing all eight would obscure the security contracts.
 
 Priority: first. Scope: focused policy synchronization correctness.
 
-**Current status:** implemented in the unreleased candidate and locally
-qualified. [RFE #111](https://github.com/getrunkite/runkite/issues/111) and the
-[engineering record](policy-overlay-synchronization.md) capture the reproduced
-failure, design, regressions and tested limits. Published v0.10.0 artifacts keep
-the earlier path. The following finding describes the review baseline.
+**Current status:** merged as `69b374e1` through
+[PR #112](https://github.com/getrunkite/runkite/pull/112), after all 18 hosted
+checks passed on `2abbf81`. [RFE #111](https://github.com/getrunkite/runkite/issues/111)
+and the [engineering record](policy-overlay-synchronization.md) capture the
+reproduced failure, design, regressions and tested limits. Fresh merged-main
+policy/API/command/SQLite smoke checks passed. Published v0.10.0 artifacts keep
+the earlier path; a runtime release remains pending. The following finding
+describes the review baseline.
 
 **Source finding.** The [poller][rk-poll] reads grants and mandatory-HITL rows
 to compute a fingerprint, then calls two reload methods that independently read
@@ -143,6 +151,16 @@ version promise in the landing site.
 ## CPH-02 Restrict connector destinations at the actual dial
 
 Priority: next security boundary. Scope: connector transport, not a process sandbox.
+
+**Current status:** implemented and locally qualified under
+[RFE #113](https://github.com/getrunkite/runkite/issues/113). The
+[engineering record](connector-destination-policy.md) captures the opt-in
+profile, direct socket boundary, configured-status UI and acceptance tests.
+Full local Go, broad Linux race, final targeted parser/connector/model race,
+API approval/metadata, Admin, OpenAPI and static-site checks passed within that
+record's stated limits. Hosted CPH-02 CI, merge and release remain pending.
+TLS/HTTP fixtures use `net.Pipe`, not a real VPC/provider or fleet soak. Global Vault clients and
+arbitrary worker networking keep their separate boundaries.
 
 Langflow's [pinned-address transport][lf-dial] connects to validated addresses
 while retaining hostname checks. Runkite already [refuses redirects][rk-http],
@@ -398,12 +416,11 @@ foundation-neutral project roadmap.
 
 ## Next implementation handoff
 
-Finish hosted CI and review for CPH-01 before starting the connector destination
-policy slice. Its implementation, bounded local qualification and docs are
-recorded under [RFE #111](https://github.com/getrunkite/runkite/issues/111);
-merge and a future runtime release remain separate steps. Start CPH-02 with its
-own RFE and a failing destination-policy test. Do not treat the seven remaining
-proposals as completed by the synchronization fix or bundle them into it.
+CPH-01 completed its deterministic reproduction, paired-snapshot fix and bounded
+qualification in PR #112, which is merged. CPH-02 is a separate opt-in transport
+change under RFE #113. Implement and qualify its complete MCP/OAuth routing path,
+record the actual result and update the operator/UI guidance before review.
+Keep CPH-03 through CPH-08 separate from this slice.
 
 ## Source anchors
 

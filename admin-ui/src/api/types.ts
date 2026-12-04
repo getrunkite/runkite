@@ -126,12 +126,21 @@ export interface AdminRun {
   depth?: number;
 }
 
+/** Configured routing only. This does not report a successful network probe. */
+export interface ConnectorDestinationPolicy {
+  name: string;
+  revision: string;
+  proxy_mode: "direct";
+  scope: "mcp_oauth_http";
+}
+
 export interface AdminConnector {
   name: string;
   type: string;
   mcp?: string;
   mcp_tools_only?: boolean;
   circuit_breaker_state?: string;
+  destination_policy?: ConnectorDestinationPolicy;
 }
 
 export interface AdminCronPreview {

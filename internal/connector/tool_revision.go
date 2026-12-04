@@ -57,6 +57,11 @@ func (r *Registry) recheckToolRevision(ctx context.Context, target *mcpRequestTa
 func (r *Registry) discoverToolRevision(ctx context.Context, target *mcpRequestTarget, tool string, user map[string]interface{}) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	ctx, releaseDestination, err := withDestinationPolicy(ctx, target.config)
+	if err != nil {
+		return "", err
+	}
+	defer releaseDestination()
 	// Discovery never consumes approval or records a protected tools/call send.
 	ctx = WithMCPActionTrace(ctx, nil)
 	if target.config.MCP.Transport == "streamable_http" {
@@ -64,6 +69,9 @@ func (r *Registry) discoverToolRevision(ctx context.Context, target *mcpRequestT
 	}
 	authorization, err := mcpAuthorization(ctx, target.connector, target.config, user, "tools/list")
 	if err != nil {
+		if localErr := destinationRequestError(err); localErr != nil {
+			return "", localErr
+		}
 		return "", ErrToolRevisionUnavailable
 	}
 	cursor := ""
@@ -90,6 +98,9 @@ func (r *Registry) discoverToolRevision(ctx context.Context, target *mcpRequestT
 			raw, status, err = forwardMCPRequestAuthorization(ctx, target.config.MCP.URL, authorization, body)
 		}
 		totalBytes += len(raw)
+		if localErr := destinationRequestError(err); localErr != nil {
+			return "", localErr
+		}
 		if err != nil || status != 200 || int64(totalBytes) > MaxMCPResponseBytes {
 			return "", ErrToolRevisionUnavailable
 		}

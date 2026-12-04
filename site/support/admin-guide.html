@@ -344,15 +344,13 @@
 
         <h2 id="6-connectors">6. Connectors</h2>
         <p>
-          <strong>What it's for:</strong> a live status board for every external service
-          (Salesforce, GitHub, your internal APIs, etc.) your agents are configured to call
-          through the plane.
+          <strong>What it's for:</strong> inspect the external services
+          (Salesforce, GitHub, your internal APIs, etc.) registered for calls through the plane.
         </p>
         <p>
-          <strong>What you'll see:</strong> each configured connector, whether it's currently
-          healthy, and its circuit breaker state (closed = healthy and calling through normally,
-          open = the plane stopped calling it after repeated failures so a broken third-party
-          API can't take down every agent that depends on it).
+          <strong>What you'll see:</strong> each registered connector and its circuit breaker state.
+          Open means calls have been stopped after repeated failures; closed is the breaker's
+          current admission state, not an independent successful health probe.
         </p>
         <p>
           <strong>How to use it:</strong> this page is read-only, connectors are configured in
@@ -362,8 +360,15 @@
           steps (auth types, secrets, tool allowlists) are on the
           <a href="connectors.html">Connectors &amp; HITL</a> page.
         </p>
+        <p><strong>Unreleased destination metadata:</strong> the candidate adds the reported policy
+          name/revision and direct MCP/OAuth HTTP scope. <strong>Configured</strong> describes configuration,
+          not reachability or fleet rollout. Missing or unsupported metadata is <strong>Not reported</strong>,
+          including responses from older servers. The page performs no network probe and exposes no upstream
+          host allowlist or credentials. Configure it through deployment files, then verify a synthetic operation
+          on each replica using the <a href="connectors.html#destination-policy">destination-policy guide</a>.
+          Global Vault clients and worker networking retain their separate boundaries.</p>
         <figure class="shot">
-          <div class="cap">Admin → Connectors: health &amp; circuit state</div>
+          <div class="cap">Admin → Connectors: earlier configuration and circuit-state capture</div>
           <img src="../assets/ui-connectors.png" alt="Runkite Admin Connectors" width="960" height="600" />
         </figure>
 

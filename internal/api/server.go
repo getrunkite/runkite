@@ -770,17 +770,18 @@ func (s *Server) handleListConnectors(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type connectorInfo struct {
-		Name           string `json:"name"`
-		Type           string `json:"type"`
-		MCP            string `json:"mcp,omitempty"`
-		MCPToolsOnly   bool   `json:"mcp_tools_only"`
-		CircuitBreaker string `json:"circuit_breaker_state,omitempty"`
+		DestinationPolicy *connectorDestinationInfo `json:"destination_policy,omitempty"`
+		Name              string                    `json:"name"`
+		Type              string                    `json:"type"`
+		MCP               string                    `json:"mcp,omitempty"`
+		MCPToolsOnly      bool                      `json:"mcp_tools_only"`
+		CircuitBreaker    string                    `json:"circuit_breaker_state,omitempty"`
 	}
 	names := s.connectors.List()
 	result := make([]connectorInfo, 0, len(names))
 	for _, name := range names {
 		c, _ := s.connectors.Get(name)
-		info := connectorInfo{Name: name, Type: c.Config.Auth.Type, CircuitBreaker: s.connectors.BreakerState(name)}
+		info := connectorInfo{Name: name, Type: c.Config.Auth.Type, CircuitBreaker: s.connectors.BreakerState(name), DestinationPolicy: connectorDestinationSummary(c.Config)}
 		// Same fix, same reason as handleGetConnector -- the raw
 		// downstream MCP URL was leaking through this endpoint too
 		// (found on review). Missed the
@@ -810,20 +811,22 @@ func (s *Server) handleGetConnector(w http.ResponseWriter, r *http.Request) {
 	}
 	// Return safe info — no secrets
 	type safeConfig struct {
-		Name           string            `json:"name"`
-		Type           string            `json:"type"`
-		MCP            string            `json:"mcp,omitempty"`
-		MCPToolsOnly   bool              `json:"mcp_tools_only"`
-		Errors         map[string]string `json:"errors,omitempty"`
-		Tools          interface{}       `json:"tools,omitempty"`
-		CircuitBreaker string            `json:"circuit_breaker_state,omitempty"`
+		DestinationPolicy *connectorDestinationInfo `json:"destination_policy,omitempty"`
+		Name              string                    `json:"name"`
+		Type              string                    `json:"type"`
+		MCP               string                    `json:"mcp,omitempty"`
+		MCPToolsOnly      bool                      `json:"mcp_tools_only"`
+		Errors            map[string]string         `json:"errors,omitempty"`
+		Tools             interface{}               `json:"tools,omitempty"`
+		CircuitBreaker    string                    `json:"circuit_breaker_state,omitempty"`
 	}
 	resp := safeConfig{
-		Name:           name,
-		Type:           c.Config.Auth.Type,
-		Errors:         c.Config.Errors,
-		Tools:          c.Config.Tools,
-		CircuitBreaker: s.connectors.BreakerState(name),
+		DestinationPolicy: connectorDestinationSummary(c.Config),
+		Name:              name,
+		Type:              c.Config.Auth.Type,
+		Errors:            c.Config.Errors,
+		Tools:             c.Config.Tools,
+		CircuitBreaker:    s.connectors.BreakerState(name),
 	}
 	// The raw downstream MCP URL is deliberately NOT exposed here --
 	// this endpoint is reachable with just a runner token, same as

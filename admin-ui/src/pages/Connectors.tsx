@@ -2,6 +2,7 @@ import { Plug } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useApi } from "../api/useApi";
 import type { AdminConnector } from "../api/types";
+import { connectorDestinationPresentation } from "../lib/connectorDestinationPresentation";
 import { DocsLink, EmptyState, ErrorState, PageHeader, StatusBadge, supportPage} from "../components/common";
 import { DataTable } from "../components/data-table";
 import { Badge } from "../components/ui/badge";
@@ -26,6 +27,25 @@ const columns: ColumnDef<AdminConnector, unknown>[] = [
     ),
   },
   {
+    id: "destination_policy",
+    header: "Destination policy",
+    cell: ({ row }) => {
+      const policy = connectorDestinationPresentation(row.original.destination_policy);
+      return (
+        <div className="flex max-w-xs flex-col items-start gap-1" title={policy.description}>
+          <Badge variant="outline">{policy.label}</Badge>
+          {policy.reported && (
+            <>
+              <span className="max-w-full truncate text-sm">{policy.name}</span>
+              <span className="max-w-full truncate font-mono text-xs text-muted-foreground">{policy.revision}</span>
+              <span className="text-xs text-muted-foreground">Direct MCP/OAuth HTTP</span>
+            </>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "circuit_breaker_state",
     header: "Circuit breaker",
     cell: ({ getValue }) => {
@@ -45,6 +65,10 @@ export function Connectors() {
         subtitle="OAuth/MCP sessions runners pre-warm for their declared agents."
         actions={<DocsLink href={supportPage("admin-guide.html#6-connectors")}>Docs: connectors →</DocsLink>}
       />
+      <p className="mb-4 text-sm text-muted-foreground">
+        Destination policy describes this plane&apos;s configured MCP and OAuth HTTP routing, not connection health or fleet rollout.{" "}
+        <a className="underline underline-offset-4" href={supportPage("connectors.html#destination-policy")}>Scope and setup</a>
+      </p>
       {error && !data && <ErrorState message={error} />}
       {data && data.length === 0 && (
         <EmptyState

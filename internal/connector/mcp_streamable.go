@@ -19,18 +19,19 @@ import (
 func forwardStreamableMCPAuthorization(ctx context.Context, endpoint, authorization string, req *MCPRequest) ([]byte, int, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	client := *httpClient
+	client := *destinationHTTPClient(ctx)
 	base := client.Transport
 	if base == nil {
 		base = http.DefaultTransport
 	}
 	var oversized atomic.Bool
+	var destinationFailure streamableDestinationFailure
 	trace := actionTrace(ctx)
 	capture, _ := ctx.Value(rawToolCaptureKey{}).(*rawToolCapture)
 	if _, bound := ctx.Value(toolRevisionKey{}).(boundToolRevision); bound && capture == nil {
 		capture = newRawToolCapture()
 	}
-	client.Transport = mcpAuthTransport{next: base, authorization: authorization, oversized: &oversized, scope: ctx, action: trace, toolCapture: capture}
+	client.Transport = mcpAuthTransport{next: base, authorization: authorization, oversized: &oversized, scope: ctx, action: trace, toolCapture: capture, destinationFailure: &destinationFailure}
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	upstream := mcp.NewClient(&mcp.Implementation{Name: "runkite-connector", Version: "0.5.7"},
 		&mcp.ClientOptions{Capabilities: &mcp.ClientCapabilities{}})
@@ -38,6 +39,9 @@ func forwardStreamableMCPAuthorization(ctx context.Context, endpoint, authorizat
 		Endpoint: endpoint, HTTPClient: &client, MaxRetries: -1, DisableStandaloneSSE: true,
 	}, nil)
 	if err != nil {
+		if localErr := destinationFailure.err(); localErr != nil {
+			return nil, 0, localErr
+		}
 		if oversized.Load() {
 			return nil, 0, ErrBodyTooLarge
 		}
@@ -91,6 +95,9 @@ func forwardStreamableMCPAuthorization(ctx context.Context, endpoint, authorizat
 			// headers from the advertised schema. Populate the SDK's tool cache
 			// before calling, without retrying a tool after dispatch.
 			err = findUpstreamTool(ctx, session, p.Name, capture)
+			if localErr := destinationFailure.err(); localErr != nil {
+				return nil, 0, localErr
+			}
 			if errors.Is(err, ErrToolRevisionUnavailable) || errors.Is(err, ErrToolRevisionChanged) {
 				return nil, 0, err
 			}
@@ -136,6 +143,9 @@ func forwardStreamableMCPAuthorization(ctx context.Context, endpoint, authorizat
 	}
 	// The SDK formats some HTTP read errors into JSON-RPC errors rather than
 	// wrapping them. Retain our own overflow signal for the API's stable code.
+	if localErr := destinationFailure.err(); localErr != nil {
+		return nil, 0, localErr
+	}
 	if oversized.Load() {
 		return nil, 0, ErrBodyTooLarge
 	}
@@ -188,13 +198,44 @@ func findUpstreamTool(ctx context.Context, session *mcp.ClientSession, name stri
 }
 
 type mcpAuthTransport struct {
-	next          http.RoundTripper
-	token         string
-	authorization string
-	oversized     *atomic.Bool
-	scope         context.Context
-	action        *MCPActionTrace
-	toolCapture   *rawToolCapture
+	next               http.RoundTripper
+	token              string
+	authorization      string
+	oversized          *atomic.Bool
+	scope              context.Context
+	action             *MCPActionTrace
+	toolCapture        *rawToolCapture
+	destinationFailure *streamableDestinationFailure
+}
+
+// The SDK sometimes formats a transport error into a JSON-RPC error. Keep a
+// separate fixed classification so a local policy refusal is never reported as
+// an upstream JSON-RPC response or counted as a provider outage.
+type streamableDestinationFailure struct{ kind atomic.Uint32 }
+
+func (f *streamableDestinationFailure) record(err error) {
+	if f == nil {
+		return
+	}
+	if errors.Is(err, ErrDestinationPolicy) {
+		f.kind.Store(2)
+	} else if errors.Is(err, ErrDestinationDenied) {
+		f.kind.CompareAndSwap(0, 1)
+	}
+}
+
+func (f *streamableDestinationFailure) err() error {
+	if f == nil {
+		return nil
+	}
+	switch f.kind.Load() {
+	case 1:
+		return ErrDestinationDenied
+	case 2:
+		return ErrDestinationPolicy
+	default:
+		return nil
+	}
 }
 
 func (t mcpAuthTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -238,6 +279,7 @@ func (t mcpAuthTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	}
 	response, err := t.next.RoundTrip(r)
 	if err != nil {
+		t.destinationFailure.record(err)
 		if protected {
 			t.action.failure("connector_transport_failed")
 		}

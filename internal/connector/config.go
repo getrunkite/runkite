@@ -9,11 +9,12 @@ import (
 
 // ConnectorConfig defines an external service connector (auth, MCP, error mapping, tool filtering).
 type ConnectorConfig struct {
-	Auth           AuthConfig            `json:"auth" yaml:"auth"`
-	MCP            *MCPConfig            `json:"mcp,omitempty" yaml:"mcp,omitempty"`
-	Errors         map[string]string     `json:"errors,omitempty" yaml:"errors,omitempty"`
-	Tools          *ToolFilter           `json:"tools,omitempty" yaml:"tools,omitempty"`
-	CircuitBreaker *CircuitBreakerConfig `json:"circuit_breaker,omitempty" yaml:"circuit_breaker,omitempty"`
+	DestinationPolicy *DestinationPolicy    `json:"destination_policy,omitempty" yaml:"destination_policy,omitempty"`
+	Auth              AuthConfig            `json:"auth" yaml:"auth"`
+	MCP               *MCPConfig            `json:"mcp,omitempty" yaml:"mcp,omitempty"`
+	Errors            map[string]string     `json:"errors,omitempty" yaml:"errors,omitempty"`
+	Tools             *ToolFilter           `json:"tools,omitempty" yaml:"tools,omitempty"`
+	CircuitBreaker    *CircuitBreakerConfig `json:"circuit_breaker,omitempty" yaml:"circuit_breaker,omitempty"`
 }
 
 // CircuitBreakerConfig configures per-connector circuit breaking.
