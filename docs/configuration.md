@@ -191,6 +191,37 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### Connector destination policy (unreleased)
+
+A connector can opt into `destination_policy` beside `auth` and `mcp`, either
+inline or through `config_ref`. It specifies a nonsecret name/revision, schemes
+(default HTTPS), exact `allowed_hosts`, explicit `allowed_ports`, optional
+`allowed_private_cidrs` inside RFC1918/ULA and `proxy_mode: direct` (the only
+supported mode). Policy keys are strict; the complete candidate schema and
+example are in [Connectors](connectors.md#connector-destination-policy-unreleased).
+When using `config_ref`, write the profile in that referenced file. A non-null
+inline profile beside `config_ref` is rejected rather than ignored. `config_ref`
+itself must use that exact spelling and appear at most once; replacement by a
+duplicate empty/null reference or a noncanonical alias is rejected. The loader
+requires exactly one YAML/JSON document in each referenced file; trailing
+comments/whitespace are allowed, extra documents or values are not. It
+also rejects duplicate destination fields, reserved destination-name variants,
+misplaced destination fields, global destination fields and duplicate connector
+definitions. Write YAML profile values directly instead of using profile aliases
+or destination-bearing merges; a whole safely resolved connector alias is allowed.
+A single explicit null profile remains absent; unrelated extension fields retain
+their earlier behavior. See the connector reference for the exact reserved
+namespace and compatibility limits.
+
+The profile governs connector MCP and OAuth HTTP requests on the plane. It
+validates all DNS answers and pins connections while preserving TLS hostname
+verification. It does not govern global Vault clients or arbitrary worker
+networking. It participates in v5 managed target identity and token-cache
+isolation. Upgrade every HTTP replica before enabling it; published v0.10.0
+does not implement this new contract. Admin metadata describes configuration only, with no
+health or fleet acknowledgement. Follow the [rollout procedure](ops-runbook.md#connector-destination-policy-unreleased)
+and [RFE #113 record](internal/connector-destination-policy.md).
+
 ### Required policy audit
 
 Availability: released control planes since v0.7.0 include this setting,

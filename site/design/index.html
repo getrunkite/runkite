@@ -49,6 +49,7 @@
             <a href="./rls-grant.html">Postgres RLS</a>
             <a href="./managed-ai-sdk.html">Managed AI SDK receipts</a>
             <p class="engineering-nav-group">Recent engineering records</p>
+            <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md">Connector destination policy <span class="engineering-nav-kind">Unreleased ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md">Policy snapshot synchronization <span class="engineering-nav-kind">Unreleased ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md">Runtime hardening <span class="engineering-nav-kind">Markdown ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md">Atomic results and identities <span class="engineering-nav-kind">Markdown ↗</span></a>
@@ -81,6 +82,7 @@
             <a href="./rls-grant.html">Postgres RLS</a>
             <a href="./managed-ai-sdk.html">Managed AI SDK receipts</a>
             <p class="engineering-nav-group">Recent engineering records</p>
+            <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md">Connector destination policy <span class="engineering-nav-kind">Unreleased ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md">Policy snapshot synchronization <span class="engineering-nav-kind">Unreleased ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md">Runtime hardening <span class="engineering-nav-kind">Markdown ↗</span></a>
             <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md">Atomic results and identities <span class="engineering-nav-kind">Markdown ↗</span></a>
@@ -110,8 +112,12 @@
 
       <ul class="note-list">
         <li>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md">Unreleased · Bind routing to the socket <span aria-hidden="true">↗</span></a>
+          <p><a href="https://github.com/getrunkite/runkite/issues/113">RFE #113</a> adds an opt-in connector MCP/OAuth destination policy. The candidate record explains DNS pinning, private-service allowances, transport ownership, approval/cache identity and the separate Vault/worker boundaries. Bounded local checks passed; hosted CPH-02 CI, merge and release remain pending.</p>
+        </li>
+        <li>
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md">Unreleased · Apply before acknowledging <span aria-hidden="true">↗</span></a>
-          <p>The <a href="https://github.com/getrunkite/runkite/issues/111">RFE #111</a> correction joins grants and mandatory review into one SQL snapshot, serializes local refreshes and distinguishes a committed Admin write from active enforcement. The record explains deterministic failures, completed bounded local qualification and remaining CI/release gates. Published v0.10.0 artifacts keep the earlier path.</p>
+          <p>The <a href="https://github.com/getrunkite/runkite/issues/111">RFE #111</a> correction joins grants and mandatory review into one SQL snapshot, serializes local refreshes and distinguishes a committed Admin write from active enforcement. The record explains deterministic failures and bounded qualification. <a href="https://github.com/getrunkite/runkite/pull/112">PR #112</a> merged after all 18 hosted checks passed; runtime release remains pending. Published v0.10.0 artifacts keep the earlier path.</p>
         </li>
         <li>
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/engineering-notebook/README.md">Study path · The engineering notebook <span aria-hidden="true">↗</span></a>

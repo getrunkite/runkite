@@ -3,9 +3,11 @@
 Status: unreleased CPH-01 implementation record, 4 December 2026.
 Tracking: [RFE #111](https://github.com/getrunkite/runkite/issues/111) in the
 [control plane hardening plan](control-plane-hardening-plan.md#cph-01-apply-policy-snapshots-reliably).
-The local qualification below passed on the candidate source. Hosted CI, review,
-merge and release remain separate gates; published v0.10.0 artifacts do not
-contain this correction.
+The local qualification below passed, and
+[PR #112](https://github.com/getrunkite/runkite/pull/112) merged as `69b374e1` on
+4 December 2026 after all 18 hosted checks passed on `2abbf81`. Fresh
+merged-main policy/API/command/SQLite smoke tests also passed. Published v0.10.0
+artifacts do not contain this correction; runtime release remains pending.
 
 ## The failure is an acknowledgement without application
 
@@ -176,8 +178,11 @@ The local run logs were retained in the workspace evidence directory
 `outputs/runkite-policy-sync-20261204`, including the original red proofs and
 the final Go, Linux race, SQL snapshot, HTTP-replica, Admin, audit and OpenAPI
 results. These checks qualify the exercised candidate and environments; they
-do not prove future CI or production behavior. Hosted CI, maintainer review,
-merge, artifact builds and release verification are still required.
+do not prove future CI or production behavior. PR #112 subsequently passed all
+18 hosted checks on `2abbf81` and merged as `69b374e1`; its merged-main smoke
+checks passed too. This qualifies that revision and those exercised paths.
+Later CPH-02 changes require their own qualification. New artifact builds and
+release verification remain required.
 
 Mongo has no durable grant or mandatory-HITL overlay tables. FinOps has a
 separate poller and does not acquire this paired-overlay application contract

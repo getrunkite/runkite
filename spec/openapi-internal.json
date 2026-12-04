@@ -126,6 +126,37 @@
         },
         "title": "AgentSchemaReport"
       },
+      "ConnectorDestinationPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Supported configured destination policy on this replica for connector MCP and OAuth HTTP only. This is not a connection health check, fleet rollout acknowledgement, worker network policy or global Vault-client policy. Absence means no supported policy metadata was reported.",
+        "required": [
+          "name",
+          "revision",
+          "proxy_mode",
+          "scope"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "proxy_mode": {
+            "type": "string",
+            "const": "direct"
+          },
+          "scope": {
+            "type": "string",
+            "const": "mcp_oauth_http"
+          }
+        }
+      },
       "ConnectorInfo": {
         "type": "object",
         "properties": {
@@ -134,6 +165,9 @@
           },
           "type": {
             "type": "string"
+          },
+          "destination_policy": {
+            "$ref": "#/components/schemas/ConnectorDestinationPolicy"
           },
           "mcp": {
             "type": "string"
@@ -156,6 +190,9 @@
           },
           "type": {
             "type": "string"
+          },
+          "destination_policy": {
+            "$ref": "#/components/schemas/ConnectorDestinationPolicy"
           },
           "mcp": {
             "type": "string"

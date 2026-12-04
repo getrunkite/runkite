@@ -4,6 +4,13 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Add the opt-in connector destination policy under
+  [#113](https://github.com/getrunkite/runkite/issues/113), with direct pinned-IP
+  MCP/OAuth routing, explicit private ranges and target/cache binding. Surface
+  configured profile metadata in Admin and document rollout and the separate
+  Vault/worker boundary. Candidate qualification is tracked in the
+  [engineering note](docs/internal/connector-destination-policy.md).
+
 - Refresh the promptfoo example's Mongoose resolution to upstream-patched
   9.12.2 for its December 4 filter/projection advisories. Keep promptfoo 0.125.1
   pinned and the strict audit gate; no historical exception is renewed. See the

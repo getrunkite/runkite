@@ -23,6 +23,9 @@ var (
 // resolved credential or an upstream implementation. Endpoint URLs must not
 // contain credentials. Revision is an operator's nonsecret contract version.
 func TargetRevisionForConfig(cfg ConnectorConfig) (string, error) {
+	if err := ValidateDestinationPolicy(cfg); err != nil {
+		return "", ErrTargetRevisionUnavailable
+	}
 	if err := ValidateTokenExchangeConfig(cfg.Auth); err != nil {
 		return "", ErrTargetRevisionUnavailable
 	}
@@ -105,6 +108,17 @@ func TargetRevisionForConfig(cfg ConnectorConfig) (string, error) {
 			ToolsOnly bool `json:"tools_only"`
 		}{value, true}
 	}
+	if cfg.DestinationPolicy != nil {
+		identity, err := destinationPolicyIdentity(cfg.DestinationPolicy)
+		if err != nil {
+			return "", ErrTargetRevisionUnavailable
+		}
+		prefix = "target-v5-"
+		value = struct {
+			Base              any    `json:"base"`
+			DestinationPolicy string `json:"destination_policy"`
+		}{value, identity}
+	}
 	raw, err := json.Marshal(value)
 	if err != nil {
 		return "", ErrTargetRevisionUnavailable
@@ -150,6 +164,7 @@ type expectedTargetRevisionKey struct{}
 
 func snapshotConnectorConfig(cfg ConnectorConfig) ConnectorConfig {
 	copy := cfg
+	copy.DestinationPolicy = cloneDestinationPolicy(cfg.DestinationPolicy)
 	copy.Auth.Scopes = append([]string(nil), cfg.Auth.Scopes...)
 	copy.Auth.TokenExchange = cloneExchangeConfig(cfg.Auth.TokenExchange)
 	if cfg.MCP != nil {

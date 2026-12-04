@@ -449,7 +449,7 @@
           },
           "target_revision": {
             "type": "string",
-            "pattern": "^target-v[1234]-[0-9a-f]{64}$",
+            "pattern": "^target-v[12345]-[0-9a-f]{64}$",
             "minLength": 74,
             "maxLength": 74
           },
@@ -802,6 +802,37 @@
         },
         "title": "ErrorResponse"
       },
+      "ConnectorDestinationPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Supported configured destination policy on this replica for connector MCP and OAuth HTTP only. This is not a connection health check, fleet rollout acknowledgement, worker network policy or global Vault-client policy. Absence means no supported policy metadata was reported.",
+        "required": [
+          "name",
+          "revision",
+          "proxy_mode",
+          "scope"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "proxy_mode": {
+            "type": "string",
+            "const": "direct"
+          },
+          "scope": {
+            "type": "string",
+            "const": "mcp_oauth_http"
+          }
+        }
+      },
       "ConnectorInfo": {
         "type": "object",
         "properties": {
@@ -810,6 +841,9 @@
           },
           "type": {
             "type": "string"
+          },
+          "destination_policy": {
+            "$ref": "#/components/schemas/ConnectorDestinationPolicy"
           },
           "mcp": {
             "type": "string"
@@ -1017,7 +1051,7 @@
           },
           "target_revision": {
             "type": "string",
-            "pattern": "^target-v[1234]-[0-9a-f]{64}$",
+            "pattern": "^target-v[12345]-[0-9a-f]{64}$",
             "minLength": 74,
             "maxLength": 74
           },
@@ -1935,7 +1969,7 @@
           },
           "target_revision": {
             "type": "string",
-            "pattern": "^target-v[1234]-[0-9a-f]{64}$",
+            "pattern": "^target-v[12345]-[0-9a-f]{64}$",
             "minLength": 74,
             "maxLength": 74
           },

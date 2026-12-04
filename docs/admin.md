@@ -99,6 +99,36 @@ records older than the latest 1,000. Replay refuses redirects, succeeds only on
 
 <a id="tenant-review-workspace-unreleased"></a>
 
+## Connector destination metadata (unreleased)
+
+The existing Connectors page reads optional `destination_policy` metadata from
+`GET /admin-api/connectors` (also present on connector detail):
+
+```json
+{
+  "name": "private-mcp",
+  "revision": "network-1",
+  "proxy_mode": "direct",
+  "scope": "mcp_oauth_http"
+}
+```
+
+The table labels a supported report **Configured** and shows its nonsecret
+name/revision and direct MCP/OAuth HTTP scope. It does not expose the destination
+allowlist, resolved addresses or credentials, and performs no network probe.
+Missing or unsupported metadata is **Not reported**, which is compatible with
+an older server and does not establish that a profile is absent or disabled.
+This information does not replace verification of actual requests on each
+serving replica or the circuit breaker's separate state.
+
+Configure the profile in deployment files using the
+[connector guide](connectors.md#connector-destination-policy-unreleased); this
+page adds no policy editor. The routing boundary covers the plane's connector
+MCP/OAuth HTTP path, with global Vault clients and worker networking separate.
+See [rollout](ops-runbook.md#connector-destination-policy-unreleased) and the
+[engineering record](internal/connector-destination-policy.md). Published
+v0.10.0 does not include the profile or this new report.
+
 ## Tenant Review workspace (v0.7.0)
 
 `/admin/review/` is a separate authenticated-tenant workspace. Primary identities

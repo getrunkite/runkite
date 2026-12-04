@@ -57,6 +57,32 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## Connector destination policy (unreleased)
+
+The opt-in per-connector `destination_policy` binds the plane's MCP and OAuth
+HTTP routing to allowed schemes, exact hosts, ports and explicit private
+prefixes. It validates every DNS answer and dials only validated IPs with normal
+TLS hostname verification. JSON and Streamable MCP, pinned discovery and token
+acquisition share the operation's guarded client. Direct mode rejects implicit
+proxy routing; an operation owns its connection pool and bounded DNS/connect
+budget. See [configuration and limits](connectors.md#connector-destination-policy-unreleased).
+
+This boundary is separate from caller authorization. A grant or human approval
+does not establish that a hostname resolves to a permitted network. Conversely,
+an allowed IP does not authorize a tool or attest the remote implementation.
+Profile contents participate in `target-v5-` and token-cache identity so changing
+the routing contract cannot silently reuse prior authority. Upgrade all HTTP
+replicas before opting in; a legacy binary may ignore unknown configuration.
+
+Admin reports configured profile metadata only. It does not perform a health
+probe or acknowledge fleet rollout. Global Vault KV and lease-provider HTTP
+clients, direct worker/model-provider networking and app-owned executors remain
+outside this profile. It adds no process sandbox or universal egress control.
+The [engineering record](internal/connector-destination-policy.md) tracks
+[RFE #113](https://github.com/getrunkite/runkite/issues/113), the conservative
+address rules and pending candidate qualification. Published v0.10.0 retains
+its earlier transport behavior.
+
 ## Run-binding (current)
 
 Proxy paths that touch tenant data or credentials require an **active run**:

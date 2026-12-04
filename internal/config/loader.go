@@ -2,8 +2,10 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -672,12 +674,13 @@ func (a *AuthEntry) EffectiveStrictPermissions() bool {
 // ConnectorEntry is a connector definition in langgraph.json.
 // Either inline config or a config_ref to an external YAML file.
 type ConnectorEntry struct {
-	ConfigRef      string                          `json:"config_ref,omitempty"`
-	Auth           *connector.AuthConfig           `json:"auth,omitempty"`
-	MCP            *connector.MCPConfig            `json:"mcp,omitempty"`
-	Errors         map[string]string               `json:"errors,omitempty"`
-	Tools          *connector.ToolFilter           `json:"tools,omitempty"`
-	CircuitBreaker *connector.CircuitBreakerConfig `json:"circuit_breaker,omitempty"`
+	DestinationPolicy *connector.DestinationPolicy    `json:"destination_policy,omitempty"`
+	ConfigRef         string                          `json:"config_ref,omitempty"`
+	Auth              *connector.AuthConfig           `json:"auth,omitempty"`
+	MCP               *connector.MCPConfig            `json:"mcp,omitempty"`
+	Errors            map[string]string               `json:"errors,omitempty"`
+	Tools             *connector.ToolFilter           `json:"tools,omitempty"`
+	CircuitBreaker    *connector.CircuitBreakerConfig `json:"circuit_breaker,omitempty"`
 }
 
 // LoadConnectorConfigs resolves ConnectorEntry items into ConnectorConfig map.
@@ -689,6 +692,9 @@ func LoadConnectorConfigs(entries map[string]ConnectorEntry, configDir string) (
 	result := make(map[string]connector.ConnectorConfig, len(entries))
 	for name, entry := range entries {
 		if entry.ConfigRef != "" {
+			if entry.DestinationPolicy != nil {
+				return nil, fmt.Errorf("connector %s: destination_policy must be inside config_ref or in a fully inline connector", name)
+			}
 			refPath := entry.ConfigRef
 			if !filepath.IsAbs(refPath) {
 				refPath = filepath.Join(configDir, refPath)
@@ -700,11 +706,12 @@ func LoadConnectorConfigs(entries map[string]ConnectorEntry, configDir string) (
 			result[name] = *cfg
 		} else if entry.Auth != nil {
 			result[name] = connector.ConnectorConfig{
-				Auth:           *entry.Auth,
-				MCP:            entry.MCP,
-				Errors:         entry.Errors,
-				Tools:          entry.Tools,
-				CircuitBreaker: entry.CircuitBreaker,
+				DestinationPolicy: entry.DestinationPolicy,
+				Auth:              *entry.Auth,
+				MCP:               entry.MCP,
+				Errors:            entry.Errors,
+				Tools:             entry.Tools,
+				CircuitBreaker:    entry.CircuitBreaker,
 			}
 		} else {
 			return nil, fmt.Errorf("connector %s: must have auth or config_ref", name)
@@ -714,13 +721,17 @@ func LoadConnectorConfigs(entries map[string]ConnectorEntry, configDir string) (
 		if err := connector.ValidateTokenExchangeConfig(cfg.Auth); err != nil {
 			return nil, fmt.Errorf("connector %s: %w", name, err)
 		}
+		if err := connector.ValidateDestinationPolicy(cfg); err != nil {
+			return nil, fmt.Errorf("connector %s: %w", name, err)
+		}
 	}
 	return result, nil
 }
 
 // loadConnectorYAML reads a connector config from a YAML or JSON file.
 // gopkg.in/yaml.v3 parses both real YAML syntax and plain JSON (a valid
-// subset of YAML 1.2), so a single Unmarshal call handles either format.
+// subset of YAML 1.2). Require one complete document so trailing restrictions
+// cannot be silently discarded by a first-document-only decode.
 func loadConnectorYAML(path string) (*connector.ConnectorConfig, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -736,8 +747,13 @@ func loadConnectorYAML(path string) (*connector.ConnectorConfig, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	var cfg connector.ConnectorConfig
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	if err := decoder.Decode(&cfg); err != nil {
 		return nil, fmt.Errorf("parse connector config %s: %w", path, err)
+	}
+	var extra yaml.Node
+	if err := decoder.Decode(&extra); err != io.EOF {
+		return nil, fmt.Errorf("parse connector config %s: expected exactly one document", path)
 	}
 	return &cfg, nil
 }

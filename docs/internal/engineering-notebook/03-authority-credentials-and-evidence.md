@@ -98,6 +98,40 @@ ambiguous JSON rather than constructing a convenient approximate digest.
 captures that consequence. Friendly display formatting must not become
 authorization identity.
 
+## A permitted operation still needs a permitted route
+
+The [destination-policy work](../connector-destination-policy.md) under
+[RFE #113](https://github.com/getrunkite/runkite/issues/113) adds a routing
+question after caller authority: which network address will receive the
+credential-bearing request? A configured URL and a successful preliminary DNS
+lookup cannot answer that if the transport resolves again or a proxy chooses
+another route. The guard must control the client and the literal IP passed to
+the actual socket, preserving the original hostname for TLS verification.
+
+That observation also changes ownership. A connection pool belongs to an
+operation and its immutable profile, rather than a global client shared across
+profiles. Every DNS answer must satisfy the rule; choosing one allowed answer
+would conceal a forbidden half of the set. DNS cancellation has its own bound
+because the selected Go transport can detach the dial context from the request
+deadline. A dialer timeout applied after resolution would not bound the resolver.
+
+The profile is included in target-v5 approval identity and token-cache identity.
+Ordinary permitted DNS rotation is a different event from changing that
+configured contract. Neither establishes that the remote implementation is
+unchanged. Private RFC1918/ULA services remain useful through explicit ranges,
+while loopback, link-local, metadata and special-purpose address exclusions
+stay refused. Normal TLS trust is retained.
+
+Admin shows configuration and scope, not a green connection probe. Missing
+metadata means unreported, which matters when an older server may omit the
+field. Global Vault KV/lease clients and arbitrary worker networking remain
+separate boundaries. The candidate now has bounded local Go/race, synthetic
+TLS/HTTP, API, Admin and documentation qualification in the
+[implementation record](../connector-destination-policy.md#local-qualification-and-remaining-gates).
+Those fixtures do not qualify a real VPC/provider or an extended fleet soak;
+hosted CPH-02 CI, merge and release remain pending.
+The earlier CPH-01 receipts do not validate this transport change.
+
 ## Acknowledgement must follow policy application
 
 The unreleased [policy synchronization correction](../policy-overlay-synchronization.md),
@@ -148,9 +182,10 @@ Go/vet, scoped Linux race, live Postgres 17.12/MySQL 8.4.13/SQLite snapshot test
 independent HTTP-engine recovery checks passed. The last checks inject one
 replica's read failure and recover unchanged rows on Postgres, Postgres RLS and
 MySQL. They do not kill the database or dispatch a live-provider agent. Admin
-133/133, OpenAPI and static docs also passed. Hosted CI, review, merge and
-release remain separate gates, so this is a tested candidate-source claim,
-not a claim about published v0.10.0 artifacts.
+133/133, OpenAPI and static docs also passed. PR #112 subsequently merged as
+`69b374e1` after all 18 hosted checks passed on `2abbf81`, and fresh merged-main
+smoke tests passed. Runtime release remains separate; published v0.10.0 artifacts
+retain their original path. Those results do not qualify the later routing change.
 
 ## An approval is a constrained capability
 
@@ -308,3 +343,4 @@ those guarantees.
 3. After a lost response, which retry repairs evidence delivery and which might duplicate a refund? Compare [action evidence](../connector-action-evidence.md) with the [outbox](../action-delivery-outbox.md).
 4. Why can a known old lease be cleaned up while unknown issuance remains unresolved? Read [`Manager.Reconcile`](../../../internal/credentials/manager.go) alongside `TestUnknownIssuanceSurvivesRestartWithoutRetry`.
 5. What can a policy synchronization fingerprint establish? Explain why failed application must not advance it, why a late older apply invalidates a poller's private marker, and why local ordering does not prove fleet-wide revocation. Which valid NULL/empty shapes must a strict snapshot reader preserve? Follow [RFE #111](https://github.com/getrunkite/runkite/issues/111) and [the synchronization record](../policy-overlay-synchronization.md).
+6. Why is a preliminary DNS lookup insufficient for a credential-bearing request? Explain the socket, pool, proxy and cancellation boundaries, then distinguish a configured profile from verified reachability. Follow [RFE #113](https://github.com/getrunkite/runkite/issues/113) and [the destination-policy record](../connector-destination-policy.md).

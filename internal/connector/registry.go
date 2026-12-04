@@ -25,7 +25,10 @@ type Connector struct {
 	Config ConnectorConfig
 	// cached token + expiry for client_credentials (shared across requests)
 	cachedToken *CachedToken
-	tokenMu     sync.Mutex
+	// Only opted-in destination scopes add an identity. Empty retains the
+	// historical no-policy cache contract for existing connector integrations.
+	cachedDestinationTokenKey string
+	tokenMu                   sync.Mutex
 	// breaker guards the actual network call in oauth2_* token fetches --
 	// a per-connector circuit breaker with configurable thresholds.
 	// api_key/bearer never touch it -- they don't make network calls.
@@ -67,7 +70,7 @@ type MCPSession struct {
 	URL string `json:"url"`
 	// Tools is a best-effort preview of what tools/list through URL
 	// will return, computed WITHOUT calling the downstream server (see
-	// allowedTools' own doc comment for why this can't represent a
+	// allowedToolsForConfig's comment for why this can't represent a
 	// deny-only filter correctly) -- an agent that needs the accurate,
 	// fully-filtered list should call tools/list through URL itself
 	// rather than relying on this field alone.
@@ -115,17 +118,23 @@ func (r *Registry) GetSession(ctx context.Context, name string, userCtx map[stri
 	if err != nil {
 		return nil, err
 	}
+	cfg := snapshotConnectorConfig(c.Config)
+	ctx, releaseDestination, err := withDestinationPolicy(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	defer releaseDestination()
 
-	if c.Config.Auth.Type == "vault_database" {
-		if c.Config.MCP == nil || c.Config.Auth.CredentialBinding == "" || c.Config.Auth.CredentialBindingRevision == "" {
+	if cfg.Auth.Type == "vault_database" {
+		if cfg.MCP == nil || cfg.Auth.CredentialBinding == "" || cfg.Auth.CredentialBindingRevision == "" {
 			return nil, ErrDatabaseCredentialsUnavailable
 		}
-		if _, err := mcpAuthorization(ctx, c, c.Config, nil, "tools/list"); err != nil {
+		if _, err := mcpAuthorization(ctx, c, cfg, nil, "tools/list"); err != nil {
 			return nil, err
 		}
-		return &SessionResponse{ExpiresAt: time.Now().Add(ConnectorSessionTTL).UTC().Format(time.RFC3339), MCP: &MCPSession{URL: "/internal/connectors/" + name + "/mcp", Tools: r.allowedTools(c)}}, nil
+		return &SessionResponse{ExpiresAt: time.Now().Add(ConnectorSessionTTL).UTC().Format(time.RFC3339), MCP: &MCPSession{URL: "/internal/connectors/" + name + "/mcp", Tools: allowedToolsForConfig(cfg)}}, nil
 	}
-	token, err := c.getToken(ctx, userCtx)
+	token, err := c.getTokenForAuth(ctx, userCtx, true, cfg.Auth)
 	if err != nil {
 		return nil, fmt.Errorf("connector %s: %w", name, err)
 	}
@@ -143,7 +152,7 @@ func (r *Registry) GetSession(ctx context.Context, name string, userCtx map[stri
 	// enforced the filter. Once MCP is configured, the proxy (mcpproxy.go)
 	// injects this same credential server-side, so the runner has no
 	// legitimate use for it -- handing it out anyway is a pure liability.
-	if c.Config.MCP == nil {
+	if cfg.MCP == nil {
 		resp.Credentials = map[string]string{
 			"access_token": token.AccessToken,
 		}
@@ -158,10 +167,10 @@ func (r *Registry) GetSession(ctx context.Context, name string, userCtx map[stri
 	// Attach MCP info if configured. URL points at this control plane's
 	// own MCP proxy, not c.Config.MCP.URL directly -- see MCPSession.URL's
 	// doc comment for why.
-	if c.Config.MCP != nil {
+	if cfg.MCP != nil {
 		resp.MCP = &MCPSession{URL: "/internal/connectors/" + name + "/mcp"}
-		if c.Config.Tools != nil {
-			resp.MCP.Tools = r.allowedTools(c)
+		if cfg.Tools != nil {
+			resp.MCP.Tools = allowedToolsForConfig(cfg)
 		}
 	}
 
@@ -192,22 +201,11 @@ func (r *Registry) IsToolAllowed(name string, tool string) bool {
 	return isAllowed(c.Config.Tools, tool)
 }
 
-// getToken dispatches to the appropriate auth flow.
-func (c *Connector) getToken(ctx context.Context, userCtx map[string]interface{}) (*CachedToken, error) {
-	return c.getTokenWithBreaker(ctx, userCtx, true)
-}
-
+// getTokenForAuth materializes only its request-local auth configuration.
 // A proxy call already owns the connector breaker admission until its MCP
 // request completes. Nested OAuth admission would reject that same half-open
 // probe, and nested success would release it before the MCP request finished.
 // Standalone GetSession calls continue to manage their own OAuth admission.
-func (c *Connector) getTokenWithBreaker(ctx context.Context, userCtx map[string]interface{}, manageBreaker bool) (*CachedToken, error) {
-	// Copy auth so SecretRef materialization does not mutate the shared
-	// registry config (concurrent GetSession + expandAuthConfig race).
-	auth := c.Config.Auth
-	return c.getTokenForAuth(ctx, userCtx, manageBreaker, auth)
-}
-
 func (c *Connector) getTokenForAuth(ctx context.Context, userCtx map[string]interface{}, manageBreaker bool, auth AuthConfig) (*CachedToken, error) {
 	if err := ValidateTokenExchangeConfig(auth); err != nil {
 		return nil, err
@@ -272,7 +270,11 @@ func (c *Connector) getTokenForAuth(ctx context.Context, userCtx map[string]inte
 		token, err := oauth2TokenExchange(ctx, auth, ssoToken)
 		if err != nil {
 			if manageBreaker {
-				c.breaker.RecordFailure()
+				if destinationRequestError(err) != nil {
+					c.breaker.abandonTrial()
+				} else {
+					c.breaker.RecordFailure()
+				}
 			}
 			return nil, err
 		}
@@ -295,7 +297,8 @@ func (c *Connector) getClientCredentialsToken(ctx context.Context, auth AuthConf
 	// only guards the network call below, not this fast path, so a
 	// previously-fetched token keeps working fine even while the breaker
 	// is open on a since-broken endpoint.
-	if c.cachedToken != nil && time.Now().Add(60*time.Second).Before(c.cachedToken.ExpiresAt) {
+	cacheKey := destinationTokenCacheKey(ctx, auth)
+	if c.cachedToken != nil && c.cachedDestinationTokenKey == cacheKey && time.Now().Add(60*time.Second).Before(c.cachedToken.ExpiresAt) {
 		return c.cachedToken, nil
 	}
 
@@ -305,7 +308,11 @@ func (c *Connector) getClientCredentialsToken(ctx context.Context, auth AuthConf
 	token, err := oauth2ClientCredentials(ctx, auth)
 	if err != nil {
 		if manageBreaker {
-			c.breaker.RecordFailure()
+			if destinationRequestError(err) != nil {
+				c.breaker.abandonTrial()
+			} else {
+				c.breaker.RecordFailure()
+			}
 		}
 		return nil, err
 	}
@@ -313,10 +320,11 @@ func (c *Connector) getClientCredentialsToken(ctx context.Context, auth AuthConf
 		c.breaker.RecordSuccess()
 	}
 	c.cachedToken = token
+	c.cachedDestinationTokenKey = cacheKey
 	return token, nil
 }
 
-// allowedTools returns a best-effort preview of a connector's allowed
+// allowedToolsForConfig returns a best-effort preview of a connector's allowed
 // tools, computed statically at session-creation time WITHOUT calling
 // the downstream MCP server -- only usable for an allow-list ("only
 // exactly these tools"), never for a deny-only filter ("everything
@@ -327,12 +335,12 @@ func (c *Connector) getClientCredentialsToken(ctx context.Context, auth AuthConf
 // represent that filter shape." The proxy (mcpproxy.go's
 // filterToolsListResponse) applies deny-only filters correctly, because
 // it filters the real tools/list response instead of guessing.
-func (r *Registry) allowedTools(c *Connector) []string {
-	if c.Config.Tools == nil {
+func allowedToolsForConfig(cfg ConnectorConfig) []string {
+	if cfg.Tools == nil {
 		return nil
 	}
-	if len(c.Config.Tools.Allow) > 0 {
-		return c.Config.Tools.Allow
+	if len(cfg.Tools.Allow) > 0 {
+		return cfg.Tools.Allow
 	}
 	return nil
 }
