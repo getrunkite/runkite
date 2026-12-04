@@ -327,6 +327,53 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Recorded policy changes (unreleased)
+
+`GET /admin-api/policy-history?limit=25&cursor=...` and
+`GET /admin-api/policy-history/{publication_id}` are Admin-only, no-store reads
+under [RFE #121](https://github.com/getrunkite/runkite/issues/121). Published
+v0.10.0 lacks them. There is no public publication/reconciliation/restore POST.
+Reads do not initialize the ledger, repair SQL or reload the engine.
+
+Both responses declare `schema_version: 1`, source
+`durable_sql_overlay_history`, UTC `sampled_at`,
+`runtime_authority_bound: false` and `authorizes_execution: false`.
+The list includes state `uninitialized`, `recorded` or `drift`, nullable `head`
+and `page: {upper_generation, entries, next_cursor}`. Uninitialized has null
+head/upper/cursor and an explicit empty entry list. Limit defaults to 25, maximum
+100. Opaque cursors are at most 2,048 characters, bind database lineage and fix
+an upper generation. The sampled latest head may advance past that bound.
+
+Head fields are `lineage_id` UUID, `generation` canonical decimal string through
+MaxInt64, `publication_id` UUID, `content_digest` (`policy-content-v1-` plus
+64 lowercase hex), `rows_fingerprint` (`g:...|m:...`) and `committed_at`.
+Do not coerce generation to a JavaScript number or treat it as active authority.
+The fingerprint includes row timestamps; it is not the content digest.
+
+Entry metadata includes `head`, nullable `parent_publication_id`, `kind`
+(`bootstrap`, `grant_upsert`, `grant_delete`, `hitl_upsert`, `hitl_delete`,
+`replace`, `reconcile`), `actor: {identity, provenance, auth_mode}`, nullable
+`reason`/`operation_id`, and `snapshot_state`/`snapshot_reason`. Actor provenance
+is `unknown`, `authenticated` or `internal`; identity/auth mode can be null.
+The server supplies provenance, not body/header claims about authentication.
+Bootstrap does not attribute earlier row creation; reconciliation acknowledges
+observed content without identifying its origin.
+
+Detail includes `entry`, `before` and `after`. An available snapshot pair has
+`grants` and `mandatory_hitl` arrays of recorded row content, preserving exact
+legacy IDs/scopes/tools. Bootstrap before is null; reconciliation can also lack
+prior content. Metadata-only archives return both null with `size_limit` or
+`recording_limit`. Null is not an empty overlay pair. The combined archive limit
+is 1 MiB; response/read bounds are 2 MiB. No fixed preview row/scope limits are
+imposed on displaying an already recorded legacy archive.
+
+400 indicates invalid limit/cursor, 401/403 access denial, 404 missing detail,
+409 stale lineage/cursor requiring manual reload, 501 unsupported backend and
+503 unavailable/bounded read. Historical metadata establishes neither current
+local application nor fleet convergence. See the generated Admin schema,
+[Admin guide](admin.md#recorded-policy-changes-unreleased) and
+[transaction/rollout record](internal/policy-history-foundation.md).
+
 ### Policy preview (unreleased)
 
 `GET /admin-api/policy-preview` and `POST /admin-api/policy-preview` are

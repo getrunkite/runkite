@@ -24,6 +24,43 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## Policy history foundation (unreleased)
+
+RFE #121 adds SQL ledger migration 24 on Postgres/SQLite and 25 on MySQL in current
+source. Published v0.10.0 does not include these changes. Before deploying the
+qualified source build, stop writers, take a verified backup and run the matching
+`runkite db upgrade`. Upgrade every control-plane writer. Already-running old
+binaries and direct SQL do not obey the new cooperative head lock. Use strict
+permissions and system-only access to global head/history. Do not infer complete
+writer upgrade from a successful GET or new instance.
+
+1. Open **Recorded policy changes → Load history**. Record lineage, storage
+   generation, publication record ID and server sample separately from active
+   process observations. Uninitialized does not mean no existing policy rows.
+2. Inspect historical detail only as recorded SQL content. Bootstrap has unknown
+   prior author; a reconcile actor acknowledges content rather than creating it.
+   Missing/metadata-only snapshots are not empty policy. History is not a
+   tamper-proof audit against a database administrator.
+3. If state is **Drift**, preserve the actual rows and known writer evidence.
+   Upgraded CRUD and internal conditional replacement refuse drift until explicit
+   internal reconciliation. Do not edit the head, guess authorship or use a
+   restore workaround. Reads never repair anything. Ordinary snapshot loading
+   and runtime content-derived policy enforcement are unchanged in B2.
+4. A 409 cursor conflict requires manual Load history. Access denial clears global
+   data. Treat retained data after a failed read as stale; retry only the read.
+   No browser publication or restore request exists in this slice.
+
+A durable receipt is not proof of local application. Use
+[Security posture](#security-posture-unreleased) separately; no fleet
+acknowledgement is inferred. Internal commit transport errors can leave outcome
+unknown: reconcile by the same operation ID, not a fresh replacement intent or
+an old receipt's content. New operation retries must read a fresh SQL snapshot.
+Downgrade/backup restore requires reviewed maintenance and matching binaries;
+editing schema stamps or restoring an old lineage is not a safe live rollback.
+See the [record and remaining B3 requirements](internal/policy-history-foundation.md).
+A-to-B-to-A runtime authority reuse remains unresolved until fresh generation
+reaches every approval/cache/action/dispatch consumer.
+
 ## App-owned approval policy binding (unreleased)
 
 The CPH-04B1 correction is an unreleased control-plane source change; publishing

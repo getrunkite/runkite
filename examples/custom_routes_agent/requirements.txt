@@ -1,0 +1,9 @@
+# Qualified custom-routes example/CI profile. FastAPI is app-owned, not a
+# runkite-runner dependency. Keep the framework and real HTTP smoke enabled.
+fastapi==0.165.1
+# FastAPI's native telemetry currently calls the experimental Logs API using
+# its pre-1.46 positional signature. Keep a coherent supported OTel family
+# until a newer combination passes the custom-app and full Python checks.
+opentelemetry-api>=1.45.2,<1.46
+opentelemetry-sdk>=1.45.2,<1.46
+opentelemetry-exporter-otlp>=1.45.2,<1.46

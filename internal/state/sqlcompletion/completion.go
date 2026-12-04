@@ -25,9 +25,12 @@ type Tx interface {
 	Rollback(context.Context) error
 }
 type Driver struct {
-	Begin          func(context.Context) (Tx, error)
-	Dialect        string
-	ValidateValues func(context.Context, Tx, []byte) error
+	// PolicyLedgerWriteTenant preserves an original PostgreSQL RLS caller scope
+	// when the adapter opens a global metadata transaction for a legacy write.
+	PolicyLedgerWriteTenant *string
+	Begin                   func(context.Context) (Tx, error)
+	Dialect                 string
+	ValidateValues          func(context.Context, Tx, []byte) error
 }
 
 // SQLiteTimestampLayout preserves nanosecond chronology in text comparisons.

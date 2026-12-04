@@ -57,6 +57,26 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## Durable overlay history boundary (unreleased)
+
+CPH-04B2 under RFE #121 adds an internal conditional SQL replacement and ledger
+shared by every immediate grant/HITL writer, plus Admin-only GET history. A
+lineage/generation/record ID describes a durable commit, not active policy or
+execution authority. B2 does not yet bind that generation into approval, cache,
+action or dispatch authority. Content-derived A-to-B-to-A reuse remains open.
+
+Head and both overlays load consistently; reads never initialize/repair the
+ledger or probe providers. Bootstrap/reconcile provenance cannot reconstruct
+original authorship. Application-managed history is not tamper-proof against a
+database administrator. Cooperative locking does not fence old binaries or
+out-of-band SQL; observed drift blocks upgraded writes until explicit internal
+acknowledgement, without adding a runtime drift-deny gate. There is no public
+Publish/Restore mutation or Review history route. See
+[Admin semantics](admin.md#recorded-policy-changes-unreleased),
+[upgrade](ops-runbook.md#policy-history-foundation-unreleased) and
+[design/qualification record](internal/policy-history-foundation.md).
+Published v0.10.0 does not include this foundation.
+
 ## App-owned review revision fence (unreleased)
 
 CPH-04B1 binds expiring app-owned pending rows to the exact policy revision that

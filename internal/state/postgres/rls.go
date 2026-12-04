@@ -55,6 +55,10 @@ var rlsTables = []string{
 	"usage_holds",
 }
 
+// These records describe the complete cross-tenant overlay history. Broad app
+// role grants must never make them visible to a tenant-scoped connection.
+var policyLedgerRLSTables = []string{"policy_overlay_head", "policy_overlay_commits"}
+
 // applyTenantGUC stamps session vars used by RLS policies onto conn.
 // System context keeps the login role (RESET ROLE) so migrations/admin
 // see every row. Tenant context SETs ROLE runkite_app so FORCE RLS applies
@@ -153,6 +157,20 @@ func (s *Store) ensureRLS(ctx context.Context) error {
 			}
 		}
 	}
+	for _, table := range policyLedgerRLSTables {
+		for _, statement := range []string{
+			fmt.Sprintf(`ALTER TABLE %s ENABLE ROW LEVEL SECURITY`, table),
+			fmt.Sprintf(`ALTER TABLE %s FORCE ROW LEVEL SECURITY`, table),
+			fmt.Sprintf(`DROP POLICY IF EXISTS runkite_policy_system_only ON %s`, table),
+			fmt.Sprintf(`CREATE POLICY runkite_policy_system_only ON %s FOR ALL
+				USING (current_setting('app.is_system', true) = 'true')
+				WITH CHECK (current_setting('app.is_system', true) = 'true')`, table),
+		} {
+			if _, err := conn.Exec(ctx, statement); err != nil {
+				return fmt.Errorf("policy ledger rls %s: %w", table, err)
+			}
+		}
+	}
 	s.rlsReady = true
 	return nil
 }
@@ -171,7 +189,7 @@ func (s *Store) disableRLS(ctx context.Context) error {
 
 	var n int
 	if err := conn.QueryRow(ctx,
-		`SELECT COUNT(*) FROM pg_policies WHERE policyname = 'runkite_tenant_isolation'`,
+		`SELECT COUNT(*) FROM pg_policies WHERE policyname IN ('runkite_tenant_isolation','runkite_policy_system_only')`,
 	).Scan(&n); err != nil {
 		return fmt.Errorf("detect rls policies: %w", err)
 	}
@@ -192,6 +210,20 @@ func (s *Store) disableRLS(ctx context.Context) error {
 					continue
 				}
 				return fmt.Errorf("disable rls %s: %w", table, err)
+			}
+		}
+	}
+	for _, table := range policyLedgerRLSTables {
+		for _, statement := range []string{
+			fmt.Sprintf(`DROP POLICY IF EXISTS runkite_policy_system_only ON %s`, table),
+			fmt.Sprintf(`ALTER TABLE %s NO FORCE ROW LEVEL SECURITY`, table),
+			fmt.Sprintf(`ALTER TABLE %s DISABLE ROW LEVEL SECURITY`, table),
+		} {
+			if _, err := conn.Exec(ctx, statement); err != nil {
+				if strings.Contains(err.Error(), "does not exist") {
+					continue
+				}
+				return fmt.Errorf("disable policy ledger rls %s: %w", table, err)
 			}
 		}
 	}

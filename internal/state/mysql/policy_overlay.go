@@ -5,9 +5,12 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"sort"
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/state"
+	"github.com/getrunkite/runkite/internal/state/sqlcompletion"
+	"github.com/getrunkite/runkite/internal/tenant"
 )
 
 var _ state.PolicyOverlayStore = (*Store)(nil)
@@ -24,7 +27,7 @@ func (s *Store) LoadPolicyOverlaySnapshot(ctx context.Context) (*models.PolicyOv
 	defer func() { _ = tx.Rollback() }()
 
 	rows, err := tx.QueryContext(ctx, `SELECT id, tenant_id, agent_id, connector, tools, created_at, updated_at
-		FROM policy_grants ORDER BY tenant_id ASC, id ASC`)
+		FROM policy_grants`)
 	if err != nil {
 		return nil, fmt.Errorf("read policy snapshot grants: %w", err)
 	}
@@ -34,7 +37,7 @@ func (s *Store) LoadPolicyOverlaySnapshot(ctx context.Context) (*models.PolicyOv
 		return nil, fmt.Errorf("scan policy snapshot grants: %w", err)
 	}
 	rows, err = tx.QueryContext(ctx, `SELECT id, tenant_id, agent_id, connector, tools, created_at, updated_at
-		FROM mandatory_hitl_rules ORDER BY tenant_id ASC, id ASC`)
+		FROM mandatory_hitl_rules`)
 	if err != nil {
 		return nil, fmt.Errorf("read policy snapshot review rules: %w", err)
 	}
@@ -43,10 +46,31 @@ func (s *Store) LoadPolicyOverlaySnapshot(ctx context.Context) (*models.PolicyOv
 	if err != nil {
 		return nil, fmt.Errorf("scan policy snapshot review rules: %w", err)
 	}
+	// Sort already materialized rows in Go. Sorting full JSON payloads in MySQL
+	// can exhaust its sort buffer for otherwise valid large legacy tool filters.
+	sort.Slice(grants, func(i, j int) bool {
+		if grants[i].TenantID != grants[j].TenantID {
+			return grants[i].TenantID < grants[j].TenantID
+		}
+		return grants[i].ID < grants[j].ID
+	})
+	sort.Slice(rules, func(i, j int) bool {
+		if rules[i].TenantID != rules[j].TenantID {
+			return rules[i].TenantID < rules[j].TenantID
+		}
+		return rules[i].ID < rules[j].ID
+	})
+	var head *models.PolicyPublicationHead
+	if tenant.IsSystem(ctx) {
+		head, err = s.completionDriver().ReadPolicyPublicationHeadInTx(ctx, sqlcompletion.WrapSQLTransaction(tx))
+		if err != nil {
+			return nil, fmt.Errorf("read policy snapshot ledger head: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit policy snapshot: %w", err)
 	}
-	return &models.PolicyOverlaySnapshot{Grants: grants, MandatoryHITLRules: rules}, nil
+	return &models.PolicyOverlaySnapshot{Head: head, Grants: grants, MandatoryHITLRules: rules}, nil
 }
 
 func scanPolicySnapshotGrants(rows *sql.Rows) ([]*models.PolicyGrant, error) {

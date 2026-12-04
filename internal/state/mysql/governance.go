@@ -299,48 +299,8 @@ func (s *Store) SearchPolicyGrants(ctx context.Context, req *models.PolicyGrantS
 // ON DUPLICATE KEY UPDATE to only the primary key, so update-by-id then
 // insert maps a (tenant,agent,connector) collision to ErrConflict.
 func (s *Store) UpsertPolicyGrant(ctx context.Context, g *models.PolicyGrant) error {
-	if g == nil {
-		return nil
-	}
-	tools, _ := json.Marshal(g.Tools)
-	if tools == nil || string(tools) == "null" {
-		tools = []byte("{}")
-	}
-	now := time.Now().UTC()
-	if g.CreatedAt.IsZero() {
-		g.CreatedAt = now
-	}
-	g.UpdatedAt = now
-	res, err := s.db.ExecContext(ctx, `
-		UPDATE policy_grants SET tenant_id = ?, agent_id = ?, connector = ?, tools = ?, updated_at = ?
-		WHERE id = ?`,
-		g.TenantID, g.AgentID, g.Connector, nullableJSON(tools), g.UpdatedAt, g.ID)
-	if err != nil {
-		if isDuplicateKeyError(err) {
-			return policyGrantConflict(g)
-		}
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n > 0 {
-		return nil
-	}
-	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO policy_grants (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES (?,?,?,?,?,?,?)`,
-		g.ID, g.TenantID, g.AgentID, g.Connector, nullableJSON(tools), g.CreatedAt, g.UpdatedAt)
-	if isDuplicateKeyError(err) {
-		return policyGrantConflict(g)
-	}
-	return err
-}
-
-func policyGrantConflict(g *models.PolicyGrant) error {
-	return &state.ErrConflict{
-		Resource: "policy_grant",
-		ID:       g.TenantID + "/" + g.AgentID + "/" + g.Connector,
-		Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-	}
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertPolicyGrant(ledgerCtx, g)
 }
 
 // GetPolicyGrant returns one grant by id.
@@ -360,8 +320,8 @@ func (s *Store) GetPolicyGrant(ctx context.Context, id string) (*models.PolicyGr
 
 // DeletePolicyGrant removes a grant by id.
 func (s *Store) DeletePolicyGrant(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM policy_grants WHERE id = ?`, id)
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeletePolicyGrant(ledgerCtx, id)
 }
 
 type govScanner interface {

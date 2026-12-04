@@ -415,6 +415,9 @@ func (s *Store) migrations(db migrate.DB) []migrate.Migration {
 		{Version: 24, Name: "run_finalization_identity", Up: func(ctx context.Context) error { return s.upRunFinalization(ctx, db) }, Down: func(context.Context) error {
 			return fmt.Errorf("record-bound accounting cannot be downgraded safely; restore a reviewed backup and reconcile usage")
 		}},
+		{Version: 25, Name: "policy_overlay_ledger", Up: func(ctx context.Context) error { return s.upPolicyLedger(ctx, db) }, Down: func(context.Context) error {
+			return fmt.Errorf("policy history cannot be downgraded safely; restore a reviewed backup and reconcile policy writers")
+		}},
 	}
 }
 
@@ -447,6 +450,7 @@ func (s *Store) baselineDown(ctx context.Context, db migrate.DB) error {
 	defer db.ExecContext(context.Background(), "SET FOREIGN_KEY_CHECKS = 1") //nolint:errcheck
 
 	for _, tbl := range []string{
+		"policy_overlay_commits", "policy_overlay_head",
 		"connector_action_events", "connector_actions",
 		"terminal_hook_claims", "cron_claims", "cron_schedules", "run_cache",
 		"usage_holds", "usage_events", "finops_overlays",
@@ -781,6 +785,7 @@ func (s *Store) TruncateAll(ctx context.Context) error {
 	defer conn.ExecContext(context.Background(), "SET FOREIGN_KEY_CHECKS = 1") //nolint:errcheck // best-effort reset before the connection returns to the pool
 
 	tables := []string{
+		"policy_overlay_commits", "policy_overlay_head",
 		"connector_action_events", "connector_actions",
 		"store_items", "runs", "opaque_checkpoints", "thread_checkpoints", "threads",
 		"agent_schemas", "agents", "agent_versions",
@@ -794,10 +799,16 @@ func (s *Store) TruncateAll(ctx context.Context) error {
 			// Migration qualification deliberately stops at the older schema.
 			// Only these additive authority tables may legitimately be absent.
 			var missing *mysql.MySQLError
-			if (tbl == "connector_action_events" || tbl == "connector_actions" || tbl == "pending_action_approvals" || tbl == "action_deliveries") && errors.As(err, &missing) && missing.Number == 1146 {
+			if (tbl == "policy_overlay_commits" || tbl == "policy_overlay_head" || tbl == "connector_action_events" || tbl == "connector_actions" || tbl == "pending_action_approvals" || tbl == "action_deliveries") && errors.As(err, &missing) && missing.Number == 1146 {
 				continue
 			}
 			return fmt.Errorf("mysql: truncate %s: %w", tbl, err)
+		}
+	}
+	if _, err := conn.ExecContext(ctx, `INSERT INTO policy_overlay_head(singleton,lineage_id,generation,publication_id,content_digest,rows_fingerprint) VALUES(1,'',0,'','','')`); err != nil {
+		var missing *mysql.MySQLError
+		if !errors.As(err, &missing) || missing.Number != 1146 {
+			return fmt.Errorf("mysql: reset policy ledger lock row: %w", err)
 		}
 	}
 	return nil

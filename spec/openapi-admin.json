@@ -1796,6 +1796,437 @@
           "message"
         ]
       },
+      "PolicyHistoryHead": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lineage_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "generation": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "description": "Exact decimal storage generation, at most 9223372036854775807. Not active runtime authority."
+          },
+          "publication_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "^policy-content-v1-[0-9a-f]{64}$"
+          },
+          "rows_fingerprint": {
+            "type": "string",
+            "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"
+          },
+          "committed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lineage_id",
+          "generation",
+          "publication_id",
+          "content_digest",
+          "rows_fingerprint",
+          "committed_at"
+        ]
+      },
+      "PolicyHistoryActor": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "identity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "authenticated",
+              "internal"
+            ]
+          },
+          "auth_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "identity",
+          "provenance",
+          "auth_mode"
+        ]
+      },
+      "PolicyHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "head": {
+            "$ref": "#/components/schemas/PolicyHistoryHead"
+          },
+          "parent_publication_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bootstrap",
+              "grant_upsert",
+              "grant_delete",
+              "hitl_upsert",
+              "hitl_delete",
+              "replace",
+              "reconcile"
+            ]
+          },
+          "actor": {
+            "$ref": "#/components/schemas/PolicyHistoryActor"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "metadata_only"
+            ]
+          },
+          "snapshot_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "head",
+          "parent_publication_id",
+          "kind",
+          "actor",
+          "reason",
+          "operation_id",
+          "snapshot_state",
+          "snapshot_reason"
+        ]
+      },
+      "PolicyHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "upper_generation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Exact decimal storage generation, at most 9223372036854775807. Not active runtime authority."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PolicyHistoryEntry"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "upper_generation",
+          "entries",
+          "next_cursor"
+        ]
+      },
+      "PolicyHistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "durable_sql_overlay_history"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "runtime_authority_bound": {
+            "type": "boolean",
+            "const": false
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "uninitialized",
+              "recorded",
+              "drift"
+            ]
+          },
+          "head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyHistoryHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "$ref": "#/components/schemas/PolicyHistoryPage"
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "sampled_at",
+          "runtime_authority_bound",
+          "authorizes_execution",
+          "state",
+          "head",
+          "page"
+        ]
+      },
+      "PolicyHistoryPair": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyHistoryGrant"
+            }
+          },
+          "mandatory_hitl": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyHistoryHITL"
+            }
+          }
+        },
+        "required": [
+          "grants",
+          "mandatory_hitl"
+        ]
+      },
+      "PolicyHistoryGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "connector": {
+            "type": "string"
+          },
+          "tools": {
+            "$ref": "#/components/schemas/PolicyHistoryToolFilter"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "agent_id",
+          "connector"
+        ]
+      },
+      "PolicyHistoryHITL": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "connector": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "connector"
+        ]
+      },
+      "PolicyHistoryToolFilter": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "allow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deny": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": []
+      },
+      "PolicyHistoryDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "durable_sql_overlay_history"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "runtime_authority_bound": {
+            "type": "boolean",
+            "const": false
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "entry": {
+            "$ref": "#/components/schemas/PolicyHistoryEntry"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyHistoryPair"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolicyHistoryPair"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "sampled_at",
+          "runtime_authority_bound",
+          "authorizes_execution",
+          "entry",
+          "before",
+          "after"
+        ]
+      },
+      "PolicyHistoryError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
       "ConnectorDestinationPolicy": {
         "type": "object",
         "additionalProperties": false,
@@ -3378,6 +3809,242 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/policy-history": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Read recorded SQL overlay changes",
+        "operationId": "admin_policy_history",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "description": "GET only. Unreleased RFE #121 storage history, never current runtime or fleet authority. Head and bounded page are captured together. Reads never bootstrap, repair or reload policy. Drift is unknown-origin row change, not a new runtime deny gate. All writers must be upgraded before relying on cooperative history.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "description": "Opaque lineage and fixed-upper-generation keyset. Explicit reload required after stale lineage."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Observed durable storage history",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported query or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cursor no longer describes this lineage; reload manually",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Unsupported store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read unavailable or outside bounds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/policy-history/{publication_id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Read one recorded policy change",
+        "operationId": "admin_policy_history_detail",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "description": "Opaque recorded storage publication ID.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Publication Id",
+              "format": "uuid"
+            },
+            "name": "publication_id",
+            "in": "path"
+          }
+        ],
+        "description": "Explicit bounded historical content only. Bootstrap has no known prior content. Metadata-only archives expose no truncated replacement; null content means not recorded, never an empty policy. No publish/restore authority or action is exposed.",
+        "responses": {
+          "200": {
+            "description": "Recorded metadata and available content",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid recorded ID or query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recorded publication not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Unsupported store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read unavailable or outside bounds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryError"
                 }
               }
             }

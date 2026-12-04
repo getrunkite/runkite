@@ -113,7 +113,7 @@ func (s *Server) handleAdminCreatePolicyGrant(w http.ResponseWriter, r *http.Req
 		}
 		body.ID = "grant-" + id
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	if err := store.UpsertPolicyGrant(ctx, &body); err != nil {
 		handleStoreError(w, err)
 		return
@@ -149,7 +149,7 @@ func (s *Server) handleAdminUpdatePolicyGrant(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	if _, err := store.GetPolicyGrant(ctx, id); err != nil {
 		handleStoreError(w, err)
 		return
@@ -174,7 +174,7 @@ func (s *Server) handleAdminDeletePolicyGrant(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusNotImplemented, "policy grant CRUD requires a SQL state backend (Postgres, MySQL, or SQLite)")
 		return
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	id := r.PathValue("id")
 	if _, err := store.GetPolicyGrant(ctx, id); err != nil {
 		handleStoreError(w, err)

@@ -217,6 +217,43 @@ approve/deny and connector-action list/detail. It never derives scope from an
 editable tenant filter. SQL is required for durable approval/evidence operations.
 See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
+## Recorded policy changes (unreleased)
+
+Open **Platform → Recorded policy changes** at `/admin/policy-history`, then
+select **Load history**. This Admin-only read reports durable SQL overlay history,
+not the policy currently enforced by a process or the fleet. Published v0.10.0
+has neither this ledger nor page. There is no Review route or global Review fetch.
+
+The server reports `uninitialized`, `recorded` or `drift`, its sample time and the
+durable head: database lineage, exact decimal storage generation, publication
+record ID, content digest, row fingerprint and commit time. Generation is stored
+and displayed as a string so values beyond JavaScript's safe integer range stay
+exact. `runtime_authority_bound: false` and `authorizes_execution: false` are
+explicit. B2 generation is not yet used by approvals, caches, actions or dispatch.
+
+Previous/Next navigates a page boundary fixed at the first upper generation,
+even if the latest head advances. **View record** loads historical detail on
+demand. Bootstrap identifies baseline capture, not the original creator of its
+rows; reconcile provenance identifies an acknowledger. Unknown actor remains
+unknown. Before/after snapshots show escaped legacy strings without trimming.
+A missing snapshot means not recorded, not empty policy. Large archives can
+retain metadata only with an explicit reason. Application-managed history is not
+tamper-proof evidence against a database administrator.
+
+Reads never initialize, repair or reload policy. Requests are no-store,
+redirect-refusing and bounded to ten seconds/2 MiB. A transient failure labels
+a retained list stale and clears selected detail; 401/403 clears all global data.
+Unsupported versions clear old data. A stale cursor requires a manual first-page
+reload. Nothing is saved in browser storage. Check
+[Security posture](#security-posture-unreleased) separately for local application
+observations. Existing Grants/HITL forms still save immediately, now through the
+shared ledger transaction. Drift blocks participating writes until explicit
+internal reconciliation; B2 does not add a runtime drift-deny gate.
+No public Publish/Restore mutation is exposed. See
+[API](api.md#recorded-policy-changes-unreleased),
+[upgrade/runbook](ops-runbook.md#policy-history-foundation-unreleased) and
+[design record](internal/policy-history-foundation.md).
+
 ## App-owned approval policy binding (unreleased)
 
 CPH-04B1 records a supported configured-policy revision for app-owned expiring

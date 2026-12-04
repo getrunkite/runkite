@@ -191,6 +191,18 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### Durable policy history foundation (unreleased)
+
+RFE #121 introduces SQL ledger migration 24 (Postgres/SQLite) or 25 (MySQL), with
+no new configuration switch or public publish action. All four immediate SQL
+grant/HITL upsert/delete paths participate in head/history transactions. Stop
+and upgrade every writer before relying on recorded coverage. Read-only history
+never initializes or repairs it. Old binaries/direct SQL remain outside the
+cooperative protocol; observed drift blocks participating writes, not current
+runtime execution. Generation is storage metadata until later B3 authority
+binding. Published v0.10.0 remains unchanged. See
+[upgrade guidance](ops-runbook.md#policy-history-foundation-unreleased).
+
 ### App-owned approval revision fence (unreleased)
 
 CPH-04B1 requires supported local policy-revision binding on app-owned pending

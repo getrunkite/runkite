@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/pagecursor"
@@ -98,36 +97,8 @@ func (s *SQLiteStore) SearchMandatoryHITLRules(ctx context.Context, req *models.
 
 // UpsertMandatoryHITLRule inserts or replaces a rule by id.
 func (s *SQLiteStore) UpsertMandatoryHITLRule(ctx context.Context, r *models.MandatoryHITLRule) error {
-	if r == nil {
-		return nil
-	}
-	tools, err := marshalHITLTools(r.Tools)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UTC()
-	if r.CreatedAt.IsZero() {
-		r.CreatedAt = now
-	}
-	r.UpdatedAt = now
-	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO mandatory_hitl_rules (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES (?,?,?,?,?,?,?)
-		ON CONFLICT(id) DO UPDATE SET
-			tenant_id = excluded.tenant_id,
-			agent_id = excluded.agent_id,
-			connector = excluded.connector,
-			tools = excluded.tools,
-			updated_at = excluded.updated_at`,
-		r.ID, r.TenantID, r.AgentID, r.Connector, string(tools), formatTS(r.CreatedAt), formatTS(r.UpdatedAt))
-	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint") {
-		return &state.ErrConflict{
-			Resource: "mandatory_hitl_rule",
-			ID:       r.TenantID + "/" + r.AgentID + "/" + r.Connector,
-			Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-		}
-	}
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertMandatoryHITLRule(ledgerCtx, r)
 }
 
 // GetMandatoryHITLRule returns one rule by id.
@@ -147,15 +118,8 @@ func (s *SQLiteStore) GetMandatoryHITLRule(ctx context.Context, id string) (*mod
 
 // DeleteMandatoryHITLRule removes a rule by id.
 func (s *SQLiteStore) DeleteMandatoryHITLRule(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM mandatory_hitl_rules WHERE id = ?`, id)
-	return err
-}
-
-func marshalHITLTools(tools []string) ([]byte, error) {
-	if tools == nil {
-		tools = []string{}
-	}
-	return json.Marshal(tools)
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeleteMandatoryHITLRule(ledgerCtx, id)
 }
 
 func scanMandatoryHITLRule(row govScanner) (*models.MandatoryHITLRule, error) {

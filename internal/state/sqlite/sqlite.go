@@ -321,6 +321,9 @@ func (s *SQLiteStore) migrations() []migrate.Migration {
 		{Version: 23, Name: "run_finalization_identity", Up: func(ctx context.Context) error { return s.upRunFinalization(ctx) }, Down: func(context.Context) error {
 			return fmt.Errorf("record-bound accounting cannot be downgraded safely; restore a reviewed backup and reconcile usage")
 		}},
+		{Version: 24, Name: "policy_overlay_ledger", Up: s.upPolicyLedger, Down: func(context.Context) error {
+			return fmt.Errorf("policy history cannot be downgraded safely; restore a reviewed backup and reconcile policy writers")
+		}},
 	}
 }
 
@@ -328,6 +331,7 @@ func (s *SQLiteStore) baselineDown(ctx context.Context) error {
 	// Children before parents (FK). schema_migrations is left for the
 	// migrator to unrecord the version row.
 	for _, tbl := range []string{
+		"policy_overlay_commits", "policy_overlay_head",
 		"connector_action_events", "connector_actions",
 		"terminal_hook_claims", "cron_claims", "cron_schedules", "run_cache",
 		"usage_holds", "usage_events", "finops_overlays",

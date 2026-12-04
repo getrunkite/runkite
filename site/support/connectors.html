@@ -85,6 +85,13 @@
         </div>
 
         <h1>Connectors &amp; HITL</h1>
+        <p class="note"><strong>Unreleased checkout example compatibility:</strong> the Python custom-routes FastAPI example
+          has an <a href="https://github.com/getrunkite/runkite/blob/main/examples/custom_routes_agent/requirements.txt">explicit requirements profile</a>
+          pairing FastAPI 0.165.1 with OpenTelemetry API/SDK/OTLP exporter <code>&gt;=1.45.2,&lt;1.46</code>.
+          Install the full profile and run <code>python -m pip check</code>. An incompatible newer Logs API combination
+          returned HTTP 500 after listener startup. Telemetry and real HTTP checks remain enabled; FastAPI is app-owned,
+          not a runner dependency. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/python-custom-app-telemetry-compatibility.md">reproduction record</a>.
+          Published v0.10.0 environments are unchanged.</p>
         <p class="lede">
           A connector gives an agent a run-bound route to an outside service, such as
           Salesforce, GitHub or your own API. For MCP connectors, the plane holds the

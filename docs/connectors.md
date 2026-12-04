@@ -484,6 +484,25 @@ From the control plane's side, both modes below are the same mechanism: a revers
 
 **In-runner mode** (Python or TypeScript): the runner hosts your ASGI / Node `RequestListener` beside its poll loop. `custom_app.module` uses the same `path:symbol` convention as `graphs`. WSGI needs an ASGI adapter. A slow handler can delay runner work — prefer sidecar for isolation.
 
+### Qualified FastAPI example profile (unreleased source repair)
+
+For the checkout example, install its explicit combined profile:
+
+```bash
+python -m pip install -r examples/custom_routes_agent/requirements.txt
+python -m pip check
+```
+
+It keeps FastAPI 0.165.1 with OpenTelemetry API/SDK/OTLP exporter
+`>=1.45.2,<1.46`. Native framework telemetry and the real HTTP smoke remain
+active. Unbounded FastAPI plus OpenTelemetry 1.46.0 caused `/ping` to fail inside
+the framework's Logs API call after successful listener startup. This profile
+belongs to the example/CI; FastAPI remains app-owned, and the runner's optional
+`otel` extra is not globally capped. Resolve the full profile together rather
+than downgrading only one telemetry package. See the
+[reproduction and qualification record](internal/python-custom-app-telemetry-compatibility.md).
+Published v0.10.0 artifacts/environments are not changed by this source repair.
+
 ### Identity headers (portable auth)
 
 Custom routes go through the same client auth middleware as the Agent Protocol API. After auth succeeds, the proxy **strips** any inbound `X-Runkite-*` identity headers (anti-spoof) and **injects**:

@@ -540,3 +540,30 @@ export interface DelegationContract {
   configured_actor?: string;
   max_ttl_seconds: number;
 }
+
+export interface PolicyHistoryHead {
+  lineage_id: string; generation: string; publication_id: string;
+  content_digest: string; rows_fingerprint: string; committed_at: string;
+}
+export interface PolicyHistoryMeta {
+  head: PolicyHistoryHead; parent_publication_id: string | null;
+  kind: "bootstrap" | "grant_upsert" | "grant_delete" | "hitl_upsert" | "hitl_delete" | "replace" | "reconcile";
+  actor: { identity: string | null; provenance: "unknown" | "authenticated" | "internal"; auth_mode: string | null };
+  reason: string | null; operation_id: string | null;
+  snapshot_state: "available" | "metadata_only"; snapshot_reason: string | null;
+}
+export interface PolicyHistoryPair {
+  grants: { id: string; tenant_id: string; agent_id: string; connector: string; tools?: { allow?: string[]; deny?: string[] } | null; created_at?: string; updated_at?: string }[];
+  mandatory_hitl: { id: string; tenant_id: string; agent_id?: string; connector: string; tools?: string[] | null; created_at?: string; updated_at?: string }[];
+}
+export interface AdminPolicyHistoryPage {
+  schema_version: 1; source: "durable_sql_overlay_history"; sampled_at: string;
+  runtime_authority_bound: false; authorizes_execution: false;
+  state: "uninitialized" | "recorded" | "drift"; head: PolicyHistoryHead | null;
+  page: { upper_generation: string | null; entries: PolicyHistoryMeta[]; next_cursor: string | null };
+}
+export interface AdminPolicyHistoryDetail {
+  schema_version: 1; source: "durable_sql_overlay_history"; sampled_at: string;
+  runtime_authority_bound: false; authorizes_execution: false;
+  entry: PolicyHistoryMeta; before: PolicyHistoryPair | null; after: PolicyHistoryPair | null;
+}

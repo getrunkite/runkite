@@ -4,9 +4,15 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Keep MySQL policy-history rollback qualification compatible with database-scoped CI accounts by using a temporary CHECK constraint instead of a trigger requiring server-wide privileges. Preserve the real history-insert failure and atomic rollback assertions; see the [qualification correction](docs/internal/policy-history-foundation.md#hosted-ci-correction-test-faults-must-fit-the-database-account).
+
+- Make the custom-routes example/CI Python dependency profile explicit: retain FastAPI 0.165.1 with compatible OpenTelemetry API/SDK/OTLP exporter family `>=1.45.2,<1.46` and run `pip check`. Repair the reproduced post-merge framework telemetry HTTP 500 without disabling telemetry or real HTTP tests. Runtime optional dependency ranges remain unchanged; see the [compatibility record](docs/internal/python-custom-app-telemetry-compatibility.md).
+
+- Add the SQL policy head/history foundation under [RFE #121](https://github.com/getrunkite/runkite/issues/121), sharing atomic ledger transactions across conditional internal replacement and all four grant/HITL CRUD writers. Add bounded Admin-only recorded-change GETs and read-only UI with explicit bootstrap, drift, metadata-only and storage-versus-runtime distinctions. Public publication/restore and fresh runtime authority generation remain future work; add engineering/support/upgrade guidance.
+
 - Bind app-owned expiring approvals to the exact policy revision that produced pending ([RFE #119](https://github.com/getrunkite/runkite/issues/119), CPH-04B1). Preserve that revision through SQL deduplication, require current authority for review and reject active polling under missing, unavailable or changed policy. Keep historical votes and app-owned execution/idempotency, surface stored binding in Admin and document coordinated upgrade. This adds no publication ledger, rollback or A-to-B-to-A authority generation.
 
-- Add Admin-only, side-effect-free policy preview under [RFE #117](https://github.com/getrunkite/runkite/issues/117): bind a captured active HTTP-process evaluator and raw policy layers to an exact candidate overlay pair, compare bounded declared cases, retain indeterminate remote-policy results, and show identities/diff without publishing or authorizing execution. Add raw JSON editing, stale-response/access clearing and support/engineering guidance. Transactional publication, history and rollback remain future work.
+- Add Admin-only, side-effect-free policy preview under [RFE #117](https://github.com/getrunkite/runkite/issues/117): bind a captured active HTTP-process evaluator and raw policy layers to an exact candidate overlay pair, compare bounded declared cases, retain indeterminate remote-policy results, and show identities/diff without publishing or authorizing execution. Add raw JSON editing, stale-response/access clearing and support/engineering guidance. Preview itself does not publish, restore or authorize policy.
 
 - Add the read-only Admin security posture report under
   [#115](https://github.com/getrunkite/runkite/issues/115), separating configuration,

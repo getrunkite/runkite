@@ -95,6 +95,12 @@
           deadlines and idempotency; no tool runs during polling. Published v0.10.0 lacks this fence. See
           <a href="sdk-integration.html#approval-policy-binding">app-owned approval guidance</a>.</p>
 
+        <p class="note"><strong>Unreleased SQL history:</strong> all four grant/HITL upsert/delete paths participate in a
+          shared durable head/history transaction under <a href="https://github.com/getrunkite/runkite/issues/121">RFE #121</a>.
+          Forms still save immediately. <a href="admin-guide.html#recorded-policy-changes">Recorded policy changes</a>
+          reads SQL history without publishing or restoring policy. Drift blocks participating writes until explicit internal
+          acknowledgement; runtime generation binding is later work. Published v0.10.0 lacks this foundation.</p>
+
         <h2>What it is</h2>
             <p>
               <strong>Grants</strong> are durable allow rules (tenant/agent/connector). <strong>Predicates</strong>
