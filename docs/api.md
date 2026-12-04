@@ -311,6 +311,65 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Policy preview (unreleased)
+
+`GET /admin-api/policy-preview` and `POST /admin-api/policy-preview` are
+Admin-only, no-store operations in source builds containing RFE #117, absent
+from published v0.10.0. Normal cookie authentication and POST CSRF checks apply.
+No Review route is added. GET reads the active local engine snapshot, never
+reloads SQL, and reports schema version 1, source `active_http_process_policy`,
+`instance_id`, `sampled_at`, `preview_only: true`, `authorizes_execution: false`,
+`source_digest`, `policy_revision`, `overlay_digest`, `overlays`, `remote_policy`
+and the always-present string `remote_policy_revision` (possibly empty).
+Only the applied grants/mandatory-HITL overlay pair is exported; configured
+baselines and predicates remain private and bound into the source digest.
+
+POST uses this envelope. Send both replacement arrays and at least one case:
+
+```json
+{
+  "schema_version": 1,
+  "expected_source_digest": "<GET source_digest>",
+  "expected_policy_revision": "<GET policy_revision>",
+  "candidate": {"grants": [], "mandatory_hitl": []},
+  "cases": [{"id": "declared-read", "input": {
+    "stage": "tool.call", "tenant_id": "example-tenant",
+    "principal": "declared-principal", "agent_id": "example-agent",
+    "connector": "example-connector", "tool": "read", "args": {}
+  }}]
+}
+```
+
+Case stages are `tool.call`, `connector.session` and `run.create`. Optional
+`baseline_remote` and `candidate_remote` each declare `contract_revision` and
+`effect` (`allow`, `deny`, `pending`), optionally `reason_code`/`rule_id`.
+The revision must explicitly match the captured remote contract, including
+`""` for an unversioned contract. No webhook is contacted. Reaching one without
+its fixture yields `status: "indeterminate"` with no effect. Local short-circuit
+denials can remain determinate. Fixtures are assumptions, not live evidence.
+
+The response repeats process metadata and contains `preview`: schema version 1,
+`preview_only: true`, `applied: false`, `authorizes_execution: false`,
+`evaluation_scope: "active_policy_evaluator"`, exact source/baseline/candidate
+identities, per-layer `diff` lists (`added`, `removed`, `changed`) and ordered
+paired case outcomes. `omitted_live_gates` explicitly lists `admission`,
+`audit_persistence`, `credentials`, `tool_execution` and `fleet_rollout`.
+An overlay digest starts `preview-overlays-v1-`; a source digest starts
+`preview-source-v1-`; effective policy revisions start `policy-v1-`.
+All use a 64-character lowercase SHA-256 suffix. Source identity binds separate
+raw layers even when effective content is unchanged. No report authorizes a run.
+
+The strict parser preserves JSON numbers and rejects unknown/duplicate schema
+keys and ambiguous rows. Limits: 1 MiB request, depth 32, 1..256 cases, 256 rows
+per overlay list, 64 KiB argument JSON, 256-byte scope/metadata strings and 128
+unique tool entries per filter. Candidate/active overlay rows need unique,
+nonempty IDs. Unsupported or oversized active sources are refused for preview
+without changing live enforcement. GET/POST 409 indicates source changed or
+unavailable; explicitly reload and review again. Other statuses include 413
+(oversize), 415 (JSON required), 422 (invalid) and 503 (interrupted).
+See the generated Admin schema and [setup/workflow](admin.md#policy-preview-unreleased).
+Transactional publication/history/rollback are not implemented by these routes.
+
 ### Security posture (unreleased)
 
 `GET /admin-api/security-posture` returns a read-only, no-store Admin projection

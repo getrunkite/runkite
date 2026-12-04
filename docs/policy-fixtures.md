@@ -21,6 +21,16 @@ This is separate from [`runkite sim`](sim.md). Live simulation creates real
 managed runs and allowed cases can call real connectors. Offline policy tests
 exercise logical decisions from a declared snapshot only.
 
+## Active-source Admin comparison (unreleased)
+
+The separate [Policy preview page](admin.md#policy-preview-unreleased) in source
+builds containing RFE #117 captures one active HTTP-process evaluator and compares
+its applied overlay pair with a candidate. It reports paired outcomes and row
+changes, not CLI expectations. Configured rules/predicates remain fixed and
+private; unfixtured reached remote policy is indeterminate. This does not change
+the v0.10.0 CLI below, which consumes an operator-declared static snapshot and
+expected outcomes. Neither path publishes policy or proves runtime enforcement.
+
 ## Fixture shape
 
 A fixture is one strict UTF-8 JSON document:

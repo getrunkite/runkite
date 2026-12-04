@@ -191,6 +191,17 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### Policy preview (unreleased)
+
+[Policy preview](admin.md#policy-preview-unreleased) adds no configuration flag,
+SQL migration or worker protocol. It needs an enabled, supported, bounded active
+policy engine on the responding HTTP process. GET exports only applied grants
+and mandatory-HITL overlays; configured baselines, predicates and remote contract
+stay private and unchanged in the detached comparison. Unsupported legacy source
+shapes are refused for preview without changing their live evaluator. Both
+candidate arrays are complete replacements, not patches. This is unreleased
+source functionality under RFE #117; published v0.10.0 is unchanged.
+
 ### Security posture (unreleased)
 
 The read-only Admin posture report adds no deployment configuration switch,

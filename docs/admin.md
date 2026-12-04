@@ -97,7 +97,42 @@ Manual dead-letter replay uses indexed ID lookup on built-in stores, including
 records older than the latest 1,000. Replay refuses redirects, succeeds only on
 2xx and remains unsigned. See [upgrade guidance](ops-runbook.md#hardening-upgrade).
 
-<a id="tenant-review-workspace-unreleased"></a>
+## Policy preview (unreleased)
+
+Open **Platform → Policy preview** at `/admin/policy-preview` on a source build
+containing [RFE #117](https://github.com/getrunkite/runkite/issues/117). Published
+v0.10.0 does not include this page. It compares the active policy evaluator on
+the responding HTTP process with a detached candidate. It neither publishes nor
+applies policy, creates approvals, nor authorizes execution. Review has no route
+or global preview fetch.
+
+1. Select **Load source**. Inspect the process, server sample, effective policy
+   revision, raw-layer source digest and overlay digest. The source is the
+   currently applied grants/HITL pair, not the latest SQL rows. Configured
+   baseline rules and predicates remain private and unchanged in both sides.
+2. Edit the full replacement `grants` and `mandatory_hitl` arrays and declared
+   cases as raw JSON. Both arrays are required; `[]` removes that overlay layer
+   in this comparison, not its configured baseline. Keep exact IDs, scopes and
+   tool names. The browser sends the draft text without rounding JSON numbers.
+3. Select **Evaluate preview** once. Compare row-ID changes, baseline/candidate identities
+   and each paired outcome. A content diff is not a security-impact rating.
+   A reached external PDP without an explicit per-side fixture is
+   **Indeterminate**, not an allow or a passing test. Fixture identities and
+   remote results are declarations, not authenticated runtime observations.
+
+There are no automatic POSTs or retries. Edits invalidate and abort an in-flight
+comparison. A source conflict clears its binding and requires **Load source**;
+loading resets the editors. Drafts/results stay only in memory. 401/403 clears
+all global source, drafts and results. Unsupported versions also clear them.
+The reader bounds each request to ten seconds and each response to 2 MiB; the
+server bounds requests to 1 MiB and evaluation to five seconds.
+
+Existing **Grants** and **Mandatory HITL** editors still save immediately through
+separate CRUD requests. Preview does not gate those saves. Transactional
+publication, history and rollback remain future work. See the
+[API contract](api.md#policy-preview-unreleased),
+[operator workflow](ops-runbook.md#policy-preview-unreleased) and
+[design/learning record](internal/policy-change-preview.md).
 
 ## Security posture (unreleased)
 
@@ -164,6 +199,8 @@ MCP/OAuth HTTP path, with global Vault clients and worker networking separate.
 See [rollout](ops-runbook.md#connector-destination-policy-unreleased) and the
 [engineering record](internal/connector-destination-policy.md). Published
 v0.10.0 does not include the profile or this new report.
+
+<a id="tenant-review-workspace-unreleased"></a>
 
 ## Tenant Review workspace (v0.7.0)
 

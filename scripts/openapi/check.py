@@ -281,6 +281,99 @@ def _check_security_posture_contract(spec: dict) -> list[str]:
     return problems
 
 
+def _check_policy_preview_contract(spec: dict) -> list[str]:
+    """Keep the offline preview bound to exact source identities and Admin auth."""
+    api = (REPO_ROOT / "internal/api/policy_preview.go").read_text()
+    core = (REPO_ROOT / "internal/policy/preview_types.go").read_text()
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    models = [("policyPreviewSourceResponse", "PolicyPreviewSource", api),
+              ("policyPreviewResponse", "PolicyPreviewResponse", api),
+              ("policyPreviewError", "PolicyPreviewError", api)]
+    models.extend((name, "Policy" + name, core) for name in (
+        "PreviewOverlaySet", "PreviewRequest", "PreviewCase", "PreviewInput",
+        "PreviewRemoteFixture", "PreviewReport", "PreviewDiff", "PreviewRowDiff",
+        "PreviewCaseResult", "PreviewOutcome"))
+    for model, name, source in models:
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        if not match:
+            problems.append(f"cannot find Go preview projection {model}")
+            continue
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1))
+        expected = {tag.split(",", 1)[0] for tag in tags}
+        expected_required = {tag.split(",", 1)[0] for tag in tags if "omitempty" not in tag.split(",")[1:]}
+        schema = schemas.get(name, {})
+        fields, required = _schema_shape(spec, schema)
+        if fields != expected:
+            problems.append(f"{name} fields differ from Go preview projection")
+        if required != expected_required:
+            problems.append(f"{name} required fields differ from Go preview projection")
+        if schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared preview payloads")
+    for name in ("PolicyPreviewSource", "PolicyPreviewReport"):
+        properties = schemas.get(name, {}).get("properties", {})
+        for flag, expected in (("preview_only", True), ("authorizes_execution", False)):
+            if properties.get(flag, {}).get("const") is not expected:
+                problems.append(f"{name} must remain non-authorizing: {flag}")
+    report = schemas.get("PolicyPreviewReport", {}).get("properties", {})
+    if report.get("applied", {}).get("const") is not False:
+        problems.append("preview must never claim applied publication")
+    if report.get("evaluation_scope", {}).get("const") != "active_policy_evaluator":
+        problems.append("preview must identify its bounded evaluation scope")
+    if report.get("omitted_live_gates", {}).get("const") != ["admission", "audit_persistence", "credentials", "tool_execution", "fleet_rollout"]:
+        problems.append("preview must declare omitted live gates")
+    for name in ("PolicyPreviewSource", "PolicyPreviewResponse", "PolicyPreviewRequest", "PolicyPreviewReport"):
+        if schemas.get(name, {}).get("properties", {}).get("schema_version", {}).get("const") != 1:
+            problems.append(f"{name} must retain its supported schema version")
+    for name in ("PolicyPreviewSource", "PolicyPreviewResponse"):
+        if schemas.get(name, {}).get("properties", {}).get("source", {}).get("const") != "active_http_process_policy":
+            problems.append(f"{name} must identify the active HTTP process source")
+    for name, field, prefix in (
+        ("PolicyPreviewRequest", "expected_source_digest", "preview-source-v1-"),
+        ("PolicyPreviewRequest", "expected_policy_revision", "policy-v1-"),
+        ("PolicyPreviewSource", "source_digest", "preview-source-v1-"),
+        ("PolicyPreviewReport", "source_digest", "preview-source-v1-"),
+        ("PolicyPreviewReport", "baseline_policy_revision", "policy-v1-"),
+        ("PolicyPreviewReport", "candidate_policy_revision", "policy-v1-"),
+        ("PolicyPreviewReport", "baseline_overlay_digest", "preview-overlays-v1-"),
+        ("PolicyPreviewReport", "candidate_overlay_digest", "preview-overlays-v1-"),
+    ):
+        if schemas.get(name, {}).get("properties", {}).get(field, {}).get("pattern") != "^" + prefix + "[0-9a-f]{64}$":
+            problems.append(f"{name} {field} must retain exact versioned source binding")
+    overlay = schemas.get("PolicyPreviewOverlaySet", {})
+    for field in ("grants", "mandatory_hitl"):
+        if overlay.get("properties", {}).get(field, {}).get("type") != "array" or field not in overlay.get("required", []):
+            problems.append("preview candidate must require both non-null replacement arrays")
+    outcome = schemas.get("PolicyPreviewOutcome", {})
+    expected_outcomes = [{"properties": {"status": {"const": "determinate"}}, "required": ["effect"]},
+                         {"properties": {"status": {"const": "indeterminate"}}, "not": {"required": ["effect"]}}]
+    if outcome.get("oneOf") != expected_outcomes:
+        problems.append("preview indeterminate outcome must forbid an effect")
+    path = spec.get("paths", {}).get("/admin-api/policy-preview", {})
+    if set(path) & {"get", "post", "put", "patch", "delete", "head", "options", "trace"} != {"get", "post"}:
+        problems.append("preview must expose only Admin GET and offline POST")
+    for method, response_name in (("get", "PolicyPreviewSource"), ("post", "PolicyPreviewResponse")):
+        operation = path.get(method, {})
+        response = operation.get("responses", {}).get("200", {})
+        if response.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref") != "#/components/schemas/" + response_name:
+            problems.append(f"preview {method.upper()} must return its typed projection")
+        if response.get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
+            problems.append(f"preview {method.upper()} must document no-store")
+        security = operation.get("security", [])
+        allowed = {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth", "AdminCSRF"}
+        if not security or any(not (set(alternative) & {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth"}) or set(alternative) - allowed for alternative in security):
+            problems.append(f"preview {method.upper()} must retain Admin authentication")
+        if method == "post" and any("AdminSessionAuth" in alternative and "AdminCSRF" not in alternative for alternative in security):
+            problems.append("preview cookie POST missing CSRF")
+    request = path.get("post", {}).get("requestBody", {})
+    if request.get("required") is not True or request.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref") != "#/components/schemas/PolicyPreviewRequest":
+        problems.append("preview POST must require its typed source-bound request")
+    for other in spec.get("paths", {}):
+        if other != "/admin-api/policy-preview" and other.endswith("/policy-preview"):
+            problems.append("preview must not be exposed through another API surface")
+    return problems
+
+
 def _check_review_contract(spec: dict) -> list[str]:
     """Guard the scoped response projection and credential boundary."""
     schemas = spec.get("components", {}).get("schemas", {})
@@ -456,6 +549,10 @@ def main() -> None:
     integrity.extend(_check_connector_action_contract(admin))
     integrity.extend(_check_review_contract(admin))
     integrity.extend(_check_security_posture_contract(admin))
+    integrity.extend(_check_policy_preview_contract(admin))
+    for name, spec in (("public", public), ("internal", internal)):
+        if any(path.endswith("/policy-preview") for path in spec.get("paths", {})):
+            integrity.append(f"preview must not be exposed through the {name} API surface")
     integrity.extend(_check_security_completion_contract(admin))
 
     if missing or integrity:

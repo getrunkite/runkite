@@ -1176,6 +1176,626 @@
           "reason_code"
         ]
       },
+      "PolicyPreviewGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "tools": {
+            "$ref": "#/components/schemas/PolicyPreviewToolFilter"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "agent_id",
+          "connector"
+        ]
+      },
+      "PolicyPreviewToolFilter": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "allow": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          },
+          "deny": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          }
+        },
+        "required": []
+      },
+      "PolicyPreviewHITL": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "agent_id": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "connector"
+        ]
+      },
+      "PolicyPreviewOverlaySet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPreviewGrant"
+            },
+            "maxItems": 256
+          },
+          "mandatory_hitl": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPreviewHITL"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "grants",
+          "mandatory_hitl"
+        ]
+      },
+      "PolicyPreviewSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "active_http_process_policy"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preview_only": {
+            "type": "boolean",
+            "const": true
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^preview-source-v1-[0-9a-f]{64}$"
+          },
+          "policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "overlay_digest": {
+            "type": "string",
+            "pattern": "^preview-overlays-v1-[0-9a-f]{64}$"
+          },
+          "overlays": {
+            "$ref": "#/components/schemas/PolicyPreviewOverlaySet"
+          },
+          "remote_policy": {
+            "type": "boolean"
+          },
+          "remote_policy_revision": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "instance_id",
+          "sampled_at",
+          "preview_only",
+          "authorizes_execution",
+          "source_digest",
+          "policy_revision",
+          "overlay_digest",
+          "overlays",
+          "remote_policy",
+          "remote_policy_revision"
+        ]
+      },
+      "PolicyPreviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "expected_source_digest": {
+            "type": "string",
+            "pattern": "^preview-source-v1-[0-9a-f]{64}$"
+          },
+          "expected_policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/PolicyPreviewOverlaySet"
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/components/schemas/PolicyPreviewCase"
+            }
+          }
+        },
+        "required": [
+          "schema_version",
+          "expected_source_digest",
+          "expected_policy_revision",
+          "candidate",
+          "cases"
+        ]
+      },
+      "PolicyPreviewCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "input": {
+            "$ref": "#/components/schemas/PolicyPreviewInput"
+          },
+          "baseline_remote": {
+            "$ref": "#/components/schemas/PolicyPreviewRemoteFixture"
+          },
+          "candidate_remote": {
+            "$ref": "#/components/schemas/PolicyPreviewRemoteFixture"
+          }
+        },
+        "required": [
+          "id",
+          "input"
+        ]
+      },
+      "PolicyPreviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "run.create",
+              "connector.session",
+              "tool.call"
+            ]
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "principal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "args": {
+            "type": "object",
+            "description": "Tool-call JSON object, at most 64 KiB and depth 32. Duplicate keys reject. Send exact JSON numbers without browser reserialization."
+          }
+        },
+        "required": [
+          "stage",
+          "tenant_id",
+          "principal",
+          "agent_id"
+        ]
+      },
+      "PolicyPreviewRemoteFixture": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contract_revision": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "deny",
+              "pending"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "rule_id": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "contract_revision",
+          "effect"
+        ]
+      },
+      "PolicyPreviewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "active_http_process_policy"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PolicyPreviewReport"
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "instance_id",
+          "sampled_at",
+          "preview"
+        ]
+      },
+      "PolicyPreviewReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "preview_only": {
+            "type": "boolean",
+            "const": true
+          },
+          "applied": {
+            "type": "boolean",
+            "const": false
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "evaluation_scope": {
+            "type": "string",
+            "const": "active_policy_evaluator"
+          },
+          "omitted_live_gates": {
+            "type": "array",
+            "const": [
+              "admission",
+              "audit_persistence",
+              "credentials",
+              "tool_execution",
+              "fleet_rollout"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^preview-source-v1-[0-9a-f]{64}$"
+          },
+          "baseline_policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "candidate_policy_revision": {
+            "type": "string",
+            "pattern": "^policy-v1-[0-9a-f]{64}$"
+          },
+          "baseline_overlay_digest": {
+            "type": "string",
+            "pattern": "^preview-overlays-v1-[0-9a-f]{64}$"
+          },
+          "candidate_overlay_digest": {
+            "type": "string",
+            "pattern": "^preview-overlays-v1-[0-9a-f]{64}$"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/PolicyPreviewDiff"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPreviewCaseResult"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "schema_version",
+          "preview_only",
+          "applied",
+          "authorizes_execution",
+          "evaluation_scope",
+          "omitted_live_gates",
+          "source_digest",
+          "baseline_policy_revision",
+          "candidate_policy_revision",
+          "baseline_overlay_digest",
+          "candidate_overlay_digest",
+          "diff",
+          "cases"
+        ]
+      },
+      "PolicyPreviewDiff": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grants": {
+            "$ref": "#/components/schemas/PolicyPreviewRowDiff"
+          },
+          "mandatory_hitl": {
+            "$ref": "#/components/schemas/PolicyPreviewRowDiff"
+          }
+        },
+        "required": [
+          "grants",
+          "mandatory_hitl"
+        ]
+      },
+      "PolicyPreviewRowDiff": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 256
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 256
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "description": "Exact identity bytes are retained; this is not whitespace normalization."
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "added",
+          "removed",
+          "changed"
+        ]
+      },
+      "PolicyPreviewCaseResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Exact identity bytes are retained; this is not whitespace normalization."
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/PolicyPreviewOutcome"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/PolicyPreviewOutcome"
+          }
+        },
+        "required": [
+          "id",
+          "baseline",
+          "candidate"
+        ]
+      },
+      "PolicyPreviewOutcome": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "determinate",
+              "indeterminate"
+            ]
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "deny",
+              "pending"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "rule_id": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "remote_fixture": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "remote_fixture"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "status": {
+                "const": "determinate"
+              }
+            },
+            "required": [
+              "effect"
+            ]
+          },
+          {
+            "properties": {
+              "status": {
+                "const": "indeterminate"
+              }
+            },
+            "not": {
+              "required": [
+                "effect"
+              ]
+            }
+          }
+        ]
+      },
+      "PolicyPreviewError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
       "ConnectorDestinationPolicy": {
         "type": "object",
         "additionalProperties": false,
@@ -2758,6 +3378,197 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/policy-preview": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Capture an active local policy preview source",
+        "operationId": "admin_policy_preview_source",
+        "description": "Captures the current engine's separate configured baseline and applied overlay layers. It performs no SQL read, reload, audit or upstream call, and does not attest latest durable state or fleet convergence.",
+        "responses": {
+          "200": {
+            "description": "Preview-only source",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewSource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preview source unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": [],
+            "AdminCSRF": []
+          }
+        ],
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Evaluate a candidate overlay without applying it",
+        "operationId": "admin_policy_preview",
+        "description": "One-MiB strict version-1 JSON request. Exact schema keys, unique object keys, bounded depth/rules/cases and full non-null candidate arrays are required. Reuses the existing policy evaluator without live cache, audit, exports, SQL, model, Vault, tool or PDP calls. Reached remote dependencies stay indeterminate without a declared per-side fixture. Pending creates no approval. Normal Admin cookie CSRF applies.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Non-authorizing preview",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admin access or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source changed or unavailable; explicit reload required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request exceeds one MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid preview request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Preview interrupted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreviewError"
                 }
               }
             }

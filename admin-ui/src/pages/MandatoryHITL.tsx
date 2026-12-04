@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { Loader2, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -235,6 +236,7 @@ export function MandatoryHITL() {
         subtitle="Hold matching tool decisions for operator approval. Connector callers retry once; in-process callers continue their saved app operation. Hard deny still wins. SQL backends only."
         actions={
           <>
+            <Button variant="outline" size="sm" asChild><Link to="/admin/policy-preview">Open policy preview</Link></Button>
             <DocsLink href={supportPage("admin-guide.html#10-mandatory-hitl")}>Docs: mandatory HITL →</DocsLink>
             <Button size="sm" onClick={openCreate}>
               <Plus className="size-3.5" />

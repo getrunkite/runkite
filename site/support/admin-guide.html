@@ -149,6 +149,30 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
+        <h2 id="policy-preview">Policy preview (unreleased)</h2>
+        <p>Open <strong>Platform → Policy preview</strong> on a source build containing
+          <a href="https://github.com/getrunkite/runkite/issues/117">RFE #117</a>. Published v0.10.0 lacks this page.
+          Select <strong>Load source</strong> and inspect process, server sample, policy revision, source digest and overlay
+          digest. The snapshot is the local applied overlay pair, not the latest SQL rows. Configured baselines and predicates
+          remain private and unchanged. Use <a href="#security-posture">Security posture</a> to investigate synchronization first.</p>
+        <ol>
+          <li>Edit the complete <code>grants</code> and <code>mandatory_hitl</code> replacement arrays. Both are required;
+            <code>[]</code> removes that overlay layer in the comparison. Configured baseline rules can still apply.</li>
+          <li>Edit declared cases, preserving exact IDs, scopes and tool names. Raw JSON transport preserves numbers.
+            Optional per-side remote fixtures must explicitly declare the captured contract revision, even when empty.</li>
+          <li>Select <strong>Evaluate preview</strong> once. Read exact baseline/candidate identities, row changes and paired outcomes.
+            An unfixtured reached webhook is <strong>Indeterminate</strong>. Declared fixture results are assumptions.</li>
+        </ol>
+        <p>There are no automatic POSTs/retries. Edits abort and invalidate results. 409 requires a manual reload;
+          loading resets editors, so copy wanted drafts first. Access denial clears all source/drafts/results; unsupported
+          versions clear them too. Requests have a ten-second client deadline and a 2-MiB response cap. The server limits
+          requests to 1 MiB and evaluations to five seconds. No browser storage is used.</p>
+        <p><strong>Not published, not applied, no execution authority:</strong> preview omits admission, audit persistence,
+          credential access, tool execution and fleet rollout. Existing Grants and Mandatory HITL editors still save
+          immediately through independent CRUD. Preview does not gate them. Publication/history/rollback remain future work.
+          See the <a href="policy.html#policy-preview">policy boundary</a> and
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#policy-preview-unreleased">runbook</a>.</p>
+
         <h2 id="security-posture">Security posture (unreleased)</h2>
         <p>Open <strong>Platform → Security posture</strong> for a read-only report from the responding HTTP process.
           Published v0.10.0 does not include this page. It adds no tenant Review route, policy editor or automatic repair.</p>

@@ -57,6 +57,26 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## Policy preview (unreleased)
+
+The Admin-only [policy preview](admin.md#policy-preview-unreleased) compares
+one active HTTP-process policy snapshot with a detached replacement of its
+SQL-overlay grants/HITL pair. Private configured baselines and predicates stay
+unchanged and are bound into the raw-layer source digest. Optimistic source
+checks reject an observed conflict; they do not create a publication transaction
+or establish fleet convergence. An external PDP is never called: a reached,
+unfixtured contract remains indeterminate. Declared principals and remote
+fixtures are not verified runtime identities or evidence.
+
+The preview reuses the policy evaluator without auditors, exporters or external
+clients. Reports explicitly authorize no execution and omit admission, audit
+persistence, credential access, tool execution and rollout. It writes no policy,
+approval or history. Existing Admin editors remain immediate, independent CRUD.
+Publication and rollback need a later transaction and a new publication identity;
+restoring a content hash alone must not revive historical authority. This is
+unreleased source work under [RFE #117](https://github.com/getrunkite/runkite/issues/117),
+not functionality in published v0.10.0.
+
 ## Security posture (unreleased)
 
 The read-only Admin report in [RFE #115](https://github.com/getrunkite/runkite/issues/115)

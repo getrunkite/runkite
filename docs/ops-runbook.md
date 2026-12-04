@@ -24,6 +24,32 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## Policy preview (unreleased)
+
+Use **Platform → Policy preview** only on a source build containing RFE #117;
+published v0.10.0 lacks this view. **Load source** captures the responding
+process's active policy, not current SQL intent. If synchronization is stale,
+investigate the [posture report](#security-posture-unreleased) first. Record
+process/sample/source digest and policy/overlay revisions with your review.
+
+Replace both overlay arrays in the candidate, add declared cases, then select
+**Evaluate preview**. Compare exact row IDs and both outcomes, not just their effects.
+Configured baselines/predicates stay unchanged. Removing an overlay does not
+necessarily remove an effective configured rule. A remote-dependent
+**Indeterminate** result needs an explicit contract-bound fixture or separate
+live qualification; never count it as a successful allow test. A determinate
+allow still omits admission, audit persistence, credentials, tool execution and
+fleet rollout.
+
+409 requires a manual **Load source** and renewed review. Loading resets editors;
+copy wanted draft text beforehand. Access denial clears all global data.
+Unsupported source/version or input errors need correction, not repeated POSTs.
+No automatic retry, browser storage, webhook/tool/model call, audit probe or
+policy write occurs. Existing Grants/HITL forms save immediately and separately;
+preview is not a publication fence, rollback or authorization. See
+[Admin workflow](admin.md#policy-preview-unreleased) and the
+[engineering record](internal/policy-change-preview.md).
+
 ## Security posture (unreleased)
 
 Use **Platform → Security posture** on a qualified source build containing
