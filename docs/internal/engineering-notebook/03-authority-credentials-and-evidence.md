@@ -98,6 +98,60 @@ ambiguous JSON rather than constructing a convenient approximate digest.
 captures that consequence. Friendly display formatting must not become
 authorization identity.
 
+## Acknowledgement must follow policy application
+
+The unreleased [policy synchronization correction](../policy-overlay-synchronization.md),
+tracked by [RFE #111](https://github.com/getrunkite/runkite/issues/111),
+adds a different authority lesson to this v0.10.0 retrospective. The previous
+poller could fingerprint new SQL rows, encounter a failure during its separate
+reload read, then remember the new fingerprint anyway. A later healthy poll saw
+unchanged rows and skipped them. The missing fact was that the active engine had
+actually applied the observation.
+
+The correction reads grants and mandatory-HITL overlays from one consistent SQL
+snapshot and swaps the pair through the existing engine. Only that applied pair
+can advance the acknowledged marker. Failed loads preserve the previous state
+and marker so ordinary polling can recover without another Admin mutation.
+The complete SQL-read/application path is serialized with Admin refreshes, and
+its skip decision uses the server's actual installed fingerprint. Otherwise an
+older refresh can replace B after a poll remembers B, then make unchanged B
+look safe to skip. The engine's active identity must remain the source of that
+acknowledgement. This is one local application boundary, not a transaction
+across replicas or separate operator edits. The 15-second interval remains a
+cadence, not a revocation deadline during database failures.
+
+Strict snapshot reads require a compatibility check too. Invalid JSON or a
+wrong tools shape must refuse the snapshot, while schema-valid SQL/JSON NULL
+and empty lists retain existing all-tools meanings. The live MySQL regression
+uses the migrated nullable column types. A test schema that rejects valid NULL
+before the loader reads it would not qualify that compatibility boundary.
+
+The same distinction explains an awkward Admin result: SQL may commit before a
+local refresh fails. The mutation keeps its normal HTTP success status and
+reports `applied`, `pending` or `disabled` through
+`X-Runkite-Policy-Reload`. A pending refresh cannot undo the completed transaction.
+Operators must inspect persistence and then verify application, rather than
+repeat a create on the assumption that nothing changed. Even an applied result
+is one local observation, not a fleet barrier. A new history service or another
+evaluator would not repair this acknowledgement ordering.
+
+The UI must retain the same distinction. A successful response with pending
+refresh produces a warning after saving or deleting a grant/rule, rather than
+an unqualified enforcement success. Missing response metadata means unknown,
+not applied. Existing data-only API callers keep their return shapes; the two
+policy forms opt into response metadata explicitly. This avoids changing every
+Admin mutation to fix the local policy contract.
+
+The [implementation record](../policy-overlay-synchronization.md#qualification-and-remaining-release-gates)
+records the original failing proofs and completed local qualification. Full
+Go/vet, scoped Linux race, live Postgres 17.12/MySQL 8.4.13/SQLite snapshot tests and
+independent HTTP-engine recovery checks passed. The last checks inject one
+replica's read failure and recover unchanged rows on Postgres, Postgres RLS and
+MySQL. They do not kill the database or dispatch a live-provider agent. Admin
+133/133, OpenAPI and static docs also passed. Hosted CI, review, merge and
+release remain separate gates, so this is a tested candidate-source claim,
+not a claim about published v0.10.0 artifacts.
+
 ## An approval is a constrained capability
 
 A managed approval binds tenant, agent, public run ID, incarnation, generation,
@@ -253,3 +307,4 @@ those guarantees.
 2. Which changes invalidate a human approval, and why is an empty schema revision not a wildcard? Follow [`checkPendingRevisions`](../../../internal/api/admin_pending.go) and [approval authority](../approval-authority-and-quorum.md).
 3. After a lost response, which retry repairs evidence delivery and which might duplicate a refund? Compare [action evidence](../connector-action-evidence.md) with the [outbox](../action-delivery-outbox.md).
 4. Why can a known old lease be cleaned up while unknown issuance remains unresolved? Read [`Manager.Reconcile`](../../../internal/credentials/manager.go) alongside `TestUnknownIssuanceSurvivesRestartWithoutRetry`.
+5. What can a policy synchronization fingerprint establish? Explain why failed application must not advance it, why a late older apply invalidates a poller's private marker, and why local ordering does not prove fleet-wide revocation. Which valid NULL/empty shapes must a strict snapshot reader preserve? Follow [RFE #111](https://github.com/getrunkite/runkite/issues/111) and [the synchronization record](../policy-overlay-synchronization.md).

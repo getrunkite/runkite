@@ -24,6 +24,59 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## Policy overlay synchronization (unreleased)
+
+The grant and mandatory-HITL correction requires a matching source build;
+released v0.10.0 has the earlier separate-read synchronization path. Upgrade
+every HTTP replica that serves governed traffic. This changes policy loading,
+not the database schema, Runner Protocol or the app-owned execution boundary.
+Qualification for this patch is tracked in the
+[implementation record](internal/policy-overlay-synchronization.md).
+
+Enabled SQL policy now requires an initial coherent snapshot before engine
+construction. If loading fails or returns no snapshot, startup fails. Restore
+SQL read access rather than remove the policy section to make the process start.
+A custom Go store exposing legacy grant/HITL lists must implement
+`state.PolicyOverlayStore.LoadPolicyOverlaySnapshot`; advertising only separate
+lists is refused. Config-only stores exposing neither SQL overlay surface keep
+their existing path.
+
+Each enabled SQL policy loads the two overlay collections as one consistent
+snapshot and installs them together. An acknowledged change marker identifies
+applied rows, not merely rows that were observed during a prior read. Polling
+runs every 15 seconds. A successful poll after a transient load failure must
+retry unchanged rows. This is eventual convergence after successful loading and
+application, not a maximum 15-second delay or simultaneous revocation.
+
+If a saved change does not appear active:
+
+1. Read the exact grant/rule back through Admin and confirm the intended tenant,
+   agent, connector and tools. A successful read proves persistence, not active
+   enforcement on another replica.
+2. Inspect `X-Runkite-Policy-Reload` on the successful Admin mutation:
+   `applied` records a local snapshot application, `pending` reports a failed
+   local refresh, and `disabled` means no enabled engine was refreshed. The
+   normal successful HTTP status confirms the SQL mutation, not fleet rollout.
+   The Grants and Mandatory HITL pages surface pending/disabled warnings after
+   saves and deletes. An older server without the header leaves local status
+   unconfirmed in the UI rather than implying enforcement.
+   Inspect policy synchronization logs on every serving replica. A pending
+   refresh does not undo the committed row; inspect it before repeating a create.
+3. Restore SQL read access. A polling error keeps the last successfully applied
+   snapshot active; a newly committed deny or mandatory review may still be
+   absent from that replica until a successful application.
+4. Use a synthetic connector request on each serving replica to verify the
+   expected deny or pending result. Restore ordinary load-balanced traffic only
+   after the policy behavior needed for the rollout is observed. A healthy
+   process or an Admin row is insufficient evidence.
+
+Pause sensitive callers or remove stale replicas from traffic when a restriction
+must take effect before the next successful poll. This patch adds no per-request
+freshness gate or fleet status page. File predicates and other deployment
+configuration still require their documented restart procedure. Separate Admin
+mutations remain separate committed states; do not assume a grant and rule
+edited in two requests publish atomically. FinOps has a separate overlay poller.
+
 <a id="mcp-and-operator-flow-upgrade-planned-v090"></a>
 
 ## MCP and operator flow upgrade (v0.9.0)

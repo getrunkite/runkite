@@ -3620,6 +3620,19 @@
                   "$ref": "#/components/schemas/PolicyGrant"
                 }
               }
+            },
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
             }
           },
           "400": {
@@ -3740,6 +3753,19 @@
                   "$ref": "#/components/schemas/PolicyGrant"
                 }
               }
+            },
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
             }
           },
           "400": {
@@ -3792,7 +3818,20 @@
         ],
         "responses": {
           "204": {
-            "description": "Deleted"
+            "description": "Deleted",
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found",
@@ -3940,6 +3979,19 @@
                   "$ref": "#/components/schemas/MandatoryHITLRule"
                 }
               }
+            },
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
             }
           },
           "400": {
@@ -4060,6 +4112,19 @@
                   "$ref": "#/components/schemas/MandatoryHITLRule"
                 }
               }
+            },
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
             }
           },
           "400": {
@@ -4112,7 +4177,20 @@
         ],
         "responses": {
           "204": {
-            "description": "Deleted"
+            "description": "Deleted",
+            "headers": {
+              "X-Runkite-Policy-Reload": {
+                "description": "The SQL mutation committed. Local policy refresh is applied, pending after a load failure, or disabled. A pending refresh retains the last applied snapshot and retries in the background. This is not fleet-wide enforcement acknowledgement.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "disabled"
+                  ]
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found",

@@ -177,7 +177,7 @@ export function FinOpsConfigPanel({ seedModels = [] }: { seedModels?: string[] }
       };
       const next = await api.put<AdminFinOpsView>("/finops", payload);
       setView(next);
-      setSaveOk("Saved — active on this control-plane replica now; siblings catch up within ~15s.");
+      setSaveOk("Saved. Siblings poll every 15s; SQL/read errors can delay application.");
       await load();
     } catch (e) {
       setSaveError(e instanceof ApiError ? e.message : String(e));

@@ -4,6 +4,17 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the promptfoo example's Mongoose resolution to upstream-patched
+  9.12.2 for its December 4 filter/projection advisories. Keep promptfoo 0.125.1
+  pinned and the strict audit gate; no historical exception is renewed. See the
+  [repair and qualification record](docs/internal/promptfoo-managed-provider.md#mongoose-audit-repair-december-4-2026).
+
+- Fix [#111](https://github.com/getrunkite/runkite/issues/111): apply one coherent
+  SQL grant/mandatory-HITL snapshot before acknowledging it, serialize local
+  refreshes and surface committed-but-pending Admin writes. Preserve valid
+  NULL tools and record bounded SQL-replica recovery in the
+  [engineering note](docs/internal/policy-overlay-synchronization.md).
+
 - Update the control plane to OpenTelemetry 1.47.0 for GO-2026-6974 and rebuild
   the embedded Admin with React Router 8.5.3 for upstream security fixes.
   Refresh the promptfoo example's affected transitive packages while retaining

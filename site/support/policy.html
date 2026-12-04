@@ -134,6 +134,32 @@
 
         <p class="note"><strong>v0.10.0 Admin grant form:</strong> loaded row ID, tenant, agent and connector values remain exact. Allow and deny tool fields accept JSON string arrays such as <code>["query", "getRecord"]</code>. A name containing a comma or space remains one string; malformed arrays are rejected before saving. Blank or empty allow lists impose no allow-list restriction, and deny entries still win. Preserving a padded name does not remove the evaluator's conservative restrictions.</p>
 
+        <h2 id="sql-policy-overlay-synchronization">SQL overlay synchronization</h2>
+        <p>Admin grants and mandatory-HITL rules are durable SQL rows. The writer
+          requests a local refresh; other replicas poll every 15 seconds. A change
+          becomes active only after successful loading and application. The cadence
+          is not a maximum delay or a fleet-wide revocation acknowledgement.</p>
+        <p class="note"><strong>Unreleased source correction:</strong> grants and
+          mandatory-HITL overlays are loaded from one consistent SQL snapshot and
+          applied together. Enabled SQL policy refuses startup if the initial
+          snapshot cannot be loaded. After startup, a polling failure keeps the last
+          applied snapshot and marker; unchanged rows are retried after recovery. This does not combine
+          separate Admin edits into one publication transaction or add policy history.
+          Released v0.10.0 has the earlier synchronization path. See the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md">engineering record</a>.</p>
+        <p>Successful grant/HITL writes keep their normal HTTP success status and
+          report the local refresh through <code>X-Runkite-Policy-Reload</code>:
+          <code>applied</code>, <code>pending</code> or <code>disabled</code>.
+          <code>pending</code> means SQL committed but local refresh failed;
+          <code>applied</code> records a local snapshot application, not fleet rollout.
+          Admin shows warnings for pending or disabled local refresh after saves
+          and deletes. A missing or unknown header leaves local status unconfirmed.
+          If a refresh fails after a write committed, inspect the saved row before
+          repeating it. Restore SQL access, inspect each serving replica's
+          synchronization logs and use a synthetic request to verify the required
+          deny or pending behavior. A stale replica can retain its earlier policy;
+          pause sensitive callers or remove that replica from traffic when needed.</p>
+
         <h2 id="required-audit">Require durable policy audit</h2>
         <p class="note"><strong>Availability:</strong> included in released control planes since v0.7.0, including v0.10.0. A source rebuild is not required. Use matching <a href="install.html#packages">released artifacts</a> and follow the <a href="ops.html#assignment-identity-upgrade">coordinated upgrade</a> when moving to v0.10.0.</p>
         <p>Add <code>"audit_required": true</code> to the existing policy block when sensitive access must stop if its decision cannot be saved. Auditing must be enabled and the backend must be Postgres, MySQL or SQLite; incompatible configurations stop startup. The default remains best-effort audit.</p>

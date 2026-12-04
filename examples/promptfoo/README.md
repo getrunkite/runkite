@@ -65,6 +65,20 @@ a security issue; that withdrawal does not validate the new graph. See the
 [dated engineering evidence](../../docs/internal/promptfoo-managed-provider.md#transitive-security-refresh-december-3-2026)
 for advisory links, override rationale and qualification scope.
 
+## December 4 Mongoose audit repair
+
+A later CI audit found two new Mongoose advisories in promptfoo's optional
+`natural` dependency chain. The source repair refreshes Mongoose 9.12.1 to
+patched 9.12.2 within its existing range, keeping promptfoo 0.125.1 and the strict
+audit gate. This is separate from the historical picomatch exception, which is
+not renewed. Local verification on December 4 passed a fresh install, a
+zero-finding strict audit, all 32 provider tests and both native CLI profiles.
+Each profile created four distinct managed runs with four reference-pinned
+waits against SQLite and a scripted worker, with no model calls. Hosted CI must
+qualify the committed repair separately. See the
+[dated repair record](../../docs/internal/promptfoo-managed-provider.md#mongoose-audit-repair-december-4-2026)
+for the advisory links, CI evidence and qualification scope.
+
 Validation:
 
 ```sh

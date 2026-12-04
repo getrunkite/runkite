@@ -325,8 +325,10 @@ tools:
 }</pre>
         <p>
           Or open <a href="admin-guide.html#9-grants-policy-grants">Admin → Grants</a>,
-          click "New grant," and pick the tenant / agent / connector. Admin grants roll out
-          to every control-plane replica within about 15 seconds, no restart needed. Use
+          click "New grant," and pick the tenant / agent / connector. The writer requests
+          a refresh; siblings poll every 15 seconds and apply changes after successful
+          SQL loading. Failures can extend the delay. See
+          <a href="policy.html#sql-policy-overlay-synchronization">synchronization limits</a>. Use
           config for grants you always want; use Admin for grants you're experimenting with
           or need to change without a deploy.
         </p>
@@ -403,7 +405,7 @@ tools:
 
         <h2>What to expect</h2>
         <ul class="expect">
-          <li><strong>"My grant isn't taking effect."</strong>: if you added it in Admin on a different replica than the one serving your traffic, give it up to ~15 seconds to propagate.</li>
+          <li><strong>"My grant isn't taking effect."</strong>: replicas poll every 15 seconds, but SQL errors can delay application. Read back the exact row, inspect synchronization logs on the serving replica and verify a synthetic request. Do not assume the interval proves enforcement.</li>
           <li><strong>"Nothing happened when my agent called the tool."</strong>: check <a href="admin-guide.html#11-pending-approval-queue">Admin → Pending</a> first; it's very likely paused there waiting for approval, not silently failed.</li>
           <li><strong>MCP credentials stay on the plane</strong>: <code>GetSession</code> and the connector status endpoint never hand back a connector's raw downstream URL when MCP is configured, and MCP session tokens are 15-minute, run-bound, and single-purpose. This does not stop your own agent code from independently having a different, hardcoded credential to the same service, the plane can only govern access it hands out itself.</li>
           <li><strong>A cached OAuth token keeps working even mid-outage</strong>: if the token refresh endpoint is down and the breaker trips, a still-valid cached token keeps being served; only <em>new</em> token fetches fail fast.</li>

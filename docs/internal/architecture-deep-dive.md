@@ -1157,7 +1157,13 @@ Without Redis, you are running a single replica in development mode. Multi-repli
 
 ## Policy overlay convergence
 
-When an admin creates a new grant in the Admin UI, that write goes to Postgres via whichever CP handled the request. That CP's in-memory policy engine updates immediately. Other replicas learn about it by polling a fingerprint from Postgres every ~15 seconds (see `cmd/policy_overlay_poll.go`). During those 15 seconds, different replicas may give different policy answers for the same request. This is an accepted trade-off — strong consistency would require a distributed lock on every tool call, which is too expensive.
+Admin writes persist SQL rows and request a refresh on the writer. Sibling
+replicas poll every 15 seconds; successful loading and application determine
+when their policy changes. Database failures can extend that delay beyond the
+poll interval. The unreleased [paired-snapshot correction](policy-overlay-synchronization.md)
+applies grants and mandatory-HITL rows together and acknowledges only applied
+state. It adds no fleet-wide revocation guarantee or per-call freshness gate.
+A committed Admin row is not proof that every replica enforces it.
 
 ---
 
@@ -1706,7 +1712,13 @@ All governance configuration exists across three layers, each for a different ch
 
 **Layer 2: Runtime Postgres (Admin UI overlays).** Administrators can add/remove grants, mandatory HITL rules, kill switches, break-glass windows, and pending action approvals through the Admin UI without any restart or redeploy. These rows in Postgres are called "overlays" — they merge with the deploy-time baseline. On the same `(tenant, agent, connector)` key, an overlay wins over the baseline.
 
-**Layer 3: In-memory (the merged result).** The `Decide()` function never queries Postgres on the hot path — it reads from an in-memory merged cache rebuilt from Layer 1 + Layer 2. Every ~15 seconds, each CP polls Postgres for a fingerprint of all overlay grants. If the fingerprint changed (admin modified something), the CP reloads and rebuilds. This means: admin changes take effect across all replicas within ~15 seconds, and `Decide()` adds near-zero latency (nanoseconds for in-memory lookup vs milliseconds for a DB query).
+**Layer 3: In-memory (the merged result).** Local policy evaluation uses the
+merged engine state; an external PDP and required audit retain their separate
+I/O boundaries. Siblings poll SQL overlays every 15 seconds. That cadence does
+not bound convergence during database failures. The unreleased synchronization
+correction applies one consistently loaded grants/HITL pair before acknowledging
+its marker. Do not infer measured request latency or fleet freshness from an
+in-memory lookup alone.
 
 **Why three layers?** Speed (in-memory is fast), flexibility (admins don't need a deploy to change permissions), durability (Postgres survives CP restarts, config survives container rebuilds), and separation of concerns (developers set baselines, admins adjust at runtime).
 
@@ -2188,7 +2200,7 @@ This is not JSON config — it is an admin action:
 | gRPC keepalive        | ~4 seconds                | Detects dead TCP connections                             |
 | Connector session TTL | 15 minutes absolute       | Limits blast radius of leaked tokens                     |
 | Admin session TTL     | 12 hours sliding          | Convenient for operators without being permanent         |
-| Policy overlay poll   | ~15 seconds               | Cross-replica grant convergence time                     |
+| Policy overlay poll   | ~15 seconds               | Poll cadence; failed loads can delay convergence         |
 | Reclaim leader TTL    | 3 seconds (with 2s renew) | Ensures only one reclaim process                         |
 | Break-glass max       | 24 hours                  | Cannot create permanent policy bypass                    |
 | Generation starts at  | 1 (not 0)                 | 0 = legacy/unknown, distinguishable from "first attempt" |
@@ -3127,12 +3139,20 @@ When an admin creates a grant in the Admin UI, here is exactly what happens:
 
 1. The admin's POST hits some CP replica (say CP-2).
 2. CP-2 inserts a row into `policy_grants` table in Postgres.
-3. CP-2's in-memory policy engine immediately reloads (it has direct access to the change).
-4. CP-1 and CP-3 do NOT know about this grant yet.
-5. Every ~15 seconds, each replica runs a fingerprint poll (in `cmd/policy_overlay_poll.go`): it queries Postgres for a hash/count of all grants. If the fingerprint differs from its local cache, it reloads the full grant set from Postgres.
-6. Within 15 seconds, CP-1 and CP-3 discover the new grant and reload.
+3. CP-2 requests a local refresh. A read failure after commit does not undo the row.
+4. CP-1 and CP-3 may still be using their previous applied snapshot.
+5. Each sibling polls on a 15-second cadence. The unreleased correction reads one
+   consistent SQL snapshot of grants and mandatory-HITL rows, applies the pair,
+   then acknowledges that loaded snapshot's marker.
+6. After a successful load and application, the sibling enforces the new state.
+   A failed poll keeps the previous applied state and marker so it can retry
+   unchanged rows after recovery.
 
-During those 15 seconds, if a request hits CP-1 for the exact scenario covered by the new grant, CP-1 will still use the OLD policy (without the new grant). This is a brief inconsistency window. It is accepted because the alternative (a distributed lock on every Decide call to ensure all replicas agree) would add unacceptable latency to every connector operation.
+This is eventual replica convergence, not a maximum 15-second delay. Pause
+sensitive callers or remove stale replicas from traffic when a changed
+restriction must be observed before work continues. Separate Admin writes still
+commit separate intermediate policy states. A coherent publication API is a
+separate proposal, not part of this synchronization correction.
 
 ---
 

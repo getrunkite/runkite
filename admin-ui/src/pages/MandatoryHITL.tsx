@@ -5,6 +5,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { api, ApiError } from "../api/client";
 import { useApi } from "../api/useApi";
 import type { AdminMandatoryHITLRule } from "../api/types";
+import { policyMutationFeedback } from "../lib/policyMutationFeedback";
 import { DocsLink, EmptyState, ErrorState, formatRelativeTime, formatTimestamp, PageHeader, supportPage} from "../components/common";
 import { DataTable } from "../components/data-table";
 import { ListPager, adminListPath } from "../components/list-pager";
@@ -120,11 +121,13 @@ export function MandatoryHITL() {
       if (id) payload.id = id;
 
       if (editing) {
-        await api.put(`/mandatory-hitl/${encodeURIComponent(id)}`, { ...payload, id });
-        toast.success("Rule updated");
+        const result = await api.putWithMeta(`/mandatory-hitl/${encodeURIComponent(id)}`, { ...payload, id });
+        const { kind, title, ...options } = policyMutationFeedback("Rule updated", result.policyReload, id);
+        toast[kind](title, options);
       } else {
-        const created = await api.post<AdminMandatoryHITLRule>("/mandatory-hitl", payload);
-        toast.success("Rule created", { description: created.id });
+        const result = await api.postWithMeta<AdminMandatoryHITLRule>("/mandatory-hitl", payload);
+        const { kind, title, ...options } = policyMutationFeedback("Rule created", result.policyReload, result.data.id);
+        toast[kind](title, options);
       }
       setDialogOpen(false);
       setCursorStack([]);
@@ -142,8 +145,9 @@ export function MandatoryHITL() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await api.del(`/mandatory-hitl/${encodeURIComponent(deleteTarget.id)}`);
-      toast.success("Rule deleted", { description: deleteTarget.id });
+      const result = await api.delWithMeta(`/mandatory-hitl/${encodeURIComponent(deleteTarget.id)}`);
+      const { kind, title, ...options } = policyMutationFeedback("Rule deleted", result.policyReload, deleteTarget.id);
+      toast[kind](title, options);
       setDeleteTarget(null);
       reload();
     } catch (err) {
@@ -325,7 +329,8 @@ export function MandatoryHITL() {
             <DialogTitle>{editing ? "Edit mandatory HITL rule" : "Add mandatory HITL rule"}</DialogTitle>
             <DialogDescription>
               Forces matching tool.call allows to pending even when grants/webhook would allow. Empty agent = whole
-              tenant; empty tools = all tools on the connector.
+              tenant; empty tools = all tools on the connector. Saving requests a local refresh;
+              SQL errors can delay application.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
@@ -400,7 +405,8 @@ export function MandatoryHITL() {
             <DialogTitle>Delete this rule?</DialogTitle>
             <DialogDescription>
               Removes SQL overlay <code className="font-mono">{deleteTarget?.id}</code>. Config baselines in
-              langgraph.json are unaffected.
+              langgraph.json are unaffected. A local refresh is requested after the write;
+              SQL errors can delay application.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
