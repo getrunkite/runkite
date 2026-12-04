@@ -234,6 +234,24 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_agent_framework">Microsoft function-middleware example</a></li>
         </ul>
 
+        <h3 id="approval-policy-binding">App-owned approval policy binding (unreleased)</h3>
+        <p>CPH-04B1 source binds an expiring app-owned approval to the exact configured-policy revision that produced pending.
+          Published v0.10.0 lacks this fence. Upgrade all Decide, poll and review HTTP replicas together. No helper argument,
+          SQL schema, managed run, target revision or tool schema binding is added. Admin shows the stored revision;
+          that is not proof of current local or fleet authority.</p>
+        <p>Poll the saved action before continuation. Active pending/approved rows can return HTTP 200 with
+          <code>status: rejected</code> and <code>approval_binding_legacy</code>, <code>policy_unavailable</code>,
+          <code>policy_revision_changed</code> or <code>approval_requirements_changed</code>. Keep the effect held and obtain
+          a fresh decision/review when appropriate. Existing unbound records remain history; never backfill a guessed
+          revision or transfer their votes. A changed revision creates a distinct request.</p>
+        <p>Polling checks current local revision and reviewer requirements without re-evaluating grants or calling the PDP.
+          A successful response can become stale after delivery; it does not fence the app's execution. The app owns exact
+          saved arguments, continuation, execution deadline and effect idempotency. Helpers surface rejected results/errors;
+          they do not automatically resubmit proposals or retry effects. Never retry an uncertain external write just to
+          clear a stale approval. See <a href="ops.html#app-owned-approval-policy-binding">rollout</a> and the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">design record</a>.
+          A-to-B-to-A content reuse and durable publication/restore remain later work.</p>
+
         <h3 id="governance-setup">Administrator and application setup</h3>
         <p>Installing a helper adds a client library. The administrator still configures the self-hosted plane, and the app developer still connects the decision to the tool executor. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md">complete operator handbook</a> includes both language probes, rollout guidance and a validation procedure.</p>
         <h4>1. Prepare the plane and separate credentials</h4>

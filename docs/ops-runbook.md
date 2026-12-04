@@ -24,6 +24,35 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
+## App-owned approval policy binding (unreleased)
+
+The CPH-04B1 correction is an unreleased control-plane source change; publishing
+support pages does not upgrade binaries. Upgrade every HTTP replica handling
+Decide, action polling and Admin/Review approval before relying on revision
+fencing. Use strict permissions and authenticated reviewers. No new SQL schema
+or helper request parameter is required. The app-owned target/tool/run binding
+remains separate from a managed connector capability.
+
+1. Pause affected app-owned continuations. Reconcile operations already attempted;
+   a current policy check cannot undo an external effect or recall a prior response.
+2. Preserve legacy unbound pending/approved records for investigation. Resubmit
+   their exact intended proposal through Decide and obtain new review. Do not
+   stamp a guessed revision into historical rows or transfer old votes.
+3. Poll the new action before continuation. `approval_binding_legacy` means its
+   binding is unsupported; `policy_revision_changed` needs a new decision/review;
+   `policy_unavailable` needs policy availability restored before a new decision;
+   `approval_requirements_changed` needs fresh review under the current plan.
+   These active-row failures return HTTP 200 with rejected status, not approval.
+4. Keep the effect blocked on helper/protocol/deadline errors. Preserve the app's
+   execution deadline and downstream idempotency. Never automatically repeat a
+   possibly executed write to clear a stale approval.
+
+Polling checks the responding process's configured revision and current review
+plan without calling the PDP or re-evaluating tool grants. It proves neither
+fleet synchronization nor actual remote rules/health. A-to-B-to-A content reuse,
+durable publication/history and safe restore remain future work. See the
+[design and deferred ledger contract](internal/embedded-approval-policy-binding.md).
+
 ## Policy preview (unreleased)
 
 Use **Platform → Policy preview** only on a source build containing RFE #117;

@@ -3,8 +3,8 @@
 Status: unreleased CPH-04A implementation record, 4 December 2026.
 Tracking: [RFE #117](https://github.com/getrunkite/runkite/issues/117) in the
 [hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
-Bounded local candidate qualification passed; hosted CI, merge and release remain
-pending. Published v0.10.0 artifacts do not contain
+Bounded local candidate qualification passed. [PR #118](https://github.com/getrunkite/runkite/pull/118)
+merged as `78ee6c4a` after all 18 checks passed. Runtime release remains pending. Published v0.10.0 artifacts do not contain
 this API/page. CPH-03 merged through [PR #116](https://github.com/getrunkite/runkite/pull/116)
 as `557657ef` after all 18 checks passed; that does not qualify this new slice.
 
@@ -174,8 +174,10 @@ evidence. The fixture exited successfully after the checks.
 This was a desktop loopback check, not production, mobile, a live IdP/PDP/Vault,
 model/tool execution, extended load or multi-replica soak qualification. The
 remote URL was a tripwire, not a successfully authenticated policy service.
-SQL publication, history and rollback are unimplemented. Hosted CPH-04A checks,
-merge, runtime release and published artifact/site verification remain pending.
+SQL publication, history and rollback are unimplemented. Subsequently PR #118
+merged as `78ee6c4a` after all 18 checks passed. Runtime release and published
+artifact/site verification remain separate; these local results do not qualify
+new artifacts.
 Local receipts are retained under `outputs/runkite-cph04-preview-20261204` and
 `outputs/runkite-cph04a-20261204` in the authoring workspace, including the
 browser screenshot and source/asset hashes.

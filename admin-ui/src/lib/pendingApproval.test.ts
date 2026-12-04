@@ -47,7 +47,7 @@ test("managed policy and optional tool contract require exact versioned shapes",
   for (const policy_revision of [undefined, "", `policy-v2-${"a".repeat(64)}`, `policy-v1-${"A".repeat(64)}`, `${current.policy_revision}\n`]) assert.match(pendingApprovalBlockReason({ ...managed, policy_revision })!, /policy revision/);
   assert.equal(pendingApprovalBlockReason({ ...managed, target_revision: `target-v2-${"a".repeat(64)}`, tool_revision: `tool-v1-${"a".repeat(64)}` }), null);
   for (const tool_revision of [`tool-v2-${"a".repeat(64)}`, `tool-v1-${"A".repeat(64)}`, `tool-v1-${"a".repeat(63)}`]) assert.match(pendingApprovalBlockReason({ ...managed, tool_revision })!, /tool schema revision/);
-  assert.equal(pendingApprovalBlockReason({ ...managed, expires_at: "2030-01-01", policy_revision: undefined, tool_revision: "app-owned" }), null);
+  assert.match(pendingApprovalBlockReason({ ...managed, expires_at: "2030-01-01", policy_revision: undefined, tool_revision: "app-owned" })!, /policy revision/);
 });
 
 test("partial review never claims approval or tells the caller to continue", () => {
@@ -81,14 +81,16 @@ test("app-owned approval copy leaves continuation, execution deadlines and idemp
   assert.equal(feedback.title, "Approved");
   for (const description of [feedback.description, pendingApprovalGuidance(action)]) {
     assert.match(description, /exact saved proposal/);
+    assert.match(description, /changed policy requires a fresh decision and review/);
     assert.match(description, /app owns continuation, execution deadlines and idempotency/);
     assert.match(description, /Polling does not consume approval/);
     assert.doesNotMatch(description, /one matching|subject to current policy|before approval and dispatch/);
   }
   const authority = approvalAuthorityDescription(action);
   assert.match(authority, /checks policy before recording approval/);
-  assert.match(authority, /Polling checks the stored approval binding and current review requirements/);
-  assert.match(authority, /does not recheck current tool grants or consume approval/);
+  assert.match(authority, /current local policy revision and review requirements/);
+  assert.match(authority, /does not re-evaluate grants, contact the remote PDP or consume approval/);
+  assert.match(authority, /stored revision is not proof of current authority/);
   assert.doesNotMatch(authority, /before approval and dispatch/);
   const partial = pendingDecisionFeedback({ ...action, status: "pending", approval_count: 1 }, "approve");
   assert.equal(partial.title, "Review recorded");
@@ -103,4 +105,15 @@ test("destination-bound v5 managed approvals retain the static review gates", ()
   assert.equal(pendingApprovalBlockReason(bound), null);
   assert.match(pendingApprovalBlockReason({ ...bound, policy_revision: undefined })!, /policy revision/);
   assert.match(pendingApprovalBlockReason({ ...bound, run_incarnation_id: undefined })!, /original run identity/);
+});
+
+
+test("app-owned approval policy binding is mandatory without inventing managed target authority", () => {
+  const embedded = { ...current, expires_at: "2030-01-01T00:00:00Z", target_revision: undefined, tool_revision: undefined };
+  assert.equal(pendingApprovalBlockReason(embedded), null);
+  for (const policy_revision of [undefined, "", `policy-v2-${"a".repeat(64)}`, `policy-v1-${"A".repeat(64)}`, `${current.policy_revision}\n`, ` ${current.policy_revision}`]) {
+    assert.match(pendingApprovalBlockReason({ ...embedded, policy_revision })!, /policy revision.*fresh review/);
+  }
+  assert.match(approvalAuthorityDescription(embedded), /current local policy revision/);
+  assert.doesNotMatch(approvalAuthorityDescription(embedded), /target.*verified|fleet.*current|rechecks current authority before approval and dispatch/);
 });

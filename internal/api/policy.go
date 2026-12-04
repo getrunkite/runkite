@@ -23,7 +23,18 @@ const pendingActionIDPrefix = "pending-v2-"
 
 func currentPendingBinding(a *models.PendingAction) bool {
 	return a != nil && a.ArgsDigest != "" && strings.HasPrefix(a.ID, pendingActionIDPrefix) &&
-		(a.ExpiresAt != nil || (a.RunIncarnationID != "" && models.ValidConnectorTargetRevision(a.TargetRevision) && models.ValidPolicyRevision(a.PolicyRevision) && models.ValidToolRevision(a.ToolRevision)))
+		models.ValidPolicyRevision(a.PolicyRevision) &&
+		(a.ExpiresAt != nil || (a.RunIncarnationID != "" && models.ValidConnectorTargetRevision(a.TargetRevision) && models.ValidToolRevision(a.ToolRevision)))
+}
+
+// activePolicyEngine reads the engine published with the process observation.
+// This avoids racing replacement of the legacy server policy pointer.
+func (s *Server) activePolicyEngine() *policy.Engine {
+	publication := s.securityPosture.Load()
+	if publication == nil {
+		return nil
+	}
+	return publication.engine
 }
 
 // policyInputFromRequest builds a PolicyInput from run-binding (preferred)
@@ -273,7 +284,14 @@ func (s *Server) persistPendingAction(ctx context.Context, in policy.PolicyInput
 	if err != nil {
 		return "", err
 	}
-	requirements := s.policy.ApprovalRequirements()
+	engine := s.activePolicyEngine()
+	if !engine.Enabled() {
+		return "", &state.ErrConflict{Resource: "pending_action", Reason: "policy is unavailable; resubmit for fresh review"}
+	}
+	if expiresAt != nil && (!models.ValidPolicyRevision(dec.PolicyRevision) || dec.PolicyRevision != engine.Revision()) {
+		return "", &state.ErrConflict{Resource: "pending_action", Reason: "policy changed before review was captured; resubmit for fresh review"}
+	}
+	requirements := engine.ApprovalRequirements()
 	a := &models.PendingAction{
 		RequesterIdentity: in.Principal, RequiredApprovals: requirements.RequiredApprovals, ExcludeRequester: requirements.ExcludeRequester,
 
@@ -295,14 +313,17 @@ func (s *Server) persistPendingAction(ctx context.Context, in policy.PolicyInput
 	if a.ReasonCode == "" {
 		a.ReasonCode = policy.ReasonPolicyPending
 	}
-	if expiresAt == nil {
+	if expiresAt != nil {
+		// Bind the decision actually evaluated, never the later current engine.
+		a.PolicyRevision = dec.PolicyRevision
+	} else {
 		if !models.ValidConnectorTargetRevision(in.TargetRevision) {
 			return "", errString("managed pending action requires a verified connector target")
 		}
 		a.TargetRevision = in.TargetRevision
 		a.PolicyRevision = in.PolicyRevision
 		if a.PolicyRevision == "" {
-			a.PolicyRevision = s.policy.Revision()
+			a.PolicyRevision = engine.Revision()
 		}
 		a.ToolRevision = in.ToolRevision
 		if binding := auth.RunBindingFromContext(ctx); binding != nil {

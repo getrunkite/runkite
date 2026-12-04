@@ -32,9 +32,9 @@ export function pendingApprovalBlockReason(action: PendingApprovalBinding): stri
   if (action.expires_at == null) {
     if (!action.run_incarnation_id) return "This managed approval has no original run identity. Resubmit the operation for fresh review.";
     if (!validManagedTargetRevision(action.target_revision)) return "This managed approval has no supported connector target revision. Resubmit the operation for fresh review.";
-    if (typeof action.policy_revision !== "string" || action.policy_revision.length !== 74 || !/^policy-v1-[0-9a-f]{64}$/.test(action.policy_revision)) return "This managed approval has no supported policy revision. Resubmit the operation for fresh review.";
     if (action.tool_revision && (action.tool_revision.length !== 72 || !/^tool-v1-[0-9a-f]{64}$/.test(action.tool_revision))) return "This managed approval has an unsupported tool schema revision. Resubmit the operation for fresh review.";
   }
+  if (typeof action.policy_revision !== "string" || action.policy_revision.length !== 74 || !/^policy-v1-[0-9a-f]{64}$/.test(action.policy_revision)) return "This approval has no supported policy revision. Resubmit the operation for fresh review.";
   return null;
 }
 
@@ -44,7 +44,7 @@ export function pendingDecisionFeedback(action: PendingApprovalBinding, verb: "a
   if (action.status === "approved" && count >= required) return {
     title: "Approved",
     description: action.expires_at != null
-      ? "The required reviews are recorded for the exact saved proposal. The app owns continuation, execution deadlines and idempotency. Polling does not consume approval. No tool was executed here."
+      ? "The required reviews are recorded for the exact saved proposal. Poll again before continuation; a changed policy requires a fresh decision and review. The app owns continuation, execution deadlines and idempotency. Polling does not consume approval. No tool was executed here."
       : "The required reviews are recorded. The caller may retry one matching connector operation under its original run, subject to current policy. No tool was executed here.",
   };
   if (action.status === "pending") return { title: "Review recorded", description: `${count} of ${required} required reviews are recorded. The caller remains pending.` };
@@ -54,12 +54,12 @@ export function pendingDecisionFeedback(action: PendingApprovalBinding, verb: "a
 /** App-owned approval is observed by the app, not consumed by connector dispatch. */
 export function pendingApprovalGuidance(action: PendingApprovalBinding): string {
   return action.expires_at != null
-    ? "After approval, the app may continue the exact saved proposal. The app owns continuation, execution deadlines and idempotency. Polling does not consume approval; no tool runs here."
+    ? "Poll the saved action before continuing its exact saved proposal. A changed policy requires a fresh decision and review. The app owns continuation, execution deadlines and idempotency. Polling does not consume approval; no tool runs here."
     : "Approval permits one matching connector retry under its original run, subject to current policy. It does not execute or retry a tool here.";
 }
 
 export function approvalAuthorityDescription(action: PendingApprovalBinding): string {
   return action.expires_at != null
-    ? "Reviews count exact authenticated identities. The server checks policy before recording approval. Polling checks the stored approval binding and current review requirements; it does not recheck current tool grants or consume approval. The app owns continuation, execution deadlines and idempotency."
+    ? "Reviews count exact authenticated identities. The server checks policy before recording approval. Polling checks the stored binding against the current local policy revision and review requirements; it does not re-evaluate grants, contact the remote PDP or consume approval. A stored revision is not proof of current authority. The app owns continuation, execution deadlines and idempotency."
     : "Reviews count exact authenticated identities. A recorded schema revision does not pin the remote implementation. The server rechecks current authority before approval and dispatch.";
 }

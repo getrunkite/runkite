@@ -89,7 +89,13 @@
 
         <div class="guide-grid">
           <section>
-            <h2>What it is</h2>
+            <p class="note"><strong>Unreleased app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
+          their decision policy revision and rejects active polling under changed or unavailable local policy. Existing
+          unbound reviews require a new decision/review after coordinated replica upgrade. The app still owns continuation,
+          deadlines and idempotency; no tool runs during polling. Published v0.10.0 lacks this fence. See
+          <a href="sdk-integration.html#approval-policy-binding">app-owned approval guidance</a>.</p>
+
+        <h2>What it is</h2>
             <p>
               <strong>Grants</strong> are durable allow rules (tenant/agent/connector). <strong>Predicates</strong>
               deny or hold a tool call from argument values at the connector MCP

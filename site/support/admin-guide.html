@@ -548,6 +548,16 @@
           <img src="../assets/ui-mandatory-hitl.png" alt="Runkite Admin Mandatory HITL" width="960" height="600" />
         </figure>
 
+        <h3 id="app-owned-approval-policy-binding">App-owned review binding (unreleased)</h3>
+        <p>The CPH-04B1 source correction requires supported policy revision binding on expiring app-owned approvals too.
+          <strong>Approval plan and history → Stored policy revision</strong> shows the recorded value. Missing binding
+          requires fresh submission/review. The stored value does not confirm current local or fleet policy. Admin/Review
+          checks current authority; app-owned callers must poll before continuing and stop on rejected status or errors.</p>
+        <p>No tool is executed here. The app owns exact saved arguments, continuation, execution deadline and idempotency.
+          Upgrade all serving HTTP replicas together and resubmit legacy unbound rows. Published v0.10.0 does not contain
+          this fence. See <a href="sdk-integration.html#approval-policy-binding">application guidance</a> and
+          <a href="ops.html#app-owned-approval-policy-binding">rollout</a>. No Publish or Restore button is added.</p>
+
         <h2 id="11-pending-approval-queue">11. Pending (approval queue)</h2>
         <p class="note"><strong>Available in v0.9.0:</strong> a managed connector action's <strong>Open approval record</strong> link opens its exact stored approval ID. <strong>Browse this run's approvals</strong> remains a separate broader list. Tenant Review keeps its own scoped detail route. These links navigate existing records; they do not approve, resume or retry an operation.</p>
         <p>

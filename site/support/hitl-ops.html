@@ -142,6 +142,12 @@
           · <a href="./kill.html">Kill &amp; break-glass</a>
         </p>
 
+        <p class="note"><strong>Unreleased app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
+          their decision policy revision and rejects active polling under changed or unavailable local policy. Existing
+          unbound reviews require a new decision/review after coordinated replica upgrade. The app still owns continuation,
+          deadlines and idempotency; no tool runs during polling. Published v0.10.0 lacks this fence. See
+          <a href="sdk-integration.html#approval-policy-binding">app-owned approval guidance</a>.</p>
+
         <h2 id="review-quorum">Requester separation and review quorum (v0.7.0)</h2>
         <p>v0.7.0 supports <code>policy.approvals</code> with one to five distinct identities and optional requester exclusion. The operation must already be held by policy. Partial reviews return HTTP 200 but remain pending; inspect review progress/history and wait for approved status before submitting the matching operation. Managed policy/schema/target changes or a changed standalone review plan require fresh review. See <a href="security-completion.html#review-authority">authority rules</a> and <a href="ops.html#security-completion-upgrade">upgrade guidance</a>.</p>
       </main>

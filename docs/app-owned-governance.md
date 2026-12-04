@@ -245,6 +245,35 @@ effect, use a downstream idempotency key or use its existing outbox. An operatio
 request open for a human review; return promptly and resume through a later
 authenticated application request. `resolve()` is only a bounded-wait option.
 
+### Policy changes during human review (unreleased)
+
+The CPH-04B1 source correction binds each app-owned approval to the exact local
+policy revision that produced its pending decision. Published v0.10.0 does not
+include this fence. Upgrade all Decide/poll/review replicas before relying on it;
+no SQL schema migration or new helper argument is required. Existing unbound
+pending/approved records need a new decision and fresh review, not a guessed
+revision backfill. Inspect the stored revision in Admin's approval plan.
+
+Immediately before continuation, poll the saved action ID. For active
+pending/approved rows, `status: "rejected"` can report `approval_binding_legacy`,
+`policy_unavailable`, `policy_revision_changed` or
+`approval_requirements_changed`. Keep the operation held and obtain a new decision
+and review if still appropriate. Preserve old records for investigation. Do not
+retry an external effect whose execution is uncertain merely to create a fresh
+approval. The same exact proposal under a new policy revision gets a distinct
+pending request; it does not inherit previous reviewer votes.
+
+Polling checks current local revision and review requirements, not current
+grants by calling the PDP. Declared `policy.webhook.revision` is not attestation
+of remote rules. A successful poll can become stale after its response; the app
+still owns the execution deadline, continuation and effect idempotency. Decisions
+already handed to an application cannot be recalled. The Python/JavaScript
+helpers surface `action` status/reason and `resolve` maps rejected status to deny;
+HTTP/protocol/deadline errors must stop execution. They do not resubmit a changed
+proposal or retry its effect. See the
+[boundary and future publication design](internal/embedded-approval-policy-binding.md).
+Content-derived revision matching does not yet solve A-to-B-to-A reuse.
+
 ## 6. Check the right records and diagnose failures
 
 **Admin > Pending** and the tenant's **Review > Approvals** show held decisions.

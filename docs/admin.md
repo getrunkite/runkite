@@ -217,6 +217,24 @@ approve/deny and connector-action list/detail. It never derives scope from an
 editable tenant filter. SQL is required for durable approval/evidence operations.
 See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
+## App-owned approval policy binding (unreleased)
+
+CPH-04B1 records a supported configured-policy revision for app-owned expiring
+approvals as well as managed ones. **Pending → Approval plan and history** shows
+**Stored policy revision**. Missing binding requires a fresh submission/review;
+it is not repaired in the browser. A displayed stored revision establishes
+neither the current process revision nor fleet convergence.
+
+Admin/Review approval checks current authority. App polling rejects active
+pending/approved records after a policy mismatch or when the current engine is
+unavailable. The app must poll before continuation and stop on rejected status
+or errors. It owns the saved exact proposal, deadline and effect idempotency;
+Admin never executes or retries the tool. Existing historical votes remain
+records. All serving HTTP replicas must be upgraded together. Published v0.10.0
+does not include this fence. See [app setup](app-owned-governance.md#policy-changes-during-human-review-unreleased)
+and [rollout](ops-runbook.md#app-owned-approval-policy-binding-unreleased).
+No Publish, history-ledger or rollback control is added.
+
 ## Managed runs and in-process decisions
 
 Threads, Runs and Try agent show executions Runkite creates and dispatches to a

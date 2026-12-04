@@ -174,9 +174,13 @@ it merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
 qualification of later display guards. The [policy preview record](../policy-change-preview.md)
 tracks the first CPH-04 phase under [RFE #117](https://github.com/getrunkite/runkite/issues/117):
 frozen raw-layer source identity, exact candidate transport and indeterminate
-remote assumptions. Its bounded local qualification passed; hosted CI/merge remain
-pending. Publication/history/rollback
-and later proposal IDs describe planned changes, not shipped features. Runtime release stays deferred.
+remote assumptions. It merged through [PR #118](https://github.com/getrunkite/runkite/pull/118)
+as `78ee6c4a` after all 18 checks passed. The
+[app-owned approval prerequisite](../embedded-approval-policy-binding.md) records
+CPH-04B1 and the deferred durable-head/all-writer-history and fresh-generation
+contracts. Its bounded local qualification passed; hosted CI/merge remain pending.
+Publication/history/rollback and later
+proposal IDs describe planned changes, not shipped features. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering

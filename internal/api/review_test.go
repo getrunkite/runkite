@@ -309,6 +309,7 @@ func TestReviewApprovalRetainsExpiryLegacyAuditAndIncarnationChecks(t *testing.T
 				past := time.Now().UTC().Add(-time.Hour)
 				row := &models.PendingAction{ID: "pending-v2-" + uuid.NewString(), RunID: "independent-operation", TenantID: "a", AgentID: "agent", Connector: "files", Tool: mode, ArgsDigest: "exact-digest"}
 				if mode == "expired" {
+					row.PolicyRevision = env.server.policy.Revision()
 					row.ExpiresAt = &past
 				} else {
 					row.TargetRevision = currentFixtureTargetRevision(t, env.server, "files")

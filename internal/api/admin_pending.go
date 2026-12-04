@@ -161,7 +161,8 @@ func (s *Server) approvePendingAction(ctx context.Context, id, actor string) (*m
 	if err != nil {
 		return nil, err
 	}
-	if !s.policy.Enabled() {
+	engine := s.activePolicyEngine()
+	if !engine.Enabled() {
 		return nil, &pendingDecisionError{http.StatusConflict, "policy engine is not enabled"}
 	}
 	if a.ExpiresAt == nil && !models.ValidConnectorTargetRevision(a.TargetRevision) {
@@ -173,7 +174,7 @@ func (s *Server) approvePendingAction(ctx context.Context, id, actor string) (*m
 	if err := s.checkPendingRevisions(ctx, a); err != nil {
 		return nil, err
 	}
-	dec := s.policy.Decide(ctx, policy.PolicyInput{
+	dec := engine.Decide(ctx, policy.PolicyInput{
 		Stage: policy.StageToolCall, TenantID: a.TenantID, AgentID: a.AgentID,
 		RunID: a.RunID, Generation: a.Generation, Connector: a.Connector, Tool: a.Tool,
 		Args: a.Args, ArgsDigest: a.ArgsDigest, ArgsMeta: a.Args, TargetRevision: a.TargetRevision, PolicyRevision: a.PolicyRevision, ToolRevision: a.ToolRevision, Principal: a.RequesterIdentity,
@@ -186,6 +187,9 @@ func (s *Server) approvePendingAction(ctx context.Context, id, actor string) (*m
 	if err := s.checkPendingRevisions(ctx, a); err != nil {
 		return nil, err
 	}
+	if s.activePolicyEngine() != engine {
+		return nil, &pendingDecisionError{http.StatusConflict, "policy engine changed during review; resubmit for fresh review"}
+	}
 	if err := store.SetPendingActionApproved(ctx, id, actor); err != nil {
 		return nil, err
 	}
@@ -193,15 +197,19 @@ func (s *Server) approvePendingAction(ctx context.Context, id, actor string) (*m
 }
 
 func (s *Server) checkPendingRevisions(ctx context.Context, a *models.PendingAction) error {
-	requirements := s.policy.ApprovalRequirements()
+	engine := s.activePolicyEngine()
+	if !engine.Enabled() {
+		return &pendingDecisionError{http.StatusConflict, "policy engine is not enabled"}
+	}
+	requirements := engine.ApprovalRequirements()
 	if a.RequiredApprovals != requirements.RequiredApprovals || a.ExcludeRequester != requirements.ExcludeRequester {
 		return &pendingDecisionError{http.StatusConflict, "approval requirements changed; resubmit for fresh review"}
 	}
 
+	if !models.ValidPolicyRevision(a.PolicyRevision) || a.PolicyRevision != engine.Revision() {
+		return &pendingDecisionError{http.StatusConflict, "policy changed or legacy policy binding; resubmit for fresh review"}
+	}
 	if a.ExpiresAt == nil {
-		if !models.ValidPolicyRevision(a.PolicyRevision) || a.PolicyRevision != s.policy.Revision() {
-			return &pendingDecisionError{http.StatusConflict, "policy changed or legacy policy binding; resubmit for fresh review"}
-		}
 		if err := s.checkPendingToolRevision(ctx, a); err != nil {
 			return err
 		}

@@ -297,8 +297,24 @@ Permission is `governance:decide` (`read`, `write`, and `agents:<id>:run` do not
 
 Run kill switches, break-glass and spend caps are not applied on this path. The independent helpers in [`typescript/runkite-governance`](../typescript/runkite-governance) and [`python/runkite_governance`](../python/runkite_governance) first ship as npm/PyPI `runkite-governance` packages in v0.8.0 and expose decide and bounded polling. `createGovernedExecute` and the optional Microsoft function middleware decide once before a local tool executor; pending continuation stays with the app. For managed AI SDK threads and runs, use the runner path in [Client SDK](client-sdk.md#managed-vercel-ai-sdk-v058). See [`spec/openapi.json`](../spec/openapi.json).
 
+**Unreleased app-owned revision fence (CPH-04B1):** a pending Decide captures
+the exact `policy_revision` returned by that decision. Persistence and approval
+require current local policy; a changed policy creates a distinct request rather
+than reusing the old review. Active pending/approved action polling returns
+HTTP 200 `status: "rejected"` with `approval_binding_legacy` for unbound or
+unsupported bindings, `policy_unavailable` for unavailable policy,
+`policy_revision_changed` for a current revision mismatch, or the existing
+`approval_requirements_changed` for a changed review plan. The stored row and
+votes remain history; obtain a fresh decision/review without automatically
+retrying an external effect. Denied/consumed records retain their terminal history.
+No schema, target/tool revision or managed run is added to this app-owned path.
+Published v0.10.0 retains the earlier behavior. See the
+[engineering/rollout record](internal/embedded-approval-policy-binding.md).
+
 App-owned action polling checks the stored approval binding and current review
-requirements, but does not consume approval or re-evaluate current tool grants.
+requirements. The unreleased CPH-04B1 source additionally requires its supported
+stored policy revision to match the responding process. Polling does not consume
+approval, re-evaluate grants or contact a remote PDP.
 The 24-hour expiry applies while awaiting review, not to an already-approved
 operation. The app owns the exact saved proposal, execution deadline and
 side-effect idempotency. See [operator setup](app-owned-governance.md).

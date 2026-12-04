@@ -94,3 +94,19 @@ Use a server-side API key with `governance:decide`; ordinary `read`, `write` and
 
 License: Apache-2.0. See `LICENSE` and `NOTICE`. Third-party dependencies retain
 their own licenses.
+
+
+### Unreleased server-side approval revision fence
+
+CPH-04B1 control-plane source binds app-owned approvals to the configured policy
+revision that produced pending. No helper argument or package API changes.
+After all serving HTTP replicas upgrade, action polling can reject an old or
+unbound review with `approval_binding_legacy`, `policy_unavailable`,
+`policy_revision_changed` or `approval_requirements_changed`. Keep the saved
+operation held, obtain a fresh decision/review if appropriate, and preserve its
+original exact arguments and application idempotency. `resolve` maps rejected
+status to deny; HTTP/protocol/deadline errors must stop execution. Neither helper
+automatically resubmits the proposal or retries an external effect. Published
+v0.10.0 server binaries lack this fence. Polling is a local policy observation,
+not a transaction around the app's execution or remote PDP attestation. See the
+[operator guide](https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md#policy-changes-during-human-review-unreleased).

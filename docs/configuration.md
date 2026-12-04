@@ -191,6 +191,16 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### App-owned approval revision fence (unreleased)
+
+CPH-04B1 requires supported local policy-revision binding on app-owned pending
+rows, without adding a configuration switch, schema migration or helper request
+parameter. Upgrade all Decide/poll/review HTTP replicas together and resubmit
+unbound reviews. `policy.webhook.revision` remains an operator declaration;
+advance it when remote rules change. It does not attest their actual contents.
+See [rollout](ops-runbook.md#app-owned-approval-policy-binding-unreleased).
+Published v0.10.0 keeps the earlier app-owned approval behavior.
+
 ### Policy preview (unreleased)
 
 [Policy preview](admin.md#policy-preview-unreleased) adds no configuration flag,

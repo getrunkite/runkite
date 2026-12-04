@@ -96,6 +96,25 @@
           The operations below apply to your own self-hosted control plane.
         </p>
 
+        <h2 id="app-owned-approval-policy-binding">App-owned approval revision upgrade (unreleased)</h2>
+        <p>CPH-04B1 is a control-plane source correction, absent from published v0.10.0. Upgrade every HTTP replica
+          serving Decide, action polling and Admin/Review approval before relying on it. No schema migration or helper
+          parameter is required. Use strict permissions and authenticated reviewer identities.</p>
+        <ol>
+          <li>Pause affected app-owned continuations and reconcile effects already attempted. A new check cannot recall a
+            returned response or undo a write.</li>
+          <li>Keep unbound pending/approved rows as history. Submit a fresh decision/review; do not guess a binding or copy votes.</li>
+          <li>Poll before continuation. Rejected <code>approval_binding_legacy</code> or <code>policy_revision_changed</code>
+            requires a fresh proposal/review; <code>policy_unavailable</code> requires restoring policy first;
+            <code>approval_requirements_changed</code> requires the current review plan.</li>
+          <li>Stop on helper/API errors. Preserve saved exact arguments, application execution deadlines and downstream
+            idempotency. Never automatically replay a possibly executed effect.</li>
+        </ol>
+        <p>Polling checks current local revision and plan without a live PDP call. It is not a fleet or external-execution
+          fence. See <a href="sdk-integration.html#approval-policy-binding">application continuation guidance</a> and the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">engineering record</a>.
+          Durable publication/history/restore and fresh A-to-B-to-A authority remain future work.</p>
+
         <h2 id="assignment-identity-upgrade">Assignment identity and finalization upgrade (v0.10.0)</h2>
         <p>Stop submissions and cron dispatch, drain queued/inflight assignments and every writer, and verify database, queue and receipt backups. Apply <code>runkite db upgrade</code> with the new plane: Postgres/SQLite migration 23 or MySQL migration 24 adds original-record binding to usage events and holds. Startup also migrates. SQLite rebuilds the usage-events table; MySQL DDL commits implicitly. Keep writers stopped on failure and complete the upgrade before traffic resumes. Downgrade is refused; restore a reviewed backup and reconcile accounting if rollback is required.</p>
         <p>Deploy matching planes, runners and custom stores together. Required worker capability 1 has no missing-proof fallback. Custom stores need the original-record usage/hold and terminal-hook capabilities used by their deployment. Legacy unbound accounting, bare hook claims and same-ID receipts stay intact. A collision can leave accounting or hook finalization unconfirmed even when the result is terminal. Reconcile operation, usage, reservation and delivery evidence explicitly; use fresh operation IDs for intentional new work. Do not bulk-delete or guess identities to bypass the refusal. See the <a href="runner-auth.html#assignment-identity">runner contract</a>, <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade">complete operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md#original-record-finalization-unreleased">finalization design</a>. Older artifacts retain their released contract. Follow the coordinated upgrade for v0.10.0.</p>

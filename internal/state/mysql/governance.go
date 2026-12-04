@@ -583,8 +583,10 @@ func (s *Store) SetPendingActionStatus(ctx context.Context, id, fromStatus, toSt
 // call tuple and argument digest.
 func (s *Store) FindOpenPendingAction(ctx context.Context, tenantID, agentID, runID string, generation int64, connector, tool, argsDigest, targetRevision, policyRevision, toolRevision string, embedded bool) (*models.PendingAction, error) {
 	if embedded {
+		if !models.ValidPolicyRevision(policyRevision) {
+			return nil, nil
+		}
 		targetRevision = ""
-		policyRevision = ""
 		toolRevision = ""
 	} else if !models.ValidConnectorTargetRevision(targetRevision) || !models.ValidPolicyRevision(policyRevision) || !models.ValidToolRevision(toolRevision) {
 		return nil, nil

@@ -230,7 +230,7 @@ export function PendingActions() {
         </>}
       />
 
-      <p className="mb-4 text-xs text-muted-foreground">Managed approvals record a connector configuration revision. A stored revision does not confirm the current configuration on any replica; the server checks it before approval and dispatch. A mismatch requires fresh submission and review. Optional schema pinning records the tool contract, but does not pin its implementation. Policy and reviewer requirements also bind managed approval authority.</p>
+      <p className="mb-4 text-xs text-muted-foreground">Managed approvals record a connector configuration revision. A stored revision does not confirm the current configuration on any replica; the server checks it before approval and dispatch. A mismatch requires fresh submission and review. Optional schema pinning records the tool contract, but does not pin its implementation. Policy revision and reviewer requirements bind both managed and app-owned approvals. A stored revision does not confirm current local or fleet authority. App-owned callers must poll before continuation and obtain fresh review if policy changed; Admin does not retry their operation.</p>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select
