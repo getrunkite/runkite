@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -24,24 +23,6 @@ type mandatoryHITLStore interface {
 func (s *Server) mandatoryHITL() (mandatoryHITLStore, bool) {
 	m, ok := s.store.(mandatoryHITLStore)
 	return m, ok
-}
-
-// ReloadMandatoryHITL loads durable SQL rules into the in-process engine.
-// Called after Admin CRUD on the writing replica, and by the overlay poll.
-func (s *Server) ReloadMandatoryHITL(ctx context.Context) {
-	if !s.policy.Enabled() {
-		return
-	}
-	store, ok := s.mandatoryHITL()
-	if !ok {
-		return
-	}
-	rows, err := store.ListMandatoryHITLRules(ctx)
-	if err != nil {
-		slog.Warn("policy: reload mandatory_hitl failed", "error", err)
-		return
-	}
-	s.policy.ReplaceMandatoryHITL(modelMandatoryHITLToPolicy(rows))
 }
 
 // GET /admin-api/mandatory-hitl
@@ -136,7 +117,7 @@ func (s *Server) handleAdminCreateMandatoryHITL(w http.ResponseWriter, r *http.R
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadMandatoryHITL(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	out, err := store.GetMandatoryHITLRule(ctx, body.ID)
 	if err != nil {
 		handleStoreError(w, err)
@@ -176,7 +157,7 @@ func (s *Server) handleAdminUpdateMandatoryHITL(w http.ResponseWriter, r *http.R
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadMandatoryHITL(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	out, err := store.GetMandatoryHITLRule(ctx, id)
 	if err != nil {
 		handleStoreError(w, err)
@@ -202,7 +183,7 @@ func (s *Server) handleAdminDeleteMandatoryHITL(w http.ResponseWriter, r *http.R
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadMandatoryHITL(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	w.WriteHeader(http.StatusNoContent)
 }
 

@@ -11,6 +11,7 @@ import (
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/policy"
 	"github.com/getrunkite/runkite/internal/state"
+	"github.com/getrunkite/runkite/internal/tenant"
 )
 
 // policyGrantLister is implemented by SQL stores that persist Admin overlays.
@@ -53,41 +54,30 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 		}
 	}
 
-	var overlays []policy.Grant
-	if lister, ok := store.(policyGrantLister); ok {
-		if rows, err := lister.ListPolicyGrants(context.Background()); err != nil {
-			slog.Warn("policy: load DB grants failed", "error", err)
-		} else {
-			for _, g := range rows {
-				if g == nil {
-					continue
-				}
-				og := policy.Grant{
-					ID: g.ID, TenantID: g.TenantID, AgentID: g.AgentID, Connector: g.Connector,
-				}
-				if g.Tools != nil {
-					og.Tools = &policy.ToolFilter{Allow: g.Tools.Allow, Deny: g.Tools.Deny}
-				}
-				overlays = append(overlays, og)
-			}
-		}
+	snapshot, err := loadInitialPolicyOverlaySnapshot(store)
+	if err != nil {
+		return nil, false, err
 	}
-
-	var mhitlOverlays []policy.MandatoryHITLRule
-	if lister, ok := store.(mandatoryHITLLister); ok {
-		if rows, err := lister.ListMandatoryHITLRules(context.Background()); err != nil {
-			slog.Warn("policy: load DB mandatory_hitl failed", "error", err)
-		} else {
-			for _, r := range rows {
-				if r == nil {
-					continue
-				}
-				mhitlOverlays = append(mhitlOverlays, policy.MandatoryHITLRule{
-					ID: r.ID, TenantID: r.TenantID, AgentID: r.AgentID, Connector: r.Connector,
-					Tools: append([]string(nil), r.Tools...),
-				})
-			}
+	var overlays []policy.Grant
+	for _, grant := range snapshot.Grants {
+		if grant == nil {
+			continue
 		}
+		row := policy.Grant{ID: grant.ID, TenantID: grant.TenantID, AgentID: grant.AgentID, Connector: grant.Connector}
+		if grant.Tools != nil {
+			row.Tools = &policy.ToolFilter{Allow: append([]string(nil), grant.Tools.Allow...), Deny: append([]string(nil), grant.Tools.Deny...)}
+		}
+		overlays = append(overlays, row)
+	}
+	var mhitlOverlays []policy.MandatoryHITLRule
+	for _, rule := range snapshot.MandatoryHITLRules {
+		if rule == nil {
+			continue
+		}
+		mhitlOverlays = append(mhitlOverlays, policy.MandatoryHITLRule{
+			ID: rule.ID, TenantID: rule.TenantID, AgentID: rule.AgentID, Connector: rule.Connector,
+			Tools: append([]string(nil), rule.Tools...),
+		})
 	}
 
 	hasWebhook := p.Webhook != nil && p.Webhook.URL != ""
@@ -111,13 +101,14 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 	}
 
 	pcfg := policy.Config{
-		DefaultEffect:  p.DefaultEffect,
-		FailClosed:     p.FailClosed,
-		Auditor:        auditor,
-		AuditRequired:  p.AuditRequired,
-		ActionEvidence: p.ActionEvidence,
-		Overlays:       overlays,
-		ForceEnable:    true,
+		DefaultEffect:         p.DefaultEffect,
+		FailClosed:            p.FailClosed,
+		Auditor:               auditor,
+		AuditRequired:         p.AuditRequired,
+		ActionEvidence:        p.ActionEvidence,
+		Overlays:              overlays,
+		MandatoryHITLOverlays: mhitlOverlays,
+		ForceEnable:           true,
 	}
 	if p.Approvals != nil {
 		count := p.Approvals.RequiredApprovals
@@ -187,9 +178,6 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 	if eng == nil {
 		return nil, false, nil
 	}
-	if len(mhitlOverlays) > 0 {
-		eng.ReplaceMandatoryHITL(mhitlOverlays)
-	}
 
 	runEvents = true
 	if p.RunEvents != nil {
@@ -223,6 +211,27 @@ func initPolicy(configPath string, store state.Store, dispatcher *hooks.Dispatch
 		"run_events", runEvents,
 	)
 	return eng, runEvents, nil
+}
+
+// A backend that advertises durable overlay rows must provide a coherent paired
+// snapshot. Falling back to separate legacy reads could publish an unsafe mix.
+func loadInitialPolicyOverlaySnapshot(store state.Store) (*models.PolicyOverlaySnapshot, error) {
+	if loader, ok := store.(state.PolicyOverlayStore); ok {
+		snapshot, err := loader.LoadPolicyOverlaySnapshot(tenant.SystemContext(context.Background()))
+		if err != nil {
+			return nil, fmt.Errorf("load policy overlay snapshot: %w", err)
+		}
+		if snapshot == nil {
+			return nil, fmt.Errorf("policy overlay store returned a nil snapshot")
+		}
+		return snapshot, nil
+	}
+	_, hasGrants := store.(policyGrantLister)
+	_, hasMandatory := store.(mandatoryHITLLister)
+	if hasGrants || hasMandatory {
+		return nil, fmt.Errorf("durable policy overlays require coherent policy snapshot support")
+	}
+	return &models.PolicyOverlaySnapshot{}, nil
 }
 
 // siemExporter fans Decide results onto the shared hooks.Dispatcher

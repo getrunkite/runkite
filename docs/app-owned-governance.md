@@ -129,10 +129,13 @@ the engine and denies unmatched calls until grants exist.
 You may instead use **Admin > Grants** and **Admin > Mandatory HITL** for durable
 SQL overlays on an enabled policy engine. Use the same exact tenant, agent,
 connector and tool names. An overlay replaces the configuration grant at the
-same tenant/agent/connector key. The writing replica reloads immediately;
-siblings poll within about 15 seconds. Configuration changes, including
-argument predicates, require restarting the plane. Do not confuse that
-convergence interval with an instantaneous fleet-wide revocation guarantee.
+same tenant/agent/connector key. The writer requests an immediate refresh;
+siblings poll every 15 seconds and apply changes after a successful SQL load.
+Database failures can extend that delay. Configuration changes, including
+argument predicates, require restarting the plane. A saved overlay is not an
+instantaneous fleet-wide revocation guarantee. See
+[policy synchronization](trust-governance.md#sql-policy-overlay-synchronization)
+for the unreleased paired-snapshot correction and failure behavior.
 
 A mandatory HITL rule holds an otherwise allowed call. It does not turn a deny
 into pending or grant permission on its own. For selective review by argument

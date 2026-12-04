@@ -325,7 +325,14 @@ That registers a `policy_decision` webhook sink (HMAC + retries + dead letters) 
 
 **Run stream DX:** when `policy.run_events` is true (default), session and MCP `tools/call` denials / pending HITL also publish a `tool_auth` RunEvent on the run's event broker so Agent Protocol SSE/WS clients see the decision in-stream (`effect`, `reason_code`, connector, tool, optional `action_id`). Event IDs use `{run_id}_tool_auth_{hex}` (not the runner `{run_id}_evt_{n}` namespace).
 
-**Admin grant CRUD:** `langgraph.json` `policy.grants` are immutable deployment defaults. Durable overlays live in SQL `policy_grants` and are mutated via `/admin-api/policy-grants` without redeploy — DB rows win on the same `(tenant_id, agent_id, connector)`. A second create for the same key with a different `id` returns `409`. An empty `"policy": {}` section still enables the engine (fail-closed) so deployments can be 100% Admin-managed. The writing replica hot-reloads immediately; every other control-plane replica converges via a 15s SQL fingerprint poll (same cadence as cron). Mongo returns `501`.
+**Admin grant CRUD:** `langgraph.json` `policy.grants` are immutable deployment
+defaults. Durable SQL `policy_grants` rows override the same exact
+`(tenant_id, agent_id, connector)` tuple through `/admin-api/policy-grants`.
+A second create for that tuple with another `id` returns `409`. An empty
+`"policy": {}` enables the fail-closed engine for an Admin-managed deployment.
+The writer requests an immediate local refresh; siblings poll every 15 seconds.
+Successful loading and application determine convergence, not elapsed time
+alone. Mongo returns `501`. See [synchronization limits](#sql-policy-overlay-synchronization).
 
 **Connector HITL (`pending`):** a webhook or argument predicate can hold a
 connector call. Admin approves or denies the row; it does not run the tool or
@@ -351,7 +358,40 @@ and the [maintenance-window upgrade](ops-runbook.md#connector-target-revision-up
 
 **v0.6.0 approval upgrade:** policy arguments reject ambiguous JSON and preserve numeric value and submitted type. MCP requires object arguments; governance retains its documented null/omitted shorthand. New digests use a v2 namespace. Old hashes and legacy empty digests are not reused. Old pending/approved rows remain audit records, but Admin refuses new approval of them and app action polling returns `rejected` with `approval_binding_legacy`. Resubmit for fresh review; do not automatically replay uncertain external writes. Drain older replicas and follow [the rollout guide](ops-runbook.md#hardening-upgrade).
 
-**Mandatory HITL (`policy.mandatory_hitl` + Admin overlays):** rules that force matching `tool.call` **allows** to `pending` (`reason_code: mandatory_hitl`) even when static grants or the sync webhook would allow — defense-in-depth against a misconfigured/compromised PDP. Hard deny still wins (never elevated to pending). Empty `agent_id` = whole tenant; empty `tools` = every tool on that connector. Same `pending_actions` / Admin approve / one-shot retry path as webhook pending. `langgraph.json` `policy.mandatory_hitl` are immutable deployment defaults; durable SQL overlays (`mandatory_hitl_rules`) via `/admin-api/mandatory-hitl` win on the same `(tenant_id, agent_id, connector)` — writer hot-reloads; siblings converge via the 15s overlay poll. Break-glass skips `Decide` entirely, so it also skips this override; the break-glass audit Attrs note `mandatory_hitl_bypassed` when a rule would have matched. Mongo → `501`.
+**Mandatory HITL (`policy.mandatory_hitl` + Admin overlays):** matching
+`tool.call` allows become pending with `reason_code: mandatory_hitl`, including
+otherwise allowed grant or webhook results. A hard deny stays denied. Empty
+`agent_id` covers the tenant; empty `tools` covers the connector. The existing
+pending/approval/matching-retry contract applies. Deployment defaults come from
+`langgraph.json`; SQL `/admin-api/mandatory-hitl` overlays replace the same scope
+tuple. The writer requests a refresh and siblings poll every 15 seconds, subject
+to successful snapshot loading and application. Break-glass skips `Decide` and
+this override; its audit attributes record `mandatory_hitl_bypassed` when a rule
+would match. Mongo returns `501`.
+
+### SQL policy overlay synchronization
+
+**Unreleased source correction:** each replica loads grants and mandatory-HITL
+rows from one consistent SQL snapshot and applies them together to its existing
+engine. With SQL policy enabled, startup refuses a failed or missing initial
+snapshot instead of serving a baseline-only engine. After startup it
+acknowledges only the applied snapshot. Failed polls keep the last applied
+policy and marker; the next successful poll can recover without another Admin
+mutation. This preserves local consistency without claiming simultaneous
+application across replicas.
+
+A polling failure does not make the replica reject all calls automatically.
+It retains its last applied policy, so a newly committed restriction may not yet
+be enforced there. The 15-second poll cadence is not a revocation deadline.
+Use the [runbook](ops-runbook.md#policy-overlay-synchronization) when a saved
+change does not appear active. A committed SQL mutation is not rolled back by a
+later local refresh failure. Successful Admin mutations retain their normal
+HTTP success status and report the separate local outcome in
+`X-Runkite-Policy-Reload: applied|pending|disabled`. A `pending` header means the
+committed row still needs local application; even `applied` is not a fleet-wide
+acknowledgement. Separate Admin writes still form separate policy states; this
+correction adds no multi-request publication transaction.
+
 
 **Run admission:** every `createRunCtx` path shares one `hooks.Gate` pipeline (same as `preflight_hooks`). The admission Gate checks, in order: (1) SQL kill/pause switch for tenant or tenant+agent, (2) agent-scoped authz `agents:<id>:run` (route-level write only on run-create paths; blanket `write`/`admin` still allow any agent; empty permissions stay unrestricted), (3) when policy is enabled, `Decide` at stage `run.create` (skips connector grants; optional sync webhook can still deny; decisions are audited; break-glass may skip this step), (4) optional `finops.budgets` UTC-day caps (tenant and/or `tenant/agent`) against durable `usage_events` + run counts — soft caps allow + `budget_soft` audit; hard caps deny with `budget_exceeded` (break-glass does **not** bypass hard budgets). Deny → HTTP 403. Kill activation (`POST /admin-api/kill-switches`, Admin UI `/admin/kill`) refuses new creates immediately on every replica (SQL read) and, unless `pause_only`, drains **all** pending/running runs in scope on the writing replica (paginated SearchRuns until empty; interrupted/success/error/timeout are already terminal and are not re-cancelled).
 

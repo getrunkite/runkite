@@ -39,6 +39,12 @@ func (e *Engine) Revision() string {
 	}
 	e.mu.RLock()
 	defer e.mu.RUnlock()
+	return e.revisionLocked()
+}
+
+// revisionLocked also lets a decision capture its effective inputs and revision
+// under the same read lock. Callers must already hold e.mu.
+func (e *Engine) revisionLocked() string {
 	var grants []Grant
 	if e.static != nil {
 		grants = e.static.grants

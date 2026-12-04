@@ -44,10 +44,14 @@ export class ApiError extends Error {
   }
 }
 
+export type PolicyReloadStatus = "applied" | "pending" | "disabled";
+
 export interface ApiResponse<T> {
   data: T;
   /** Opaque Admin list resume token from X-Next-Cursor, when present. */
   nextCursor: string | null;
+  /** Local refresh result only. Missing or unsupported headers are unknown. */
+  policyReload: PolicyReloadStatus | null;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<ApiResponse<T>> {
@@ -75,8 +79,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResponse
     throw new ApiError(resp.status, message);
   }
   const nextCursor = resp.headers.get("X-Next-Cursor");
-  if (resp.status === 204) return { data: undefined as T, nextCursor: null };
-  return { data: (await resp.json()) as T, nextCursor };
+  const reload = resp.headers.get("X-Runkite-Policy-Reload");
+  const policyReload = reload === "applied" || reload === "pending" || reload === "disabled" ? reload : null;
+  if (resp.status === 204) return { data: undefined as T, nextCursor: null, policyReload };
+  return { data: (await resp.json()) as T, nextCursor, policyReload };
 }
 
 async function requestData<T>(path: string, init?: RequestInit): Promise<T> {
@@ -94,8 +100,20 @@ export const api = {
       headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
+  postWithMeta: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
+      method: "POST",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }),
   put: <T>(path: string, body?: unknown) =>
     requestData<T>(path, {
+      method: "PUT",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  putWithMeta: <T>(path: string, body?: unknown) =>
+    request<T>(path, {
       method: "PUT",
       headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -110,6 +128,7 @@ export const api = {
     });
   },
   del: <T>(path: string) => requestData<T>(path, { method: "DELETE" }),
+  delWithMeta: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };
 
 export interface SessionStatus {

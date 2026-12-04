@@ -446,9 +446,14 @@
           <li>Click <strong>New grant</strong>.</li>
           <li>Pick the tenant, the agent, and the connector this grant applies to.</li>
           <li>Optionally restrict it to specific tool names, leave it open to allow every tool the connector exposes.</li>
-          <li>Save. The change takes effect on the replica you're talking to immediately, and on every other control-plane replica within about 15 seconds (they poll for changes, there's no manual "sync" step).</li>
+          <li>Save. The writer requests a local refresh; siblings poll every 15 seconds. Changes become active after successful loading and application, so SQL errors can extend the delay. See <a href="policy.html#sql-policy-overlay-synchronization">SQL synchronization</a>.</li>
         </ol>
         <p>Edit or delete a grant the same way, from the same table.</p>
+        <p class="note"><strong>Unreleased refresh feedback:</strong> saves and
+          deletes warn when SQL committed but local refresh is pending, or when
+          the local policy engine is disabled. Missing or unknown response metadata
+          leaves enforcement unconfirmed. An applied result describes this replica
+          only. The same feedback is used for mandatory-HITL rules.</p>
         <p>For an app using either <code>runkite-governance</code> helper, match the
           tenant from its primary credential and the server-owned agent, connector
           and tool names sent by that app. These names do not require a managed agent
@@ -488,7 +493,7 @@
         <ol class="steps">
           <li>Click <strong>New rule</strong>.</li>
           <li>Pick the tenant, connector, and (optionally) the specific tool. Leaving the tool blank means every tool on that connector requires approval.</li>
-          <li>Save. Like grants, this rolls out to every replica within about 15 seconds.</li>
+          <li>Save. Like grants, this requests a local refresh and is applied by siblings after a successful poll. The 15-second cadence is not a maximum propagation time.</li>
         </ol>
         <figure class="shot">
           <div class="cap">Admin → Mandatory HITL: force human approval for a connector class</div>
@@ -620,8 +625,8 @@
           or per agent), but you don't need to edit that file or restart the control plane to
           change a price or a budget. Scroll down to the <strong>Live FinOps config</strong>
           panel on this same page to add or edit pricebook rates and tenant/agent day budgets
-          directly. A save here takes effect on this replica immediately and every other
-          replica within about 15 seconds; <strong>Clear overlay</strong> reverts to whatever
+          directly. The writer requests a local refresh and siblings poll every 15
+          seconds; SQL/read failures can delay application. <strong>Clear overlay</strong> restores whatever
           the file says. The panel always shows <strong>file baseline</strong> next to
           <strong>effective (live)</strong> so you can tell at a glance whether anything has
           been overridden from Admin.
@@ -645,7 +650,7 @@
           <li><strong>"I can't log in with my normal API key."</strong>: that key doesn't have the <code>admin</code> permission. See <a href="admin-login.html">Admin login</a> for the exact config to add one.</li>
           <li><strong>"A run is stuck, how do I stop just that one?"</strong>: open it from Runs and use Cancel. Kill switches are for stopping everything in a tenant/agent, not one run.</li>
           <li><strong>"An agent tried something and nothing happened."</strong>: check Pending; it's probably waiting on a Mandatory HITL rule or an approval the agent itself requested.</li>
-          <li><strong>"I changed a grant and it's not working."</strong>: give it up to ~15 seconds if you're on a different replica than the one you edited it on; every replica polls for overlay changes on that interval.</li>
+          <li><strong>"I changed a grant and it's not working."</strong>: read back its exact scope, then inspect the serving replica's synchronization logs. Siblings poll every 15 seconds; failures can delay application. A saved row alone does not verify active enforcement.</li>
           <li><strong>"Governance pages are erroring out."</strong>: you're likely on MongoDB; those pages require Postgres, MySQL, or SQLite.</li>
         </ul>
 

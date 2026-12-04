@@ -364,7 +364,7 @@
             <tbody>
               <tr><td>Reclaim sweep</td><td>every 2s</td><td>Finds jobs whose heartbeat went stale (~6s) and re-queues them</td></tr>
               <tr><td>Cron scheduler</td><td>configurable (default check every ~15s)</td><td>Claims due schedule slots across replicas; execution retains normal reclaim and side-effect idempotency limits</td></tr>
-              <tr><td>Policy overlay poll</td><td>every 15s</td><td>Picks up Admin-created grants / mandatory-HITL rules on replicas that didn't create them</td></tr>
+              <tr><td>Policy overlay poll</td><td>every 15s</td><td>Applies SQL grants and mandatory-HITL rules after successful loading; polling errors retain the last applied policy and can delay convergence</td></tr>
               <tr><td>Queue depth sample</td><td>every 5s</td><td>Refreshes the human-facing queue-depth gauge (metrics only, not used for decisions)</td></tr>
             </tbody>
           </table>

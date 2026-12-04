@@ -39,7 +39,7 @@ PUT /admin-api/registry/{name}              Publish/update an entry (?tenant_id=
 DELETE /admin-api/registry/{name}           Unpublish an entry (?tenant_id=); audited
 GET /admin-api/registry/{name}/versions     Registry entry version history (same ?tenant_id=; omitted merges every tenant's history)
 GET /admin-api/finops                       Effective FinOps config: file baseline, SQL overlay, and merged effective view
-PUT /admin-api/finops                       Patch the FinOps overlay (pricebook/budgets/routing/reservation); validated server-side; hot-reloads this replica (siblings via 15s poll). 501 on non-SQL stores
+PUT /admin-api/finops                       Patch the FinOps overlay (pricebook/budgets/routing/reservation); validated server-side; requests local refresh (siblings poll every 15s; errors can delay application). 501 on non-SQL stores
 DELETE /admin-api/finops                    Clear the overlay; file baseline becomes effective again
 POST /admin-api/threads                     Try-agent: create a thread scoped to ?tenant_id= (reuses the client-facing handler under the Admin session)
 POST /admin-api/threads/{id}/runs/stream    Try-agent: create + stream a run scoped to ?tenant_id= (same SSE wire format as the client-facing route)
@@ -53,15 +53,15 @@ GET /admin-api/connector-actions            Managed MCP attempt history (v0.7.0;
 GET /admin-api/connector-actions/{actionID}  Metadata action + ordered events + run_available (optional ?tenant_id=&run_id= selection; SQL)
 GET /admin-api/audit-events                 Policy decisions (SQL: Postgres/MySQL/SQLite; ?tenant_id=&decision=&action=&run_id=&agent_id=&connector=&tool=&since=&until= RFC3339; ?limit=&cursor= or ?offset=; X-Next-Cursor). 501 on Mongo.
 GET /admin-api/policy-grants                Durable connector grants (SQL; overlays langgraph.json defaults; ?tenant_id=&agent_id=&connector=; ?limit=&cursor= or ?offset=; X-Next-Cursor). 501 on Mongo.
-POST /admin-api/policy-grants               Create/upsert a grant; hot-reloads this replica (siblings converge via 15s overlay poll)
+POST /admin-api/policy-grants               Create/upsert a grant; requests local refresh; siblings poll every 15s after successful SQL loads
 GET /admin-api/policy-grants/{id}           Get one grant
-PUT /admin-api/policy-grants/{id}           Replace a grant; hot-reloads this replica (siblings via poll)
-DELETE /admin-api/policy-grants/{id}        Delete a grant; hot-reloads this replica (siblings via poll)
+PUT /admin-api/policy-grants/{id}           Replace a grant; requests local refresh; siblings apply after successful polls
+DELETE /admin-api/policy-grants/{id}        Delete a grant; requests local refresh; siblings apply after successful polls
 GET /admin-api/mandatory-hitl               Durable mandatory-HITL overlays (SQL; ?tenant_id=&agent_id=&connector=; X-Next-Cursor). 501 on Mongo.
-POST /admin-api/mandatory-hitl              Create/upsert a rule; hot-reloads this replica (siblings via 15s overlay poll)
+POST /admin-api/mandatory-hitl              Create/upsert a rule; requests local refresh; siblings poll every 15s after successful SQL loads
 GET /admin-api/mandatory-hitl/{id}          Get one rule
-PUT /admin-api/mandatory-hitl/{id}          Replace a rule; hot-reloads this replica (siblings via poll)
-DELETE /admin-api/mandatory-hitl/{id}       Delete a rule; hot-reloads this replica (siblings via poll)
+PUT /admin-api/mandatory-hitl/{id}          Replace a rule; requests local refresh; siblings apply after successful polls
+DELETE /admin-api/mandatory-hitl/{id}       Delete a rule; requests local refresh; siblings apply after successful polls
 GET /admin-api/pending-actions              Connector and in-process tool approvals (SQL; ?tenant_id=&status=&run_id=&connector=; ?limit=&cursor= or ?offset=; X-Next-Cursor). 501 on Mongo.
 GET /admin-api/pending-actions/{id}         Get one pending action
 POST /admin-api/pending-actions/{id}/approve  Record approval (refuses hard deny or expired embedded row); caller continues the matching operation
@@ -143,10 +143,37 @@ signals cooperative runner work and cannot undo an external side effect.
 
 ## Governance pages (SQL backends)
 
+**Unreleased synchronization correction:**
+
+Successful grant and mandatory-HITL writes keep their normal `201`, `200` or
+`204` responses for the committed SQL mutation. The
+`X-Runkite-Policy-Reload` response header reports the separate local refresh:
+`applied` means a complete snapshot was installed on that replica, `pending`
+means the refresh failed and its last applied snapshot remains active until
+recovery, and `disabled` means no enabled local policy engine was refreshed.
+A pending refresh logs a warning and is retried by background synchronization.
+The header is not proof that all replicas, or an already executing caller, use
+that policy. It does not supply fleet membership or a global revision barrier.
+
+The Grants and Mandatory HITL pages use that header after create, update and
+delete. A `pending` result shows a warning that SQL committed while the prior
+local snapshot remains active. `disabled` warns that this replica has no enabled
+engine to refresh. Missing or unrecognized headers show an informational
+message with local enforcement unconfirmed, including when using an older
+server. An `applied` success describes this replica only. The UI does not
+automatically repeat the committed mutation.
+
+A committed Admin row and active enforcement are separate facts. Read failures
+can delay a local refresh or sibling poll beyond its 15-second cadence. The
+unreleased [paired-snapshot correction](trust-governance.md#sql-policy-overlay-synchronization)
+keeps the last applied policy during polling errors and retries unchanged SQL
+rows after recovery. It adds no fleet-wide acknowledgement or policy-history UI.
+
+
 | Route | Purpose |
 | --- | --- |
-| `/admin/grants` | List / create / edit / delete durable `policy-grants` overlays (writer hot-reloads; other replicas poll ≤15s). Argument predicates are **not** this page — `policy.predicates` in `langgraph.json` (config-only). |
-| `/admin/mandatory-hitl` | List / create / edit / delete durable mandatory-HITL overlays (same hot-reload / poll) |
+| `/admin/grants` | List / create / edit / delete SQL grants. The writer requests a refresh; siblings poll every 15s, subject to successful loading and application. Argument predicates remain config-only in `policy.predicates`. |
+| `/admin/mandatory-hitl` | List / create / edit / delete SQL mandatory-HITL overlays using the same refresh/poll contract. |
 | `/admin/pending` | Connector and in-process approvals. Connector retry consumes one matching capability; embedded callers poll and continue their exact stored app operation. Args shows the display map. |
 | `/admin/kill` | Activate / clear tenant or tenant+agent kill or pause (drain pending/running unless pause-only) |
 | `/admin/break-glass` | Mint / revoke time-bounded policy bypass (max 24h; kill/authz/limits still apply) |

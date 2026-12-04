@@ -6,6 +6,7 @@ import { api, ApiError } from "../api/client";
 import { useApi } from "../api/useApi";
 import type { AdminPolicyGrant } from "../api/types";
 import { bodyFromForm, emptyForm, formFromGrant, type GrantForm } from "../lib/policyGrantForm";
+import { policyMutationFeedback } from "../lib/policyMutationFeedback";
 import { DocsLink, EmptyState, ErrorState, formatRelativeTime, formatTimestamp, PageHeader, supportPage } from "../components/common";
 import { DataTable } from "../components/data-table";
 import { ListPager, adminListPath } from "../components/list-pager";
@@ -91,8 +92,9 @@ export function PolicyGrants() {
     setSaving(true);
     try {
       if (editing) {
-        await api.put(`/policy-grants/${encodeURIComponent(body.id)}`, body);
-        toast.success("Grant updated", { description: body.id });
+        const result = await api.putWithMeta(`/policy-grants/${encodeURIComponent(body.id)}`, body);
+        const { kind, title, ...options } = policyMutationFeedback("Grant updated", result.policyReload, body.id);
+        toast[kind](title, options);
       } else {
         const payload: Record<string, unknown> = {
           tenant_id: body.tenant_id,
@@ -101,8 +103,9 @@ export function PolicyGrants() {
         };
         if (body.id) payload.id = body.id;
         if (body.tools) payload.tools = body.tools;
-        const created = await api.post<AdminPolicyGrant>("/policy-grants", payload);
-        toast.success("Grant created", { description: created.id });
+        const result = await api.postWithMeta<AdminPolicyGrant>("/policy-grants", payload);
+        const { kind, title, ...options } = policyMutationFeedback("Grant created", result.policyReload, result.data.id);
+        toast[kind](title, options);
       }
       setDialogOpen(false);
       setCursorStack([]);
@@ -120,8 +123,9 @@ export function PolicyGrants() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await api.del(`/policy-grants/${encodeURIComponent(deleteTarget.id)}`);
-      toast.success("Grant deleted", { description: deleteTarget.id });
+      const result = await api.delWithMeta(`/policy-grants/${encodeURIComponent(deleteTarget.id)}`);
+      const { kind, title, ...options } = policyMutationFeedback("Grant deleted", result.policyReload, deleteTarget.id);
+      toast[kind](title, options);
       setDeleteTarget(null);
       reload();
     } catch (err) {
@@ -300,7 +304,7 @@ export function PolicyGrants() {
           <DialogHeader>
             <DialogTitle>{editing ? "Edit grant" : "New grant"}</DialogTitle>
             <DialogDescription>
-              Overlays hot-reload on this replica. Names are exact, including whitespace. Leave tool lists empty to allow every tool on the connector.
+              Saving requests a local policy refresh. Other replicas poll every 15 seconds; SQL errors can delay application. Names are exact, including whitespace. Empty allow lists impose no allow-list restriction; deny entries still win.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
@@ -388,7 +392,7 @@ export function PolicyGrants() {
               <code className="font-mono">
                 {deleteTarget?.tenant_id}/{deleteTarget?.agent_id}/{deleteTarget?.connector}
               </code>
-              . The in-process engine on this replica reloads immediately. This cannot be undone.
+              . A local refresh is requested after the write; SQL errors can delay application. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

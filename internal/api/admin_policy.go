@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -25,26 +24,6 @@ type policyGrantStore interface {
 func (s *Server) policyGrants() (policyGrantStore, bool) {
 	pg, ok := s.store.(policyGrantStore)
 	return pg, ok
-}
-
-// ReloadPolicyOverlays loads durable SQL grants into the in-process engine.
-// Called after Admin grant CRUD on the writing replica, and by the
-// background overlay poll so sibling replicas converge without a restart.
-// No-op when policy is off or the store has no grant table.
-func (s *Server) ReloadPolicyOverlays(ctx context.Context) {
-	if !s.policy.Enabled() {
-		return
-	}
-	store, ok := s.policyGrants()
-	if !ok {
-		return
-	}
-	rows, err := store.ListPolicyGrants(ctx)
-	if err != nil {
-		slog.Warn("policy: reload overlays failed", "error", err)
-		return
-	}
-	s.policy.ReplaceOverlays(modelGrantsToPolicy(rows))
 }
 
 // GET /admin-api/policy-grants
@@ -139,7 +118,7 @@ func (s *Server) handleAdminCreatePolicyGrant(w http.ResponseWriter, r *http.Req
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadPolicyOverlays(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	g, err := store.GetPolicyGrant(ctx, body.ID)
 	if err != nil {
 		handleStoreError(w, err)
@@ -179,7 +158,7 @@ func (s *Server) handleAdminUpdatePolicyGrant(w http.ResponseWriter, r *http.Req
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadPolicyOverlays(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	g, err := store.GetPolicyGrant(ctx, id)
 	if err != nil {
 		handleStoreError(w, err)
@@ -205,7 +184,7 @@ func (s *Server) handleAdminDeletePolicyGrant(w http.ResponseWriter, r *http.Req
 		handleStoreError(w, err)
 		return
 	}
-	s.ReloadPolicyOverlays(ctx)
+	s.reloadPolicyAfterWrite(ctx, w)
 	w.WriteHeader(http.StatusNoContent)
 }
 

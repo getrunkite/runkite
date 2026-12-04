@@ -28,9 +28,7 @@ type Static struct {
 
 // NewStatic copies grants for evaluation.
 func NewStatic(grants []Grant) *Static {
-	out := make([]Grant, len(grants))
-	copy(out, grants)
-	return &Static{grants: out}
+	return &Static{grants: cloneGrants(grants)}
 }
 
 // Decide implements Provider for static grants.

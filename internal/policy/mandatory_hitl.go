@@ -18,14 +18,14 @@ type MandatoryHITLRule struct {
 	Tools     []string `json:"tools,omitempty"` // empty = all tools
 }
 
-// applyMandatoryHITL overrides EffectAllow on tool.call when a rule
+// applyMandatoryHITLRules overrides EffectAllow on tool.call when a rule
 // matches. Deny and existing pending are left unchanged. Break-glass
 // bypasses Decide entirely, so it also skips this override.
-func (e *Engine) applyMandatoryHITL(in PolicyInput, dec PolicyDecision) PolicyDecision {
-	if e == nil || in.Stage != StageToolCall || dec.Effect != EffectAllow {
+func applyMandatoryHITLRules(in PolicyInput, dec PolicyDecision, rules []MandatoryHITLRule) PolicyDecision {
+	if in.Stage != StageToolCall || dec.Effect != EffectAllow {
 		return dec
 	}
-	rule := e.matchMandatoryHITL(in)
+	rule := matchMandatoryHITLRules(rules, in)
 	if rule == nil {
 		return dec
 	}
@@ -51,9 +51,21 @@ func (e *Engine) MatchMandatoryHITL(in PolicyInput) *MandatoryHITLRule {
 }
 
 func (e *Engine) matchMandatoryHITL(in PolicyInput) *MandatoryHITLRule {
+	if e == nil {
+		return nil
+	}
 	e.mu.RLock()
-	rules := e.mandatoryHITL
-	e.mu.RUnlock()
+	defer e.mu.RUnlock()
+	matched := matchMandatoryHITLRules(e.mandatoryHITL, in)
+	if matched == nil {
+		return nil
+	}
+	copy := *matched
+	copy.Tools = clonePolicyStrings(matched.Tools)
+	return &copy
+}
+
+func matchMandatoryHITLRules(rules []MandatoryHITLRule, in PolicyInput) *MandatoryHITLRule {
 	if len(rules) == 0 {
 		return nil
 	}

@@ -145,6 +145,9 @@ type Config struct {
 	Overlays      []Grant // DB grants loaded at startup
 	// MandatoryHITL forces matching tool.call allows to pending (config-only).
 	MandatoryHITL []MandatoryHITLRule
+	// MandatoryHITLOverlays are durable rules loaded with Overlays before
+	// publishing the engine. They do not replace the configuration baseline.
+	MandatoryHITLOverlays []MandatoryHITLRule
 	// Predicates deny or pending a tools/call from argument values.
 	// They never allow; invalid rows are skipped at New.
 	Predicates []Predicate
@@ -177,7 +180,7 @@ func New(cfg Config) *Engine {
 	hasBaseline := len(cfg.Grants) > 0
 	hasOverlays := len(cfg.Overlays) > 0
 	hasWebhook := cfg.Webhook != nil && strings.TrimSpace(cfg.Webhook.URL) != ""
-	hasMandatory := len(cfg.MandatoryHITL) > 0
+	hasMandatory := len(cfg.MandatoryHITL) > 0 || len(cfg.MandatoryHITLOverlays) > 0
 	hasPredicates := len(preds) > 0
 	if !hasBaseline && !hasOverlays && !hasWebhook && !hasMandatory && !hasPredicates && !cfg.ForceEnable && !cfg.AuditRequired && !cfg.ActionEvidence && cfg.ApprovalRequirements.RequiredApprovals == 0 && !cfg.ApprovalRequirements.ExcludeRequester {
 		return nil
@@ -197,8 +200,8 @@ func New(cfg Config) *Engine {
 		auditRequired:         cfg.AuditRequired || cfg.ActionEvidence,
 		actionEvidence:        cfg.ActionEvidence,
 		exporter:              cfg.Exporter,
-		baseline:              append([]Grant(nil), cfg.Grants...),
-		mandatoryHITLBaseline: append([]MandatoryHITLRule(nil), cfg.MandatoryHITL...),
+		baseline:              cloneGrants(cfg.Grants),
+		mandatoryHITLBaseline: cloneMandatoryHITLRules(cfg.MandatoryHITL),
 		predicates:            preds,
 		approvalRequirements:  cfg.ApprovalRequirements,
 	}
@@ -212,7 +215,7 @@ func New(cfg Config) *Engine {
 		e.cache = newDecisionCache(cfg.CacheTTL)
 	}
 	e.applyOverlaysLocked(cfg.Overlays)
-	e.applyMandatoryHITLOverlaysLocked(nil)
+	e.applyMandatoryHITLOverlaysLocked(cfg.MandatoryHITLOverlays)
 	return e
 }
 
@@ -233,16 +236,30 @@ func (e *Engine) ReplaceOverlays(overlays []Grant) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.applyOverlaysLocked(overlays)
+	e.cache.clear()
 }
 
 func (e *Engine) applyOverlaysLocked(overlays []Grant) {
-	e.overlays = append([]Grant(nil), overlays...)
+	e.overlays = cloneGrants(overlays)
 	merged := mergeGrants(e.baseline, e.overlays)
 	if len(merged) == 0 {
 		e.static = nil
 	} else {
 		e.static = NewStatic(merged)
 	}
+}
+
+// ReplacePolicyOverlays applies one already-loaded grant and mandatory-HITL
+// snapshot. Decisions see a complete old or new snapshot, never a partial pair.
+// Baselines remain intact; empty overlays restore their configured authority.
+func (e *Engine) ReplacePolicyOverlays(grants []Grant, mandatory []MandatoryHITLRule) {
+	if e == nil {
+		return
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.applyOverlaysLocked(grants)
+	e.applyMandatoryHITLOverlaysLocked(mandatory)
 	e.cache.clear()
 }
 
@@ -256,14 +273,12 @@ func (e *Engine) ReplaceMandatoryHITL(overlays []MandatoryHITLRule) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.applyMandatoryHITLOverlaysLocked(overlays)
+	e.cache.clear()
 }
 
 func (e *Engine) applyMandatoryHITLOverlaysLocked(overlays []MandatoryHITLRule) {
-	e.mandatoryHITLOverlays = append([]MandatoryHITLRule(nil), overlays...)
+	e.mandatoryHITLOverlays = cloneMandatoryHITLRules(overlays)
 	e.mandatoryHITL = mergeMandatoryHITL(e.mandatoryHITLBaseline, e.mandatoryHITLOverlays)
-	if e.cache != nil {
-		e.cache.clear()
-	}
 }
 
 // mergeMandatoryHITL unions baseline and overlays; overlays win on the same key.
@@ -351,11 +366,12 @@ func (e *Engine) ActionEvidenceEnabled() bool {
 // Exporter (SIEM) when set.
 func (e *Engine) Decide(ctx context.Context, in PolicyInput) PolicyDecision {
 	start := time.Now()
-	revision := e.Revision()
+	snapshot := e.snapshotForDecision()
+	revision := snapshot.revision
 	in.PolicyRevision = revision
-	dec := e.decide(ctx, in)
-	dec = e.applyMandatoryHITL(in, dec)
-	if !e.ApprovalRequirements().Valid() || revision == "" || revision != e.Revision() {
+	dec := e.decide(ctx, in, snapshot)
+	dec = applyMandatoryHITLRules(in, dec, snapshot.mandatoryHITL)
+	if !snapshot.approvalRequirements.Valid() || revision == "" || revision != e.Revision() {
 		dec = PolicyDecision{Effect: EffectDeny, Reason: "policy configuration changed or is invalid", ReasonCode: "policy_revision_changed"}
 	}
 	dec.PolicyRevision = revision
@@ -426,7 +442,7 @@ func recordPolicySpanEvent(ctx context.Context, in PolicyInput, dec PolicyDecisi
 	span.AddEvent("policy.decide", trace.WithAttributes(attrs...))
 }
 
-func (e *Engine) decide(ctx context.Context, in PolicyInput) PolicyDecision {
+func (e *Engine) decide(ctx context.Context, in PolicyInput, snapshot decisionSnapshot) PolicyDecision {
 	if strings.TrimSpace(in.TenantID) == "" || strings.TrimSpace(in.AgentID) == "" {
 		return PolicyDecision{
 			Effect:     EffectDeny,
@@ -435,13 +451,11 @@ func (e *Engine) decide(ctx context.Context, in PolicyInput) PolicyDecision {
 		}
 	}
 
-	e.mu.RLock()
-	static := e.static
-	webhook := e.webhook
-	defaultEffect := e.defaultEffect
-	failClosed := e.failClosed
-	preds := e.predicates
-	e.mu.RUnlock()
+	static := snapshot.static
+	webhook := snapshot.webhook
+	defaultEffect := snapshot.defaultEffect
+	failClosed := snapshot.failClosed
+	preds := snapshot.predicates
 
 	if e.cache != nil {
 		if hit, ok := e.cache.get(in); ok {

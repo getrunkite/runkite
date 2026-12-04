@@ -2,6 +2,13 @@ package models
 
 import "time"
 
+// PolicyOverlaySnapshot is one consistent view of the durable policy overlays.
+// Both collections must be applied together before acknowledging the snapshot.
+type PolicyOverlaySnapshot struct {
+	Grants             []*PolicyGrant
+	MandatoryHITLRules []*MandatoryHITLRule
+}
+
 // PolicyGrant is one durable connector grant row (Admin CRUD / SQL).
 // Deployment defaults still live in langgraph.json; DB rows overlay them.
 type PolicyGrant struct {

@@ -2754,6 +2754,18 @@ def main() -> None:
             operation["responses"]["428"] = {"description": "Scoped wait requires a previously acquired run reference"}
     admin = _build_admin_spec()
     _add_cron_history(admin)
+    for collection in ("policy-grants", "mandatory-hitl"):
+        for suffix, method, status in (("", "post", "201"), ("/{id}", "put", "200"), ("/{id}", "delete", "204")):
+            response = admin["paths"][f"/admin-api/{collection}{suffix}"][method]["responses"][status]
+            response.setdefault("headers", {})["X-Runkite-Policy-Reload"] = {
+                "description": (
+                    "The SQL mutation committed. Local policy refresh is applied, "
+                    "pending after a load failure, or disabled. A pending refresh "
+                    "retains the last applied snapshot and retries in the background. "
+                    "This is not fleet-wide enforcement acknowledgement."
+                ),
+                "schema": {"type": "string", "enum": ["applied", "pending", "disabled"]},
+            }
     # A present empty selector is default, while omission retains legacy global reads.
     for path in (
         "/admin-api/agents/{agent_id}",

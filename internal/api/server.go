@@ -52,6 +52,8 @@ type Server struct {
 	connectorSessions  connector.ConnectorSessionStore // MCP capability tokens; nil = /mcp fail-closed
 	policy             *policy.Engine                  // nil = V1 open (no policy configured)
 	policyRunEvents    bool                            // emit tool_auth RunEvents on policy denials
+	policyOverlayMu    sync.Mutex                      // serializes snapshot load and publication
+	policyOverlayID    string                          // last snapshot installed through this server
 	rateLimit          *ratelimit.Limiter              // nil-safe: nil behaves as disabled
 	hooks              *hooks.Dispatcher               // nil-safe: nil Dispatch/HasSinks are no-ops
 	customProxy        http.Handler                    // nil if no custom_routes configured
@@ -131,7 +133,10 @@ func (s *Server) SetConnectorSessionStore(store connector.ConnectorSessionStore)
 // SetPolicyEngine attaches the connector/tool policy engine. Nil keeps
 // V1 open connector access (after runner auth + run-binding).
 func (s *Server) SetPolicyEngine(e *policy.Engine) {
+	s.policyOverlayMu.Lock()
+	defer s.policyOverlayMu.Unlock()
 	s.policy = e
+	s.policyOverlayID = ""
 }
 
 // SetPolicyRunEvents toggles publishing method "tool_auth" RunEvents

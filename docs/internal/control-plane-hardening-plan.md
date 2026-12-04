@@ -1,6 +1,8 @@
 # Control plane hardening plan
 
-Status: proposed implementation sequence, 4 December 2026.
+Status: CPH-01 implemented and locally qualified, pending hosted CI, review,
+merge and release. CPH-02 through CPH-08 remain unimplemented proposals.
+Updated 4 December 2026.
 
 Strengthen Runkite's shared authority and operations boundary across existing
 frameworks. Start by making policy synchronization reliable, then make
@@ -22,10 +24,12 @@ outstanding upstream PR branch.
 
 This is a bounded source review of policy, identity, connections, outbound
 transport, worker recovery, human continuation, audit and operator surfaces.
-The failure scenarios and acceptance tests below have not been executed for
-this review. CPH-01 identifies a source-level correctness problem that needs a
-deterministic reproduction before its patch is accepted. No production access,
-live credential checks or comparative security benchmark was performed.
+The original review proposed the failure scenarios and acceptance tests below.
+CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
+[implementation record](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
+The other seven slices are not implemented or qualified by that result. No
+production access, live credential checks or comparative security benchmark
+was performed.
 
 ## Existing capabilities to retain
 
@@ -54,13 +58,16 @@ code sandboxing do not follow from these proposals.
 
 CPH-01 through CPH-08 are local proposal identifiers, not GitHub issue numbers.
 The existing identity and distribution RFEs are #45 through #52; #53 separately
-tracks dependency maintenance. Create and link an actual RFE at the start of
-each approved implementation slice. Keep related qualification under
+tracks dependency maintenance. CPH-01 is tracked by
+[RFE #111](https://github.com/getrunkite/runkite/issues/111). Create and link an
+actual RFE at the start of each further approved implementation slice. Keep related qualification under
 [RFE #47](https://github.com/getrunkite/runkite/issues/47) and independent review
 under [RFE #52](https://github.com/getrunkite/runkite/issues/52), without treating
 these new features as completion of either RFE.
 
 1. **CPH-01: apply one complete policy snapshot before acknowledging it.**
+   Implemented and locally qualified under [#111](https://github.com/getrunkite/runkite/issues/111);
+   hosted CI, review, merge and release remain separate gates.
 2. **CPH-02: enforce explicit connector destination policy at the network dial.**
 3. **CPH-03: report effective enforcement and its freshness.**
 4. **CPH-04: preview and publish versioned policy changes.**
@@ -79,6 +86,12 @@ large change mixing all eight would obscure the security contracts.
 ## CPH-01 Apply policy snapshots reliably
 
 Priority: first. Scope: focused policy synchronization correctness.
+
+**Current status:** implemented in the unreleased candidate and locally
+qualified. [RFE #111](https://github.com/getrunkite/runkite/issues/111) and the
+[engineering record](policy-overlay-synchronization.md) capture the reproduced
+failure, design, regressions and tested limits. Published v0.10.0 artifacts keep
+the earlier path. The following finding describes the review baseline.
 
 **Source finding.** The [poller][rk-poll] reads grants and mandatory-HITL rows
 to compute a fingerprint, then calls two reload methods that independently read
@@ -108,6 +121,18 @@ must observe the old restrictive state or the new restrictive state, never an
 intermediate allow introduced by the loader. Failed loads must change neither the active
 snapshot nor its acknowledged marker. Qualify the two-replica Postgres path in
 addition to deterministic SQLite tests.
+
+**Observed result:** deterministic failures were reproduced before the fix and
+the corrected checks passed. Snapshot loading rejects incompatible JSON while
+retaining valid NULL/empty tool semantics, including MySQL's nullable columns.
+Per-server serialization covers the complete read/application path, and skip
+decisions use the actual installed fingerprint so a late older application
+cannot leave unchanged SQL permanently skipped. Live snapshot tests passed on
+Postgres 17.12, MySQL 8.4.13 and SQLite. Independent HTTP engines passed injected
+one-replica read failure and unchanged-row recovery on Postgres, Postgres RLS
+and MySQL. Full local Go/vet, scoped Linux race, Admin, OpenAPI and static-site
+checks passed within the [recorded qualification](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
+This was not a real database outage, live-provider run or extended fleet soak.
 
 **Rollout and docs:** upgrade every HTTP replica. State the observed convergence
 contract rather than immediate fleet-wide revocation. Update
@@ -371,13 +396,14 @@ step. Maintainer tests do not complete independent assessment under RFE #52 or
 establish a security ranking. Preserve the existing AAIF application and generic
 foundation-neutral project roadmap.
 
-## First implementation handoff
+## Next implementation handoff
 
-Start CPH-01 with deterministic failing tests for second-read failure and startup
-seeding, then verify the coupled snapshot race. Fix only the proven paths using
-the current evaluator. Record the actual result, qualify replica convergence and
-update the affected docs. Review that small PR before beginning connector
-destination policy. Do not bundle the remaining seven proposals into that fix.
+Finish hosted CI and review for CPH-01 before starting the connector destination
+policy slice. Its implementation, bounded local qualification and docs are
+recorded under [RFE #111](https://github.com/getrunkite/runkite/issues/111);
+merge and a future runtime release remain separate steps. Start CPH-02 with its
+own RFE and a failing destination-policy test. Do not treat the seven remaining
+proposals as completed by the synchronization fix or bundle them into it.
 
 ## Source anchors
 
