@@ -158,7 +158,11 @@ jobs:
         # requirements.txt, is all the SDK needs to serve any ASGI app) --
         # installed separately so CI actually exercises test_custom_app.py
         # instead of it silently skipping.
-        run: pip install fastapi
+        # The qualified example profile keeps native telemetry compatible with
+        # the tracing SDK used by this job, without disabling either check.
+        run: |
+          pip install -r examples/custom_routes_agent/requirements.txt
+          pip check
 
       - name: Admin UI - install, lint, test, typecheck, build
         # Builds straight into internal/adminui/dist (see admin-ui/vite.config.ts),

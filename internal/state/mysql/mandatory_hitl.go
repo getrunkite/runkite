@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
-	"time"
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/pagecursor"
@@ -100,48 +99,8 @@ func (s *Store) SearchMandatoryHITLRules(ctx context.Context, req *models.Mandat
 // ON DUPLICATE KEY UPDATE to only the primary key, so update-by-id then
 // insert maps a (tenant,agent,connector) collision to ErrConflict.
 func (s *Store) UpsertMandatoryHITLRule(ctx context.Context, r *models.MandatoryHITLRule) error {
-	if r == nil {
-		return nil
-	}
-	tools, err := marshalHITLTools(r.Tools)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UTC()
-	if r.CreatedAt.IsZero() {
-		r.CreatedAt = now
-	}
-	r.UpdatedAt = now
-	res, err := s.db.ExecContext(ctx, `
-		UPDATE mandatory_hitl_rules SET tenant_id = ?, agent_id = ?, connector = ?, tools = ?, updated_at = ?
-		WHERE id = ?`,
-		r.TenantID, r.AgentID, r.Connector, nullableJSON(tools), r.UpdatedAt, r.ID)
-	if err != nil {
-		if isDuplicateKeyError(err) {
-			return mandatoryHITLConflict(r)
-		}
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n > 0 {
-		return nil
-	}
-	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO mandatory_hitl_rules (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES (?,?,?,?,?,?,?)`,
-		r.ID, r.TenantID, r.AgentID, r.Connector, nullableJSON(tools), r.CreatedAt, r.UpdatedAt)
-	if isDuplicateKeyError(err) {
-		return mandatoryHITLConflict(r)
-	}
-	return err
-}
-
-func mandatoryHITLConflict(r *models.MandatoryHITLRule) error {
-	return &state.ErrConflict{
-		Resource: "mandatory_hitl_rule",
-		ID:       r.TenantID + "/" + r.AgentID + "/" + r.Connector,
-		Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-	}
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertMandatoryHITLRule(ledgerCtx, r)
 }
 
 // GetMandatoryHITLRule returns one rule by id.
@@ -161,15 +120,8 @@ func (s *Store) GetMandatoryHITLRule(ctx context.Context, id string) (*models.Ma
 
 // DeleteMandatoryHITLRule removes a rule by id.
 func (s *Store) DeleteMandatoryHITLRule(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM mandatory_hitl_rules WHERE id = ?`, id)
-	return err
-}
-
-func marshalHITLTools(tools []string) ([]byte, error) {
-	if tools == nil {
-		tools = []string{}
-	}
-	return json.Marshal(tools)
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeleteMandatoryHITLRule(ledgerCtx, id)
 }
 
 func scanMandatoryHITLRule(row govScanner) (*models.MandatoryHITLRule, error) {

@@ -149,6 +149,27 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
+        <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
+        <p>Open <strong>Platform → Recorded policy changes → Load history</strong>. The page reports durable SQL history,
+          not active runtime policy. Published v0.10.0 lacks it. There is no Review route or Publish/Restore action.
+          Read server sample, database lineage, exact decimal storage generation, record ID, content digest and commit time separately.</p>
+        <ol>
+          <li>Read <strong>Uninitialized</strong>, <strong>Recorded SQL history</strong> or <strong>Drift detected</strong>.
+            Uninitialized is not empty policy. Drift is a mismatch with recorded coverage, not a new runtime deny gate.</li>
+          <li>Use Previous/Next within the first page's fixed upper generation. The latest sampled head can advance beyond it.</li>
+          <li>Select <strong>View record</strong> for bounded historical before/after content. Bootstrap prior content can be unknown;
+            reconciliation provenance identifies an acknowledger, not the original creator. Null archives mean not recorded.</li>
+        </ol>
+        <p>Legacy IDs/scopes/tools are shown in escaped JSON without trimming. Oversized archives retain metadata only.
+          History is application-managed, not tamper-proof audit. Reads do not initialize, repair or reload the ledger;
+          requests use no-store, a ten-second deadline and 2-MiB cap. Failed reads mark retained lists stale and clear detail.
+          401/403 clears all global data; unsupported contracts clear old data. A stale cursor needs manual Load history.
+          No browser storage is used.</p>
+        <p>Use <a href="#security-posture">Security posture</a> for separate local observations. Existing Grants/HITL forms
+          still save immediately through participating ledger transactions. Upgrade all writers; old binaries/direct SQL
+          are not fenced. See <a href="ops.html#policy-history-foundation">upgrade and drift investigation</a>.
+          B2 generation is not yet bound into approvals, caches or dispatch.</p>
+
         <h2 id="policy-preview">Policy preview (unreleased)</h2>
         <p>Open <strong>Platform → Policy preview</strong> on a source build containing
           <a href="https://github.com/getrunkite/runkite/issues/117">RFE #117</a>. Published v0.10.0 lacks this page.

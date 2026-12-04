@@ -33,10 +33,13 @@ func TestLoadPolicyOverlaySnapshotPostgresStrictDecoding(t *testing.T) {
 	}
 	// A single connection keeps temporary copies private while exercising
 	// native JSONB and timestamp decoding against the migrated table types.
-	for _, table := range []string{"policy_grants", "mandatory_hitl_rules"} {
+	for _, table := range []string{"policy_grants", "mandatory_hitl_rules", "policy_overlay_head", "policy_overlay_commits"} {
 		if _, err := pool.Exec(ctx, "CREATE TEMP TABLE "+table+" (LIKE "+table+" INCLUDING ALL)"); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO policy_overlay_head(singleton,lineage_id,generation,publication_id,content_digest,rows_fingerprint) VALUES(1,'',0,'','','')`); err != nil {
+		t.Fatal(err)
 	}
 	if err := s.UpsertPolicyGrant(ctx, &models.PolicyGrant{
 		ID: "grant", TenantID: "Acme", AgentID: "agent", Connector: "workspace",

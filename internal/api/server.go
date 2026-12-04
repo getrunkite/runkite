@@ -467,6 +467,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /review-api/connector-actions/{actionID}", s.handleReviewGetConnectorAction)
 	mux.HandleFunc("GET /admin-api/overview", s.handleAdminOverview)
 	mux.HandleFunc("GET /admin-api/security-posture", s.handleAdminSecurityPosture)
+	mux.HandleFunc("GET /admin-api/policy-history", s.handleAdminPolicyHistory)
+	mux.HandleFunc("GET /admin-api/policy-history/{publication_id}", s.handleAdminPolicyHistoryDetail)
 	mux.HandleFunc("GET /admin-api/policy-preview", s.handleAdminPolicyPreviewSource)
 	mux.HandleFunc("POST /admin-api/policy-preview", s.handleAdminPolicyPreview)
 	mux.HandleFunc("GET /admin-api/agents", s.handleAdminListAgents)

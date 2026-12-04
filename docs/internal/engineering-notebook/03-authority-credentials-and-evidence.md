@@ -413,3 +413,25 @@ content can restore a content hash. The later durable-head and fresh-generation
 work must cover all writers and approval/cache/action/dispatch consumers before
 a Publish or Restore control is justified. A successful SQL commit and an active
 local replica will remain different observations.
+
+
+## Durable history and active authority are different clocks (unreleased)
+
+The [CPH-04B2 record](../policy-history-foundation.md), tracked by
+[RFE #121](https://github.com/getrunkite/runkite/issues/121), gives all four
+immediate SQL overlay writers a shared head/history transaction and adds an
+internal conditional replacement primitive. Its Admin page reads recorded
+commits without a Publish/Restore button. A storage generation can identify a
+durable commit while a process still enforces earlier content; generation is
+not yet part of runtime authority. That B3 boundary remains unfinished.
+
+Bootstrap records what exists, not who created it. Reconciliation acknowledges
+observed content, not its cause. Old binaries and direct SQL do not join the
+cooperative head lock. Drift is therefore evidence to investigate and a block
+for participating writers, not proof that every intermediate write was recorded
+or a new runtime deny gate. History reads never initialize or repair the ledger.
+
+Recall why the canonical content digest excludes row timestamps while the old
+polling fingerprint includes them. Explain why a lost commit acknowledgement
+needs the same operation ID, why replaying an old receipt must not reinstall old
+content, and why a decimal generation must not become a rounded JS number.

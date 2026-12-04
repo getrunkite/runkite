@@ -6,10 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/getrunkite/runkite/internal/models"
@@ -111,39 +109,8 @@ func (s *Store) SearchMandatoryHITLRules(ctx context.Context, req *models.Mandat
 // UpsertMandatoryHITLRule inserts or replaces a rule by id; enforces unique
 // (tenant_id, agent_id, connector).
 func (s *Store) UpsertMandatoryHITLRule(ctx context.Context, r *models.MandatoryHITLRule) error {
-	if r == nil {
-		return nil
-	}
-	tools, err := marshalHITLTools(r.Tools)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UTC()
-	if r.CreatedAt.IsZero() {
-		r.CreatedAt = now
-	}
-	r.UpdatedAt = now
-	_, err = s.pool.Exec(ctx, `
-		INSERT INTO mandatory_hitl_rules (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
-		ON CONFLICT (id) DO UPDATE SET
-			tenant_id = EXCLUDED.tenant_id,
-			agent_id = EXCLUDED.agent_id,
-			connector = EXCLUDED.connector,
-			tools = EXCLUDED.tools,
-			updated_at = EXCLUDED.updated_at
-	`, r.ID, r.TenantID, r.AgentID, r.Connector, tools, r.CreatedAt, r.UpdatedAt)
-	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return &state.ErrConflict{
-				Resource: "mandatory_hitl_rule",
-				ID:       r.TenantID + "/" + r.AgentID + "/" + r.Connector,
-				Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-			}
-		}
-	}
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertMandatoryHITLRule(ledgerCtx, r)
 }
 
 // GetMandatoryHITLRule returns one rule by id, or state.ErrNotFound.
@@ -164,19 +131,12 @@ func (s *Store) GetMandatoryHITLRule(ctx context.Context, id string) (*models.Ma
 
 // DeleteMandatoryHITLRule removes a rule by id. Missing id is not an error.
 func (s *Store) DeleteMandatoryHITLRule(ctx context.Context, id string) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM mandatory_hitl_rules WHERE id = $1`, id)
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeleteMandatoryHITLRule(ledgerCtx, id)
 }
 
 type mandatoryHITLScanner interface {
 	Scan(dest ...any) error
-}
-
-func marshalHITLTools(tools []string) ([]byte, error) {
-	if tools == nil {
-		tools = []string{}
-	}
-	return json.Marshal(tools)
 }
 
 func scanMandatoryHITLRule(row mandatoryHITLScanner) (*models.MandatoryHITLRule, error) {

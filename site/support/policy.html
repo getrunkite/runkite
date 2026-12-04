@@ -99,6 +99,22 @@
           </section>
         </div>
 
+        <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
+        <p>RFE #121 adds a read-only <strong>Platform → Recorded policy changes</strong> page and SQL head/history foundation.
+          Published v0.10.0 lacks them. Select <strong>Load history</strong> to read durable SQL records. Storage generation,
+          commit time and the sampled head do not prove current local enforcement or fleet application. B2 explicitly reports
+          runtime authority unbound and grants no execution authority. No Publish/Restore mutation is exposed.</p>
+        <p>The first page fixes an upper generation for cursor navigation. Detail loads only when selected. Bootstrap captures
+          a baseline without identifying earlier authors; reconciliation acknowledges content without proving its origin.
+          Null/metadata-only snapshots are not empty policy. Escaped legacy strings retain their exact returned values.
+          This is application-managed history, not tamper-proof evidence against a database administrator.</p>
+        <p>Reads never initialize, repair or reload policy. Observed drift blocks upgraded writers until explicit internal
+          acknowledgement, while B2 runtime enforcement remains unchanged. Old binaries/direct SQL are not cooperatively
+          fenced: upgrade every writer. See the <a href="admin-guide.html#recorded-policy-changes">Admin workflow</a>,
+          <a href="ops.html#policy-history-foundation">migration/runbook</a> and
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">design record</a>.
+          Fresh runtime generation and safe public restore remain future work.</p>
+
         <h2 id="policy-preview">Compare a policy candidate (unreleased)</h2>
         <p><strong>Platform → Policy preview</strong> compares the responding HTTP process's active policy with a
           detached replacement of its applied grants and mandatory-HITL overlays. Published v0.10.0 does not include it.

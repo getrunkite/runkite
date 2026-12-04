@@ -324,36 +324,8 @@ func (s *SQLiteStore) SearchPolicyGrants(ctx context.Context, req *models.Policy
 
 // UpsertPolicyGrant inserts or replaces a grant by id.
 func (s *SQLiteStore) UpsertPolicyGrant(ctx context.Context, g *models.PolicyGrant) error {
-	if g == nil {
-		return nil
-	}
-	tools, _ := json.Marshal(g.Tools)
-	if tools == nil || string(tools) == "null" {
-		tools = []byte("{}")
-	}
-	now := time.Now().UTC()
-	if g.CreatedAt.IsZero() {
-		g.CreatedAt = now
-	}
-	g.UpdatedAt = now
-	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO policy_grants (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES (?,?,?,?,?,?,?)
-		ON CONFLICT(id) DO UPDATE SET
-			tenant_id = excluded.tenant_id,
-			agent_id = excluded.agent_id,
-			connector = excluded.connector,
-			tools = excluded.tools,
-			updated_at = excluded.updated_at`,
-		g.ID, g.TenantID, g.AgentID, g.Connector, string(tools), formatTS(g.CreatedAt), formatTS(g.UpdatedAt))
-	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint") {
-		return &state.ErrConflict{
-			Resource: "policy_grant",
-			ID:       g.TenantID + "/" + g.AgentID + "/" + g.Connector,
-			Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-		}
-	}
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertPolicyGrant(ledgerCtx, g)
 }
 
 // GetPolicyGrant returns one grant by id.
@@ -373,8 +345,8 @@ func (s *SQLiteStore) GetPolicyGrant(ctx context.Context, id string) (*models.Po
 
 // DeletePolicyGrant removes a grant by id.
 func (s *SQLiteStore) DeletePolicyGrant(ctx context.Context, id string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM policy_grants WHERE id = ?`, id)
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeletePolicyGrant(ledgerCtx, id)
 }
 
 type govScanner interface {

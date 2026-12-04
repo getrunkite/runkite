@@ -365,12 +365,17 @@ func (s *Store) migrations(conn *pgxpool.Conn) []migrate.Migration {
 		{Version: 23, Name: "run_finalization_identity", Up: func(ctx context.Context) error { return s.upRunFinalization(ctx, conn) }, Down: func(context.Context) error {
 			return fmt.Errorf("record-bound accounting cannot be downgraded safely; restore a reviewed backup and reconcile usage")
 		}},
+		{Version: 24, Name: "policy_overlay_ledger", Up: func(ctx context.Context) error { return s.upPolicyLedger(ctx, conn) }, Down: func(context.Context) error {
+			return fmt.Errorf("policy history cannot be downgraded safely; restore a reviewed backup and reconcile policy writers")
+		}},
 	}
 }
 
 func (s *Store) dropSchemaLocked(ctx context.Context, conn *pgxpool.Conn) error {
 	_, err := conn.Exec(ctx, `
 		DROP TABLE IF EXISTS
+			policy_overlay_commits,
+			policy_overlay_head,
 			connector_action_events,
 			connector_actions,
 			terminal_hook_claims,
@@ -823,8 +828,12 @@ func (s *Store) TruncateAll(ctx context.Context) error {
 	// same bug, found via audit and fixed here -- same class of gap as
 	// the identical one already fixed for Mongo's TruncateAll).
 	_, err := s.pool.Exec(ctx, `
-		TRUNCATE action_deliveries, pending_action_approvals, connector_action_events, connector_actions, store_items, runs, threads, agent_schemas, agents, agent_versions, registry_entries, registry_entry_versions, webhook_dead_letters, audit_events, policy_grants, pending_actions, kill_switches, break_glass_windows, mandatory_hitl_rules, usage_events, usage_holds, run_cache, cron_schedules, cron_claims, terminal_hook_claims CASCADE
+		TRUNCATE policy_overlay_commits, policy_overlay_head, action_deliveries, pending_action_approvals, connector_action_events, connector_actions, store_items, runs, threads, agent_schemas, agents, agent_versions, registry_entries, registry_entry_versions, webhook_dead_letters, audit_events, policy_grants, pending_actions, kill_switches, break_glass_windows, mandatory_hitl_rules, usage_events, usage_holds, run_cache, cron_schedules, cron_claims, terminal_hook_claims CASCADE
 	`)
+	if err != nil {
+		return err
+	}
+	_, err = s.pool.Exec(ctx, `INSERT INTO policy_overlay_head(singleton,lineage_id,generation,publication_id,content_digest,rows_fingerprint) VALUES(1,'',0,'','','')`)
 	return err
 }
 
@@ -2991,41 +3000,8 @@ func (s *Store) SearchPolicyGrants(ctx context.Context, req *models.PolicyGrantS
 // UpsertPolicyGrant inserts or replaces a grant by id; enforces unique
 // (tenant_id, agent_id, connector).
 func (s *Store) UpsertPolicyGrant(ctx context.Context, g *models.PolicyGrant) error {
-	if g == nil {
-		return nil
-	}
-	tools, _ := json.Marshal(g.Tools)
-	if tools == nil || string(tools) == "null" {
-		tools = []byte("{}")
-	}
-	now := time.Now().UTC()
-	if g.CreatedAt.IsZero() {
-		g.CreatedAt = now
-	}
-	g.UpdatedAt = now
-	_, err := s.pool.Exec(ctx, `
-		INSERT INTO policy_grants (id, tenant_id, agent_id, connector, tools, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
-		ON CONFLICT (id) DO UPDATE SET
-			tenant_id = EXCLUDED.tenant_id,
-			agent_id = EXCLUDED.agent_id,
-			connector = EXCLUDED.connector,
-			tools = EXCLUDED.tools,
-			updated_at = EXCLUDED.updated_at
-	`, g.ID, g.TenantID, g.AgentID, g.Connector, tools, g.CreatedAt, g.UpdatedAt)
-	if err != nil {
-		// UNIQUE (tenant_id, agent_id, connector) with a different id —
-		// surface as 409, not a raw 500.
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return &state.ErrConflict{
-				Resource: "policy_grant",
-				ID:       g.TenantID + "/" + g.AgentID + "/" + g.Connector,
-				Reason:   "already exists for tenant/agent/connector (use PUT on the existing id)",
-			}
-		}
-	}
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.UpsertPolicyGrant(ledgerCtx, g)
 }
 
 // GetPolicyGrant returns one grant by id, or state.ErrNotFound.
@@ -3046,8 +3022,8 @@ func (s *Store) GetPolicyGrant(ctx context.Context, id string) (*models.PolicyGr
 
 // DeletePolicyGrant removes a grant by id. Missing id is not an error.
 func (s *Store) DeletePolicyGrant(ctx context.Context, id string) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM policy_grants WHERE id = $1`, id)
-	return err
+	driver, ledgerCtx := s.policyLedgerLegacyDriver(ctx)
+	return driver.DeletePolicyGrant(ledgerCtx, id)
 }
 
 type policyGrantScanner interface {

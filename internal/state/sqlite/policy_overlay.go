@@ -8,6 +8,8 @@ import (
 
 	"github.com/getrunkite/runkite/internal/models"
 	"github.com/getrunkite/runkite/internal/state"
+	"github.com/getrunkite/runkite/internal/state/sqlcompletion"
+	"github.com/getrunkite/runkite/internal/tenant"
 )
 
 var _ state.PolicyOverlayStore = (*SQLiteStore)(nil)
@@ -42,10 +44,17 @@ func (s *SQLiteStore) LoadPolicyOverlaySnapshot(ctx context.Context) (*models.Po
 	if err != nil {
 		return nil, fmt.Errorf("scan policy snapshot review rules: %w", err)
 	}
+	var head *models.PolicyPublicationHead
+	if tenant.IsSystem(ctx) {
+		head, err = s.completionDriver().ReadPolicyPublicationHeadInTx(ctx, sqlcompletion.WrapSQLTransaction(tx))
+		if err != nil {
+			return nil, fmt.Errorf("read policy snapshot ledger head: %w", err)
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit policy snapshot: %w", err)
 	}
-	return &models.PolicyOverlaySnapshot{Grants: grants, MandatoryHITLRules: rules}, nil
+	return &models.PolicyOverlaySnapshot{Head: head, Grants: grants, MandatoryHITLRules: rules}, nil
 }
 
 // Snapshot decoding must not turn a malformed filter into an unrestricted

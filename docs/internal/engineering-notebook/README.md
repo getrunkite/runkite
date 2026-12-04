@@ -178,8 +178,12 @@ remote assumptions. It merged through [PR #118](https://github.com/getrunkite/ru
 as `78ee6c4a` after all 18 checks passed. The
 [app-owned approval prerequisite](../embedded-approval-policy-binding.md) records
 CPH-04B1 and the deferred durable-head/all-writer-history and fresh-generation
-contracts. Its bounded local qualification passed; hosted CI/merge remain pending.
-Publication/history/rollback and later
+contracts. It merged through [PR #120](https://github.com/getrunkite/runkite/pull/120)
+as `e80a2809` after all 18 checks passed. The
+[durable-history record](../policy-history-foundation.md) tracks B2 under
+[RFE #121](https://github.com/getrunkite/runkite/issues/121), with qualification
+pending. B2 storage generation is not runtime authority; public publication/
+restore and later
 proposal IDs describe planned changes, not shipped features. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add

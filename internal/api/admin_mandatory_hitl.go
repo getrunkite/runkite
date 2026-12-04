@@ -112,7 +112,7 @@ func (s *Server) handleAdminCreateMandatoryHITL(w http.ResponseWriter, r *http.R
 		}
 		body.ID = "mhitl-" + id
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	if err := store.UpsertMandatoryHITLRule(ctx, &body); err != nil {
 		handleStoreError(w, err)
 		return
@@ -148,7 +148,7 @@ func (s *Server) handleAdminUpdateMandatoryHITL(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	if _, err := store.GetMandatoryHITLRule(ctx, id); err != nil {
 		handleStoreError(w, err)
 		return
@@ -173,7 +173,7 @@ func (s *Server) handleAdminDeleteMandatoryHITL(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusNotImplemented, "mandatory HITL CRUD requires a SQL state backend (Postgres, MySQL, or SQLite)")
 		return
 	}
-	ctx := tenant.SystemContext(r.Context())
+	ctx := policyWriterContext(r)
 	id := r.PathValue("id")
 	if _, err := store.GetMandatoryHITLRule(ctx, id); err != nil {
 		handleStoreError(w, err)

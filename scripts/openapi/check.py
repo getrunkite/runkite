@@ -374,6 +374,60 @@ def _check_policy_preview_contract(spec: dict) -> list[str]:
     return problems
 
 
+def _check_policy_history_contract(spec: dict) -> list[str]:
+    """Keep recorded storage history typed, read-only and separate from authority."""
+    source = (REPO_ROOT / "internal/api/policy_history.go").read_text()
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    for model in ("Head", "Actor", "Entry", "Page", "Response", "Pair", "DetailResponse", "Error"):
+        go_name, name = "policyHistory" + model, "PolicyHistory" + model
+        match = re.search(r"^type " + go_name + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        if not match:
+            problems.append(f"cannot find history projection {go_name}")
+            continue
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1))
+        expected = {tag.split(",", 1)[0] for tag in tags}
+        required = {tag.split(",", 1)[0] for tag in tags if "omitempty" not in tag.split(",")[1:]}
+        schema = schemas.get(name, {})
+        fields, documented_required = _schema_shape(spec, schema)
+        if fields != expected or documented_required != required:
+            problems.append(f"{name} fields or required fields differ from Go history projection")
+        if schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared history payloads")
+    for name in ("PolicyHistoryResponse", "PolicyHistoryDetailResponse"):
+        props = schemas.get(name, {}).get("properties", {})
+        for flag in ("runtime_authority_bound", "authorizes_execution"):
+            if props.get(flag, {}).get("const") is not False:
+                problems.append(f"{name} must remain non-authorizing: {flag}")
+        if props.get("schema_version", {}).get("const") != 1 or props.get("source", {}).get("const") != "durable_sql_overlay_history":
+            problems.append(f"{name} must retain its versioned storage history source")
+    head = schemas.get("PolicyHistoryHead", {}).get("properties", {})
+    if head.get("generation", {}).get("type") != "string" or head.get("generation", {}).get("pattern") != "^(0|[1-9][0-9]{0,18})$":
+        problems.append("history generation must retain its exact decimal string contract")
+    pattern = head.get("rows_fingerprint", {}).get("pattern", "")
+    if not re.fullmatch(pattern, "g:0|m:0") or re.fullmatch(pattern, "g:0Xm:0"):
+        problems.append("history rows fingerprint must retain its literal separator")
+    for path, response_name in (("/admin-api/policy-history", "PolicyHistoryResponse"), ("/admin-api/policy-history/{publication_id}", "PolicyHistoryDetailResponse")):
+        item = spec.get("paths", {}).get(path, {})
+        if set(item) & {"get", "post", "put", "patch", "delete", "head", "options", "trace"} != {"get"}:
+            problems.append(f"history must expose only the Admin GET: {path}")
+        operation = item.get("get", {})
+        response = operation.get("responses", {}).get("200", {})
+        if response.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref") != "#/components/schemas/" + response_name:
+            problems.append(f"history must return its typed projection: {path}")
+        if response.get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
+            problems.append(f"history must document no-store: {path}")
+        security = operation.get("security", [])
+        if not security or any(not (set(alt) & {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth"}) or set(alt) - {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth", "AdminCSRF"} for alt in security):
+            problems.append(f"history must retain Admin authentication: {path}")
+        if "requestBody" in operation:
+            problems.append(f"history GET must not accept mutation payloads: {path}")
+    for path in spec.get("paths", {}):
+        if "/policy-history" in path and not path.startswith("/admin-api/policy-history"):
+            problems.append("history must not be exposed through another API surface")
+    return problems
+
+
 def _check_review_contract(spec: dict) -> list[str]:
     """Guard the scoped response projection and credential boundary."""
     schemas = spec.get("components", {}).get("schemas", {})
@@ -550,6 +604,7 @@ def main() -> None:
     integrity.extend(_check_review_contract(admin))
     integrity.extend(_check_security_posture_contract(admin))
     integrity.extend(_check_policy_preview_contract(admin))
+    integrity.extend(_check_policy_history_contract(admin))
     for name, spec in (("public", public), ("internal", internal)):
         if any(path.endswith("/policy-preview") for path in spec.get("paths", {})):
             integrity.append(f"preview must not be exposed through the {name} API surface")

@@ -5,7 +5,41 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class PolicyHistoryContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_current_contract(self):
+        self.assertEqual(_check_policy_history_contract(self.spec), [])
+
+    def test_storage_cannot_claim_runtime_authority(self):
+        self.spec["components"]["schemas"]["PolicyHistoryResponse"]["properties"]["runtime_authority_bound"]["const"] = True
+        self.assertTrue(any("non-authorizing" in p for p in _check_policy_history_contract(self.spec)))
+
+    def test_exact_generation_and_literal_fingerprint(self):
+        head = self.spec["components"]["schemas"]["PolicyHistoryHead"]["properties"]
+        head["generation"] = {"type": "integer"}
+        head["rows_fingerprint"]["pattern"] = "^g:0|m:0$"
+        problems = _check_policy_history_contract(self.spec)
+        self.assertTrue(any("exact decimal" in p for p in problems))
+        self.assertTrue(any("literal separator" in p for p in problems))
+
+    def test_private_fields_cannot_leak(self):
+        self.spec["components"]["schemas"]["PolicyHistoryEntry"]["properties"]["request_digest"] = {"type": "string"}
+        self.assertTrue(any("fields differ" in p for p in _check_policy_history_contract(self.spec)))
+
+    def test_only_authenticated_get_has_a_typed_uncached_response(self):
+        operation = self.spec["paths"]["/admin-api/policy-history"]["get"]
+        operation["security"] = [{"AdminCSRF": []}]
+        operation["responses"]["200"] = {}
+        self.spec["paths"]["/admin-api/policy-history"]["post"] = {}
+        self.spec["paths"]["/review-api/policy-history"] = {}
+        problems = _check_policy_history_contract(self.spec)
+        for phrase in ("only the Admin GET", "Admin authentication", "typed projection", "no-store", "another API surface"):
+            self.assertTrue(any(phrase in p for p in problems))
 
 
 class PolicyPreviewContractTests(unittest.TestCase):

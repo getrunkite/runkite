@@ -192,6 +192,40 @@ def _policy_preview_schemas() -> dict:
     }
 
 
+def _policy_history_schemas() -> dict:
+    def obj(properties):
+        return {"type": "object", "additionalProperties": False, "properties": properties, "required": list(properties)}
+    def nullable(schema):
+        return {"anyOf": [schema, {"type": "null"}]}
+    text = {"type": "string"}
+    identifier = {"type": "string", "format": "uuid"}
+    generation = {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$", "description": "Exact decimal storage generation, at most 9223372036854775807. Not active runtime authority."}
+    stamp = {"type": "string", "format": "date-time"}
+    flags = {"schema_version": {"type": "integer", "const": 1}, "source": {"type": "string", "const": "durable_sql_overlay_history"}, "sampled_at": stamp,
+             "runtime_authority_bound": {"type": "boolean", "const": False}, "authorizes_execution": {"type": "boolean", "const": False}}
+    grant = {"id": text, "tenant_id": text, "agent_id": text, "connector": text, "tools": _ref("PolicyHistoryToolFilter")}
+    hitl = {"id": text, "tenant_id": text, "agent_id": text, "connector": text, "tools": {"type": "array", "items": text}}
+    return {
+        "PolicyHistoryHead": obj({"lineage_id": identifier, "generation": generation, "publication_id": identifier,
+            "content_digest": {"type": "string", "pattern": "^policy-content-v1-[0-9a-f]{64}$"},
+            "rows_fingerprint": {"type": "string", "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"}, "committed_at": stamp}),
+        "PolicyHistoryActor": obj({"identity": nullable(text), "provenance": {"type": "string", "enum": ["unknown", "authenticated", "internal"]}, "auth_mode": nullable(text)}),
+        "PolicyHistoryEntry": obj({"head": _ref("PolicyHistoryHead"), "parent_publication_id": nullable(identifier),
+            "kind": {"type": "string", "enum": ["bootstrap", "grant_upsert", "grant_delete", "hitl_upsert", "hitl_delete", "replace", "reconcile"]},
+            "actor": _ref("PolicyHistoryActor"), "reason": nullable(text), "operation_id": nullable(identifier),
+            "snapshot_state": {"type": "string", "enum": ["available", "metadata_only"]}, "snapshot_reason": nullable(text)}),
+        "PolicyHistoryPage": obj({"upper_generation": nullable(generation), "entries": {"type": "array", "maxItems": 100, "items": _ref("PolicyHistoryEntry")},
+            "next_cursor": nullable({"type": "string", "maxLength": 2048})}),
+        "PolicyHistoryResponse": obj({**flags, "state": {"type": "string", "enum": ["uninitialized", "recorded", "drift"]}, "head": nullable(_ref("PolicyHistoryHead")), "page": _ref("PolicyHistoryPage")}),
+        "PolicyHistoryPair": obj({"grants": {"type": "array", "items": _ref("PolicyHistoryGrant")}, "mandatory_hitl": {"type": "array", "items": _ref("PolicyHistoryHITL")}}),
+        "PolicyHistoryGrant": {**obj(grant), "required": ["id", "tenant_id", "agent_id", "connector"]},
+        "PolicyHistoryHITL": {**obj(hitl), "required": ["id", "tenant_id", "connector"]},
+        "PolicyHistoryToolFilter": {**obj({"allow": {"type": "array", "items": text}, "deny": {"type": "array", "items": text}}), "required": []},
+        "PolicyHistoryDetailResponse": obj({**flags, "entry": _ref("PolicyHistoryEntry"), "before": nullable(_ref("PolicyHistoryPair")), "after": nullable(_ref("PolicyHistoryPair"))}),
+        "PolicyHistoryError": obj({"code": text, "message": text}),
+    }
+
+
 def _path_param(name: str, desc: str, fmt: str = "uuid") -> dict:
     schema: dict = {"type": "string", "title": name.replace("_", " ").title()}
     if fmt:
@@ -1511,6 +1545,7 @@ def _build_admin_spec() -> dict:
                 "ErrorResponse": {"type": "object", "properties": {"message": {"type": "string"}}, "title": "ErrorResponse"},
                 **_security_posture_schemas(),
                 **_policy_preview_schemas(),
+                **_policy_history_schemas(),
                 "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
@@ -1860,6 +1895,23 @@ def _build_admin_spec() -> dict:
                 },
             },
             "/admin-api/overview": {"get": {"tags": ["Admin"], "summary": "Admin Overview", "operationId": "admin_overview", "responses": {**_json_response("200", "Success", _ref("AdminOverview"))}}},
+            "/admin-api/policy-history": {
+                "get": {"tags": ["Admin"], "summary": "Read recorded SQL overlay changes", "operationId": "admin_policy_history",
+                    "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}],
+                    "description": "GET only. Unreleased RFE #121 storage history, never current runtime or fleet authority. Head and bounded page are captured together. Reads never bootstrap, repair or reload policy. Drift is unknown-origin row change, not a new runtime deny gate. All writers must be upgraded before relying on cooperative history.",
+                    "parameters": [{"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}}, {"name": "cursor", "in": "query", "schema": {"type": "string", "maxLength": 2048}, "description": "Opaque lineage and fixed-upper-generation keyset. Explicit reload required after stale lineage."}],
+                    "responses": {"200": {"description": "Observed durable storage history", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyHistoryResponse")}}},
+                        **_json_response("400", "Unsupported query or cursor", _ref("PolicyHistoryError")), **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Admin required", _ref("ErrorResponse")),
+                        **_json_response("409", "Cursor no longer describes this lineage; reload manually", _ref("PolicyHistoryError")), **_json_response("501", "Unsupported store", _ref("PolicyHistoryError")), **_json_response("503", "Read unavailable or outside bounds", _ref("PolicyHistoryError"))}},
+            },
+            "/admin-api/policy-history/{publication_id}": {
+                "get": {"tags": ["Admin"], "summary": "Read one recorded policy change", "operationId": "admin_policy_history_detail",
+                    "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}], "parameters": [_path_param("publication_id", "Opaque recorded storage publication ID.")],
+                    "description": "Explicit bounded historical content only. Bootstrap has no known prior content. Metadata-only archives expose no truncated replacement; null content means not recorded, never an empty policy. No publish/restore authority or action is exposed.",
+                    "responses": {"200": {"description": "Recorded metadata and available content", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyHistoryDetailResponse")}}},
+                        **_json_response("400", "Invalid recorded ID or query", _ref("PolicyHistoryError")), **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Admin required", _ref("ErrorResponse")),
+                        **_json_response("404", "Recorded publication not found", _ref("PolicyHistoryError")), **_json_response("501", "Unsupported store", _ref("PolicyHistoryError")), **_json_response("503", "Read unavailable or outside bounds", _ref("PolicyHistoryError"))}},
+            },
             "/admin-api/policy-preview": {
                 "get": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}], "tags": ["Admin"], "summary": "Capture an active local policy preview source", "operationId": "admin_policy_preview_source",
                         "description": "Captures the current engine's separate configured baseline and applied overlay layers. It performs no SQL read, reload, audit or upstream call, and does not attest latest durable state or fleet convergence.",

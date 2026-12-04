@@ -2,7 +2,9 @@
 
 Status: unreleased CPH-04B1 implementation record, 4 December 2026.
 Tracking: [RFE #119](https://github.com/getrunkite/runkite/issues/119) in the [control plane plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
-Bounded local qualification passed; hosted CI, merge and release remain pending.
+Bounded local qualification passed. [PR #120](https://github.com/getrunkite/runkite/pull/120)
+merged as `e80a2809` after all 18 checks passed. Its artifact-finalization job
+passed on rerun; no mTLS source fix was made. Runtime release remains pending.
 Published v0.10.0 artifacts retain the earlier behavior.
 The preceding preview-only slice merged through
 [PR #118](https://github.com/getrunkite/runkite/pull/118) as `78ee6c4a`, after all
@@ -100,6 +102,13 @@ A-to-B-to-A authority reuse: `policy-v1` is derived from effective content, so
 restoring identical content can restore the same hash. It adds no durable policy
 head, transaction spanning a grants/HITL replacement, history ledger, publication
 API or rollback control. The preview page remains a detached comparison.
+
+**Subsequent work, 5 December 2026:** B2 now implements the internal durable
+head/history foundation and all-writer transactions under
+[RFE #121](https://github.com/getrunkite/runkite/issues/121). Its
+[record](policy-history-foundation.md) owns actual scope and pending qualification.
+The design below was written before implementation. B3 fresh runtime authority
+and public publication/restore remain future; B1 alone does not solve ABA.
 
 ### CPH-04B2: a durable conditional-commit foundation, still future
 
