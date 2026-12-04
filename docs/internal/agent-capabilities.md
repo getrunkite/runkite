@@ -9,6 +9,12 @@ bootstraps configured agents. Agent Detail and Try Agent render it as an
 advisory description of the configured framework profile. They retain unknown
 values rather than infer support from a runner dispatch name.
 
+The unreleased [Admin posture report](effective-security-posture.md) preserves
+this distinction. It has no fresh worker/profile observation feed and therefore
+does not promote this configured descriptor into an active-worker or isolation
+claim. A required assignment identity protocol version is a plane requirement,
+not a worker observation or deployment qualification.
+
 ## What the descriptor establishes
 
 `schema_version: 1` identifies this format. `provenance` is

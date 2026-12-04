@@ -6,6 +6,14 @@ Independent assessment remains **pending**.
 Maintainer tests, automated scans and a second engineering agent's review do not
 constitute an independent security assessment or certification.
 
+The unreleased [CPH-03 posture report](internal/effective-security-posture.md),
+tracked by [RFE #115](https://github.com/getrunkite/runkite/issues/115), is a
+read-only Admin projection of one HTTP process's configuration and dated local
+observations. It is not the external assessment, worker attestation, a current
+credential check or fleet qualification. Its worker/deployment qualification
+fields remain unknown. Reading it performs no synthetic audit write or live
+backend probe; its independent qualification is recorded with that candidate.
+
 The [identity and distribution plan](internal/identity-and-distribution-plan.md)
 tracks source implementation, reproducible fixtures, actual publication and
 external acceptance separately. This document gives a reviewer a concrete

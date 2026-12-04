@@ -99,6 +99,14 @@
           </section>
         </div>
 
+        <h2 id="security-posture">Observe local policy state (unreleased)</h2>
+        <p>The <a href="admin-guide.html#security-posture">Admin Security posture page</a> reports configured policy,
+          the responding process's active revision and separate SQL check/apply times. A recent response does not prove
+          recent synchronization; the 60-second window begins when a successful check started. An unchanged check need not
+          apply anything. A failed check may leave the prior restrictive snapshot active.</p>
+        <p>The report is read-only and cached in process. It does not call your PDP, reload SQL or write an audit probe.
+          No Review route, policy publication transaction or fleet convergence promise is added. Published v0.10.0 does not include it.</p>
+
         <h2 id="offline-regression-fixtures">Offline static policy regression tests</h2>
         <p class="note"><strong>Available in v0.10.0:</strong> <code>runkite policy test -f fixtures.json</code>
           checks an explicit static policy snapshot using the existing engine, without creating

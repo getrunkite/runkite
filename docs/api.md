@@ -311,6 +311,40 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Security posture (unreleased)
+
+`GET /admin-api/security-posture` returns a read-only, no-store Admin projection
+with `schema_version: 1`, `scope: http_process`, `instance_id`,
+`instance_started_at` and `sampled_at`. It is not a public/runner/Review endpoint
+and grants no permissions. Published v0.10.0 does not contain this report.
+
+`policy` reports `configured`, local `state`, `source`, `reason_code` and optional
+active `revision`. `overlays` reports interface support, `recent`, `stale`,
+`unavailable`, `unknown`, `disabled` or `unsupported` state, source/reason,
+`freshness_window_seconds`, applied revision/fingerprint, last attempt and its
+outcome, `last_successful_check_started_at`, `last_successful_check_at` and
+`last_applied_at`. The 60-second window uses check start; completion is reported
+separately, and unchanged successful checks do not change apply time.
+
+`audit` separates required/attached/enforcement configuration from `last_write`.
+That observation has a result (`not_observed`, `succeeded`, `failed` or `unknown`),
+optional `started_at`, completion `observed_at`, `policy_revision`, prior
+success/failure times and `clock_anomaly`. Missing auditor wiring does not invent
+a write. `action_evidence` describes configured capture and supported-store
+wiring. `backend` booleans are interface support, never connectivity health.
+
+`caller` describes authenticated/strict-permission state, `management_access`
+(`explicit_admin`, `legacy_unrestricted` or `open`) and
+`can_manage_governance`. `workers` remains unknown without an observation feed;
+`required_assignment_identity_version: 1` is a requirement, not an observed
+worker version. `qualification` remains unknown. The response excludes raw
+policy rows, credentials, tenant conversations, destinations and raw errors.
+
+Treat a missing/future report as unknown and replace complete snapshots by
+responding process. Reading performs no SQL refresh or synthetic persistence
+probe. See the generated Admin schema, [Admin guide](admin.md#security-posture-unreleased)
+and [engineering record](internal/effective-security-posture.md).
+
 ### Connector destination metadata (unreleased)
 
 Connector list and detail responses under `/internal/connectors` and

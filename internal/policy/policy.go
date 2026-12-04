@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -134,6 +135,11 @@ type Engine struct {
 	defaultEffect         string
 	failClosed            bool
 	approvalRequirements  ApprovalRequirements
+	// Audit observations are published after actual writes, without holding mu
+	// or an observation lock across auditor I/O. They never drive decisions.
+	auditObservationMu sync.Mutex
+	auditObservation   atomic.Pointer[AuditWriteObservation]
+	postureClock       func() time.Time // immutable after construction; tests may inject before use
 }
 
 // Config builds an Engine from langgraph.json's policy section.
@@ -253,14 +259,21 @@ func (e *Engine) applyOverlaysLocked(overlays []Grant) {
 // snapshot. Decisions see a complete old or new snapshot, never a partial pair.
 // Baselines remain intact; empty overlays restore their configured authority.
 func (e *Engine) ReplacePolicyOverlays(grants []Grant, mandatory []MandatoryHITLRule) {
+	e.ReplacePolicyOverlaysWithRevision(grants, mandatory)
+}
+
+// ReplacePolicyOverlaysWithRevision also captures the resulting effective
+// revision under the same lock, for process-local application observations.
+func (e *Engine) ReplacePolicyOverlaysWithRevision(grants []Grant, mandatory []MandatoryHITLRule) string {
 	if e == nil {
-		return
+		return ""
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.applyOverlaysLocked(grants)
 	e.applyMandatoryHITLOverlaysLocked(mandatory)
 	e.cache.clear()
+	return e.revisionLocked()
 }
 
 // ReplaceMandatoryHITL swaps durable SQL mandatory-HITL overlays and
@@ -378,7 +391,10 @@ func (e *Engine) Decide(ctx context.Context, in PolicyInput) PolicyDecision {
 	dec.LatencyMs = int(time.Since(start).Milliseconds())
 	auditFailed := e.auditRequired && e.auditor == nil
 	if e.auditor != nil {
-		if err := e.auditor.WritePolicyDecision(ctx, in, dec); err != nil {
+		auditStarted := e.postureTime()
+		err := e.auditor.WritePolicyDecision(ctx, in, dec)
+		e.observeAuditWrite(auditStarted, revision, err == nil)
+		if err != nil {
 			slog.Warn("policy: audit write failed", "error", err, "stage", in.Stage, "run_id", in.RunID)
 			auditFailed = e.auditRequired
 		}

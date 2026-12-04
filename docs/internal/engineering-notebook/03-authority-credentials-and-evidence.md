@@ -129,8 +129,34 @@ separate boundaries. The candidate now has bounded local Go/race, synthetic
 TLS/HTTP, API, Admin and documentation qualification in the
 [implementation record](../connector-destination-policy.md#local-qualification-and-remaining-gates).
 Those fixtures do not qualify a real VPC/provider or an extended fleet soak;
-hosted CPH-02 CI, merge and release remain pending.
+CPH-02 merged through [PR #114](https://github.com/getrunkite/runkite/pull/114)
+as `0b8ae600`, with runtime release pending.
 The earlier CPH-01 receipts do not validate this transport change.
+
+## An observation needs an owner, source and time
+
+CPH-03, tracked by [RFE #115](https://github.com/getrunkite/runkite/issues/115),
+turns a different ambiguity into explicit data. A setting can be configured,
+a revision active in one process and a database check stale at the same time.
+An old apply time does not imply stale policy if successful unchanged checks
+continue. Freshness starts when a check began, since a stalled read must not
+refresh its apparent age merely by completing late.
+
+The [posture record](../effective-security-posture.md) preserves those separate
+facts, with process identity and server timestamps. Actual audit writes supply
+their own completion and policy revision; a report read does not create a probe
+write. Backend interfaces, configured framework profiles and a green process
+health endpoint supply no worker attestation or fleet revision barrier. Worker
+observations and deployment qualification therefore remain unknown.
+
+The browser must preserve this reasoning under failure. A transient error can
+leave one clearly stale historical report visible, but 401/403 must erase global
+data. A new process report replaces the whole old report, rather than mixing
+favorable rows from different replicas. This is an unreleased candidate with
+bounded local qualification, not a claim of deployed security health. Hosted
+CI, merge and release remain pending. The implementation record preserves
+the sequence: desktop browser flow checks preceded the final frontend
+provenance guards, which passed new unit/build checks.
 
 ## Acknowledgement must follow policy application
 

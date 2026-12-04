@@ -99,6 +99,42 @@ records older than the latest 1,000. Replay refuses redirects, succeeds only on
 
 <a id="tenant-review-workspace-unreleased"></a>
 
+## Security posture (unreleased)
+
+Open **Platform → Security posture** at `/admin/security-posture`. The page reads
+`GET /admin-api/security-posture`, an Admin-only, read-only report for the
+responding HTTP process. Published v0.10.0 does not include it. Review has no
+global posture route or report. See [RFE #115](https://github.com/getrunkite/runkite/issues/115)
+and the [engineering record](internal/effective-security-posture.md).
+
+Read configured intent, the active local policy revision and observation
+freshness separately. The server supplies its process ID, start/sample times,
+sources and reasons. SQL checks use a 60-second window measured from successful
+check start. Last successful check and last apply are separate: unchanged checks
+refresh observation without inventing a new apply. A failed refresh can retain
+the previous active revision. A recent HTTP response does not establish recent
+SQL synchronization or agreement among replicas.
+
+Audit mode/attachment and action-evidence wiring are separate from an actual
+observed audit-write result. Read that write's start, completion and policy
+revision; a prior success is not current persistence health. Clock anomalies
+remain unknown. Backend interface support is not a connection probe. Worker
+observations and deployment qualification remain unknown; configured agent
+profiles and required protocol version are advisory/contract information.
+
+The reader uses no-store, five-second/64-KiB bounded requests and serialized
+15-second polling. A transient refresh failure marks retained data stale.
+401/403 clears the global report; 404/501 or unsupported version/shape clears it
+and reports no supported posture. Missing values remain unknown, not false.
+Nothing is saved in browser storage, and Refresh report performs no repair or
+policy mutation. The caller panel reports explicit Admin, legacy unrestricted
+or open access; the UI does not grant those rights.
+
+For stale/unsupported results, follow the
+[runbook](ops-runbook.md#security-posture-unreleased). `/health` and `/livez` do
+not verify policy; `/readyz` checks configured dependencies, not effective policy,
+worker isolation or provider credentials.
+
 ## Connector destination metadata (unreleased)
 
 The existing Connectors page reads optional `destination_policy` metadata from

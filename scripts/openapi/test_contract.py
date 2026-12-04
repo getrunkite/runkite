@@ -5,7 +5,48 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract
+from check import _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class SecurityPostureContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_current_contract(self):
+        self.assertEqual(_check_security_posture_contract(self.spec), [])
+
+    def test_check_start_cannot_disappear_behind_apply_time(self):
+        del self.spec["components"]["schemas"]["SecurityPostureOverlays"]["properties"]["last_successful_check_started_at"]
+        self.assertTrue(any("fields differ" in p for p in _check_security_posture_contract(self.spec)))
+
+    def test_unobserved_application_time_cannot_be_required(self):
+        self.spec["components"]["schemas"]["SecurityPostureOverlays"]["required"].append("last_applied_at")
+        self.assertTrue(any("required fields differ" in p for p in _check_security_posture_contract(self.spec)))
+
+    def test_unknown_worker_state_cannot_be_documented_as_healthy(self):
+        self.spec["components"]["schemas"]["SecurityPostureWorkers"]["properties"]["state"] = {"type": "string"}
+        self.assertTrue(any("unobserved readiness" in p for p in _check_security_posture_contract(self.spec)))
+
+    def test_report_cannot_accept_arbitrary_payload_bags(self):
+        self.spec["components"]["schemas"]["SecurityPosture"]["additionalProperties"] = True
+        self.assertTrue(any("undeclared posture payloads" in p for p in _check_security_posture_contract(self.spec)))
+
+    def test_posture_is_read_only_and_admin_only(self):
+        self.spec["paths"]["/admin-api/security-posture"]["post"] = {}
+        self.spec["paths"]["/review-api/security-posture"] = {}
+        problems = _check_security_posture_contract(self.spec)
+        self.assertTrue(any("only the Admin GET" in p for p in problems))
+        self.assertTrue(any("another API surface" in p for p in problems))
+
+    def test_version_scope_cache_and_actual_response_remain_typed(self):
+        self.spec["components"]["schemas"]["SecurityPosture"]["properties"]["scope"] = {"type": "string"}
+        response = self.spec["paths"]["/admin-api/security-posture"]["get"]["responses"]["200"]
+        del response["headers"]
+        response["content"]["application/json"]["schema"] = {}
+        problems = _check_security_posture_contract(self.spec)
+        self.assertTrue(any("HTTP-process" in p for p in problems))
+        self.assertTrue(any("no-store" in p for p in problems))
+        self.assertTrue(any("typed report" in p for p in problems))
 
 
 class RunContractTests(unittest.TestCase):

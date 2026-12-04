@@ -1,8 +1,8 @@
 # Control plane hardening plan
 
-Status: CPH-01 merged in PR #112 after 18 hosted checks passed. CPH-02 is locally
-qualified under RFE #113; its hosted CI, merge and release are pending. CPH-03 through
-CPH-08 remain unimplemented proposals. Runtime release remains deferred.
+Status: CPH-01 merged in PR #112. CPH-02 merged in PR #114 as `0b8ae600`.
+CPH-03 is locally qualified under RFE #115; hosted CI, merge and release are pending.
+CPH-04 through CPH-08 remain unimplemented proposals. Runtime release remains deferred.
 Updated 4 December 2026.
 
 Strengthen Runkite's shared authority and operations boundary across existing
@@ -28,8 +28,9 @@ transport, worker recovery, human continuation, audit and operator surfaces.
 The original review proposed the failure scenarios and acceptance tests below.
 CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
 [implementation record](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
-CPH-02 now has its own bounded local qualification; CPH-03 through CPH-08 remain
-proposals. The CPH-01 result does not qualify those slices. No production access, live credential
+CPH-02 now has its own bounded qualification and merged source. CPH-03 is locally
+qualified; CPH-04 through CPH-08 remain proposals. Earlier results do not qualify
+the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
 ## Existing capabilities to retain
@@ -62,7 +63,9 @@ The existing identity and distribution RFEs are #45 through #52; #53 separately
 tracks dependency maintenance. CPH-01 is tracked by
 [RFE #111](https://github.com/getrunkite/runkite/issues/111), closed by
 [PR #112](https://github.com/getrunkite/runkite/pull/112). CPH-02 is tracked by
-[RFE #113](https://github.com/getrunkite/runkite/issues/113). Create and link an
+[RFE #113](https://github.com/getrunkite/runkite/issues/113), merged by
+[PR #114](https://github.com/getrunkite/runkite/pull/114). CPH-03 is tracked by
+[RFE #115](https://github.com/getrunkite/runkite/issues/115). Create and link an
 actual RFE at the start of each further approved implementation slice. Keep related qualification under
 [RFE #47](https://github.com/getrunkite/runkite/issues/47) and independent review
 under [RFE #52](https://github.com/getrunkite/runkite/issues/52), without treating
@@ -72,9 +75,12 @@ these new features as completion of either RFE.
    Merged by [PR #112](https://github.com/getrunkite/runkite/pull/112) after all
    18 hosted checks passed on `2abbf81`; release remains pending.
 2. **CPH-02: enforce explicit connector destination policy at the network dial.**
-   In progress under [#113](https://github.com/getrunkite/runkite/issues/113);
+   Merged through [PR #114](https://github.com/getrunkite/runkite/pull/114) under
+   [#113](https://github.com/getrunkite/runkite/issues/113);
    candidate qualification is tracked in the [design record](connector-destination-policy.md).
 3. **CPH-03: report effective enforcement and its freshness.**
+   Locally qualified under [#115](https://github.com/getrunkite/runkite/issues/115);
+   [implementation record](effective-security-posture.md), hosted CI/merge/release pending.
 4. **CPH-04: preview and publish versioned policy changes.**
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
@@ -152,13 +158,14 @@ version promise in the landing site.
 
 Priority: next security boundary. Scope: connector transport, not a process sandbox.
 
-**Current status:** implemented and locally qualified under
+**Current status:** merged as `0b8ae600` through
+[PR #114](https://github.com/getrunkite/runkite/pull/114), under
 [RFE #113](https://github.com/getrunkite/runkite/issues/113). The
 [engineering record](connector-destination-policy.md) captures the opt-in
 profile, direct socket boundary, configured-status UI and acceptance tests.
 Full local Go, broad Linux race, final targeted parser/connector/model race,
 API approval/metadata, Admin, OpenAPI and static-site checks passed within that
-record's stated limits. Hosted CPH-02 CI, merge and release remain pending.
+record's stated limits. A runtime release remains pending.
 TLS/HTTP fixtures use `net.Pipe`, not a real VPC/provider or fleet soak. Global Vault clients and
 arbitrary worker networking keep their separate boundaries.
 
@@ -195,15 +202,29 @@ details. Direct `fetch` or `httpx` calls from an SDK worker remain outside it.
 
 Priority: operator clarity before broader policy publication.
 
+**Current status:** implemented and locally qualified under
+[RFE #115](https://github.com/getrunkite/runkite/issues/115). The
+[engineering record](effective-security-posture.md) describes the cached
+Admin-only process report, separate configured/active/observation states,
+check-start freshness, actual audit-write provenance and unknown worker/
+qualification boundary. Native Go, named Linux race suites, Admin unit/build,
+OpenAPI/static-site and actual desktop Admin/Review fixture checks passed within
+that record's stated scope and sequence. Final frontend provenance guards passed
+new unit/build checks after the browser exercise. Hosted CI, merge and release
+remain pending. The following proposal remains the acceptance baseline, not a
+shipped-feature claim.
+
 Langflow's [caller capabilities endpoint][lf-caps] separates discoverable
 features from UI assumptions. Runkite already has separate Admin and scoped
 Review surfaces, agent capability descriptors and documented backend limits.
 Add an authorized, read-only effective-posture response and an Admin view that
 distinguish configured, active, unavailable, stale and unverified controls.
 
-Report policy enabled state, supported backend, active policy revision and last
-successful apply time, required-audit mode, action evidence mode, observed runner
-protocol/profile, and the management rights of the authenticated caller.
+Report policy enabled state, supported backend, active policy revision, last
+successful check and apply times, required-audit mode, action evidence mode,
+and the management rights of the authenticated caller. Worker protocol/profile
+observations remain unknown in this slice because no fresh worker feed exists;
+the required assignment identity version is a control-plane requirement.
 Separate declared agent capabilities from fresh worker observations and recorded
 qualification. Missing or stale information must stay unknown. UI visibility
 must never supply server authorization or expose global status to tenant Review.

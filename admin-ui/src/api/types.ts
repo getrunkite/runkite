@@ -3,6 +3,28 @@
 // surface here is small and stable enough that a codegen step would add
 // more build complexity than it saves.
 
+// Optional nested fields preserve unknowns on partial/older responses. Runtime
+// parsing validates the versioned process envelope and each displayed value.
+export interface AdminSecurityPosture {
+  schema_version: 1;
+  scope: "http_process";
+  instance_id: string;
+  instance_started_at: string;
+  sampled_at: string;
+  caller?: { authenticated?: boolean; strict_permissions?: boolean; management_access?: string; can_manage_governance?: boolean };
+  backend?: { overlay_snapshots?: boolean; decision_audit?: boolean; protected_actions?: boolean; action_deliveries?: boolean };
+  policy?: { configured?: boolean; state?: string; reason_code?: string; source?: string; revision?: string };
+  overlays?: {
+    supported?: boolean; state?: string; reason_code?: string; source?: string; freshness_window_seconds?: number;
+    applied_fingerprint?: string; applied_policy_revision?: string; last_attempt_started_at?: string; last_attempt_completed_at?: string;
+    last_attempt_outcome?: string; last_successful_check_started_at?: string; last_successful_check_at?: string; last_applied_at?: string;
+  };
+  audit?: { required?: boolean; auditor_attached?: boolean; enforcement?: string; last_write?: { result?: string; started_at?: string; observed_at?: string; policy_revision?: string; clock_anomaly?: boolean; last_success_at?: string; last_failure_at?: string } };
+  action_evidence?: { configured?: boolean; store_supported?: boolean; state?: string; reason_code?: string };
+  workers?: { state?: string; reason_code?: string; required_assignment_identity_version?: number };
+  qualification?: { state?: string; reason_code?: string };
+}
+
 export interface AdminOverview {
   total_agents: number;
   total_threads: number;

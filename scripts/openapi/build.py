@@ -48,6 +48,75 @@ def _connector_destination_schema() -> dict:
     }
 
 
+def _security_posture_schemas() -> dict:
+    def obj(properties, optional=()):
+        return {"type": "object", "additionalProperties": False, "properties": properties,
+                "required": [name for name in properties if name not in optional]}
+
+    text = {"type": "string"}
+    flag = {"type": "boolean"}
+    stamp = {"type": "string", "format": "date-time"}
+    revision = {"type": "string", "pattern": "^policy-v1-[0-9a-f]{64}$"}
+    return {
+        "SecurityPosture": obj({
+            "schema_version": {"type": "integer", "const": 1},
+            "scope": {"type": "string", "const": "http_process"},
+            "instance_id": {"type": "string", "format": "uuid"},
+            "instance_started_at": stamp, "sampled_at": stamp,
+            "caller": _ref("SecurityPostureCaller"), "backend": _ref("SecurityPostureBackend"),
+            "policy": _ref("SecurityPosturePolicy"), "overlays": _ref("SecurityPostureOverlays"),
+            "audit": _ref("SecurityPostureAudit"), "action_evidence": _ref("SecurityPostureEvidence"),
+            "workers": _ref("SecurityPostureWorkers"), "qualification": _ref("SecurityPostureUnknown"),
+        }),
+        "SecurityPostureCaller": obj({
+            "authenticated": flag, "strict_permissions": flag,
+            "management_access": {"type": "string", "enum": ["explicit_admin", "legacy_unrestricted", "open"]},
+            "can_manage_governance": flag,
+        }),
+        "SecurityPostureBackend": obj({
+            "overlay_snapshots": flag, "decision_audit": flag, "protected_actions": flag, "action_deliveries": flag,
+        }),
+        "SecurityPosturePolicy": obj({
+            "configured": flag,
+            "state": {"type": "string", "enum": ["active", "disabled", "unknown"]},
+            "reason_code": text, "source": {"type": "string", "const": "local_policy_engine"}, "revision": revision,
+        }, ("revision",)),
+        "SecurityPostureOverlays": obj({
+            "supported": flag,
+            "state": {"type": "string", "enum": ["recent", "stale", "unavailable", "unknown", "disabled", "unsupported"]},
+            "reason_code": text, "source": {"type": "string", "const": "http_process_policy_loader"},
+            "freshness_window_seconds": {"type": "integer", "const": 60, "description": "Informational age threshold measured from the successful check start. It is not a revocation deadline or authorization setting."},
+            "applied_fingerprint": text, "applied_policy_revision": revision,
+            "last_attempt_started_at": stamp, "last_attempt_completed_at": stamp,
+            "last_attempt_outcome": {"type": "string", "enum": ["never_observed", "checking", "applied", "unchanged", "failed", "manual_applied", "disabled", "unsupported"]},
+            "last_successful_check_started_at": stamp, "last_successful_check_at": stamp,
+            "last_applied_at": stamp,
+        }, ("applied_fingerprint", "applied_policy_revision", "last_attempt_started_at", "last_attempt_completed_at",
+            "last_successful_check_started_at", "last_successful_check_at", "last_applied_at")),
+        "SecurityPostureAudit": obj({
+            "required": flag, "auditor_attached": flag,
+            "enforcement": {"type": "string", "enum": ["required", "best_effort", "disabled"]},
+            "last_write": _ref("SecurityPostureAuditWrite"),
+        }),
+        "SecurityPostureAuditWrite": obj({
+            "result": {"type": "string", "enum": ["not_observed", "succeeded", "failed", "unknown"]},
+            "started_at": stamp, "observed_at": stamp, "last_success_at": stamp, "last_failure_at": stamp,
+            "policy_revision": revision, "clock_anomaly": flag,
+        }, ("started_at", "observed_at", "last_success_at", "last_failure_at", "policy_revision")),
+        "SecurityPostureEvidence": obj({
+            "configured": flag, "store_supported": flag,
+            "state": {"type": "string", "enum": ["disabled", "configured", "unavailable"]}, "reason_code": text,
+        }),
+        "SecurityPostureWorkers": obj({
+            "state": {"type": "string", "const": "unknown"}, "reason_code": {"type": "string", "const": "no_worker_observation_feed"},
+            "required_assignment_identity_version": {"type": "integer", "const": 1, "description": "Required bridge contract, not an observation of a connected worker."},
+        }),
+        "SecurityPostureUnknown": obj({
+            "state": {"type": "string", "const": "unknown"}, "reason_code": {"type": "string", "const": "no_live_qualification_feed"},
+        }),
+    }
+
+
 def _path_param(name: str, desc: str, fmt: str = "uuid") -> dict:
     schema: dict = {"type": "string", "title": name.replace("_", " ").title()}
     if fmt:
@@ -1360,6 +1429,7 @@ def _build_admin_spec() -> dict:
                     "title": "RedeliverWebhookResponse",
                 },
                 "ErrorResponse": {"type": "object", "properties": {"message": {"type": "string"}}, "title": "ErrorResponse"},
+                **_security_posture_schemas(),
                 "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
@@ -1709,6 +1779,15 @@ def _build_admin_spec() -> dict:
                 },
             },
             "/admin-api/overview": {"get": {"tags": ["Admin"], "summary": "Admin Overview", "operationId": "admin_overview", "responses": {**_json_response("200", "Success", _ref("AdminOverview"))}}},
+            "/admin-api/security-posture": {"get": {
+                "tags": ["Admin"], "summary": "Read local security posture observations", "operationId": "admin_security_posture",
+                "description": "Read-only cached observations for the responding HTTP process. Performs no store or upstream probe. Configured controls, active local policy and observation freshness are separate facts. Recent synchronization is not fleet acknowledgement or current provider health; unknown worker/profile and qualification observations remain unknown. Open and legacy Admin conventions are reported explicitly.",
+                "responses": {
+                    "200": {"description": "Versioned process-local report", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("SecurityPosture")}}},
+                    **_json_response("401", "Authentication required", _ref("ErrorResponse")),
+                    **_json_response("403", "Admin access required", _ref("ErrorResponse")),
+                },
+            }},
             "/admin-api/agents": {"get": {"tags": ["Admin"], "summary": "List All Agents", "operationId": "admin_list_agents", "parameters": list(admin_page), "responses": {"200": {"description": "Success", "headers": admin_list_headers, "content": {"application/json": {"schema": _array_of(_ref("AdminAgentView"))}}}, "400": {"description": "Invalid cursor or cursor+offset", "content": {"application/json": {"schema": _ref("ErrorResponse")}}}}}},
             "/admin-api/agents/{agent_id}": {"get": {"tags": ["Admin"], "summary": "Get Agent (admin)", "operationId": "admin_get_agent", "parameters": [a_id, {"name": "tenant_id", "in": "query", "required": False, "schema": {"type": "string"}}], "responses": {**_json_response("200", "Success", _ref("AdminAgentView")), "404": _ERR_404}}},
             "/admin-api/agents/{agent_id}/schemas": {"get": {"tags": ["Admin"], "summary": "Get Agent Schemas (admin)", "operationId": "admin_get_agent_schemas", "parameters": [a_id, {"name": "tenant_id", "in": "query", "required": False, "schema": {"type": "string"}}], "responses": {**_json_response("200", "Success", _ref("AgentSchema")), "404": _ERR_404}}},
