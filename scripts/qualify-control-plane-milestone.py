@@ -329,6 +329,39 @@ class Supervisor:
             time.sleep(0.1)
         raise QualificationFailure("An owned local backend did not become ready")
 
+    def wait_postgres_version(self, name):
+        # The image's temporary initialization server accepts Unix-socket
+        # connections before the final TCP server and fixture database are ready.
+        # Use an actual SQL read on the same TCP endpoint the consumers require.
+        deadline = min(self.deadline, time.monotonic() + 45)
+        while time.monotonic() < deadline:
+            code, output = self.run(
+                [
+                    "docker",
+                    "exec",
+                    name,
+                    "psql",
+                    "--host",
+                    "127.0.0.1",
+                    "--username",
+                    "postgres",
+                    "--dbname",
+                    "milestone",
+                    "--no-psqlrc",
+                    "--tuples-only",
+                    "--no-align",
+                    "--command",
+                    "SELECT version()",
+                ],
+                "postgres-version",
+                timeout=5,
+                allow_failure=True,
+            )
+            if code == 0 and output.strip().startswith("PostgreSQL "):
+                return output
+            time.sleep(0.1)
+        raise QualificationFailure("The owned PostgreSQL final TCP server did not complete its fixture SQL read")
+
     def cleanup(self):
         failures = []
         for name in reversed(self.containers):
@@ -576,25 +609,8 @@ def main():
         redis_name, redis_port = supervisor.start_container(
             redis, "redis", 6379, "--read-only", "--tmpfs", "/data:rw,nosuid,nodev"
         )
-        supervisor.wait_backend(postgres_name, ["pg_isready", "--username", "postgres", "--dbname", "milestone"])
+        postgres_version = supervisor.wait_postgres_version(postgres_name)
         supervisor.wait_backend(redis_name, ["redis-cli", "ping"], "PONG")
-        _, postgres_version = supervisor.run(
-            [
-                "docker",
-                "exec",
-                postgres_name,
-                "psql",
-                "--username",
-                "postgres",
-                "--dbname",
-                "milestone",
-                "--tuples-only",
-                "--no-align",
-                "--command",
-                "SELECT version()",
-            ],
-            "postgres-version",
-        )
         _, redis_version = supervisor.run(["docker", "exec", redis_name, "redis-server", "--version"], "redis-version")
         python_consumer, python_config, wheel = install_python(supervisor, python)
         typescript_cli, typescript_config, package = install_typescript(supervisor, node)

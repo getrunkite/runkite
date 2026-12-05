@@ -28,6 +28,33 @@ def lock_held(path):
 
 
 class MilestoneSupervisorTests(unittest.TestCase):
+    def test_postgres_readiness_ignores_the_temporary_unix_socket_server(self):
+        with tempfile.TemporaryDirectory(prefix="runkite-milestone-ready-") as temporary:
+            supervisor = MODULE.Supervisor(Path(temporary), MODULE.clean_environment(os.environ))
+            queries = []
+
+            def run(command, _name, **_options):
+                queries.append(command)
+                if "--host" not in command or command[command.index("--host") + 1] != "127.0.0.1":
+                    return 0, "PostgreSQL temporary bootstrap server"
+                self.assertIn("--dbname", command)
+                self.assertEqual(command[command.index("--dbname") + 1], "milestone")
+                self.assertEqual(command[command.index("--command") + 1], "SELECT version()")
+                if len(queries) == 1:
+                    return 2, "connection refused before final TCP startup"
+                return 0, "PostgreSQL 17.12 final TCP server\n"
+
+            supervisor.run = run
+            self.assertEqual(supervisor.wait_postgres_version("owned-postgres"), "PostgreSQL 17.12 final TCP server\n")
+            self.assertEqual(len(queries), 2, "a temporary bootstrap server was accepted as ready")
+
+    def test_postgres_readiness_requires_a_successful_version_read(self):
+        with tempfile.TemporaryDirectory(prefix="runkite-milestone-read-") as temporary:
+            supervisor = MODULE.Supervisor(Path(temporary), MODULE.clean_environment(os.environ))
+            observations = iter([(2, "PostgreSQL query failed"), (0, "no SQL result"), (0, "PostgreSQL 17.12\n")])
+            supervisor.run = lambda *_args, **_kwargs: next(observations)
+            self.assertEqual(supervisor.wait_postgres_version("owned-postgres"), "PostgreSQL 17.12\n")
+
     def valid_receipt(self):
         provenance = {"source_snapshot": {"sha256": "fixture-current-source"}}
         receipt = {
