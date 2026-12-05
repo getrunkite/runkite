@@ -1,6 +1,8 @@
 package api
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -8,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -22,6 +25,10 @@ import (
 // SQLite records on a fresh loopback listener for actual embedded-UI inspection.
 // HTTP observations complement a separate visual record, never replace it.
 func TestOperationInvestigationBrowserFixture(t *testing.T) {
+	runOperationInvestigationBrowserFixture(t, false)
+}
+func TestEvidenceExportBrowserFixture(t *testing.T) { runOperationInvestigationBrowserFixture(t, true) }
+func runOperationInvestigationBrowserFixture(t *testing.T, exportQualification bool) {
 	directory := os.Getenv("RUNKITE_INVESTIGATION_BROWSER_DIR")
 	if directory == "" {
 		t.Skip("opt-in synthetic embedded-UI fixture")
@@ -43,7 +50,8 @@ func TestOperationInvestigationBrowserFixture(t *testing.T) {
 	beforeAction, actionErr := env.store.GetConnectorAction(env.ctx, unknownID)
 	beforePending, pendingErr := env.store.GetPendingAction(env.ctx, pendingID)
 	beforeRun, runErr := env.store.GetRun(env.ctx, "run")
-	if unknownID == "" || actionErr != nil || beforeAction == nil || beforeAction.State != models.ConnectorActionOutcomeUnknown || pendingErr != nil || beforePending == nil || runErr != nil || beforeRun == nil {
+	beforeEvents, eventErr := env.store.ListConnectorActionEvents(env.ctx, unknownID, 0, 201)
+	if unknownID == "" || actionErr != nil || beforeAction == nil || beforeAction.State != models.ConnectorActionOutcomeUnknown || pendingErr != nil || beforePending == nil || runErr != nil || beforeRun == nil || eventErr != nil || len(beforeEvents) == 0 {
 		t.Fatal("browser fixture requires verified persisted source records")
 	}
 	expires := time.Now().Add(time.Hour).UTC()
@@ -66,6 +74,7 @@ func TestOperationInvestigationBrowserFixture(t *testing.T) {
 	var mu sync.Mutex
 	reads := map[string]int{}
 	mutations := 0
+	exportReceipts := map[string]evidenceBrowserReceipt{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.Path, "/operation-investigations/") {
 			mu.Lock()
@@ -75,6 +84,45 @@ func TestOperationInvestigationBrowserFixture(t *testing.T) {
 				mutations++
 			}
 			mu.Unlock()
+		}
+		if exportQualification && r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/export") {
+			capture := httptest.NewRecorder()
+			handler.ServeHTTP(capture, r)
+			for name, values := range capture.Header() {
+				w.Header()[name] = append([]string(nil), values...)
+			}
+			data := capture.Body.Bytes()
+			if capture.Code == http.StatusOK {
+				receipt, valid := checkEvidenceBrowserCapture(data)
+				if !valid {
+					t.Error("browser export lacked valid terminal integrity")
+				} else {
+					mu.Lock()
+					exportReceipts[r.URL.Path] = receipt
+					mu.Unlock()
+					if strings.Contains(r.URL.Path, "/connector-actions/") {
+						if err := os.WriteFile(filepath.Join(directory, "browser-served-evidence.ndjson"), data, 0600); err != nil {
+							t.Error("cannot record synthetic browser export")
+						}
+					}
+				}
+				// Model a legitimate reverse proxy. Fetch exposes decoded NDJSON while
+				// Content-Length still describes this encoded transfer representation.
+				var encoded bytes.Buffer
+				compressor := gzip.NewWriter(&encoded)
+				if _, err := compressor.Write(data); err != nil {
+					t.Error("fixture compression failed")
+				}
+				if err := compressor.Close(); err != nil {
+					t.Error("fixture compression finalization failed")
+				}
+				data = encoded.Bytes()
+				w.Header().Set("Content-Encoding", "gzip")
+				w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+			}
+			w.WriteHeader(capture.Code)
+			_, _ = w.Write(data)
+			return
 		}
 		handler.ServeHTTP(w, r)
 	}))
@@ -106,11 +154,12 @@ wait:
 	afterAction, actionErr := env.store.GetConnectorAction(tenant.ScopedContext(ctx, "acme"), unknownID)
 	afterPending, pendingErr := env.store.GetPendingAction(tenant.ScopedContext(ctx, "acme"), pendingID)
 	afterRun, runErr := env.store.GetRun(tenant.ScopedContext(ctx, "acme"), "run")
+	afterEvents, eventErr := env.store.ListConnectorActionEvents(tenant.ScopedContext(ctx, "acme"), unknownID, 0, 201)
 	afterApp, appErr := env.store.GetPendingAction(tenant.ScopedContext(ctx, "acme"), app.ID)
-	if actionErr != nil || pendingErr != nil || runErr != nil || appErr != nil || afterAction == nil || afterPending == nil || afterRun == nil || afterApp == nil {
+	if actionErr != nil || pendingErr != nil || runErr != nil || eventErr != nil || appErr != nil || afterAction == nil || afterPending == nil || afterRun == nil || afterApp == nil {
 		t.Fatal("browser final source read unavailable")
 	}
-	unchanged := reflect.DeepEqual(beforeApp, afterApp) && reflect.DeepEqual(beforeAction, afterAction) && reflect.DeepEqual(beforePending, afterPending) && reflect.DeepEqual(beforeRun, afterRun) && env.effects.Load() == 1
+	unchanged := reflect.DeepEqual(beforeEvents, afterEvents) && reflect.DeepEqual(beforeApp, afterApp) && reflect.DeepEqual(beforeAction, afterAction) && reflect.DeepEqual(beforePending, afterPending) && reflect.DeepEqual(beforeRun, afterRun) && env.effects.Load() == 1
 	mu.Lock()
 	defer mu.Unlock()
 	for _, path := range []string{"/admin-api/operation-investigations/connector-actions/" + unknownID, "/review-api/operation-investigations/connector-actions/" + unknownID, "/admin-api/operation-investigations/pending-actions/" + app.ID} {
@@ -118,10 +167,13 @@ wait:
 			t.Errorf("required browser source not observed: %s", path)
 		}
 	}
+	if exportQualification && len(exportReceipts) == 0 {
+		t.Error("no validated authenticated browser export observed")
+	}
 	if !unchanged || mutations != 0 {
 		t.Error("browser fixture mutated evidence or dispatched again")
 	}
-	result := map[string]any{"schema_version": 1, "records_unchanged": unchanged, "investigation_mutations": mutations, "effects": env.effects.Load(), "observed_reads": reads, "pass": !t.Failed(), "non_claims": []string{"HTTP observations alone do not prove rendering", "no production services or credentials", "no external business-effect verification"}}
+	result := map[string]any{"schema_version": 1, "records_unchanged": unchanged, "investigation_mutations": mutations, "effects": env.effects.Load(), "observed_reads": reads, "pass": !t.Failed(), "export_receipts": exportReceipts, "export_transfer_encoding": "gzip", "non_claims": []string{"HTTP observations alone do not prove rendering", "no production services or credentials", "no external business-effect verification"}}
 	raw, _ = json.MarshalIndent(result, "", "  ")
 	if err := os.WriteFile(filepath.Join(directory, "browser-result.json"), raw, 0600); err != nil {
 		t.Fatal(err)

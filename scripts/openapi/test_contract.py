@@ -5,7 +5,154 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_operation_investigation_contract, _check_provider_verification_contract, _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_evidence_export_contract, _check_operation_investigation_contract, _check_provider_verification_contract, _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class EvidenceExportContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+        self.schemas = self.spec["components"]["schemas"]
+        self.path = "/admin-api/operation-investigations/pending-actions/{id}/export"
+        self.operation = self.spec["paths"][self.path]["get"]
+
+    def problems(self):
+        return _check_evidence_export_contract(self.spec)
+
+    def test_current_contract_matches_go(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_source_fields_and_required_terminal_cannot_drift(self):
+        self.schemas["EvidenceExportSource"]["required"].remove("captured_version")
+        self.schemas["EvidenceExportCompleteness"]["properties"].pop("collection_complete")
+        self.assertTrue(any("fields or required fields differ" in problem for problem in self.problems()))
+
+    def test_raw_storage_bags_and_identity_fields_are_forbidden(self):
+        schema = self.schemas["EvidenceExportEvent"]
+        schema["additionalProperties"] = True
+        schema["properties"]["requester_identity"] = {"type": "string"}
+        schema["properties"]["response_body"] = {"type": "object"}
+        problems = self.problems()
+        self.assertTrue(any("undeclared offline" in problem for problem in problems))
+        self.assertTrue(any("forbidden offline" in problem for problem in problems))
+
+    def test_terminal_never_claims_full_history_or_fixed_complete_collection(self):
+        props = self.schemas["EvidenceExportCompleteness"]["properties"]
+        props["history_complete"]["const"] = True
+        props["collection_complete"]["const"] = True
+        problems = self.problems()
+        self.assertTrue(any("never claim complete history" in problem for problem in problems))
+        self.assertTrue(any("distinct complete or partial" in problem for problem in problems))
+
+    def test_generic_summary_or_event_cannot_replace_typed_metadata(self):
+        self.schemas["EvidenceExportInvestigation"]["properties"]["summary"] = {"type": "object"}
+        self.schemas["EvidenceExportEventRecord"]["properties"]["event"] = {"type": "object"}
+        self.assertTrue(any("typed" in problem for problem in self.problems()))
+
+    def test_fixed_row_byte_source_and_time_bounds_cannot_expand(self):
+        props = self.schemas["EvidenceExportLimits"]["properties"]
+        for field in ("max_bytes", "max_events", "per_action_events", "max_sources", "max_candidates", "deadline_seconds"):
+            props[field]["const"] *= 100
+        self.assertTrue(any("fixed server-side bounds" in problem for problem in self.problems()))
+
+    def test_source_and_terminal_counters_cannot_lose_bounds(self):
+        self.schemas["EvidenceExportSource"]["properties"]["rows_read"]["maximum"] = 10000
+        self.schemas["EvidenceExportCompleteness"]["properties"]["records_before_terminal"]["minimum"] = 0
+        self.assertTrue(any("bounded integer" in problem for problem in self.problems()))
+
+    def test_versions_and_sequences_do_not_round_as_javascript_numbers(self):
+        self.schemas["EvidenceExportSource"]["properties"]["captured_version"] = {"type": "integer", "format": "int64"}
+        self.schemas["EvidenceExportEvent"]["properties"]["sequence"]["pattern"] = "^[0-9]+$"
+        self.assertTrue(any("exact positive int64" in problem for problem in self.problems()))
+
+    def test_nullable_signed_rpc_and_protocol_metadata_keep_shared_bounds(self):
+        self.schemas["EvidenceExportEvent"]["properties"]["rpc_error_code"] = {"type": "integer"}
+        self.schemas["EvidenceExportEvent"]["properties"]["http_status"] = {"type": "integer", "maximum": 9999}
+        self.assertTrue(any("response metadata" in problem for problem in self.problems()))
+
+    def test_nullable_sequence_and_event_fields_cannot_be_silently_required_values(self):
+        self.schemas["EvidenceExportSource"]["properties"]["first_sequence"] = {"type": "string"}
+        self.schemas["EvidenceExportEvent"]["properties"]["pending_action_id"] = {"type": "string"}
+        self.assertTrue(any("required nullable" in problem for problem in self.problems()))
+
+    def test_source_and_event_kinds_preserve_independent_observations(self):
+        self.schemas["EvidenceExportEvent"]["properties"]["kind"]["enum"].append("business_success")
+        self.schemas["EvidenceExportSource"]["properties"]["state"]["enum"].remove("changed")
+        self.assertTrue(any("distinct fixed source/event" in problem for problem in self.problems()))
+
+    def test_source_and_terminal_reasons_cannot_be_raw_free_text(self):
+        self.schemas["EvidenceExportSource"]["properties"]["reason_codes"]["items"] = {"type": "string"}
+        self.schemas["EvidenceExportCompleteness"]["properties"]["reason_codes"]["uniqueItems"] = False
+        self.assertTrue(any("fixed bounded incompleteness" in problem for problem in self.problems()))
+
+    def test_omitted_sources_and_time_window_do_not_become_full_archive(self):
+        self.schemas["EvidenceExportManifest"]["properties"]["omitted_sources"]["const"].remove("general_audit")
+        self.schemas["EvidenceExportManifest"]["properties"]["window_start"] = {"type": "string", "format": "date-time"}
+        problems = self.problems()
+        self.assertTrue(any("omitted sources" in problem for problem in problems))
+        self.assertTrue(any("lower window" in problem for problem in problems))
+
+    def test_digest_and_collection_correlation_remain_exact(self):
+        self.schemas["EvidenceExportCompleteness"]["properties"]["prefix_sha256"]["pattern"] = ".*"
+        self.schemas["EvidenceExportSource"]["properties"]["export_id"] = {"type": "string"}
+        problems = self.problems()
+        self.assertTrue(any("prefix SHA-256" in problem for problem in problems))
+        self.assertTrue(any("canonical nonzero" in problem for problem in problems))
+
+    def test_terminal_cannot_be_removed_from_union_or_wire_order(self):
+        self.schemas["EvidenceExportRecord"]["oneOf"].pop()
+        self.operation["x-runkite-terminal-required"] = False
+        problems = self.problems()
+        self.assertTrue(any("all typed record alternatives" in problem for problem in problems))
+        self.assertTrue(any("final terminal ordering" in problem for problem in problems))
+
+    def test_export_cannot_accept_review_or_legacy_open_authority(self):
+        self.operation["security"].extend([{}, {"ReviewSessionAuth": []}])
+        self.operation["x-runkite-access"]["verified_identity"] = False
+        problems = self.problems()
+        self.assertTrue(any("unauthenticated or Review" in problem for problem in problems))
+        self.assertTrue(any("verified explicit Admin" in problem for problem in problems))
+
+    def test_tenant_is_mandatory_and_cursors_or_filters_cannot_be_added(self):
+        self.operation["parameters"][1]["required"] = False
+        self.operation["parameters"].append({"name": "cursor", "in": "query", "schema": {"type": "string"}})
+        self.operation["x-runkite-query-keys"].append("until")
+        self.assertTrue(any("tenant selection without cursor/filter" in problem for problem in self.problems()))
+
+    def test_no_review_export_or_mutation_route(self):
+        self.spec["paths"]["/review-api/operation-investigations/pending-actions/{id}/export"] = {"get": copy.deepcopy(self.operation)}
+        self.spec["paths"][self.path]["post"] = {}
+        problems = self.problems()
+        self.assertTrue(any("two Admin-only" in problem for problem in problems))
+        self.assertTrue(any("no mutation" in problem for problem in problems))
+
+    def test_request_body_large_response_or_csv_cannot_be_advertised(self):
+        self.operation["requestBody"] = {"content": {"application/json": {"schema": {"type": "object"}}}}
+        self.operation["x-runkite-max-response-bytes"] = 100000000
+        self.operation["x-runkite-max-raw-query-bytes"] = 100000000
+        self.operation["x-runkite-max-returned-source-event-rows"] = 100000000
+        content = self.operation["responses"]["200"]["content"]
+        content["text/csv"] = {"schema": {"type": "string"}}
+        problems = self.problems()
+        self.assertTrue(any("bounded read without request body" in problem for problem in problems))
+        self.assertTrue(any("typed NDJSON" in problem for problem in problems))
+
+    def test_downloads_and_denials_keep_no_store_nosniff_and_fixed_filename(self):
+        self.operation["responses"]["401"]["headers"].pop("Cache-Control")
+        self.operation["responses"]["200"]["headers"]["X-Content-Type-Options"]["schema"]["const"] = "sniff"
+        self.operation["responses"]["200"]["headers"]["Content-Disposition"]["schema"] = {"type": "string"}
+        self.operation["responses"]["200"]["headers"]["Content-Length"]["schema"]["maximum"] = 10000000
+        problems = self.problems()
+        self.assertTrue(any("uncached and non-sniffable" in problem for problem in problems))
+        self.assertTrue(any("filename must remain fixed" in problem for problem in problems))
+        self.assertTrue(any("bounded byte contract" in problem for problem in problems))
+
+    def test_cursors_and_global_time_order_are_not_invented(self):
+        self.operation["x-runkite-cursor-supported"] = True
+        self.schemas["EvidenceExportManifest"]["properties"]["cursor_supported"]["const"] = True
+        self.schemas["EvidenceExportManifest"]["properties"]["ordering"]["const"] = "global_timestamp_order"
+        problems = self.problems()
+        self.assertTrue(any("resumable cursor" in problem for problem in problems))
+        self.assertTrue(any("global timeline" in problem for problem in problems))
 
 
 class OperationInvestigationContractTests(unittest.TestCase):

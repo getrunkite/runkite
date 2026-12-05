@@ -19,7 +19,9 @@ remain separate. Partial or unsupported secondary sources remain explicit;
 Refresh never changes an approval or executes work. See the
 [engineering contract](operation-investigation.md) and
 [support guide](../../site/support/operation-investigation.html).
-Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
 
 ## The caller we could not serve
 
@@ -213,3 +215,13 @@ remains flat-tenant scoped. Current optional controls also provide
 owned lease metadata but cannot renew/revoke or inspect credential values. None
 of these controls proves remote implementation identity, instant external
 revocation, or exactly-once business effects.
+
+## Offline export remains a separate authority contract
+
+The first [CPH-08 evidence export](scoped-evidence-export.md) is Admin-only.
+Neither governance read nor approve permission grants an export endpoint in
+Review. An Admin identity entering Review still uses that workspace's constrained
+routes. Existing online metadata fields and review mutations retain their own
+contracts. The [operator guide](../../site/support/evidence-export.html) explains
+why an offline file outlives session expiry and why typed field-level export
+permission needs an explicit later contract before tenant export is added.

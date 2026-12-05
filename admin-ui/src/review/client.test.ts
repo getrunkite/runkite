@@ -224,3 +224,14 @@ test("Review leases use nested verified owner scope and reject mutation endpoint
     await assert.rejects(client.getWithMeta("/credential-leases"), /credential tenant scope/);
   } finally { globalThis.fetch = old; }
 });
+
+test("tenant Review cannot request the Admin-only evidence export route", async () => {
+  const old = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return Response.json(status("tenant-a", true)); };
+  try {
+    const client = createReviewClient(); await client.login("synthetic-review-key");
+    for (const path of ["/operation-investigations/pending-actions/pending-v2-test/export", "/operation-investigations/connector-actions/action-a/export?tenant_id=tenant-a", "/../admin-api/operation-investigations/pending-actions/id/export"]) await assert.rejects(client.getWithMeta(path), /Unsupported Review endpoint/);
+    assert.equal(calls, 1, "Review attempted an export network call");
+  } finally { globalThis.fetch = old; }
+});

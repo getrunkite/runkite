@@ -4,7 +4,8 @@ Status: unreleased CPH-07 source work under
 [RFE #138](https://github.com/getrunkite/runkite/issues/138), based on
 [PR #137](https://github.com/getrunkite/runkite/pull/137), merged as `4a952fd5`
 after all 18 checks passed on `9e99326`. This first read-only slice is implemented
-and bounded local qualification passed. Hosted CPH-07 CI and review/merge remain
+and bounded local qualification passed. [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
 pending. Published v0.10.0 does not include the investigation view.
 The [hardening plan](control-plane-hardening-plan.md#cph-07-explain-an-operation-using-the-records-already-present)
 remains the acceptance baseline. Runtime release is deferred until the agreed
@@ -109,7 +110,7 @@ attempts, run and local binding observations can change between reads. Manual
 Refresh obtains another observation, not a consistent database transaction,
 watch subscription or execution receipt. A partial or capped result cannot
 establish a complete history or the absence of an external effect. Evidence
-export is a separate CPH-08 contract.
+export is a separate [CPH-08 contract](scoped-evidence-export.md).
 
 ## Authorization and redaction
 
@@ -252,8 +253,8 @@ Bounded local qualification passed on 5 December 2026. Completed checks are:
 - UI: 265 tests passed; lint had zero errors and 16 inherited warnings.
   TypeScript checking and the Vite build passed.
 - API contract: all 100 OpenAPI tests passed, including 20 new negative
-  investigation contracts. The route check covered all 182 registered routes:
-  71 public, 88 Admin/Review and 25 internal.
+  investigation contracts. The route check covered all 182 registered Go routes.
+  The specifications described 71 public, 88 Admin/Review and 25 internal operations.
 - Static documentation: all 52 site tests and 19 Pages artifact tests passed;
   76 HTML pages and 4,394 local references had zero broken links, with 73 pages
   reachable from the catalogs.
@@ -301,7 +302,18 @@ correlation, exact-incarnation reuse, strict recovery, direct authorization,
 redaction and refusal of live schema discovery. They do not transform earlier
 CPH results into new qualification.
 
-Hosted CPH-07 CI, review/merge and runtime release remain pending.
+[PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
+
+[PR #139](https://github.com/getrunkite/runkite/pull/139) was merged on
+5 December 2026 at 16:30:03 UTC as
+`d2a7ad93bfc32a3b6ef20cef0a42e473109ea058`, by personal account
+`sharanharsoor`, after all 19 hosted checks succeeded on
+`efed686487d01caac746afa6f3caca5332b35f75`. Hosted CI run `47537963966`
+includes full-test job `145729563971` and real-Vault job `145729563963`.
+This qualifies that PR head within those workflows; it does not release a new
+runtime or qualify the later CPH-08 source.
 
 This slice adds no provider or live IdP qualification, execution retry guarantee,
 cross-replica consistent snapshot, fleet acknowledgement, complete audit export,
@@ -316,3 +328,14 @@ claims. A useful system-design exercise is to delete and recreate a public run,
 approve without invoking, fail one secondary store read and fill the candidate
 scan with unrelated attempts. The view should become narrower or explicitly
 incomplete in each case, never more authoritative.
+
+## Follow-up: carry evidence offline deliberately
+
+The [CPH-08 export](scoped-evidence-export.md), tracked under
+[RFE #140](https://github.com/getrunkite/runkite/issues/140), adds an Admin-only download from
+this same anchored scope. Its source work uses bounded typed event records and
+a mandatory terminal completeness record. A file can remain partial even when
+all delivered bytes validate, and `history_complete` remains false. The existing
+Review metadata API does not acquire an export endpoint. Neither download nor
+byte digest grants execution authority, independent attestation or business-effect
+verification. See the [operator export guide](../../site/support/evidence-export.html).

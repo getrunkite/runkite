@@ -104,6 +104,47 @@ func (s *Server) handleOperationInvestigation(w http.ResponseWriter, r *http.Req
 	}
 	ctx, cancel := context.WithTimeout(tenant.ScopedContext(r.Context(), selected), 5*time.Second)
 	defer cancel()
+	summary, err := s.loadOperationInvestigation(ctx, selected, kind, id)
+	if err != nil {
+		writeInvestigationError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, summary)
+}
+
+type investigationHTTPError struct {
+	status  int
+	message string
+}
+
+func (e *investigationHTTPError) Error() string { return e.message }
+func writeInvestigationError(w http.ResponseWriter, err error) {
+	var failure *investigationHTTPError
+	if errors.As(err, &failure) {
+		writeError(w, failure.status, failure.message)
+		return
+	}
+	writeError(w, http.StatusServiceUnavailable, "investigation source unavailable")
+}
+
+// loadOperationInvestigation is shared only by independently authorized callers.
+// The caller must supply the exact scoped context and a bounded deadline.
+func (s *Server) loadOperationInvestigation(ctx context.Context, selected, kind, id string) (*investigation.Summary, error) {
+	return s.loadOperationInvestigationCaptured(ctx, selected, kind, id, nil)
+}
+
+// Captured parent coordinates are private observations, never DTO fields. They
+// fence event collection against replacements occurring after the summary read.
+func (s *Server) loadOperationInvestigationCaptured(ctx context.Context, selected, kind, id string, captured map[string]evidenceParentIdentity) (*investigation.Summary, error) {
+	capture := func(row *models.ConnectorAction) {
+		if captured == nil || row == nil {
+			return
+		}
+		if _, present := captured[row.ID]; !present {
+			captured[row.ID] = evidenceParentSnapshot(row)
+		}
+	}
+
 	in := investigation.Input{TenantID: selected, Kind: kind, ID: id, PendingState: investigation.ReadNotApplicable, ActionsState: investigation.ReadNotApplicable, RunState: investigation.ReadNotApplicable, Target: investigation.TargetSnapshot{State: investigation.ReadNotApplicable}}
 	engine := s.activePolicyEngine()
 	in.Policy = investigationPolicySnapshot(engine)
@@ -112,16 +153,14 @@ func (s *Server) handleOperationInvestigation(w http.ResponseWriter, r *http.Req
 	var runID, incarnation, agentID, connector string
 	if kind == investigation.PendingActions {
 		if !pendingSupported {
-			writeError(w, http.StatusNotImplemented, "approval evidence is unsupported by this store")
-			return
+			return nil, &investigationHTTPError{http.StatusNotImplemented, "approval evidence is unsupported by this store"}
 		}
 		row, err := pendingStore.GetPendingAction(ctx, id)
-		if !investigationAnchor(w, err, row != nil) {
-			return
+		if failure := investigationAnchorError(err, row != nil); failure != nil {
+			return nil, failure
 		}
 		if row.ID != id || row.TenantID != selected {
-			writeError(w, http.StatusNotFound, "investigation subject not found")
-			return
+			return nil, &investigationHTTPError{http.StatusNotFound, "investigation subject not found"}
 		}
 		in.Pending, in.PendingState = row, investigation.ReadComplete
 		if row.ExpiresAt == nil {
@@ -129,17 +168,16 @@ func (s *Server) handleOperationInvestigation(w http.ResponseWriter, r *http.Req
 		}
 	} else {
 		if !actionsSupported {
-			writeError(w, http.StatusNotImplemented, "connector evidence is unsupported by this store")
-			return
+			return nil, &investigationHTTPError{http.StatusNotImplemented, "connector evidence is unsupported by this store"}
 		}
 		row, err := actionStore.GetConnectorAction(ctx, id)
-		if !investigationAnchor(w, err, row != nil) {
-			return
+		if failure := investigationAnchorError(err, row != nil); failure != nil {
+			return nil, failure
 		}
 		if row.ID != id || row.TenantID != selected {
-			writeError(w, http.StatusNotFound, "investigation subject not found")
-			return
+			return nil, &investigationHTTPError{http.StatusNotFound, "investigation subject not found"}
 		}
+		capture(row)
 		in.AnchorAction, in.ActionsState = row, investigation.ReadComplete
 		runID, incarnation, agentID, connector = row.RunID, row.RunIncarnationID, row.AgentID, row.Connector
 		if row.PendingActionID != "" {
@@ -182,6 +220,9 @@ func (s *Server) handleOperationInvestigation(w http.ResponseWriter, r *http.Req
 						if len(rows) > investigation.CandidateLimit {
 							rows, in.CandidatesTruncated = rows[:investigation.CandidateLimit], true
 						}
+						for _, row := range rows {
+							capture(row)
+						}
 						in.RelatedActions = rows
 					}
 				}
@@ -202,23 +243,22 @@ func (s *Server) handleOperationInvestigation(w http.ResponseWriter, r *http.Req
 	in.Now = time.Now().UTC()
 	summary, err := investigation.Build(in)
 	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, "investigation evidence cannot be projected safely")
-		return
+		return nil, &investigationHTTPError{http.StatusServiceUnavailable, "investigation evidence cannot be projected safely"}
 	}
-	writeJSON(w, http.StatusOK, summary)
+	return summary, nil
 }
 
-func investigationAnchor(w http.ResponseWriter, err error, present bool) bool {
+func investigationAnchorError(err error, present bool) error {
 	switch investigationReadState(err, present) {
 	case investigation.ReadComplete:
-		return true
+		return nil
 	case investigation.ReadMissing:
-		writeError(w, http.StatusNotFound, "investigation subject not found")
+		return &investigationHTTPError{http.StatusNotFound, "investigation subject not found"}
 	default:
-		writeError(w, http.StatusServiceUnavailable, "investigation source unavailable")
+		return &investigationHTTPError{http.StatusServiceUnavailable, "investigation source unavailable"}
 	}
-	return false
 }
+
 func investigationReadState(err error, present bool) investigation.ReadState {
 	var missing *state.ErrNotFound
 	if errors.As(err, &missing) {

@@ -8,6 +8,7 @@ import { DocsLink, ErrorState, PageHeader, supportPage } from "../components/com
 import { EvidenceField } from "../components/connector-action-record";
 import { InvestigationNextStep, InvestigationNotices } from "../components/operation-investigation-status";
 import { Button } from "../components/ui/button";
+import { InvestigationEvidenceExport, ReviewEvidenceExportAvailability } from "../components/evidence-export";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { investigationReasons, investigationTime, parseOperationInvestigation } from "../lib/operationInvestigation";
 import { investigationIdentifier, investigationKind, investigationSourceHref, investigationTenant, operationInvestigationPath, type InvestigationReference, type InvestigationWorkspace } from "../lib/operationInvestigationPaths";
@@ -67,7 +68,7 @@ function InvestigationRead({ reference, workspace, scope, path }: { reference: I
     {!reference && <ErrorState message="A valid operation kind, record ID and tenant scope are required. Open investigation from an approval or connector-action detail. Admin requires exactly one explicit tenant; Review uses its verified session tenant." />}
     {state.error && <ErrorState message={state.error} />}
     {state.loading && <p role="status" className="text-sm text-muted-foreground">Reading bounded operation evidence...</p>}
-    {state.data && <InvestigationReport report={state.data} workspace={workspace} />}
+    {state.data && <><InvestigationReport report={state.data} workspace={workspace} />{workspace === "admin" && reference ? <InvestigationEvidenceExport key={`${scope}:${refresh}`} reference={reference} onAccessLost={() => setState({ data: null, loading: false, error: "Investigation access is unavailable. Previously loaded evidence and prepared export bytes have been cleared. Sign in with the required permission and tenant scope." })} /> : <ReviewEvidenceExportAvailability />}</>}
     <p className="text-xs text-muted-foreground">Reads occur only when this view loads or you select Refresh. No provider check, policy evaluation, approval, dispatch or execution request is made.</p>
   </div>;
 }

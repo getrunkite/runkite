@@ -465,7 +465,9 @@ operator workflow, states, retry guidance and independent retention.
 Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
 add **Investigate operation** on pending-approval and connector-action detail in
 Admin and tenant Review. The shared **Operation investigation** page uses manual
-**Refresh**. Published v0.10.0 does not include it; bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+**Refresh**. Published v0.10.0 does not include it; bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
 
 Admin requires verified explicit Admin authority and an explicit tenant, even
 where legacy Admin reads are open. Review uses verified tenant governance read
@@ -574,3 +576,26 @@ under RFE #133 records passing local race and actual Admin/Review browser result
 with actual database access outside its scope. Its corrected hosted amd64 race
 job passed all 14 cases; PR #137 merged as `4a952fd5` after all 18 checks passed.
 Runtime release remains pending.
+
+### Scoped investigation export (unreleased)
+
+CPH-08 under [RFE #140](https://github.com/getrunkite/runkite/issues/140)
+adds evidence preparation to Admin operation investigation. Verify the
+selected tenant and pending/action anchor, prepare the bounded NDJSON collection,
+then inspect source coverage and terminal validation before choosing **Save checked collection**
+or **Save partial collection**. Save remains
+unavailable after a truncated, malformed, cancelled, unauthorized or unsupported
+response. A validated partial collection stays visibly partial; it is not a
+complete-history report. Changing anchor or tenant clears prepared evidence.
+
+Browser digest validation requires HTTPS or a loopback secure context.
+The server requires verified explicit Admin and exactly one `tenant_id`, even
+when older Admin reads use legacy open mode. Review has no export control or
+endpoint. Saved files outlive server sessions, so select recipients and storage
+carefully. The format excludes arguments, conversations, free-text reasons,
+credentials and provider diagnostics; identifiers and timestamps can still be
+sensitive. No provider, approval, dispatch, outbox retry or execution is performed.
+Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending. Published v0.10.0 has no export.
+See [Evidence export](../site/support/evidence-export.html), the
+[API contract](api.md#scoped-evidence-export-unreleased) and
+[engineering record](internal/scoped-evidence-export.md).

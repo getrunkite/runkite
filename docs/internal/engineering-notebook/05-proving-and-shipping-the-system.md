@@ -45,7 +45,8 @@ the authenticated identity assumed by the fixture. Keep the suite red until the
 assertion names its narrower request-window evidence. Valid-token cases retain
 exact HMAC correlation. The new hosted race job targets Ubuntu amd64; a local
 arm64 result and a stable before/after source snapshot establish different facts
-from a hosted pass. Final local qualification passed; the hosted result remains pending.
+from a hosted pass. The corrected hosted amd64 result subsequently passed all
+14 race cases; PR #137 merged as `4a952fd5` after all 18 checks passed.
 
 Runner delivery has independent failure modes. Real parallel attempts exposed a
 shared image tag/attestation race, and Docker 29 did not provide the requested

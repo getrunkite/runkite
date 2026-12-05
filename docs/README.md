@@ -47,7 +47,15 @@ under [RFE #138](https://github.com/getrunkite/runkite/issues/138) documents
 bounded, redacted joins across approvals, managed attempts and original-run
 recovery, with explicit partial-source limits. Start with the
 [operator walkthrough](../site/support/operation-investigation.html).
-Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
+
+The unreleased [scoped evidence export record](internal/scoped-evidence-export.md)
+explains Admin-only bounded NDJSON, source versions, mandatory terminal
+completeness and byte-digest limits. Its first slice has bounded local qualification passed; hosted CI, review/merge
+and runtime release remain pending. See the [operator guide](../site/support/evidence-export.html) before
+sharing a saved collection.
 
 The [historical walkthrough](internal/architecture-deep-dive.md) preserves the
 earlier foundation and its current-contract correction map; the

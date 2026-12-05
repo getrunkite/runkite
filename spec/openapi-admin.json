@@ -5623,6 +5623,652 @@
           }
         },
         "description": "Unreleased RFE #138. Bounded nontransactional metadata snapshot; approval is not execution, response is not business effect and matching recorded bindings are not current authority. Same allowlist for Admin/Review, including Review approvers. No arguments, free-form reason, requester identity, conversations, raw run metadata, global leases, live tool/PDP/provider requests, mutations or automatic continuation."
+      },
+      "EvidenceExportLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_bytes",
+          "max_events",
+          "per_action_events",
+          "max_sources",
+          "max_candidates",
+          "deadline_seconds"
+        ],
+        "properties": {
+          "max_bytes": {
+            "type": "integer",
+            "const": 1048576
+          },
+          "max_events": {
+            "type": "integer",
+            "const": 1000
+          },
+          "per_action_events": {
+            "type": "integer",
+            "const": 200
+          },
+          "max_sources": {
+            "type": "integer",
+            "const": 20
+          },
+          "max_candidates": {
+            "type": "integer",
+            "const": 100
+          },
+          "deadline_seconds": {
+            "type": "integer",
+            "const": 5
+          }
+        },
+        "description": "Fixed server-side collection bounds; no request overrides. max_bytes limits decoded NDJSON file bytes, not an HTTP-compressed transfer size. max_events limits retained file events, not total raw reads: up to 20 sources can each return 201 rows including lookahead, or 4,020 returned event rows. Source rows_read is not a database-internal scan count."
+      },
+      "EvidenceExportManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "schema_version",
+          "export_id",
+          "tenant_id",
+          "subject",
+          "started_at",
+          "window_start",
+          "window_end",
+          "limits",
+          "ordering",
+          "cursor_supported",
+          "omitted_sources"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "manifest"
+          },
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "subject": {
+            "$ref": "#/components/schemas/OperationInvestigationSubject"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "window_start": {
+            "type": "null"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/EvidenceExportLimits"
+          },
+          "ordering": {
+            "type": "string",
+            "const": "investigation_attempt_order_then_sequence_asc"
+          },
+          "cursor_supported": {
+            "type": "boolean",
+            "const": false
+          },
+          "omitted_sources": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "const": [
+              "general_audit",
+              "credential_leases",
+              "conversations",
+              "provider_receipts",
+              "push_delivery_state"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "general_audit",
+                "credential_leases",
+                "conversations",
+                "provider_receipts",
+                "push_delivery_state"
+              ]
+            }
+          }
+        },
+        "description": "First record. One tenant/subject and exclusive server-captured upper event time, not a transactional snapshot. Late commits and retention can change later reads. Attempts retain investigation order and each action's events retain durable sequence order; no global chronology or resumable cursor."
+      },
+      "EvidenceExportInvestigation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "export_id",
+          "summary"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "investigation"
+          },
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/OperationInvestigation"
+          }
+        },
+        "description": "Second record, same strict metadata allowlist as investigation. App-owned IDs are correlation only; no manufactured run or execution history."
+      },
+      "EvidenceExportSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "export_id",
+          "action_id",
+          "captured_version",
+          "state",
+          "rows_read",
+          "events_returned",
+          "first_sequence",
+          "last_sequence",
+          "reason_codes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "source"
+          },
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "action_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 64,
+            "not": {
+              "enum": [
+                ".",
+                ".."
+              ]
+            },
+            "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+          },
+          "captured_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "changed",
+              "unsupported",
+              "not_collected"
+            ]
+          },
+          "rows_read": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 201
+          },
+          "events_returned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "first_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "maxItems": 17,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "investigation_partial",
+                "source_not_found",
+                "source_unavailable",
+                "source_changed",
+                "source_unsupported",
+                "source_not_collected",
+                "source_invalid",
+                "source_version_mismatch",
+                "source_limit",
+                "unexpected_source",
+                "duplicate_source",
+                "event_limit",
+                "byte_limit",
+                "event_gap",
+                "event_invalid",
+                "event_outside_window",
+                "collection_deadline"
+              ]
+            }
+          }
+        },
+        "description": "One declared action source in investigation order before its event records. Parent original identity and captured version are rechecked around the bounded event read. Complete means the selected source's contiguous prefix is available, not full operation history. Rows read includes lookahead; events returned cannot exceed rows read. Changed/unavailable source events are not borrowed from another parent."
+      },
+      "EvidenceExportEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "sequence",
+          "kind",
+          "observed_at",
+          "state",
+          "decision",
+          "authorization_source",
+          "pending_action_id",
+          "dispatch_id",
+          "response_kind",
+          "http_status",
+          "rpc_error_code"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 64,
+            "not": {
+              "enum": [
+                ".",
+                ".."
+              ]
+            },
+            "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+          },
+          "sequence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "received",
+              "decision",
+              "dispatch_intent",
+              "observation",
+              "observation_missing"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "received",
+              "blocked",
+              "approval_required",
+              "ready",
+              "not_dispatched",
+              "dispatch_intent",
+              "response_observed",
+              "outcome_unknown"
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "allow",
+                  "deny",
+                  "pending"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authorization_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "policy",
+                  "approved_capability",
+                  "break_glass"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_action_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "x-runkite-max-utf8-bytes": 256,
+                "not": {
+                  "enum": [
+                    ".",
+                    ".."
+                  ]
+                },
+                "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dispatch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "x-runkite-max-utf8-bytes": 256,
+                "not": {
+                  "enum": [
+                    ".",
+                    ".."
+                  ]
+                },
+                "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jsonrpc_error",
+                  "tool_error_reported",
+                  "jsonrpc_result",
+                  "sdk_jsonrpc_error",
+                  "sdk_tool_error_reported",
+                  "sdk_jsonrpc_result",
+                  "unverified_response"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "http_status": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rpc_error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20,
+                "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807|-(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)|-9223372036854775808)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Explicit safe event projection. Sequence uses exact decimal int64 and observed_at is strictly before the manifest upper window. No mutation ID, observer/free-form reason, requester/reviewer, arguments, result, credential reference, lease, provider URL or diagnostic is exported. Decision, dispatch and observation kinds remain distinct; response does not establish business success."
+      },
+      "EvidenceExportEventRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "export_id",
+          "event"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "event"
+          },
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "event": {
+            "$ref": "#/components/schemas/EvidenceExportEvent"
+          }
+        },
+        "description": ""
+      },
+      "EvidenceExportCompleteness": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "schema_version",
+          "export_id",
+          "tenant_id",
+          "subject",
+          "completed_at",
+          "collection_complete",
+          "history_complete",
+          "sources_declared",
+          "sources_complete",
+          "events_returned",
+          "records_before_terminal",
+          "prefix_bytes",
+          "prefix_sha256",
+          "reason_codes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "completeness"
+          },
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 36,
+            "maxLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "subject": {
+            "$ref": "#/components/schemas/OperationInvestigationSubject"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "collection_complete": {
+            "type": "boolean"
+          },
+          "history_complete": {
+            "type": "boolean",
+            "const": false
+          },
+          "sources_declared": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "sources_complete": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "events_returned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "records_before_terminal": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1022
+          },
+          "prefix_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048575
+          },
+          "prefix_sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "reason_codes": {
+            "type": "array",
+            "maxItems": 17,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "investigation_partial",
+                "source_not_found",
+                "source_unavailable",
+                "source_changed",
+                "source_unsupported",
+                "source_not_collected",
+                "source_invalid",
+                "source_version_mismatch",
+                "source_limit",
+                "unexpected_source",
+                "duplicate_source",
+                "event_limit",
+                "byte_limit",
+                "event_gap",
+                "event_invalid",
+                "event_outside_window",
+                "collection_deadline"
+              ]
+            }
+          }
+        },
+        "description": "Exactly one required last record, followed only by its LF. Digest/counts cover exact preceding UTF-8 bytes including all LFs, excluding this line. Missing/duplicate/trailing/mismatched terminals invalidate the received collection regardless of HTTP 200. collection_complete applies only to declared bounded reads; any incompleteness reason makes it false. history_complete is always false. Same-file SHA-256 is not a signature, independent attestation, authorization or business-effect proof."
+      },
+      "EvidenceExportRecord": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/EvidenceExportManifest"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceExportInvestigation"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceExportSource"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceExportEventRecord"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceExportCompleteness"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        },
+        "description": "NDJSON record union, not a JSON array. Record order and terminal constraints are additional wire-level invariants."
       }
     }
   },
@@ -12465,6 +13111,578 @@
                 "schema": {
                   "type": "string",
                   "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/operation-investigations/pending-actions/{id}/export": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "admin_export_pending_actions",
+        "summary": "Download one bounded investigation metadata collection",
+        "description": "Unreleased CPH-08. Verified explicit Admin and exactly one tenant selection, including in legacy/open mode. One fully buffered bounded NDJSON batch before output, no body and no cursor/offset/format/window/limit overrides. Every request reauthorizes; Review has no export. GET and implicit HEAD share authorized collection, with no HEAD body. A completed server collection can still be disconnected in transport: a client must validate the mandatory final completeness record, exact scope, counts and prefix digest before Save. Saved metadata outlives the session. No provider/PDP/schema request, approval, dispatch, outbox operation or execution occurs.",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "explicit_admin": true
+        },
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "x-runkite-request-body": "rejected",
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-max-response-bytes": 1048576,
+        "x-runkite-max-raw-query-bytes": 1024,
+        "x-runkite-max-returned-source-event-rows": 4020,
+        "x-runkite-record-order": [
+          "manifest",
+          "investigation",
+          "(source,event*)*",
+          "completeness"
+        ],
+        "x-runkite-terminal-required": true,
+        "x-runkite-cursor-supported": false,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exactly one exact nonempty tenant; scope selection never creates permission."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid body, identifier, tenant selection or any unsupported/duplicate query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin required, including when other Admin routes permit legacy reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside the exact selected tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; unsupported method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by state backend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor, bounded collection or safe projection unavailable before publication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Complete wire collection with explicit complete/partial selected-source result, never complete history",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "const": "attachment; filename=\"runkite-evidence.ndjson\""
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1048576
+                }
+              }
+            },
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1048576,
+                  "x-runkite-max-utf8-bytes": 1048576,
+                  "x-runkite-ndjson-record-schema": {
+                    "$ref": "#/components/schemas/EvidenceExportRecord"
+                  },
+                  "description": "UTF-8 LF-delimited typed records with one completeness record last. The 1 MiB bound and digest apply to decoded NDJSON file bytes, not HTTP content-encoded transfer bytes. Validate exact prefix bytes, scope and counts; an interrupted prefix is not a complete download."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/operation-investigations/connector-actions/{id}/export": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "admin_export_connector_actions",
+        "summary": "Download one bounded investigation metadata collection",
+        "description": "Unreleased CPH-08. Verified explicit Admin and exactly one tenant selection, including in legacy/open mode. One fully buffered bounded NDJSON batch before output, no body and no cursor/offset/format/window/limit overrides. Every request reauthorizes; Review has no export. GET and implicit HEAD share authorized collection, with no HEAD body. A completed server collection can still be disconnected in transport: a client must validate the mandatory final completeness record, exact scope, counts and prefix digest before Save. Saved metadata outlives the session. No provider/PDP/schema request, approval, dispatch, outbox operation or execution occurs.",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "explicit_admin": true
+        },
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "x-runkite-request-body": "rejected",
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-max-response-bytes": 1048576,
+        "x-runkite-max-raw-query-bytes": 1024,
+        "x-runkite-max-returned-source-event-rows": 4020,
+        "x-runkite-record-order": [
+          "manifest",
+          "investigation",
+          "(source,event*)*",
+          "completeness"
+        ],
+        "x-runkite-terminal-required": true,
+        "x-runkite-cursor-supported": false,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exactly one exact nonempty tenant; scope selection never creates permission."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Invalid body, identifier, tenant selection or any unsupported/duplicate query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin required, including when other Admin routes permit legacy reads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside the exact selected tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; unsupported method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by state backend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor, bounded collection or safe projection unavailable before publication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Complete wire collection with explicit complete/partial selected-source result, never complete history",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string",
+                  "const": "attachment; filename=\"runkite-evidence.ndjson\""
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1048576
+                }
+              }
+            },
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1048576,
+                  "x-runkite-max-utf8-bytes": 1048576,
+                  "x-runkite-ndjson-record-schema": {
+                    "$ref": "#/components/schemas/EvidenceExportRecord"
+                  },
+                  "description": "UTF-8 LF-delimited typed records with one completeness record last. The 1 MiB bound and digest apply to decoded NDJSON file bytes, not HTTP content-encoded transfer bytes. Validate exact prefix bytes, scope and counts; an interrupted prefix is not a complete download."
                 }
               }
             }

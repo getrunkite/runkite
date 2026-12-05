@@ -139,7 +139,10 @@
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/operation-investigation.md">operation investigation record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07: why approval is not execution, why public RunID reuse must fail closed,
           why app-owned correlation cannot create managed run evidence, and why partial/capped reads must stay visible. Next-step ownership is advisory.
-          Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Read the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+          Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. Read the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+
+        <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/scoped-evidence-export.md">scoped evidence export record</a>
+          tracks <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a>, CPH-08: why an HTTP success or valid prefix is not a complete collection, why source versions and original parents must be checked, and why a same-file digest is not independent attestation. The first slice is Admin-only and bounded, with no CSV or resumable cursor. Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending. Read the <a href="evidence-export.html">operator guide</a>.</p>
 
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md">per-agent crash recovery record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>: frozen trusted recovery intent, same/new-generation execution guards,

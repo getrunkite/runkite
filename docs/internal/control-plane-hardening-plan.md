@@ -35,8 +35,10 @@ merged as `4a952fd5`. See the [hosted qualification evidence](vault-live-qualifi
 and [recorded failure boundary](vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer).
 CPH-07's first read-only investigation slice is implemented under
 [RFE #138](https://github.com/getrunkite/runkite/issues/138), with bounded local
-Go/race, UI/browser and schema/static qualification passed. Hosted CPH-07 CI and
-review/merge remain pending. CPH-08 scoped evidence is next; other provider checks
+Go/race, UI/browser and schema/static qualification passed. [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. CPH-08 scoped evidence is source work under
+[RFE #140](https://github.com/getrunkite/runkite/issues/140); other provider checks
 retain their separate contracts.
 Runtime release remains deferred.
 Updated 5 December 2026.
@@ -79,8 +81,10 @@ merged through PR #132 as `e15f604a` after all 18 checks passed. Real Vault
 qualification under RFE #133 passed locally on Linux arm64 with actual Vault
 2.2.2. Its blocking hosted amd64 job passed all 14 race cases, and PR #137
 merged as `4a952fd5` after all 18 checks passed. CPH-07's first read-only slice
-under RFE #138 has bounded local qualification passed; its hosted CI and
-review/merge remain pending. CPH-08 is the next implementation slice.
+under RFE #138 has bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. CPH-08 is implemented as an Admin-only bounded first-slice evidence export,
+with bounded local qualification passed; hosted CI and review/merge remain pending.
 Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
@@ -173,8 +177,13 @@ these new features as completion of either RFE.
    Implemented first slice under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
    adds exact-identity, bounded metadata projections. Bounded local Go/race,
    actual Admin/Review browser, UI and schema/static qualification passed;
-   hosted CI and review/merge remain pending. See the [record](operation-investigation.md).
+   [PR #139](https://github.com/getrunkite/runkite/pull/139) merged as `d2a7ad93`
+   after all 19 hosted checks succeeded. Runtime release remains pending. See the [record](operation-investigation.md).
 8. **CPH-08: provide bounded, scoped evidence downloads.**
+   First slice is source work under [RFE #140](https://github.com/getrunkite/runkite/issues/140):
+   Admin-only, one tenant/investigation, one bounded NDJSON batch with a mandatory
+   terminal completeness record. See the [engineering record](scoped-evidence-export.md).
+   Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending.
 
 CPH-01 is the first correctness patch and does not depend on the feature work.
 CPH-02 precedes any network-based credential check. CPH-03 supplies status for
@@ -493,8 +502,10 @@ The Ubuntu amd64 real-TLS job blocks the existing required `test` aggregate.
 Its corrected run on `9e99326` passed all 14 race cases with matching executable
 hashes; PR #137 merged as `4a952fd5` after all 18 checks passed. See the
 [hosted evidence](vault-live-qualification.md#hosted-amd64-qualification-and-merge).
-Runtime release remains deferred. CPH-07 is the next source slice under RFE #138;
-CPH-08 remains later work.
+Runtime release remains deferred. CPH-07 merged through PR #139 as `d2a7ad93`
+after all 19 checks passed. CPH-08 source work under RFE #140 adds a separate
+Admin-only bounded export; bounded local qualification passed, with hosted CI,
+review/merge and release pending.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -541,7 +552,8 @@ observations from authority, and partial/capped sources from complete history.
 Bounded local native Go, sequenced Linux race, UI, actual built Admin/Review
 browser and schema/static qualification passed. The [record](operation-investigation.md#qualification-and-remaining-gates)
 separates the earlier full Linux race run from the final-source focused rerun.
-Hosted CPH-07 CI and review/merge remain pending; runtime release is deferred.
+[PR #139](https://github.com/getrunkite/runkite/pull/139) merged as `d2a7ad93`
+after all 19 hosted checks succeeded. Runtime release is deferred.
 No Resume, provider/PDP call or execution mutation is part of the slice.
 
 Priority: investigation and safe continuation, after the authority/status work.
@@ -570,6 +582,19 @@ continuation engine. Update Admin, tenant Review, connector-action support and
 the app-owned governance walkthrough.
 
 ## CPH-08 Export bounded investigation evidence
+
+**Current first slice:** [RFE #140](https://github.com/getrunkite/runkite/issues/140)
+adds an Admin-only export from the exact CPH-07 investigation scope. The
+[engineering record](scoped-evidence-export.md) and
+[operator guide](../../site/support/evidence-export.html) describe one buffered
+NDJSON batch, original-parent source guards, fixed row/byte/time bounds,
+allowlisted metadata and a mandatory last completeness record. The UI prepares,
+validates and labels the collection before Save. Review export, arbitrary filters,
+CSV and resumable cursors are not offered. Any cursor is rejected, including reuse
+under another tenant or filter. Every request is one newly authorized batch.
+The broader acceptance baseline below remains explicit for later multi-batch
+extensions; no full-history or snapshot guarantee is introduced. Bounded local qualification of the first slice passed; hosted CI and review/merge
+remain pending. Runtime release is separate.
 
 Priority: after CPH-07's authorized query contract.
 
@@ -647,9 +672,12 @@ source. Its matching-head hosted amd64 race gate passed all 14 cases, and PR #13
 merged as `4a952fd5` after all 18 checks passed. Runtime release remains deferred.
 Actual database and other provider-specific operations need their own explicitly
 authorized contracts. CPH-07's first read-only investigation slice under RFE #138
-is implemented and bounded local qualification passed. Hosted CI and review/merge
-remain pending. CPH-08 bounded scoped evidence is next, using the investigation's
-authorized query contract without claiming full history. Keep each boundary,
+is implemented with bounded local qualification passed. PR #139 merged as
+`d2a7ad93` after all 19 hosted checks succeeded. CPH-08 first-slice source work
+under [RFE #140](https://github.com/getrunkite/runkite/issues/140) uses the
+investigation's authorized query contract for one Admin-only bounded collection;
+bounded local qualification passed; hosted CI and review/merge remain pending. Future reviewer/multi-batch
+exports require their own explicit contracts. No full-history claim is made. Keep each boundary,
 regression evidence, operator/UI guidance and release availability distinct.
 
 ## Source anchors

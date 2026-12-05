@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evidence export · Runkite Docs</title>
+    <meta name="description" content="Prepare and validate one bounded Admin investigation evidence file with explicit source, completeness and integrity limits." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./support.css?v=20261108-final" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">docs</p>
+                                        <nav>
+          <div class="nav-group">Start</div>
+          <a  href="./">Overview</a>
+          <a  href="try.html">Try it</a>
+          <a  href="admin-login.html">Admin login</a>
+          <a href="admin-guide.html">Admin UI guide</a>
+          <a  href="credentials.html">Credentials map</a>
+          <a  href="why.html">Why a plane</a>
+          <a  href="scenario.html">Scenario</a>
+          <div class="nav-group">Build</div>
+          <a  href="install.html">Install</a>
+          <a  href="production.html">Production day-0</a>
+          <a  href="first-agent.html">First agent</a>
+          <a  href="agents.html">Agents (Py / JS)</a>
+          <a  href="migrate-agents.html">Migrate agents</a>
+          <a  href="frameworks.html">Framework matrix</a>
+          <a href="sdk-integration.html">SDK integrations</a>
+          <a  href="checkpoints.html">Checkpoints</a>
+          <a  href="connectors.html">Connectors</a>
+          <a  href="registry.html">Registry</a>
+          <div class="nav-group">Operate</div>
+          <a  href="runs.html">Runs &amp; threads</a>
+          <a  href="cron.html">Cron</a>
+          <a  href="webhooks.html">Webhooks</a>
+          <a  href="ops.html">Ops</a>
+          <a  href="runner-auth.html">Runner auth</a>
+          <a  href="secrets.html">Secrets</a>
+          <div class="nav-group">Govern</div>
+          <a href="grants.html">Grants &amp; HITL</a>
+          <a href="connector-actions.html">Connector actions</a>
+          <a href="operation-investigation.html">Operation investigation</a>
+          <a class="active" aria-current="page" href="evidence-export.html">Evidence export</a>
+          <a href="tenant-review.html">Tenant review</a>
+          <a href="security-completion.html">Security operations (v0.7.0)</a>
+          <a href="security-identity.html">Identity and usage (v0.8.0)</a>
+          <a  href="sim.html">Fixture replay</a>
+          <a  href="hitl-ops.html">HITL ops</a>
+          <a  href="policy.html">PDP / Cedar</a>
+          <a  href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
+          <a  href="kill.html">Kill &amp; break-glass</a>
+          <a  href="security.html">Security</a>
+          <a  href="multi-tenant.html">Multi-tenant keys</a>
+          <a  href="finops.html">Spend (FinOps)</a>
+          <div class="nav-group">Connect</div>
+          <a href="integrations.html">Integrations</a>
+          <a  href="a2a.html">A2A coordination</a>
+          <a  href="protocol.html">Protocols</a>
+          <div class="nav-group">Deep</div>
+          <a  href="feature-map.html">Feature map</a>
+          <a  href="chapters/">Chapters</a>
+          <a  href="blog/">Blog</a>
+          <a  href="decisions/">Decisions</a>
+          <a href="./engineering.html">Engineering</a>
+          <a  href="limitations.html">Limitations</a>
+        </nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar">
+          <a href="../">← Product</a>
+          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+        </div>
+
+        <p class="kicker">Govern</p>
+        <h1>Evidence export</h1>
+        <p class="lede">Prepare one bounded, redacted investigation file and check what arrived before saving it.</p>
+        <p class="note"><strong>Availability:</strong> CPH-08 is unreleased source work under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a>. Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending. Published v0.10.0 does not include this export or the investigation view. Start with <a href="operation-investigation.html">Operation investigation</a>.</p>
+
+        <h2 id="prepare">Prepare, inspect, then save</h2>
+        <ol class="steps">
+          <li>Sign in to Admin with verified explicit Admin permission and open an exact tenant-owned approval or connector action.</li>
+          <li>Select <strong>Investigate operation</strong>, confirm the tenant and anchor, then select <strong>Prepare evidence</strong>.</li>
+          <li>Wait for the bounded response to finish validation. Inspect completeness, limits and missing source observations.</li>
+          <li>Choose <strong>Save checked collection</strong> only after validation enables it. A partial file uses <strong>Save partial collection</strong> and stays labeled partial. Choose its storage location and recipient carefully.</li>
+        </ol>
+        <p>Preparation performs a metadata read. It does not approve, execute, retry, check a provider or contact a collector. Tenant Review has no export in this first slice. Saved copies persist after sign-out or permission removal; server session expiry does not recall a file.</p>
+
+        <p>Browser byte verification requires a secure context, such as HTTPS or loopback localhost. The UI does not enable preparation or Save when that check is unavailable. A server response by itself does not bypass validation.</p>
+
+        <h2 id="complete">Collection complete does not mean history complete</h2>
+        <p>The NDJSON file begins with a manifest and investigation metadata, carries typed source/event records, and must end with exactly one terminal completeness record. The terminal states counts, limitations, collection completeness and the SHA-256 of the exact preceding bytes. <code>history_complete</code> remains false.</p>
+        <p>A successful HTTP response or first manifest is insufficient. Missing or duplicate terminal records, trailing records, byte/count mismatches and interrupted downloads fail validation and cannot enable Save. Partial or capped collections are not evidence that no other action occurred.</p>
+        <p>The digest checks bytes against the terminal in the same unsigned file. It is not a signature, independent attestation or proof of downstream business success. An approved operation is not a dispatch, and a response can contain a tool or RPC error. Unknown outcomes still need target-side investigation.</p>
+
+        <h2 id="limits">Fixed bounds and a sampled window</h2>
+        <p>One request has a five-second source-read deadline, a 1 MiB decoded NDJSON file cap, at most 1,000 retained event records, 200 retained events per action and 20 action sources. The investigation scans at most 100 candidate attempts plus a lookahead and retains at most 20 matching attempts. The file records truncation and incomplete sources.</p>
+        <p>The 1,000-event cap is for the saved file. Each of up to 20 sources can return 201 rows including lookahead, giving at most 4,020 returned source event rows. A discarded changed or pruned source can consume read work without contributing retained events. Each source's <code>rows_read</code> counts known returned rows, not database-internal scans or locks. This is not a fixed database-cost promise.</p>
+        <p>The server captures an upper time window; the lower bound is null. This is not a transaction snapshot or a guarantee that no earlier event can commit later. Resolved records may also be pruned between reads. Attempt order and durable sequence within each action do not create a global event timeline.</p>
+        <p>Only one batch is supported. Cursors, offsets, custom windows, format changes and row/byte-limit overrides are rejected. There is no automatic continuation or retry. A later collection is another independent observation.</p>
+
+        <h2 id="privacy">Metadata still needs care</h2>
+        <p>The explicit allowlist excludes arguments, result bodies, free-form reasons, requester/reviewer identities, conversations, credentials, provider URLs and cleanup/claim tokens. Tenant IDs, original run/action identities, digests, times and outcomes can still be sensitive. Share only with an authorized recipient.</p>
+        <p>The 1 MiB limit is for decoded file bytes. Browser HTTP decompression can make a compressed transfer length differ; the file still needs its decoded-byte cap and terminal validation. The file is NDJSON, not CSV. No spreadsheet representation is offered. Responses use <code>no-store</code>, <code>nosniff</code> and a fixed attachment filename. These headers do not erase an intentionally saved copy.</p>
+
+        <h2 id="retention">Separate pull evidence from delivery and retention</h2>
+        <p>This download does not claim, acknowledge or retry the existing action-event outbox. That push path keeps its stable delivery IDs, at-least-once behavior and receiver deduplication rules. Retrying evidence never replays a tool.</p>
+        <p>Action records can outlive their original run. Optional retention removes only old resolved blocked, not-dispatched and response-observed records with their events. Pending work, unresolved intents and unknown outcomes stay retained; the outbox has independent retention. A download cannot restore an already pruned source or establish full historical coverage.</p>
+
+        <h2 id="api">Admin-only API</h2>
+        <pre class="mono-block">GET /admin-api/operation-investigations/pending-actions/{id}/export?tenant_id={tenant}
+GET /admin-api/operation-investigations/connector-actions/{id}/export?tenant_id={tenant}</pre>
+        <p>Verified explicit Admin and exactly one nonempty tenant selection are required, including when older Admin reads use legacy open mode. GET and HEAD perform the same authorized collection; HEAD has no body. The raw query is capped at 1,024 bytes. A request body and every other query, including <code>cursor</code>, are refused. There is no Review export route. The download uses <code>application/x-ndjson</code>. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#scoped-evidence-export-unreleased">API contract</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/scoped-evidence-export.md">engineering decisions and qualification</a>.</p>
+        <p><a href="operation-investigation.html">Operation investigation</a> · <a href="connector-actions.html">Connector actions</a> · <a href="tenant-review.html">Tenant Review</a> · <a href="admin-guide.html">Admin guide</a></p>
+      </main>
+    </div>
+      <script src="./docs.js?v=20261108-final" defer></script>
+  </body>
+</html>

@@ -21,8 +21,10 @@ correlation ID never triggers a managed run lookup. Unknown or missing evidence
 is not a safe-retry signal, and this adds no manual resume or replay control.
 See the [investigation record](operation-investigation.md) and
 [operator guide](../../site/support/operation-investigation.html).
-Bounded local qualification of that follow-up passed; hosted CPH-07 CI and
-review/merge remain pending.
+Bounded local qualification of that follow-up passed;
+[PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
 
 ## The failure window this addresses
 

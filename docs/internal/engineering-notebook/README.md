@@ -56,9 +56,18 @@ The unreleased [operation investigation record](../operation-investigation.md)
 under [RFE #138](https://github.com/getrunkite/runkite/issues/138) extends the
 notebook's authority and original-identity reasoning. It keeps historical
 approval, execution evidence, partial reads and advisory next-step ownership
-separate. Its bounded local qualification passed; hosted CPH-07 CI and review/merge remain
+separate. Its bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
 pending. It is not part of the v0.10.0
 runtime account.
+
+The unreleased [scoped evidence export record](../scoped-evidence-export.md)
+adds the next file-boundary lesson: authenticated source reads, received bytes,
+collection completeness and full history are separate claims. Its first slice
+is Admin-only with bounded local qualification passed; hosted CI, review/merge
+and runtime release remain pending. The
+[operator guide](../../../site/support/evidence-export.html) covers preparation,
+partial collections and safe handling of saved metadata.
 
 ## The connected reading path
 
