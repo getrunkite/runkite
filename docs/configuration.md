@@ -608,3 +608,12 @@ separate checker identity. Inspect the [full contract and example](internal/vaul
 Authenticated inspection can consume a limited token use if the operator's
 unlimited-use contract is incorrect. This profile does not change existing lease
 binding hashes or apply its network guard to all lifecycle Vault requests.
+
+Permission to make the observations is separate from the four reported operation
+capabilities: the checked token needs `read` on `auth/token/lookup-self` and
+`update` on `sys/capabilities-self` for both inspection steps to succeed. Failure
+of either step does not establish an invalid database credential. See the
+[isolated qualification setup and limits](internal/vault-live-qualification.md)
+under RFE #133. Final local Linux arm64 race/browser qualification passed against
+Vault 2.2.2; the blocking hosted amd64 gate and runtime release remain pending.
+Fixture settings are not a production deployment recipe.

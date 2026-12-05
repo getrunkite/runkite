@@ -3,6 +3,29 @@ import { postureTime } from "./securityPosture.ts";
 
 export interface ProviderCheckScope { tenant: string; leaseRef: string; bindingRevision: string; profileRevision: string }
 export const PROVIDER_CHECK_REASONS = ["provider_check_observed", "provider_destination_unavailable", "provider_material_unavailable", "provider_self_lookup_denied", "provider_self_lookup_unavailable", "provider_response_invalid", "limited_use_token_not_supported", "token_type_not_supported", "provider_capabilities_unavailable", "provider_capabilities_reported", "provider_check_superseded", "provider_check_revalidation_unavailable", "provider_check_expired"] as const;
+const PROVIDER_CHECK_OUTCOMES: Readonly<Record<typeof PROVIDER_CHECK_REASONS[number], string>> = {
+  provider_check_observed: "Captured token self-lookup observed",
+  provider_destination_unavailable: "Registered provider destination unavailable for this check",
+  provider_material_unavailable: "Registered token material unavailable for this check",
+  provider_self_lookup_denied: "Captured token self-lookup denied",
+  provider_self_lookup_unavailable: "Captured token self-lookup could not be confirmed",
+  provider_response_invalid: "Provider response unsupported or malformed",
+  limited_use_token_not_supported: "Limited-use token reported; capability lookup withheld",
+  token_type_not_supported: "Token type unsupported; capability lookup withheld",
+  provider_capabilities_unavailable: "Capability lookup unavailable; permissions not observed",
+  provider_capabilities_reported: "Provider capability report recorded",
+  provider_check_superseded: "Captured material or configuration superseded during check",
+  provider_check_revalidation_unavailable: "Captured context could not be revalidated",
+  provider_check_expired: "Provider-check evidence marked expired",
+};
+
+/** Fixed labels only. An unfamiliar reason never becomes raw provider text in the page. */
+export function providerCheckOutcome(reason: unknown): string {
+  return typeof reason === "string" && Object.hasOwn(PROVIDER_CHECK_OUTCOMES, reason)
+    ? PROVIDER_CHECK_OUTCOMES[reason as typeof PROVIDER_CHECK_REASONS[number]]
+    : "Provider check evidence unavailable";
+}
+
 function fields(value: unknown, keys: readonly string[], optional: readonly string[] = []): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const prototype = Object.getPrototypeOf(value);

@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { CredentialProviderCheckReceipt } from "../api/types.ts";
 import { ProviderCheckReceipt } from "../components/provider-check-receipt.ts";
-import { parseProviderCheckAvailability, parseProviderCheckReceipt, parseProviderCheckResult, providerCheckRequest, providerReceiptApplicability } from "./providerCheck.ts";
+import { parseProviderCheckAvailability, parseProviderCheckReceipt, parseProviderCheckResult, providerCheckRequest, providerReceiptApplicability, providerCheckOutcome } from "./providerCheck.ts";
 
 const wanted = { tenant: "tenant-a", leaseRef: `cred-${"a".repeat(56)}`, bindingRevision: "binding-revision-1", profileRevision: "profile-revision-1" };
 function receipt(): CredentialProviderCheckReceipt { return { schema_version: 1, check_id: "11111111-1111-4111-8111-111111111111", snapshot_id: "22222222-2222-4222-8222-222222222222", scope: "historical_serving_replica", tenant_id: wanted.tenant, lease_ref: wanted.leaseRef, binding_revision: wanted.bindingRevision, profile_revision: wanted.profileRevision, started_at: "2026-12-05T06:00:00.123456789Z", completed_at: "2026-12-05T06:00:01.123456789Z", evidence_expires_at: "2026-12-05T06:01:00.123456789Z", self_lookup: "accepted", capabilities: { issue: "reported_present", lease_lookup: "reported_missing", renew: "not_observed", revoke: "reported_present" }, database_access: "unverified", applicability: "snapshot", reason_code: "provider_capabilities_reported" }; }
@@ -95,4 +95,54 @@ test("audit not_started is a separate pre-admission result and cannot accompany 
   assert.equal(parseProviderCheckResult(stopped, wanted)?.audit_state, "not_started");
   assert.equal(parseProviderCheckResult({ ...envelope(), audit_state: "not_started" }, wanted), null);
   assert.equal(parseProviderCheckResult({ ...envelope(), receipt: null }, wanted), null);
+});
+
+
+test("provider outcomes distinguish unobserved capabilities from a completed report with missing permission", () => {
+  const unobserved = receipt();
+  unobserved.reason_code = "provider_capabilities_unavailable";
+  unobserved.capabilities = { issue: "not_observed", lease_lookup: "not_observed", renew: "not_observed", revoke: "not_observed" };
+  const unobservedResult = parseProviderCheckResult({ ...envelope(), receipt: unobserved }, wanted)!;
+  const unobservedMarkup = renderToStaticMarkup(createElement(ProviderCheckReceipt, { result: unobservedResult, now: Date.parse("2026-12-05T06:00:03Z") }));
+  assert.match(unobservedMarkup, /Provider check outcome/);
+  assert.match(unobservedMarkup, /Capability lookup unavailable; permissions not observed/);
+  assert.match(unobservedMarkup, /Captured token accepted for self-lookup/);
+  assert.doesNotMatch(unobservedMarkup, /Reported missing/);
+  const reportedResult = parseProviderCheckResult(envelope(), wanted)!;
+  const reportedMarkup = renderToStaticMarkup(createElement(ProviderCheckReceipt, { result: reportedResult, now: Date.parse("2026-12-05T06:00:03Z") }));
+  assert.match(reportedMarkup, /Provider capability report recorded/);
+  assert.match(reportedMarkup, /Reported missing/);
+  assert.doesNotMatch(reportedMarkup, /permissions not observed/);
+  assert.match(unobservedMarkup, /Database access: Unverified/); assert.match(reportedMarkup, /Database access: Unverified/);
+});
+
+test("destination and material failures use distinct fixed outcomes without claiming invalid credentials", () => {
+  for (const [reason, label] of [["provider_destination_unavailable", "Registered provider destination unavailable for this check"], ["provider_material_unavailable", "Registered token material unavailable for this check"]]) {
+    const value = receipt(); value.reason_code = reason; value.self_lookup = "not_checked";
+    value.capabilities = { issue: "not_observed", lease_lookup: "not_observed", renew: "not_observed", revoke: "not_observed" };
+    const parsed = parseProviderCheckResult({ ...envelope(), receipt: value }, wanted)!;
+    const markup = renderToStaticMarkup(createElement(ProviderCheckReceipt, { result: parsed, now: Date.parse("2026-12-05T06:00:03Z") }));
+    assert.ok(markup.includes(label)); assert.match(markup, /Not checked/); assert.match(markup, /Database access: Unverified/);
+    assert.doesNotMatch(markup, /Invalid token|Invalid credential|Token is valid|All checks passed/);
+  }
+});
+
+test("known normalized outcomes are whitelisted and future or arbitrary reasons stay unavailable", () => {
+  for (const reason of ["provider_check_observed", "provider_self_lookup_denied", "provider_self_lookup_unavailable", "provider_response_invalid", "limited_use_token_not_supported", "token_type_not_supported", "provider_check_superseded", "provider_check_revalidation_unavailable", "provider_check_expired"]) {
+    assert.notEqual(providerCheckOutcome(reason), "Provider check evidence unavailable");
+    assert.notEqual(providerCheckOutcome(reason), reason);
+  }
+  for (const reason of [null, undefined, {}, "future_reason", "https://synthetic-private.invalid/v1/private/path", "synthetic-private-provider-error", "constructor", "__proto__"]) {
+    assert.equal(providerCheckOutcome(reason), "Provider check evidence unavailable");
+    assert.equal(parseProviderCheckReceipt({ ...receipt(), reason_code: reason }, wanted), null);
+  }
+  assert.equal(parseProviderCheckResult({ ...envelope(), receipt: { ...receipt(), schema_version: 2 } }, wanted), null);
+});
+
+test("explicit verifier expiry is not mislabeled as an elapsed timestamp after a clock anomaly", () => {
+  const value = { ...receipt(), applicability: "expired", reason_code: "provider_check_expired", completed_at: receipt().started_at };
+  const parsed = parseProviderCheckResult({ ...envelope(), receipt: value }, wanted)!;
+  const markup = renderToStaticMarkup(createElement(ProviderCheckReceipt, { result: parsed, now: Date.parse("2026-12-05T06:00:03Z") }));
+  assert.match(markup, /Verifier marked evidence expired/); assert.match(markup, /Provider-check evidence marked expired/);
+  assert.doesNotMatch(markup, /Evidence age bound elapsed/); assert.match(markup, /Database access: Unverified/);
 });

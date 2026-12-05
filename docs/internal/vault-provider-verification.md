@@ -4,6 +4,12 @@ Status: unreleased CPH-06B under [RFE #131](https://github.com/getrunkite/runkit
 CPH-06A merged in [PR #130](https://github.com/getrunkite/runkite/pull/130) as
 `9797051d` after all 18 hosted checks passed. This follow-up has separate
 qualification. Runtime release remains deferred.
+CPH-06B merged through [PR #132](https://github.com/getrunkite/runkite/pull/132)
+as `e15f604a` after all 18 hosted checks passed. The separate
+[isolated real Vault qualification](vault-live-qualification.md) under
+[RFE #133](https://github.com/getrunkite/runkite/issues/133) passed final frozen-source
+14-case race and actual Admin/Review browser runs on Linux arm64, Go 1.26.11 and
+Vault 2.2.2. The blocking hosted amd64 gate and runtime release remain pending.
 
 ## The missing evidence
 
@@ -197,9 +203,12 @@ removed an embedded asset while a Go command was compiling. Final qualification
 ran against frozen source/assets. These setup failures are retained separately
 from the final passing logs; no gate was disabled.
 
-Hosted CI, review/merge and runtime release remain pending for this follow-up.
-No actual Vault installation, database login, production token, provider/IdP,
-fleet rollout, soak or independent security assessment is qualified here.
+PR #132 merged as `e15f604a` after all 18 hosted checks passed. Runtime release
+remains pending. This implementation qualification used no actual Vault
+installation, database login, production token, provider/IdP, fleet rollout,
+soak or independent security assessment. The separately tracked
+[real Vault run](vault-live-qualification.md) has its own final local receipts and
+version/operation limits.
 The synthetic protocol does not establish that a deployed credential works.
 
 The existing dynamic lease lifecycle, OAuth, KV, workload identities and model

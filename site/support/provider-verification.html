@@ -84,7 +84,7 @@
         <p class="kicker">Operate · Unreleased</p>
         <h1>Check one registered Vault management token.</h1>
         <p class="lede">An explicit provider check can show whether the captured Vault token was accepted for self-lookup and what permissions Vault reported. It does not test a database login or execute the protected operation.</p>
-        <p class="note">CPH-06B / <a href="https://github.com/getrunkite/runkite/issues/131">RFE #131</a> is unreleased source work. Qualification is pending. The existing lease view continues to show <strong>Scoped access: Unverified</strong>, and the provider receipt shows <strong>Database access: Unverified</strong>.</p>
+        <p class="note">CPH-06B / <a href="https://github.com/getrunkite/runkite/issues/131">RFE #131</a> is unreleased source work. Its implementation merged through <a href="https://github.com/getrunkite/runkite/pull/132">PR #132</a>. The existing lease view continues to show <strong>Scoped access: Unverified</strong>, and the provider receipt shows <strong>Database access: Unverified</strong>.</p>
 
         <div class="guide-grid">
           <section><h2>Availability</h2><p>Admin GET reports only the serving replica's registered verification profile and whether this authenticated caller may request a check. Reading or refreshing metadata performs no provider check.</p></section>
@@ -95,6 +95,15 @@
         <h2 id="setup">Opt in through the registered binding</h2>
         <p>The supported Vault database binding must have an explicit <code>provider_verification</code> profile. Its <code>token_use_policy</code> must be <code>unlimited</code>, and its <code>destination_policy</code> uses the existing allowlisted destination settings. Verification requires the supported HTTPS profile. Checks are disabled by default.</p>
         <p>The management token must be unlimited-use. A provider request may create audit records or consume token-use accounting, even when it requests no credential or business effect. Do not configure a limited-use token for this check. The verifier stops after detecting an unsupported limited-use token or token type; that first self-lookup might already have consumed a use.</p>
+        <h3>Allow the two inspection endpoints explicitly</h3>
+        <p>The check itself needs <code>read</code> on <code>auth/token/lookup-self</code> and <code>update</code> on <code>sys/capabilities-self</code>. For a token created with <code>no_default_policy=true</code>, ensure an appropriate attached policy explicitly supplies both inspection permissions. They must not be assumed from the token's other operation permissions.</p>
+        <pre><code>path "auth/token/lookup-self" {
+  capabilities = ["read"]
+}
+path "sys/capabilities-self" {
+  capabilities = ["update"]
+}</code></pre>
+        <p>These two inspection permissions are separate from the four operation permissions being queried. Self-lookup can be accepted while the capability query is unavailable; in that case the four permissions remain <strong>Not observed</strong>, rather than <strong>Reported missing</strong>.</p>
         <p>The binding and verification profile identify server-controlled configuration. The browser cannot supply a token, provider URL, namespace, custom path, role or requested capability list. No token value, token ID/accessor, policy list, raw provider error, provider path or token filename is returned to the UI.</p>
 
         <h2 id="run">Run one explicit check</h2>
@@ -109,13 +118,15 @@
 
         <h2 id="read">Interpret the receipt</h2>
         <ul class="expect">
+          <li><strong>Provider check outcome:</strong> a fixed label distinguishes destination unavailable, token material unavailable, an unconfirmed self-lookup and unavailable capability evidence. These outcomes do not expose raw provider diagnostics or declare a token invalid.</li>
           <li><strong>Self-lookup accepted:</strong> Vault accepted the captured management token for this self-lookup. It does not establish every permission, a current connector target, a working database credential or fleet convergence.</li>
           <li><strong>Reported present / reported missing / not observed:</strong> Vault's capability response describes four fixed operations: credential issuance requires <code>read</code>; lease lookup, renewal and revocation each require <code>update</code>. These labels report permissions, not execution of those operations.</li>
           <li><strong>Denied, unavailable or malformed:</strong> No stronger result is inferred. An unavailable response is not proof that a token is invalid or a database credential is absent.</li>
           <li><strong>Snapshot superseded:</strong> Captured configuration or material changed, or could not be revalidated safely during the check. Treat the result as historical, not current authority.</li>
           <li><strong>Serving configuration changed:</strong> a separate response observation reports that the serving manager changed before the response. The audited receipt remains unchanged and describes the earlier captured configuration; it does not establish the new manager's provider access.</li>
-          <li><strong>Evidence age bound elapsed:</strong> The observation passed its recorded age bound. This does not change lifecycle state, revoke a token or prove remote absence.</li>
+          <li><strong>Expired evidence:</strong> the UI distinguishes a locally elapsed age bound from evidence the verifier marked expired, including after a clock anomaly. This does not change lifecycle state, revoke a token or prove remote absence.</li>
         </ul>
+        <p>The four operation paths are queried together for reported capabilities; the corresponding operations are not executed. A path capability does not validate parameter-level constraints, the existence or configuration of the database role, a downstream connection or successful execution. See the <a href="https://developer.hashicorp.com/vault/api-docs/system/capabilities-self">Vault capabilities API documentation</a>.</p>
         <p>A receipt has distinct server-generated check and snapshot IDs, the exact selected tenant/lease/binding/profile, start/completion times and an optional evidence expiry. The age bound is at most 60 seconds and may already have elapsed when the response arrives. The UI ages the receipt locally without making a new provider request. Required top-level <code>serving_context</code> reports only whether the serving manager was observed to change during response assembly. It is separate from the immutable audited receipt and is not a new provider fact or fleet acknowledgement.</p>
         <p>The provider token can rotate independently of the binding revision. External token rotation or provider policy changes after completion are undetectable from this receipt. Database access stays unverified because no database username/password is retained or tested. A management-token result cannot be reused as proof for an IdP, OAuth session, KV reference, model provider or other service.</p>
 
@@ -124,6 +135,9 @@
         <p>A typed <code>not_started</code> audit state records a pre-admission outcome, such as cooldown, busy or changed preconditions. It is distinct from recorded start/result evidence and unconfirmed audit acknowledgement. A <code>503</code> response may still carry the completed immutable provider receipt when recording its result audit was not confirmed. The UI preserves that receipt with an audit warning. It does not label the provider check never run or repeat it automatically.</p>
         <p>A rate-limit response honors <code>Retry-After</code>. Wait for the displayed time and explicitly confirm any later new check. Stale preconditions require refreshing availability. Authentication or authorization loss clears retained receipt data and blocks checks until a fresh authorized metadata read.</p>
         <p>The receipt lives only in the selected Admin page. Metadata refresh, navigation to another lease, renewal/revocation or sign-out clears it and discards late responses. This first slice adds no cached latest-result record, durable credential generation or automatic fleet observation.</p>
+
+        <h2 id="qualification">Qualification boundary</h2>
+        <p>Provider-only qualification under <a href="https://github.com/getrunkite/runkite/issues/133">RFE #133</a> passed 14 real Vault 2.2.2 TLS cases with Go 1.26.11 on Linux arm64, including a race run. The actual built Admin and tenant Review pages were also checked against the isolated provider. This covers management-token self-lookup and capability reporting, with unchanged lifecycle rows. It does not verify database login, production deployment, Enterprise namespaces or fleet convergence. The new hosted Ubuntu qualification is a separate pending result. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/vault-live-qualification.md">engineering qualification record</a> for exact images, source hashes, cases and limits.</p>
 
         <h2 id="review">Review remains read-only</h2>
         <p>Review continues to read only its verified tenant's existing lifecycle and health evidence. It receives no provider-check availability, receipt or action and gains no provider inventory. A Review refresh makes no provider request.</p>

@@ -518,3 +518,15 @@ after external work. Preserve historical receipts, partial outcomes and unknown
 current access. Do not overwrite lifecycle records or trigger provider work on a
 page read. Explain the package-cycle solution through a trusted client factory,
 the destination guard and the difference between evidence age and validity.
+
+The follow-up [real Vault qualification record](../vault-live-qualification.md)
+under [RFE #133](https://github.com/getrunkite/runkite/issues/133) asks the next
+question: does an actual pinned server emit the identity/type/use-count/TTL and
+four-path capability shapes assumed by the fixture? Final local Linux arm64
+14-case race and actual browser evidence now answers that for the recorded source,
+Go 1.26.11 and Vault 2.2.2; hosted amd64 qualification remains pending. A TLS
+fixture can share the parser's incorrect assumption, so test a normally minted
+token instead of relying only on a custom root token. Explicit inspection ACLs
+are separate from the capabilities reported for database and lease operations.
+The passing provider run establishes no database login or role/plugin
+configuration. Those remain different evidence boundaries.

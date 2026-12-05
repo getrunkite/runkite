@@ -235,3 +235,8 @@ Metadata-only CPH-06A merged through PR #130 as `9797051d` after all 18 checks
 passed. CPH-06B is a separate [explicit Vault token snapshot check](vault-provider-verification.md),
 under RFE #131. It keeps this health schema and database access unverified.
 Management-token acceptance and reported path capabilities are narrower facts.
+PR #132 merged that inspection as `e15f604a` after all 18 hosted checks passed.
+The [real Vault qualification record](vault-live-qualification.md) under RFE #133
+tracks a separate provider qualification boundary. Neither a synthetic response nor
+a passing management-token check upgrades this metadata projection into
+a database-login result.

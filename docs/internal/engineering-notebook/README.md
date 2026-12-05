@@ -224,8 +224,13 @@ The unreleased [registered database lease evidence record](../credential-health-
 ([RFE #129](https://github.com/getrunkite/runkite/issues/129), CPH-06A) continues
 chapter 3 with registration, row/CAS clocks, TTL and revocation interpretation.
 It explains why access remains unverified and why page reads must not contact a
-provider. Qualification is separate and pending; scoped probes remain later work.
+provider. Bounded local qualification passed, and PR #130 merged as `9797051d`
+after all 18 hosted checks passed. Runtime release remains pending; scoped
+provider operations require their own evidence.
 
 - [Vault provider snapshot decision record](../vault-provider-verification.md):
   exact token capture, inspection versus DB access, required audit, pinned
   destinations, limited-use tokens, historical receipts and rotation limits.
+- [Real Vault qualification](../vault-live-qualification.md), RFE #133:
+  isolated provider execution, final local race/browser results, pinned images/TLS, actual protocol shapes,
+  separate inspection permissions and explicit database-access limits.

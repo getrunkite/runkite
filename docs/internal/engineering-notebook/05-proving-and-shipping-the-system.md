@@ -25,6 +25,39 @@ tests catch packaging and runtime boundaries. Real-plane fixtures exercise the
 protocol and persistence together. Multi-process fault tests cover a bounded
 failure topology. Each adds evidence without proving everything above it.
 
+The [real Vault qualification follow-up](../vault-live-qualification.md) under
+[RFE #133](https://github.com/getrunkite/runkite/issues/133) applies the same rule
+to provider metadata. Synthetic bodies can validate a parser while sharing its
+wrong assumption about token identity or response shape. An isolated real Vault
+server adds one versioned compatibility boundary, not a database-login result.
+The runner uses normal TLS and the production destination guard on an internal
+Docker network. Final local 14-case race and actual Admin/Review browser runs
+passed against matching frozen source snapshots; hosted amd64 CI remains pending. Record negative
+controls, actual case execution and owned-resource cleanup before changing that
+status. Image download or container startup alone is insufficient.
+
+The first real run illustrates why evidence helpers need scrutiny too: revoked
+and expired tokens were correctly denied, but their audit records did not carry
+the authenticated identity assumed by the fixture. Keep the suite red until the
+assertion names its narrower request-window evidence. Valid-token cases retain
+exact HMAC correlation. The new hosted race job targets Ubuntu amd64; a local
+arm64 result and a stable before/after source snapshot establish different facts
+from a hosted pass. Final local qualification passed; the hosted result remains pending.
+
+Runner delivery has independent failure modes. Real parallel attempts exposed a
+shared image tag/attestation race, and Docker 29 did not provide the requested
+browser mapping on an internal-only network. A built image and a running
+container proved neither image selection nor browser reachability. The runner
+now uses per-run tags plus immutable image IDs; the optional browser path uses
+an ownership-checked loopback TCP relay to one internal container address, with
+no published Docker port or second network. Hosts without a route to that private
+address keep browser qualification unsupported, rather than receiving a weaker
+network configuration and an unsupported success claim.
+The recorded final race and browser runs used the same executable-input digest,
+actual Go 1.26.11, Linux arm64 and Vault 2.2.2, with no skips or cleanup failures.
+The new live job blocks the existing required CI aggregate; adding that gate is
+still separate from observing its first hosted pass or cutting a runtime release.
+
 This distinction also explains the backend support tiers in
 [Architecture](../../architecture.md#backend-support-tiers). Postgres plus Redis
 is the Supported HA composition. Merely implementing a storage or queue

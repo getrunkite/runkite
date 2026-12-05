@@ -38,6 +38,10 @@ Public HTML walkthroughs live in [site/support](../site/support/), including the
 design story through v0.10.0: ownership, recovery, authority, integrations and
 release evidence, with a decision map and self-study prompts. It links actual
 code/tests and distinguishes recorded history from reconstructed rationale.
+The unreleased [Vault inspection qualification record](internal/vault-live-qualification.md)
+under [RFE #133](https://github.com/getrunkite/runkite/issues/133) documents the
+isolated real-provider setup, preliminary native evidence and remaining gates,
+separately from database login.
 The [historical walkthrough](internal/architecture-deep-dive.md) preserves the
 earlier foundation and its current-contract correction map; the
 [embedded governance design record](internal/embedded-governance-next-release.md)
