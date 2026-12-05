@@ -27,8 +27,32 @@ why a reused public run ID must fail closed. A local recorded-binding match is
 not current authority; tool discovery stays out of this metadata read. Partial
 sources and scan limits must be visible instead of looking like a complete
 negative. Bounded local qualification passed, separately from the v0.10.0
-account below. Hosted CPH-07 CI and review/merge remain pending. The design exercise is to assign the next step to the app, managed caller
+account below. [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. The design exercise is to assign the next step to the app, managed caller
 or operator without inventing a generic Resume operation.
+
+## Unreleased follow-up: completeness must survive the file boundary
+
+[CPH-08's evidence collection](../scoped-evidence-export.md) extends an authorized
+investigation into a bounded Admin download. The new failure scenario is a
+consumer accepting a valid manifest or HTTP 200 after the transfer disconnects.
+A mandatory final completeness record and byte/count validation distinguish a
+received collection from a valid-looking prefix. Even a validated collection
+keeps `history_complete: false`: time windows, caps, late commits, pruning and
+independent sources prevent a universal history claim.
+
+The first slice buffers one small NDJSON batch and rejects cursors rather than
+pretending an unbound position token captures scope. Every request needs verified
+Admin and an exact tenant/anchor. Action versions and original bindings are
+rechecked around event reads. The UI prepares and validates before Save; a
+partial file remains partial. Saved metadata can outlive permission removal, so
+online tenant Review is not silently granted offline export. SHA-256 detects
+prefix changes against its unsigned terminal, not a malicious rewrite or an
+external business effect. Ask which records supplied a fact, which bytes arrived
+and which authority permits sharing the file. These are three separate proofs.
+Bounded local qualification passed; hosted CI, review/merge and release remain
+pending. This is not v0.10.0 behavior.
 
 ## Identity has several jobs
 

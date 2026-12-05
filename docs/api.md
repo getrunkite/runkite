@@ -649,7 +649,9 @@ and the [operator manual](../site/support/connector-actions.html).
 
 [RFE #138](https://github.com/getrunkite/runkite/issues/138) adds four read-only
 metadata projections in source. Published v0.10.0 does not include them;
-bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending.
 
 ```text
 GET /admin-api/operation-investigations/pending-actions/{id}?tenant_id={tenant}
@@ -685,6 +687,66 @@ no discovery, provider/PDP call, credential resolution, approval mutation or
 continuation. The next-step owner is advisory. See the
 [operator guide](../site/support/operation-investigation.html) and
 [design and completeness limits](internal/operation-investigation.md).
+
+### Scoped evidence export (unreleased)
+
+CPH-08 under [RFE #140](https://github.com/getrunkite/runkite/issues/140)
+adds Admin-only, metadata-only NDJSON evidence collection for one exact
+investigation. Bounded local qualification passed; hosted CI and review/merge remain pending. Published
+v0.10.0 has no export. It is separate from usage CSV, trace export and the durable
+action-event push outbox.
+
+```text
+GET /admin-api/operation-investigations/pending-actions/{id}/export?tenant_id={tenant}
+GET /admin-api/operation-investigations/connector-actions/{id}/export?tenant_id={tenant}
+```
+
+Verified explicit Admin and exactly one nonempty tenant selection are mandatory,
+including in legacy/default-open mode. Opaque ID validation matches investigation.
+The raw query is capped at 1,024 bytes. Request bodies, cursors, offsets, alternate formats, custom time windows and all
+other query parameters are rejected.
+GET and HEAD perform the same authorized collection; HEAD returns no body. Review has no export route. Every request
+is independently authorized and returns one batch; no resumable cursor is issued.
+
+The response is `application/x-ndjson`, with a fixed attachment filename,
+`Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. It contains a
+manifest, the typed investigation summary, per-action source/event records and
+exactly one mandatory final `completeness` record. All lines end in LF. The last
+record carries prefix byte/count/digest evidence and separate
+`collection_complete` and `history_complete` fields. The latter is always false.
+A client must verify the terminal, scope, counts and exact preceding UTF-8 bytes
+before enabling Save. HTTP success or a valid prefix is insufficient. Partial
+collections retain explicit reason codes and cannot be described as full history.
+
+The collection deadline is five seconds. Fixed bounds are 1 MiB for the decoded
+NDJSON file, 1,000 retained event records, 200 retained per action and 20 action sources; the reused
+investigation scans at most 100 candidates plus a lookahead. Source versions and
+original identities are revalidated. Missing, changed, unavailable, capped or
+inconsistent sources stay explicit. Generations, versions, event sequences and
+RPC codes retain exact decimal strings. Event kind keeps decision, dispatch and
+observation distinct; per-action sequence order is not a global timeline.
+
+Browser Fetch may transparently decode HTTP content encoding. The UI applies
+`Content-Length` preflight/equality to absent or identity encoding. Coded responses
+retain the decoded 1 MiB stream cap and mandatory terminal/digest checks; encoded
+HTTP transfer length is not a decoded file-length assertion. The origin response
+is uncompressed NDJSON with its explicit length.
+
+The retained-event cap is not a total raw-read limit. At most 20 sources can each
+return 201 event rows including lookahead, or 4,020 returned source rows. Discarded
+changed/pruned sources can consume read work without contributing retained
+events. `source.rows_read` reports known returned rows, not database-internal
+scans or locks; fixed database cost is not claimed.
+
+`window_start` is null. The server-captured exclusive `window_end` is a filter,
+not a transaction snapshot: older rows may commit later and retained sources may
+be pruned between reads. The complete response is buffered before publication;
+a later transport disconnect still lacks a valid received terminal. A digest
+checks bytes against the unsigned terminal, not external provenance or business
+success. No raw arguments, results, identities, conversation, credential, provider
+URL, cleanup/claim token or provider diagnostic is projected. Source metadata
+can still be sensitive. See [operator handling](../site/support/evidence-export.html)
+and [decisions and qualification](internal/scoped-evidence-export.md).
 
 <a id="managed-mcp-target-binding-unreleased"></a>
 

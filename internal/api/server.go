@@ -465,6 +465,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /review-api/pending-actions/{id}/deny", s.handleReviewDenyPendingAction)
 	mux.HandleFunc("GET /review-api/connector-actions", s.handleReviewListConnectorActions)
 	mux.HandleFunc("GET /review-api/connector-actions/{actionID}", s.handleReviewGetConnectorAction)
+	mux.HandleFunc("GET /admin-api/operation-investigations/pending-actions/{id}/export", s.handleAdminExportPending)
+	mux.HandleFunc("GET /admin-api/operation-investigations/connector-actions/{id}/export", s.handleAdminExportAction)
 	mux.HandleFunc("GET /admin-api/operation-investigations/pending-actions/{id}", s.handleAdminInvestigatePending)
 	mux.HandleFunc("GET /admin-api/operation-investigations/connector-actions/{id}", s.handleAdminInvestigateAction)
 	mux.HandleFunc("GET /review-api/operation-investigations/pending-actions/{id}", s.handleReviewInvestigatePending)

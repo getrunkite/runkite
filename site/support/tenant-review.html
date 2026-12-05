@@ -87,7 +87,7 @@
 
         <h2 id="operation-investigation">Operation investigation (unreleased)</h2>
         <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> to pending and connector-action detail. It stays inside the verified tenant with governance read authority. Approvers receive the same metadata-only summary as readers: no arguments, free-form reason, requester identity, conversations or global leases. Existing approval detail and mutations keep their separate contracts.</p>
-        <p>Approval and each attempt remain independent observations. Partial/capped sources stay explicit, and next-step ownership is advisory. Manual <strong>Refresh</strong> performs no provider/PDP request, approval change or execution. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Follow the <a href="operation-investigation.html">walkthrough</a>.</p>
+        <p>Approval and each attempt remain independent observations. Partial/capped sources stay explicit, and next-step ownership is advisory. Manual <strong>Refresh</strong> performs no provider/PDP request, approval change or execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. Follow the <a href="operation-investigation.html">walkthrough</a>.</p>
 
 
         <h2 id="scope">Start with the right access</h2>
@@ -159,6 +159,9 @@
         <p>Review uses <code>/review-api/session</code>, <code>/review-api/pending-actions</code> (list, detail, approve and deny), and <code>/review-api/connector-actions</code> (list and metadata detail). Lists are bounded to 100 records per page and use <code>X-Next-Cursor</code>. Detail and mutations stay tenant scoped. There is no general Audit, Threads, Runs, grant or secret-management API here.</p>
         <p><a href="connector-actions.html">Connector action investigation</a> · <a href="grants.html">Approval semantics</a> · <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/tenant-scoped-review.md">Engineering rationale and source map</a> · <a href="admin-guide.html">Global Admin guide</a></p>
 
+        <h2 id="offline-export">Offline export is a separate boundary (unreleased)</h2>
+        <p>The first CPH-08 <a href="evidence-export.html">evidence export</a> is available only through verified Admin source builds. This Review workspace has no prepare/save control or export endpoint. Governance read or approve permission does not silently grant offline export, and an Admin identity using Review retains the workspace's constrained routes.</p>
+        <p>A saved file can outlive permission removal or session expiry. A later reviewer export needs its own explicit field-level contract and qualification. Existing online metadata and approval permissions stay separate.</p>
       </main>
     </div>
       <script src="./docs.js?v=20261108-final" defer></script>

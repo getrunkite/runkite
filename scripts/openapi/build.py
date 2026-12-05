@@ -3382,6 +3382,140 @@ def _add_operation_investigation(spec: dict) -> None:
             spec["paths"][f"/{surface}-api/operation-investigations/{subject}/{{id}}"] = {"get": operation}
 
 
+def _add_evidence_export(spec: dict) -> None:
+    """One bounded Admin NDJSON batch with a mandatory final completeness record."""
+    schemas = spec["components"]["schemas"]
+
+    def obj(properties, description=""):
+        return {"type": "object", "additionalProperties": False, "required": list(properties),
+                "properties": properties, "description": description}
+
+    def enum(values):
+        return {"type": "string", "enum": values.split()}
+
+    def nullable(shape):
+        return {"anyOf": [copy.deepcopy(shape), {"type": "null"}]}
+
+    def bounded(maximum):
+        return {"type": "integer", "minimum": 0, "maximum": maximum}
+
+    stamp = {"type": "string", "format": "date-time"}
+    identifier = copy.deepcopy(schemas["OperationInvestigationSubject"]["properties"]["id"])
+    action_id = {**copy.deepcopy(identifier), "maxLength": 64, "x-runkite-max-utf8-bytes": 64}
+    tenant = copy.deepcopy(schemas["OperationInvestigation"]["properties"]["tenant_id"])
+    export_id = {"type": "string", "format": "uuid", "minLength": 36, "maxLength": 36,
+                 "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                 "not": {"const": "00000000-0000-0000-0000-000000000000"}}
+    positive = {"type": "string", "minLength": 1, "maxLength": 19, "pattern": _positive_int64_pattern()}
+    rpc = copy.deepcopy(schemas["OperationInvestigationAttempt"]["properties"]["rpc_error_code"])
+    response_kind = copy.deepcopy(schemas["OperationInvestigationAttempt"]["properties"]["response_kind"])
+    reasons = "investigation_partial source_not_found source_unavailable source_changed source_unsupported source_not_collected source_invalid source_version_mismatch source_limit unexpected_source duplicate_source event_limit byte_limit event_gap event_invalid event_outside_window collection_deadline"
+    reason_codes = {"type": "array", "maxItems": 17, "uniqueItems": True, "items": enum(reasons)}
+    omitted = ["general_audit", "credential_leases", "conversations", "provider_receipts", "push_delivery_state"]
+    schemas["EvidenceExportLimits"] = obj({
+        field: {"type": "integer", "const": value} for field, value in (
+            ("max_bytes", 1048576), ("max_events", 1000), ("per_action_events", 200),
+            ("max_sources", 20), ("max_candidates", 100), ("deadline_seconds", 5))
+    }, "Fixed server-side collection bounds; no request overrides. max_bytes limits decoded NDJSON file bytes, not an HTTP-compressed transfer size. max_events limits retained file events, not total raw reads: up to 20 sources can each return 201 rows including lookahead, or 4,020 returned event rows. Source rows_read is not a database-internal scan count.")
+    schemas["EvidenceExportManifest"] = obj({
+        "type": {"type": "string", "const": "manifest"}, "schema_version": {"type": "integer", "const": 1},
+        "export_id": export_id, "tenant_id": tenant, "subject": _ref("OperationInvestigationSubject"),
+        "started_at": stamp, "window_start": {"type": "null"}, "window_end": stamp,
+        "limits": _ref("EvidenceExportLimits"),
+        "ordering": {"type": "string", "const": "investigation_attempt_order_then_sequence_asc"},
+        "cursor_supported": {"type": "boolean", "const": False},
+        "omitted_sources": {"type": "array", "minItems": 5, "maxItems": 5, "const": omitted,
+                            "items": {"type": "string", "enum": omitted}},
+    }, "First record. One tenant/subject and exclusive server-captured upper event time, not a transactional snapshot. Late commits and retention can change later reads. Attempts retain investigation order and each action's events retain durable sequence order; no global chronology or resumable cursor.")
+    schemas["EvidenceExportInvestigation"] = obj({
+        "type": {"type": "string", "const": "investigation"}, "export_id": copy.deepcopy(export_id),
+        "summary": _ref("OperationInvestigation"),
+    }, "Second record, same strict metadata allowlist as investigation. App-owned IDs are correlation only; no manufactured run or execution history.")
+    schemas["EvidenceExportSource"] = obj({
+        "type": {"type": "string", "const": "source"}, "export_id": copy.deepcopy(export_id),
+        "action_id": copy.deepcopy(action_id), "captured_version": copy.deepcopy(positive),
+        "state": enum("complete partial not_found unavailable changed unsupported not_collected"),
+        "rows_read": bounded(201), "events_returned": bounded(200),
+        "first_sequence": nullable(positive), "last_sequence": nullable(positive),
+        "reason_codes": copy.deepcopy(reason_codes),
+    }, "One declared action source in investigation order before its event records. Parent original identity and captured version are rechecked around the bounded event read. Complete means the selected source's contiguous prefix is available, not full operation history. Rows read includes lookahead; events returned cannot exceed rows read. Changed/unavailable source events are not borrowed from another parent.")
+    schemas["EvidenceExportEvent"] = obj({
+        "action_id": copy.deepcopy(action_id), "sequence": copy.deepcopy(positive),
+        "kind": enum("received decision dispatch_intent observation observation_missing"),
+        "observed_at": stamp,
+        "state": enum("received blocked approval_required ready not_dispatched dispatch_intent response_observed outcome_unknown"),
+        "decision": nullable(enum("allow deny pending")),
+        "authorization_source": nullable(enum("policy approved_capability break_glass")),
+        "pending_action_id": nullable(identifier), "dispatch_id": nullable(identifier),
+        "response_kind": response_kind, "http_status": nullable({"type": "integer", "minimum": 100, "maximum": 599}),
+        "rpc_error_code": rpc,
+    }, "Explicit safe event projection. Sequence uses exact decimal int64 and observed_at is strictly before the manifest upper window. No mutation ID, observer/free-form reason, requester/reviewer, arguments, result, credential reference, lease, provider URL or diagnostic is exported. Decision, dispatch and observation kinds remain distinct; response does not establish business success.")
+    schemas["EvidenceExportEventRecord"] = obj({
+        "type": {"type": "string", "const": "event"}, "export_id": copy.deepcopy(export_id),
+        "event": _ref("EvidenceExportEvent"),
+    })
+    schemas["EvidenceExportCompleteness"] = obj({
+        "type": {"type": "string", "const": "completeness"}, "schema_version": {"type": "integer", "const": 1},
+        "export_id": copy.deepcopy(export_id), "tenant_id": copy.deepcopy(tenant),
+        "subject": _ref("OperationInvestigationSubject"), "completed_at": stamp,
+        "collection_complete": {"type": "boolean"}, "history_complete": {"type": "boolean", "const": False},
+        "sources_declared": bounded(20), "sources_complete": bounded(20), "events_returned": bounded(1000),
+        "records_before_terminal": {"type": "integer", "minimum": 2, "maximum": 1022},
+        "prefix_bytes": {"type": "integer", "minimum": 1, "maximum": 1048575},
+        "prefix_sha256": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"},
+        "reason_codes": copy.deepcopy(reason_codes),
+    }, "Exactly one required last record, followed only by its LF. Digest/counts cover exact preceding UTF-8 bytes including all LFs, excluding this line. Missing/duplicate/trailing/mismatched terminals invalidate the received collection regardless of HTTP 200. collection_complete applies only to declared bounded reads; any incompleteness reason makes it false. history_complete is always false. Same-file SHA-256 is not a signature, independent attestation, authorization or business-effect proof.")
+    record_names = ["EvidenceExportManifest", "EvidenceExportInvestigation", "EvidenceExportSource", "EvidenceExportEventRecord", "EvidenceExportCompleteness"]
+    schemas["EvidenceExportRecord"] = {"oneOf": [_ref(name) for name in record_names],
+                                      "discriminator": {"propertyName": "type"},
+                                      "description": "NDJSON record union, not a JSON array. Record order and terminal constraints are additional wire-level invariants."}
+    response_headers = {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}},
+                        "X-Content-Type-Options": {"schema": {"type": "string", "const": "nosniff"}}}
+    for kind in ("pending-actions", "connector-actions"):
+        operation = {
+            "tags": ["Admin"], "operationId": "admin_export_" + kind.replace("-", "_"),
+            "summary": "Download one bounded investigation metadata collection",
+            "description": "Unreleased CPH-08. Verified explicit Admin and exactly one tenant selection, including in legacy/open mode. One fully buffered bounded NDJSON batch before output, no body and no cursor/offset/format/window/limit overrides. Every request reauthorizes; Review has no export. GET and implicit HEAD share authorized collection, with no HEAD body. A completed server collection can still be disconnected in transport: a client must validate the mandatory final completeness record, exact scope, counts and prefix digest before Save. Saved metadata outlives the session. No provider/PDP/schema request, approval, dispatch, outbox operation or execution occurs.",
+            "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}],
+            "x-runkite-access": {"verified_identity": True, "explicit_admin": True},
+            "x-runkite-allowed-methods": ["GET", "HEAD"], "x-runkite-query-keys": ["tenant_id"],
+            "x-runkite-request-body": "rejected", "x-runkite-read-deadline-seconds": 5,
+            "x-runkite-max-response-bytes": 1048576, "x-runkite-max-raw-query-bytes": 1024,
+            "x-runkite-max-returned-source-event-rows": 4020,
+            "x-runkite-record-order": ["manifest", "investigation", "(source,event*)*", "completeness"],
+            "x-runkite-terminal-required": True, "x-runkite-cursor-supported": False,
+            "parameters": [{"name": "id", "in": "path", "required": True, "schema": copy.deepcopy(identifier)},
+                           {"name": "tenant_id", "in": "query", "required": True, "schema": copy.deepcopy(tenant),
+                            "description": "Exactly one exact nonempty tenant; scope selection never creates permission."}],
+            "responses": {},
+        }
+        for status, description in (
+            ("400", "Invalid body, identifier, tenant selection or any unsupported/duplicate query"),
+            ("401", "Missing, expired or invalid authentication"),
+            ("403", "Verified explicit Admin required, including when other Admin routes permit legacy reads"),
+            ("404", "Anchor missing or outside the exact selected tenant"),
+            ("405", "Read-only endpoint; unsupported method refused"),
+            ("501", "Anchor evidence capability unsupported by state backend"),
+            ("503", "Anchor, bounded collection or safe projection unavailable before publication"),
+        ):
+            operation["responses"].update(_json_response(status, description, _ref("ErrorResponse")))
+            operation["responses"][status]["headers"] = copy.deepcopy(response_headers)
+            if status == "405":
+                operation["responses"][status].pop("content")
+        operation["responses"]["200"] = {
+            "description": "Complete wire collection with explicit complete/partial selected-source result, never complete history",
+            "headers": {**copy.deepcopy(response_headers),
+                        "Content-Disposition": {"schema": {"type": "string", "const": 'attachment; filename="runkite-evidence.ndjson"'}},
+                        "Content-Length": {"schema": {"type": "integer", "minimum": 1, "maximum": 1048576}}},
+            "content": {"application/x-ndjson": {"schema": {
+                "type": "string", "minLength": 1, "maxLength": 1048576, "x-runkite-max-utf8-bytes": 1048576,
+                "x-runkite-ndjson-record-schema": _ref("EvidenceExportRecord"),
+                "description": "UTF-8 LF-delimited typed records with one completeness record last. The 1 MiB bound and digest apply to decoded NDJSON file bytes, not HTTP content-encoded transfer bytes. Validate exact prefix bytes, scope and counts; an interrupted prefix is not a complete download.",
+            }}},
+        }
+        spec["paths"][f"/admin-api/operation-investigations/{kind}/{{id}}/export"] = {"get": operation}
+
+
 def main() -> None:
     public = _build_public_spec()
     for path in ("/runs/{run_id}", "/runs/{run_id}/wait"):
@@ -3457,6 +3591,7 @@ def main() -> None:
     _add_credential_health(admin)
     _add_provider_verification(admin)
     _add_operation_investigation(admin)
+    _add_evidence_export(admin)
 
     n_pub = _write_spec(public, SPEC_DIR / "openapi.json")
     n_admin = _write_spec(admin, SPEC_DIR / "openapi-admin.json")

@@ -154,7 +154,7 @@
 
         <h2 id="operation-investigation">Operation investigation (unreleased)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
-        <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+        <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
 
 
         <h2 id="policy-publication">Conditional policy publication and rollback (unreleased)</h2>
@@ -812,6 +812,9 @@
         <p>Select an explicit tenant, then a lease reference. Inspect actual granted TTL, state, registered binding, exact original run/attempt, cleanup requested and fixed reason codes. Credentials and provider handles are absent. Admin can request current-owner renewal or exact-lease revocation. Tenant Review reads only its own metadata. An unknown state is not proof of cleanup.</p>
         <h2 id="18-evidence-deliveries">18. Evidence deliveries (v0.7.0)</h2>
         <p>Select an explicit tenant; filter sink and delivery state. Inspect attempts, availability, claim and action/event sequence. Retry only a dead letter to queue the same metadata ID. This button does not execute a tool. Receivers must deduplicate at-least-once delivery. See <a href="security-completion.html">configuration and incident guidance</a>.</p>
+        <h2 id="evidence-export">Scoped evidence files (unreleased)</h2>
+        <p>From an exact tenant-owned approval or connector action, open <strong>Investigate operation</strong> and select <strong>Prepare evidence</strong>. CPH-08 source work under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a> collects one bounded metadata batch and validates its terminal record and bytes before Save. Partial files stay labeled partial; complete history is not claimed.</p>
+        <p>Verified explicit Admin is required even in legacy open mode. Review has no export route. Known access loss or scope changes clear preparation, but files already saved remain on the device. No tool, provider, approval, outbox retry or execution is triggered. See <a href="evidence-export.html">Evidence export</a> and <a href="operation-investigation.html">Operation investigation</a>. Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending.</p>
       </main>
     </div>
     <script src="./docs.js?v=20261108-final" defer></script>

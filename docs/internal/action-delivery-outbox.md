@@ -87,3 +87,14 @@ atomically. Postgres also runs the contract with tenant RLS and checks that
 queries missing an application tenant filter cannot expose foreign deliveries.
 These tests qualify persistence and worker ownership. Real collector HTTP
 behavior is a separate dispatcher integration check.
+
+## Separate operator pull collections (unreleased CPH-08)
+
+The [scoped evidence download](scoped-evidence-export.md) is an independent
+Admin read for one tenant and investigation. It does not insert, claim,
+acknowledge, fail or retry an outbox row. Its bounded source/event observations
+and terminal byte digest do not establish remote delivery or receiver success.
+At-least-once delivery, stable IDs, receiver deduplication, out-of-order delivery
+and independent outbox retention keep the contract above. A saved pull file is
+not proof that every retained outbox payload was read or that an already pruned
+action can be reconstructed.

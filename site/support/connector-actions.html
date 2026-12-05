@@ -108,7 +108,7 @@
         <p>Admin remains globally privileged. Filters are not tenant-scoped reviewer permissions. Archived actions remain readable when their run is pruned; run navigation is offered only for a verified matching incarnation. An incomplete event list is labeled. Background refresh is bounded; use Refresh when it stops.</p>
 
         <h2 id="operation-investigation">Investigate the related operation (unreleased)</h2>
-        <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> on action and approval detail. The bounded metadata summary keeps the approval's later state separate from every attempt, including a historical approval-required attempt. Exact identities prevent a replacement run lending its state to old evidence. Partial sources and caps stay visible; no event history or execution is manufactured. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See <a href="operation-investigation.html">Operation investigation</a>.</p>
+        <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> on action and approval detail. The bounded metadata summary keeps the approval's later state separate from every attempt, including a historical approval-required attempt. Exact identities prevent a replacement run lending its state to old evidence. Partial sources and caps stay visible; no event history or execution is manufactured. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. See <a href="operation-investigation.html">Operation investigation</a>.</p>
 
 
         <h2 id="states">Read the states precisely</h2>
@@ -136,6 +136,10 @@
           <li>Retry only when your application's business rules and target-side idempotency make it safe. Runkite never retries a protected tool to fill missing evidence. A new action ID does not deduplicate an external effect.</li>
         </ol>
         <p class="note">A rolled-back prepare leaves approval authority unconsumed and blocks the protected call. A lost database commit acknowledgement can leave intent and consumed approval even though the callback does not send the tool request, so inspect both before retrying. After dispatch intent, an evidence or connection failure can also return an error even if the external service executed the tool. An error alone does not establish a safe retry.</p>
+
+        <h2 id="pull-export">A bounded pull file is separate from delivery (unreleased)</h2>
+        <p>CPH-08 adds Admin-only <a href="evidence-export.html">scoped investigation export</a>. Parent action identity/version is rechecked around each event read, with per-action sequence order, fixed limits and a mandatory terminal record. A missing or invalid terminal cannot enable Save. A checked partial collection is still incomplete; the file does not prove a business effect or complete historical coverage.</p>
+        <p>The existing durable push outbox keeps its own at-least-once delivery, receiver deduplication and independent retention. Downloading metadata does not claim, acknowledge or retry a delivery and never retries a tool. Export implementation and qualification are in progress under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a>.</p>
 
         <h2 id="retention">Retention and privacy</h2>
         <p>Action history has independent retention. Run or thread pruning does not delete it. Retention is disabled by default; this optional fragment prunes resolved evidence older than 30 days:</p>

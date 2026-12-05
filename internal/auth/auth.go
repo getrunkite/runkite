@@ -128,6 +128,10 @@ func MiddlewareWithOpts(provider Provider, adminProvider Provider, runnerTokens 
 			w.Header().Set("Cache-Control", "no-store")
 		}
 
+		if strings.HasPrefix(path, "/admin-api/operation-investigations/") && strings.HasSuffix(path, "/export") {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+		}
+
 		// Public paths must be decided HERE, not by the mux: this
 		// middleware wraps the entire API handler, so a trailing-slash
 		// mismatch (or bare prefix) never reaches ServeMux's redirect

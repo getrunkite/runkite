@@ -20,7 +20,9 @@ its exact saved proposal, bounded polling, credentials, execution deadline,
 effect reconciliation and idempotency. The summary shows app expiry evidence
 without silently turning an already-approved row into a revoked approval merely
 because its deadline elapsed. It provides advisory next-step ownership, not a
-Resume command or a new continuing authorization check. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See the [operator walkthrough](../site/support/operation-investigation.html)
+Resume command or a new continuing authorization check. Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. See the [operator walkthrough](../site/support/operation-investigation.html)
 and [design record](internal/operation-investigation.md).
 
 ## Why a separate governance package?
@@ -372,3 +374,16 @@ history, obtain a fresh decision/review where required, and preserve the app's
 exact proposal, execution deadline and side-effect idempotency. A publication
 receipt is not approval or fleet convergence. Already returned application allows
 and already executed external effects cannot be recalled by the policy endpoint.
+
+## Preserve an app decision's bounded evidence (unreleased CPH-08)
+
+The Admin-only [scoped export](internal/scoped-evidence-export.md) can anchor an
+app-owned pending ID, but its `run_id` is still correlation. The file must not
+look up a coincident managed run or manufacture managed connector events. A
+collection with no managed source is not evidence about effects performed by
+the application's own tool code. General audit, credential, conversation,
+provider receipts and push-delivery state are explicitly omitted. The app keeps
+its exact operation, continuation, execution deadline and target-side receipts.
+The terminal byte digest does not authorize or attest that work.
+Bounded local qualification passed; hosted CI, review/merge and runtime release remain pending. See the
+[operator export guide](../site/support/evidence-export.html).

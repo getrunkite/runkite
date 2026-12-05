@@ -696,7 +696,9 @@ and the [engineering rationale](internal/target-bound-approvals.md).
 
 Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
 add a read-only **Investigate operation** link to approval and connector-action
-detail in Admin and tenant Review. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. There is no new
+detail in Admin and tenant Review. Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. There is no new
 execution, resume or recovery mutation.
 
 1. Select the exact anchor and tenant. Admin requires verified explicit Admin
@@ -1534,3 +1536,32 @@ then passed on Linux amd64 with workload/host UID/GID `1001:1001`, private mode-
 sidecars and matching executable-source hashes. See the
 [validated hosted record](internal/vault-live-qualification.md#hosted-amd64-qualification-and-merge). Treat unreadable evidence as failed qualification;
 preserve a sanitized failure result without weakening report permissions.
+
+### Preserve one investigation collection (unreleased CPH-08)
+
+Use the Admin investigation for the exact tenant and original pending/action ID.
+Prepare the evidence file, wait for terminal/count/digest validation and inspect
+its completeness before Save. The 1,000-event file cap can involve up to 4,020
+returned source rows across 20 sources and their lookaheads; it is not a database
+scan-cost bound. Treat `collection_complete` as the declared bounded
+read's result; `history_complete` remains false. Missing or duplicate terminal,
+trailing data, a count/digest mismatch or a disconnected transfer is not a valid
+completed collection. Do not repeat an uncertain tool operation to improve a file.
+
+Partial source reasons, original identities, captured versions, fixed limits and
+window observations belong with an incident report. The upper time is not a
+transaction snapshot. Late commits and independent action retention can change
+another collection, so two files need not be identical or exhaustive. There is no
+cursor or automatic multi-batch continuation in this first slice.
+
+Only verified Admin can export. Review stays read-only online without this
+export route. The allowlist omits arguments, conversation, credentials and raw
+provider text, but metadata still needs appropriate storage and recipients.
+Saved copies persist after permissions or sessions expire. The unsigned file's
+SHA-256 is an integrity check, not independent attestation. Keep the existing
+outbox's at-least-once retry/deduplication and retention procedures separate;
+a pull download never claims, retries or acknowledges deliveries.
+Bounded local qualification passed; hosted CI, review/merge and runtime release remain pending. See the
+[operator guide](../site/support/evidence-export.html),
+[API contract](api.md#scoped-evidence-export-unreleased) and
+[engineering lesson](internal/scoped-evidence-export.md).

@@ -996,7 +996,7 @@ def _check_operation_investigation_contract(spec: dict) -> list[str]:
 
     paths = spec.get("paths", {})
     expected_paths = {f"/{surface}-api/operation-investigations/{kind}/{{id}}" for surface in ("admin", "review") for kind in ("pending-actions", "connector-actions")}
-    if {p for p in paths if "/operation-investigations/" in p} != expected_paths:
+    if {p for p in paths if "/operation-investigations/" in p and not p.endswith("/export")} != expected_paths:
         problems.append("investigation must expose only four Admin/Review anchored GET routes")
     for path in sorted(expected_paths):
         item = paths.get(path, {})
@@ -1025,6 +1025,172 @@ def _check_operation_investigation_contract(spec: dict) -> list[str]:
         for status in ("200", "400", "401", "403", "404", "405", "501", "503"):
             if operation.get("responses", {}).get(status, {}).get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
                 problems.append(f"{path} {status} must retain uncached generic evidence handling")
+    return problems
+
+
+def _check_evidence_export_contract(spec: dict) -> list[str]:
+    """Reject broad exports or ambiguous, unbounded offline completeness."""
+    schemas = spec.get("components", {}).get("schemas", {})
+    source = (REPO_ROOT / "internal/evidenceexport/types.go").read_text()
+    builder_source = (REPO_ROOT / "internal/evidenceexport/build.go").read_text()
+    ui_source = (REPO_ROOT / "admin-ui/src/lib/evidenceExport.ts").read_text()
+    problems = []
+    mapping = {"Limits": "EvidenceExportLimits", "Manifest": "EvidenceExportManifest",
+               "InvestigationRecord": "EvidenceExportInvestigation", "SourceRecord": "EvidenceExportSource",
+               "Event": "EvidenceExportEvent", "EventRecord": "EvidenceExportEventRecord",
+               "Terminal": "EvidenceExportCompleteness"}
+    for model, name in mapping.items():
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        fields = re.findall(r'^\s*\w+\s+(\S+)\s+`json:"([^"`]+)"', match.group(1), re.M) if match else []
+        expected = {tag.split(",")[0] for _, tag in fields}
+        required = {tag.split(",")[0] for _, tag in fields if "omitempty" not in tag}
+        actual, actual_required = _schema_shape(spec, schemas.get(name, {}))
+        shape = schemas.get(name, {})
+        if not expected or actual != expected or actual_required != required:
+            problems.append(f"{name} fields or required fields differ from Go export projection")
+        if shape.get("type") != "object" or shape.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared offline payloads")
+        for go_type, tag in fields:
+            field = tag.split(",")[0]
+            prop = shape.get("properties", {}).get(field, {})
+            if model == "Manifest" and field == "window_start":
+                if prop != {"type": "null"}:
+                    problems.append("export first-slice lower window must remain null")
+                continue
+            if model == "InvestigationRecord" and field == "summary":
+                if prop != {"$ref": "#/components/schemas/OperationInvestigation"}:
+                    problems.append("export summary must remain required non-null typed investigation")
+                continue
+            variants = prop.get("anyOf", [])
+            if go_type.startswith("*") and (len(variants) != 2 or variants[1] != {"type": "null"}):
+                problems.append(f"{name}.{field} must retain required nullable metadata")
+            scalar = variants[0] if go_type.startswith("*") and len(variants) == 2 else prop
+            base = go_type.removeprefix("*")
+            expected_type = {"string": "string", "int": "integer", "bool": "boolean", "time.Time": "string", "[]string": "array"}.get(base)
+            if expected_type and scalar.get("type") != expected_type:
+                problems.append(f"{name}.{field} must retain Go scalar metadata type")
+            if base == "time.Time" and scalar.get("format") != "date-time":
+                problems.append(f"{name}.{field} must retain timestamp metadata")
+        forbidden = {"args", "arguments", "result", "response_body", "reason", "requester", "requester_identity", "reviewer_identity", "principal", "metadata", "messages", "conversation", "credentials", "credential_ref", "lease", "url", "token", "claim_token", "cleanup_handle", "observer", "mutation_id"}
+        if actual & forbidden:
+            problems.append(f"{name} contains forbidden offline metadata")
+
+    def props(name):
+        return schemas.get("EvidenceExport" + name, {}).get("properties", {})
+
+    def exact(name, field, expected, message):
+        if props(name).get(field) != expected:
+            problems.append(message)
+
+    for name, field, target in (("Manifest", "subject", "OperationInvestigationSubject"), ("Manifest", "limits", "EvidenceExportLimits"), ("EventRecord", "event", "EvidenceExportEvent"), ("Completeness", "subject", "OperationInvestigationSubject")):
+        exact(name, field, {"$ref": "#/components/schemas/" + target}, "export nested records must remain strict typed projections")
+    for name, kind in (("Manifest", "manifest"), ("Investigation", "investigation"), ("Source", "source"), ("EventRecord", "event"), ("Completeness", "completeness")):
+        exact(name, "type", {"type": "string", "const": kind}, "export must retain distinct fixed record discriminators")
+    for name in ("Manifest", "Completeness"):
+        exact(name, "schema_version", {"type": "integer", "const": 1}, "export must retain schema version 1")
+    exact("Manifest", "ordering", {"type": "string", "const": "investigation_attempt_order_then_sequence_asc"}, "export must preserve per-action sequence without global timeline claims")
+    exact("Manifest", "cursor_supported", {"type": "boolean", "const": False}, "export first slice must not imply resumable cursors")
+    exact("Completeness", "history_complete", {"type": "boolean", "const": False}, "export must never claim complete history")
+    exact("Completeness", "collection_complete", {"type": "boolean"}, "export must retain distinct complete or partial collection state")
+    for field, value in (("max_bytes", 1048576), ("max_events", 1000), ("per_action_events", 200), ("max_sources", 20), ("max_candidates", 100), ("deadline_seconds", 5)):
+        exact("Limits", field, {"type": "integer", "const": value}, "export limits must remain fixed server-side bounds")
+    for name, field, minimum, maximum in (
+        ("Source", "rows_read", 0, 201), ("Source", "events_returned", 0, 200),
+        ("Completeness", "sources_declared", 0, 20), ("Completeness", "sources_complete", 0, 20),
+        ("Completeness", "events_returned", 0, 1000), ("Completeness", "records_before_terminal", 2, 1022),
+        ("Completeness", "prefix_bytes", 1, 1048575),
+    ):
+        exact(name, field, {"type": "integer", "minimum": minimum, "maximum": maximum}, "export source and terminal counts must retain bounded integer metadata")
+    expected_reasons = set("investigation_partial source_not_found source_unavailable source_changed source_unsupported source_not_collected source_invalid source_version_mismatch source_limit unexpected_source duplicate_source event_limit byte_limit event_gap event_invalid event_outside_window collection_deadline".split())
+    go_reasons = set(re.findall(r'^\s*Reason\w+\s*=\s*"([^"]+)"', builder_source, re.M))
+    ui_reason_match = re.search(r"export const evidenceReasonLabels:[^=]*= \{(.*?)^\};", ui_source, re.M | re.S)
+    ui_reasons = set(re.findall(r'(?:^|,)\s*([a-z_]+):', ui_reason_match.group(1))) if ui_reason_match else set()
+    if go_reasons != expected_reasons or ui_reasons != expected_reasons:
+        problems.append("export reason vocabulary must agree across Go, UI and schema")
+    for name in ("Source", "Completeness"):
+        reasons = props(name).get("reason_codes", {})
+        if reasons.get("type") != "array" or reasons.get("maxItems") != 17 or reasons.get("uniqueItems") is not True or set(reasons.get("items", {}).get("enum", [])) != expected_reasons:
+            problems.append("export reasons must retain fixed bounded incompleteness vocabulary")
+    omitted = ["general_audit", "credential_leases", "conversations", "provider_receipts", "push_delivery_state"]
+    exact("Manifest", "omitted_sources", {"type": "array", "minItems": 5, "maxItems": 5, "const": omitted, "items": {"type": "string", "enum": omitted}}, "export omitted sources must be explicit and fixed")
+    for name, field, values in (
+        ("Source", "state", "complete partial not_found unavailable changed unsupported not_collected"),
+        ("Event", "kind", "received decision dispatch_intent observation observation_missing"),
+        ("Event", "state", "received blocked approval_required ready not_dispatched dispatch_intent response_observed outcome_unknown"),
+    ):
+        if set(props(name).get(field, {}).get("enum", [])) != set(values.split()):
+            problems.append("export must retain distinct fixed source/event observation vocabulary")
+    for ui_name, schema_name, field in (("sourceStates", "Source", "state"), ("eventStates", "Event", "state"), ("eventKinds", "Event", "kind")):
+        match = re.search(r"const " + ui_name + r" = \[([^\]]+)\]", ui_source)
+        values = set(re.findall(r'"([^"]+)"', match.group(1))) if match else set()
+        if not values or values != set(props(schema_name).get(field, {}).get("enum", [])):
+            problems.append("export source/event vocabulary must agree with consuming UI")
+    for field, values in (("decision", "allow deny pending"), ("authorization_source", "policy approved_capability break_glass")):
+        exact("Event", field, {"anyOf": [{"type": "string", "enum": values.split()}, {"type": "null"}]}, "export nullable decision authority must remain fixed metadata")
+    for field in ("response_kind", "http_status", "rpc_error_code"):
+        expected = schemas.get("OperationInvestigationAttempt", {}).get("properties", {}).get(field)
+        if props("Event").get(field) != expected:
+            problems.append("export response metadata must preserve investigation bounds and exact signed RPC strings")
+    for name, field, nullable in (("Source", "captured_version", False), ("Source", "first_sequence", True), ("Source", "last_sequence", True), ("Event", "sequence", False)):
+        shape = props(name).get(field, {})
+        if nullable:
+            variants = shape.get("anyOf", [])
+            shape = variants[0] if len(variants) == 2 and variants[1] == {"type": "null"} else {}
+        valid = ["1", "9007199254740993", "9223372036854775807"]
+        invalid = ["0", "-1", "+1", "01", "1.0", "1e3", "9223372036854775808"]
+        try:
+            pattern = shape.get("pattern", "")
+            matching = pattern.startswith("^") and pattern.endswith("$") and all(re.fullmatch(pattern, value) for value in valid) and all(not re.fullmatch(pattern, value) for value in invalid)
+        except (TypeError, re.error):
+            matching = False
+        if shape.get("type") != "string" or shape.get("maxLength") != 19 or not matching:
+            problems.append("export sequences and source versions must retain exact positive int64 strings")
+    export_id = {"type": "string", "format": "uuid", "minLength": 36, "maxLength": 36, "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "not": {"const": "00000000-0000-0000-0000-000000000000"}}
+    for name in ("Manifest", "Investigation", "Source", "EventRecord", "Completeness"):
+        exact(name, "export_id", export_id, "export records must correlate by canonical nonzero collection UUID")
+    exact("Completeness", "prefix_sha256", {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]{64}$"}, "export must retain exact lowercase prefix SHA-256 bytes contract")
+    record_names = ["EvidenceExportManifest", "EvidenceExportInvestigation", "EvidenceExportSource", "EvidenceExportEventRecord", "EvidenceExportCompleteness"]
+    union = schemas.get("EvidenceExportRecord", {})
+    if union.get("oneOf") != [{"$ref": "#/components/schemas/" + name} for name in record_names] or union.get("discriminator") != {"propertyName": "type"}:
+        problems.append("export NDJSON must retain all typed record alternatives")
+    expected_paths = {f"/admin-api/operation-investigations/{kind}/{{id}}/export" for kind in ("pending-actions", "connector-actions")}
+    actual_paths = {path for path in spec.get("paths", {}) if "/operation-investigations/" in path and path.endswith("/export")}
+    if actual_paths != expected_paths:
+        problems.append("export must remain two Admin-only anchored routes without Review export")
+    for path in sorted(expected_paths):
+        item = spec.get("paths", {}).get(path, {})
+        if set(item) != {"get"}:
+            problems.append("export must remain GET with implicit HEAD and no mutation")
+        operation = item.get("get", {})
+        if operation.get("x-runkite-access") != {"verified_identity": True, "explicit_admin": True}:
+            problems.append("export requires verified explicit Admin independent of legacy mode")
+        security = operation.get("security", [])
+        if not security or any(len(alt) != 1 or not set(alt) <= {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth"} for alt in security):
+            problems.append("export must not accept unauthenticated or Review authority")
+        params = {(param.get("in"), param.get("name")): param for param in operation.get("parameters", [])}
+        if set(params) != {("path", "id"), ("query", "tenant_id")} or params.get(("query", "tenant_id"), {}).get("required") is not True or operation.get("x-runkite-query-keys") != ["tenant_id"]:
+            problems.append("export must require exactly one tenant selection without cursor/filter overrides")
+        expected_id = schemas.get("OperationInvestigationSubject", {}).get("properties", {}).get("id")
+        expected_tenant = schemas.get("OperationInvestigation", {}).get("properties", {}).get("tenant_id")
+        if params.get(("path", "id"), {}).get("schema") != expected_id or params.get(("query", "tenant_id"), {}).get("schema") != expected_tenant:
+            problems.append("export must retain opaque bounded identifiers and exact tenant scope")
+        if operation.get("x-runkite-read-deadline-seconds") != 5 or operation.get("x-runkite-max-response-bytes") != 1048576 or operation.get("x-runkite-max-raw-query-bytes") != 1024 or operation.get("x-runkite-max-returned-source-event-rows") != 4020 or operation.get("x-runkite-allowed-methods") != ["GET", "HEAD"] or operation.get("x-runkite-request-body") != "rejected" or "requestBody" in operation:
+            problems.append("export must retain one bounded read without request body")
+        if operation.get("x-runkite-record-order") != ["manifest", "investigation", "(source,event*)*", "completeness"] or operation.get("x-runkite-terminal-required") is not True or operation.get("x-runkite-cursor-supported") is not False:
+            problems.append("export must require final terminal ordering without resumable cursor")
+        response = operation.get("responses", {}).get("200", {})
+        content = response.get("content", {})
+        wire = content.get("application/x-ndjson", {}).get("schema", {})
+        if set(content) != {"application/x-ndjson"} or wire.get("type") != "string" or wire.get("maxLength") != 1048576 or wire.get("x-runkite-max-utf8-bytes") != 1048576 or wire.get("x-runkite-ndjson-record-schema") != {"$ref": "#/components/schemas/EvidenceExportRecord"}:
+            problems.append("export wire must remain bounded typed NDJSON, not CSV or a bare JSON array")
+        if response.get("headers", {}).get("Content-Disposition", {}).get("schema", {}).get("const") != 'attachment; filename="runkite-evidence.ndjson"':
+            problems.append("export attachment filename must remain fixed and independent of user identifiers")
+        if response.get("headers", {}).get("Content-Length", {}).get("schema") != {"type": "integer", "minimum": 1, "maximum": 1048576}:
+            problems.append("export transfer length must retain the bounded byte contract")
+        for status in ("200", "400", "401", "403", "404", "405", "501", "503"):
+            headers = operation.get("responses", {}).get(status, {}).get("headers", {})
+            if headers.get("Cache-Control", {}).get("schema", {}).get("const") != "no-store" or headers.get("X-Content-Type-Options", {}).get("schema", {}).get("const") != "nosniff":
+                problems.append("export authorization/error/download responses must remain uncached and non-sniffable")
     return problems
 
 
@@ -1088,6 +1254,7 @@ def main() -> None:
     integrity.extend(_check_credential_health_contract(admin))
     integrity.extend(_check_provider_verification_contract(admin))
     integrity.extend(_check_operation_investigation_contract(admin))
+    integrity.extend(_check_evidence_export_contract(admin))
     for name, spec in (("public", public), ("internal", internal)):
         if any("/operation-investigations/" in path for path in spec.get("paths", {})):
             integrity.append(f"investigation must not be exposed through the {name} API surface")

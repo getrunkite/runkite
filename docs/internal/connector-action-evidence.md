@@ -20,7 +20,9 @@ The summary embeds no action-event timeline. Its candidate scan and retained
 attempt limits, partial sources and nontransactional nature are explicit. Both
 Admin and Review use a metadata allowlist without arguments, free-form reason,
 requester identity, conversations or global leases. This adds no tool discovery,
-PDP/provider call or continuation. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See the
+PDP/provider call or continuation. Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
+pending. See the
 [design record](operation-investigation.md) and
 [operator walkthrough](../../site/support/operation-investigation.html).
 
@@ -366,3 +368,13 @@ semantics, a public cloud soak, cryptographic tamper evidence or remote implemen
 [optional schema/review binding](approval-authority-and-quorum.md) and
 [durable export](action-delivery-outbox.md) extend this original milestone;
 those checks have their own conformance and operational boundaries.
+
+## Bounded pull evidence (unreleased CPH-08)
+
+[Scoped evidence export](scoped-evidence-export.md) carries an authorized Admin
+investigation and selected action-event metadata offline. It rechecks original
+action identity and version around each event read, keeps per-action sequence
+ordering and declares unavailable, changed or capped sources. The terminal must
+validate before Save, but collection completeness never becomes full-history or
+business-effect completeness. The pull path changes neither recorder writes,
+resolved-only action retention nor durable outbox delivery semantics.
