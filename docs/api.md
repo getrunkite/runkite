@@ -645,6 +645,47 @@ approval `action_id` semantics are unchanged. Lists return a bounded array and
 `events_truncated`. See [Admin API](admin.md), the generated Admin specification,
 and the [operator manual](../site/support/connector-actions.html).
 
+### Operation investigation (unreleased)
+
+[RFE #138](https://github.com/getrunkite/runkite/issues/138) adds four read-only
+metadata projections in source. Published v0.10.0 does not include them;
+bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+
+```text
+GET /admin-api/operation-investigations/pending-actions/{id}?tenant_id={tenant}
+GET /admin-api/operation-investigations/connector-actions/{id}?tenant_id={tenant}
+GET /review-api/operation-investigations/pending-actions/{id}
+GET /review-api/operation-investigations/connector-actions/{id}
+```
+
+GET and HEAD are accepted; HEAD performs the same authorized reads without a
+response body. IDs are opaque, including versioned pending IDs, at most 256
+UTF-8 bytes and without slash, backslash, controls, `.` or `..`.
+Admin requires verified explicit
+Admin and exactly one `tenant_id`, even under legacy/default-open Admin settings.
+Review requires verified tenant governance read authority and needs no query;
+an optional `tenant_id` must exactly match its authenticated tenant.
+Tenant selection never widens that authority. No other query is supported.
+Responses use `Cache-Control: no-store`, a five-second read deadline and fixed
+generic errors. Existing detail reads and approval mutations retain their own
+authorization.
+
+The typed allowlist omits arguments, free-form reasons, requester identity,
+conversations and global leases for both Admin and Review, including approvers.
+Approval state remains separate from each attempt. Related-attempt discovery
+scans at most 100 candidates plus one lookahead and retains at most 20 matches,
+including the connector-action anchor. Caps, unsupported/failed sources and the
+nontransactional sample are explicit; this is not full history. Exact original
+identity is required for joins and run recovery. App-owned correlation IDs are
+not looked up as managed runs.
+
+`recorded_bindings_match` describes local recorded-binding observations, not
+current authorization. Current tool schema is always `not_checked`; GET performs
+no discovery, provider/PDP call, credential resolution, approval mutation or
+continuation. The next-step owner is advisory. See the
+[operator guide](../site/support/operation-investigation.html) and
+[design and completeness limits](internal/operation-investigation.md).
+
 <a id="managed-mcp-target-binding-unreleased"></a>
 
 ### Managed MCP target binding (v0.7.0)

@@ -48,6 +48,7 @@
           <div class="nav-group">Govern</div>
           <a  href="grants.html">Grants &amp; HITL</a>
           <a href="connector-actions.html">Connector actions</a>
+          <a href="operation-investigation.html">Operation investigation</a>
           <a href="tenant-review.html">Tenant review</a>
           <a href="security-completion.html">Security operations (v0.7.0)</a>
           <a href="security-identity.html">Identity and usage (v0.8.0)</a>
@@ -82,7 +83,7 @@
         <p class="kicker">Operate · Unreleased</p>
         <h1>Choose recovery for the work.</h1>
         <p class="lede">A read can often run again. A payment, email or deployment may need investigation first. Per-agent crash recovery records that choice before the run starts.</p>
-        <p class="note">This is an unreleased source feature under <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. Hosted CPH-05 CI, merge and runtime release remain pending. Published v0.10.0 packages retain their previous behavior.</p>
+        <p class="note">This is an unreleased source feature under <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. Runtime release remains pending. Published v0.10.0 packages retain their previous behavior.</p>
 
         <h2 id="configure">Configure the exact graph</h2>
         <pre class="mono-block">{
@@ -110,6 +111,10 @@
   "reason": "prior_dispatch_may_have_executed"
 }</pre>
         <p><code>attempt_generation</code> is an exact decimal string. The timestamp describes the observation. Neither field proves when or whether a downstream action occurred. Known stored usage remains available, while uncertain business values do not become thread values.</p>
+
+        <h2 id="operation-investigation">Correlate without changing recovery (unreleased)</h2>
+        <p><a href="operation-investigation.html">Operation investigation</a> under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> reads a recovery observation only after the original run incarnation and generation match. A reused public RunID cannot lend the replacement's status or marker to an old action. App-owned correlation IDs do not cause run lookups. This adds no manual resume or automatic retry. Partial, malformed or missing recovery evidence never establishes that repeating an external effect is safe. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.</p>
+
 
         <h2 id="reconcile">Investigate before creating new work</h2>
         <ol>

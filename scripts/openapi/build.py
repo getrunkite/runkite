@@ -2346,8 +2346,8 @@ def _build_admin_spec() -> dict:
                     "200": {"description": "Success", "content": {"application/json": {"schema": _ref("AdminFinOpsView")}}},
                     "501": {"description": "State backend is non-SQL (finops overlay requires Postgres/MySQL/SQLite)", "content": {"application/json": {"schema": _ref("ErrorResponse")}}},
                 }},
-                "put": {"tags": ["Admin"], "summary": "Replace Live FinOps Overlay", "description": "Replaces the entire stored overlay document with the given partial finops.Config (full replace, not a deep merge onto the previous overlay — omit a key to remove it from the overlay). Validated server-side (rate/budget bounds, agent key shape tenant_id/agent_id, swapped-rate heuristics). Reloads the effective config on this replica immediately; siblings converge within ~15s via poll.", "operationId": "admin_put_finops", "requestBody": {"required": True, "content": {"application/json": {"schema": _ref("FinOpsConfigPatch")}}}, "responses": {
-                    "200": {"description": "Success — returns the updated view (same shape as GET)", "content": {"application/json": {"schema": _ref("AdminFinOpsView")}}},
+                "put": {"tags": ["Admin"], "summary": "Replace Live FinOps Overlay", "description": "Replaces the entire stored overlay document with the given partial finops.Config (full replace, not a deep merge onto the previous overlay; omit a key to remove it from the overlay). Validated server-side (rate/budget bounds, agent key shape tenant_id/agent_id, swapped-rate heuristics). Reloads the effective config on this replica immediately; siblings converge within ~15s via poll.", "operationId": "admin_put_finops", "requestBody": {"required": True, "content": {"application/json": {"schema": _ref("FinOpsConfigPatch")}}}, "responses": {
+                    "200": {"description": "Success: returns the updated view (same shape as GET)", "content": {"application/json": {"schema": _ref("AdminFinOpsView")}}},
                     "400": {"description": "Invalid JSON or a value failed validation (out-of-range rate/budget, malformed agent key, swapped input/output rate heuristic, etc.)", "content": {"application/json": {"schema": _ref("ErrorResponse")}}},
                     "501": {"description": "State backend is non-SQL (finops overlay requires Postgres/MySQL/SQLite)", "content": {"application/json": {"schema": _ref("ErrorResponse")}}},
                 }},
@@ -3246,6 +3246,142 @@ def _add_assignment_binding(spec: dict) -> None:
                 operation["responses"]["403"] = {"description": "Original record, generation, kind, pool or workload authority refused"}
 
 
+def _add_operation_investigation(spec: dict) -> None:
+    """Bounded metadata projections, separate from approval and execution APIs."""
+    schemas = spec["components"]["schemas"]
+
+    def obj(properties, description=""):
+        return {"type": "object", "additionalProperties": False,
+                "required": list(properties), "properties": properties, "description": description}
+
+    def states(values):
+        return {"type": "string", "enum": values.split()}
+
+    def nullable(shape):
+        return {"anyOf": [copy.deepcopy(shape), {"type": "null"}]}
+
+    def text(maximum=256):
+        return {"type": "string", "minLength": 1, "maxLength": maximum,
+                "pattern": r"^[^\u0000-\u001f\u007f-\u009f]+$",
+                "x-runkite-max-utf8-bytes": maximum}
+
+    identifier = {**text(), "pattern": r"^[^/\\\u0000-\u001f\u007f-\u009f]+$",
+                  "not": {"enum": [".", ".."]},
+                  "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."}
+    positive = _positive_int64_pattern()[4:-2]
+    generation = {"type": "string", "minLength": 1, "maxLength": 19,
+                  "pattern": "^(?:0|" + positive + ")$"}
+    version = {"type": "string", "minLength": 1, "maxLength": 19,
+               "pattern": _positive_int64_pattern()}
+    signed = {"type": "string", "minLength": 1, "maxLength": 20,
+              "pattern": "^(?:0|" + positive + "|-(?:" + positive + ")|-9223372036854775808)$"}
+    stamp = {"type": "string", "format": "date-time"}
+    coverage = states("complete partial not_found unavailable unsupported not_applicable not_checked")
+    pending = states("pending approved consumed denied unsupported")
+    actions = states("received blocked approval_required ready not_dispatched dispatch_intent response_observed outcome_unknown unsupported")
+    limitations = ["read_only_no_execution_authority", "nontransactional_snapshot", "bounded_recorded_evidence",
+                   "response_not_business_effect", "tool_schema_not_checked", "external_effects_not_verified"]
+    schemas["OperationInvestigationSubject"] = obj({
+        "kind": states("pending-actions connector-actions"), "id": identifier})
+    schemas["OperationInvestigationOperation"] = obj({
+        **{name: text(255) for name in ("agent_id", "connector", "tool", "run_id")},
+        "run_incarnation_id": nullable(text()), "generation": generation,
+        "args_digest": {"type": "string", "pattern": "^(?:|[0-9a-f]{64})$"},
+        "policy_revision": nullable({"type": "string", "pattern": "^policy-v1-[0-9a-f]{64}$"}),
+        "target_revision": nullable({"type": "string", "pattern": "^target-v[1-5]-[0-9a-f]{64}$"}),
+        "tool_revision": nullable({"type": "string", "pattern": "^tool-v1-[0-9a-f]{64}$"}),
+    }, "Recorded identities only. App-owned run_id is correlation and never selects a managed run. Missing/unsupported digests are empty or null, not verified.")
+    schemas["OperationInvestigationApplicability"] = obj({
+        "state": states("recorded_bindings_match stale unavailable unsupported"),
+        "reason_codes": {"type": "array", "items": states("unsupported_recorded_binding invalid_approval_quorum inconsistent_approval_status unsupported_approval_status policy_unavailable policy_revision_changed approval_requirements_changed target_unavailable target_revision_changed original_run_unavailable attempt_state_unavailable original_run_not_continuable attempt_superseded approval_expired")},
+    }, "Local recorded policy/quorum/target observations, not current authority. Tool schema is not checked.")
+    schemas["OperationInvestigationApproval"] = obj({
+        "id": copy.deepcopy(identifier), "recorded_status": pending,
+        "effective_status": states("pending approved consumed denied unsupported expired"),
+        "required_approvals": {"type": "integer", "format": "int64"},
+        "approval_count": {"type": "integer", "format": "int64"},
+        "exclude_requester": {"type": "boolean"}, "created_at": stamp, "updated_at": stamp,
+        "expires_at": nullable(stamp), "expiry": states("not_applicable within_window elapsed"),
+        "applicability": _ref("OperationInvestigationApplicability"),
+    }, "Approval and every action attempt remain separate. Elapsed pending app expiry can be effective expired; an already-approved row is not silently revoked. Invalid stored quorum remains unsupported evidence.")
+    schemas["OperationInvestigationOriginalRun"] = obj({
+        "state": states("matched missing replaced unavailable unsupported not_applicable not_checked"),
+        "status": nullable(states("pending running error success timeout interrupted")),
+        "current_generation": nullable(generation), "attempt_state": states("current superseded unknown"),
+        "recovery": states("absent required unknown"),
+    }, "Status is exposed only for the exact original run incarnation. Recovery required also matches original operation/current/completion/marker generations; no raw metadata or replacement-run details.")
+    schemas["OperationInvestigationNextStep"] = obj({
+        "owner": states("application managed_caller operator none unknown"),
+        "code": states("reconcile_external_outcome response_observed_effect_unverified unsupported_continuation investigate_original_run caller_must_reinvoke_exact_operation fresh_review_required await_review review_recorded_denial inspect_caller_records inspect_recorded_attempts decision_denied application_owns_execution"),
+    }, "Fixed advisory only, never execution or approval authority, a callback or universal Resume. Incomplete managed-attempt coverage suppresses caller continuation advice.")
+    schemas["OperationInvestigationAttempt"] = obj({
+        "action_id": {**copy.deepcopy(identifier), "maxLength": 64, "x-runkite-max-utf8-bytes": 64},
+        "version": version, "generation": generation, "recorded_state": actions,
+        "evidence_state": states("received awaiting_review approved_awaiting_caller dispatch_recorded response_observed outcome_unknown blocked not_dispatched ready unsupported"),
+        "created_at": stamp, "updated_at": stamp, "dispatch_id": nullable(text()),
+        "response_kind": nullable(states("jsonrpc_error tool_error_reported jsonrpc_result sdk_jsonrpc_error sdk_tool_error_reported sdk_jsonrpc_result unverified_response")),
+        "http_status": nullable({"type": "integer", "minimum": 100, "maximum": 599}),
+        "rpc_error_code": nullable(signed), "original_run": _ref("OperationInvestigationOriginalRun"),
+        "next_step": _ref("OperationInvestigationNextStep"),
+    }, "One retained attempt, not effect idempotency. Response observed includes errors and does not prove business success. No events, arguments, requester identity, response bodies or provider diagnostics.")
+    schemas["OperationInvestigationCoverage"] = obj({
+        **{name: copy.deepcopy(coverage) for name in ("approval", "attempts", "original_run", "current_policy", "current_target")},
+        "current_tool": {"type": "string", "const": "not_checked"},
+        "candidate_limit": {"type": "integer", "const": 100},
+        "candidates_observed": {"type": "integer", "minimum": 0, "maximum": 100},
+        "attempt_limit": {"type": "integer", "const": 20},
+        "attempts_returned": {"type": "integer", "minimum": 0, "maximum": 20},
+    }, "Independent source observations. Scan reads at most 100 candidates plus one lookahead, joins exact bindings after the scan and retains at most 20 attempts including an action anchor first. Unrelated rows may hide later matches. Partial/capped is not full history or proof of absent effects.")
+    schemas["OperationInvestigation"] = obj({
+        "schema_version": {"type": "integer", "const": 1}, "evaluated_at": stamp, "tenant_id": text(255),
+        "subject": _ref("OperationInvestigationSubject"), "ownership": states("managed app_owned unsupported"),
+        "operation": _ref("OperationInvestigationOperation"),
+        "approval": nullable(_ref("OperationInvestigationApproval")),
+        "attempts": {"type": "array", "maxItems": 20, "items": _ref("OperationInvestigationAttempt")},
+        "original_run": _ref("OperationInvestigationOriginalRun"), "next_step": _ref("OperationInvestigationNextStep"),
+        "coverage": _ref("OperationInvestigationCoverage"),
+        "limitations": {"type": "array", "minItems": len(limitations), "maxItems": len(limitations),
+                        "uniqueItems": True, "items": {"type": "string", "enum": limitations}},
+    }, "Unreleased RFE #138. Bounded nontransactional metadata snapshot; approval is not execution, response is not business effect and matching recorded bindings are not current authority. Same allowlist for Admin/Review, including Review approvers. No arguments, free-form reason, requester identity, conversations, raw run metadata, global leases, live tool/PDP/provider requests, mutations or automatic continuation.")
+    cache = {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}
+    for surface in ("admin", "review"):
+        review = surface == "review"
+        for subject in ("pending-actions", "connector-actions"):
+            operation = {
+                "tags": ["Review" if review else "Admin"],
+                "summary": "Investigate one " + subject.removesuffix("s") + " from bounded metadata",
+                "operationId": surface + "_investigate_" + subject.replace("-", "_"),
+                "description": "GET or HEAD only; five-second read deadline. Only tenant_id query is accepted, duplicates/invalid values refused. " +
+                    ("Verified tenant governance:read (governance:approve includes read), with optional exactly matching tenant_id; foreign IDs are 404. " if review else
+                     "Verified explicit Admin even in legacy/default-open deployments, with exactly one mandatory nonempty tenant_id. ") +
+                    "No live tool discovery, policy decision, credential/provider operation, approval change, dispatch or execution. Secondary-source failures remain explicit in a 200 partial snapshot; missing/foreign anchors do not return a summary. HEAD has the same authorization and read behavior with no response body.",
+                "security": ([{"ReviewBearerAuth": []}, {"ReviewApiKeyAuth": []}, {"ReviewSessionAuth": []}] if review else
+                             [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}]),
+                "x-runkite-access": {"verified_identity": True, **({"governance_read": True, "tenant_scoped": True} if review else {"explicit_admin": True})},
+                "x-runkite-read-deadline-seconds": 5,
+                "x-runkite-allowed-methods": ["GET", "HEAD"],
+                "x-runkite-query-keys": ["tenant_id"],
+                "parameters": [{"name": "id", "in": "path", "required": True, "schema": copy.deepcopy(identifier)},
+                               {"name": "tenant_id", "in": "query", "required": not review, "schema": text(255),
+                                "description": "Exact tenant identity, no trimming. One value only; nonempty and not whitespace-only. Optional in Review and must match its authenticated tenant."}],
+                "responses": {},
+            }
+            for status, description in (("200", "Bounded metadata snapshot with independent coverage, not execution authority"),
+                                        ("400", "Invalid identifier, tenant selection or unsupported query"),
+                                        ("401", "Authentication missing or invalid"),
+                                        ("403", "Verified explicit Admin or scoped Review identity/permission required; tenant mismatch refused"),
+                                        ("404", "Anchor missing or outside selected/authenticated tenant"),
+                                        ("405", "Read-only endpoint; method refused"),
+                                        ("501", "Anchor evidence capability unsupported by store"),
+                                        ("503", "Anchor source unavailable or safe projection unavailable")):
+                operation["responses"].update(_json_response(status, description, _ref("OperationInvestigation" if status == "200" else "ErrorResponse")))
+                operation["responses"][status]["headers"] = copy.deepcopy(cache)
+                if status == "405":
+                    # ServeMux can reject a method before the JSON handler.
+                    operation["responses"][status].pop("content")
+            spec["paths"][f"/{surface}-api/operation-investigations/{subject}/{{id}}"] = {"get": operation}
+
+
 def main() -> None:
     public = _build_public_spec()
     for path in ("/runs/{run_id}", "/runs/{run_id}/wait"):
@@ -3320,6 +3456,7 @@ def main() -> None:
     _add_assignment_binding(internal)
     _add_credential_health(admin)
     _add_provider_verification(admin)
+    _add_operation_investigation(admin)
 
     n_pub = _write_spec(public, SPEC_DIR / "openapi.json")
     n_admin = _write_spec(admin, SPEC_DIR / "openapi-admin.json")

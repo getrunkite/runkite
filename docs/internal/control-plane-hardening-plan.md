@@ -29,10 +29,15 @@ source. The first blocking hosted amd64 job on PR #137 (`8134e71`) failed at
 private evidence-file ownership/report consumption. Its corrected cold-cache
 local race run passed all 14 cases while preserving private readable evidence,
 and corrected actual Admin/Review browser qualification passed against the same
-source. At pre-commit validation the hosted retry result was not yet available;
-use PR #137's matching-head checks/artifacts for its current result. See the
-[recorded failure boundary](vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer).
-Other provider checks and CPH-07/CPH-08 remain later work.
+source. The corrected hosted Ubuntu amd64 race job then passed all 14 cases on
+`9e99326`; all 18 checks succeeded and [PR #137](https://github.com/getrunkite/runkite/pull/137)
+merged as `4a952fd5`. See the [hosted qualification evidence](vault-live-qualification.md#hosted-amd64-qualification-and-merge)
+and [recorded failure boundary](vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer).
+CPH-07's first read-only investigation slice is implemented under
+[RFE #138](https://github.com/getrunkite/runkite/issues/138), with bounded local
+Go/race, UI/browser and schema/static qualification passed. Hosted CPH-07 CI and
+review/merge remain pending. CPH-08 scoped evidence is next; other provider checks
+retain their separate contracts.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -72,7 +77,10 @@ PR #130 merged as `9797051d` after all 18 checks passed. CPH-06B adds a
 separate explicit Vault token snapshot check with bounded local qualification,
 merged through PR #132 as `e15f604a` after all 18 checks passed. Real Vault
 qualification under RFE #133 passed locally on Linux arm64 with actual Vault
-2.2.2; its blocking hosted amd64 gate remains pending. CPH-07/CPH-08 remain later work.
+2.2.2. Its blocking hosted amd64 job passed all 14 race cases, and PR #137
+merged as `4a952fd5` after all 18 checks passed. CPH-07's first read-only slice
+under RFE #138 has bounded local qualification passed; its hosted CI and
+review/merge remain pending. CPH-08 is the next implementation slice.
 Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
@@ -159,8 +167,13 @@ these new features as completion of either RFE.
    through PR #132 as `e15f604a` after all 18 checks passed. RFE #133 tracks its
    [isolated real-provider qualification](vault-live-qualification.md), passed
    locally with 14 race cases and actual Admin/Review browser evidence. Hosted
-   amd64 qualification remains pending.
+   amd64 qualification also passed all 14 race cases; PR #137 merged as
+   `4a952fd5` after all 18 checks passed.
 7. **CPH-07: join existing records into an operation investigation view.**
+   Implemented first slice under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
+   adds exact-identity, bounded metadata projections. Bounded local Go/race,
+   actual Admin/Review browser, UI and schema/static qualification passed;
+   hosted CI and review/merge remain pending. See the [record](operation-investigation.md).
 8. **CPH-08: provide bounded, scoped evidence downloads.**
 
 CPH-01 is the first correctness patch and does not depend on the feature work.
@@ -476,8 +489,12 @@ windows. A corrected preliminary native run passed all 14 cases, including the
 new untrusted-CA control, with no cleanup failures. Final 14-case race and actual
 Admin/Review browser runs then passed against the same frozen source digest on
 Linux arm64, actual Go 1.26.11 and Vault 2.2.2, with no skips or cleanup failures.
-The new Ubuntu amd64 real-TLS job blocks the existing required `test` aggregate
-and remains pending. Runtime release and CPH-07/CPH-08 remain later work.
+The Ubuntu amd64 real-TLS job blocks the existing required `test` aggregate.
+Its corrected run on `9e99326` passed all 14 race cases with matching executable
+hashes; PR #137 merged as `4a952fd5` after all 18 checks passed. See the
+[hosted evidence](vault-live-qualification.md#hosted-amd64-qualification-and-merge).
+Runtime release remains deferred. CPH-07 is the next source slice under RFE #138;
+CPH-08 remains later work.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -515,6 +532,17 @@ replace the existing IdP, add secrets to exported configuration, or claim that a
 stored credential works without an actual scoped check.
 
 ## CPH-07 Explain an operation using the records already present
+
+**Current first slice:** [RFE #138](https://github.com/getrunkite/runkite/issues/138)
+adds read-only Admin/Review investigation anchored by an exact pending/action ID.
+The [engineering record](operation-investigation.md) separates approval from
+attempt evidence, app-owned correlation from managed identity, local binding
+observations from authority, and partial/capped sources from complete history.
+Bounded local native Go, sequenced Linux race, UI, actual built Admin/Review
+browser and schema/static qualification passed. The [record](operation-investigation.md#qualification-and-remaining-gates)
+separates the earlier full Linux race run from the final-source focused rerun.
+Hosted CPH-07 CI and review/merge remain pending; runtime release is deferred.
+No Resume, provider/PDP call or execution mutation is part of the slice.
 
 Priority: investigation and safe continuation, after the authority/status work.
 
@@ -615,10 +643,14 @@ CPH-06B under RFE #131 implements explicit Vault management-token inspection.
 Its bounded local qualification passed; PR #132 merged as `e15f604a` after all 18
 hosted checks passed. The [real Vault qualification follow-up](vault-live-qualification.md)
 under RFE #133 passed its final local race/browser runs on frozen Linux arm64
-source. The blocking hosted amd64 gate and runtime release remain pending. Actual database and other
-provider-specific operations need their own explicitly authorized contracts. CPH-07 investigation and CPH-08 scoped
-evidence remain later work. Keep each boundary, regression evidence,
-operator/UI guidance and release availability distinct.
+source. Its matching-head hosted amd64 race gate passed all 14 cases, and PR #137
+merged as `4a952fd5` after all 18 checks passed. Runtime release remains deferred.
+Actual database and other provider-specific operations need their own explicitly
+authorized contracts. CPH-07's first read-only investigation slice under RFE #138
+is implemented and bounded local qualification passed. Hosted CI and review/merge
+remain pending. CPH-08 bounded scoped evidence is next, using the investigation's
+authorized query contract without claiming full history. Keep each boundary,
+regression evidence, operator/UI guidance and release availability distinct.
 
 ## Source anchors
 

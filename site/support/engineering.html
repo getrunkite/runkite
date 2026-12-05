@@ -57,6 +57,7 @@
           <div class="nav-group">Govern</div>
           <a href="grants.html">Grants &amp; HITL</a>
           <a href="connector-actions.html">Connector actions</a>
+          <a href="operation-investigation.html">Operation investigation</a>
           <a href="tenant-review.html">Tenant review</a>
           <a href="security-completion.html">Security operations (v0.7.0)</a>
           <a href="security-identity.html">Identity and usage (v0.8.0)</a>
@@ -133,12 +134,17 @@
           actual token/capability response shapes, separate inspection permissions and honest database-access limits.
           The earlier inspection implementation merged through <a href="https://github.com/getrunkite/runkite/pull/132">PR #132</a>
           after all 18 hosted checks passed. Final Linux arm64 real-provider qualification passed 14 race cases
-          and actual Admin/Review browser checks on frozen source. The blocking hosted amd64 gate and runtime release remain pending. Read the
+          and actual Admin/Review browser checks on frozen source. The corrected hosted Linux amd64 job then passed all 14 race cases on <code>9e99326</code>. <a href="https://github.com/getrunkite/runkite/pull/137">PR #137</a> merged as <code>4a952fd5</code> after all 18 checks passed. Runtime release remains pending. Read the
           <a href="provider-verification.html">operator guide</a>.</p>
+        <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/operation-investigation.md">operation investigation record</a>
+          tracks <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07: why approval is not execution, why public RunID reuse must fail closed,
+          why app-owned correlation cannot create managed run evidence, and why partial/capped reads must stay visible. Next-step ownership is advisory.
+          Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Read the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md">per-agent crash recovery record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>: frozen trusted recovery intent, same/new-generation execution guards,
           delivered-terminal precedence and an honest unknown disposition. It explains why fencing, native receipts and external-effect idempotency solve different problems.
-          Bounded local Go/SQL/race, all four actual installed/packed Python/TypeScript profiles and Admin/browser checks passed. Hosted CPH-05 CI, merge and runtime release remain pending. Start with the <a href="run-recovery.html">operator guide</a>.</p>
+          Bounded local Go/SQL/race, all four actual installed/packed Python/TypeScript profiles and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. Runtime release remains pending. Start with the <a href="run-recovery.html">operator guide</a>.</p>
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">conditional publication and rollback record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a>: why SQL CAS and preview source protect different races,
           why exact-operation reconciliation must precede current freshness without writing on a miss, and why restoring content must advance authority.

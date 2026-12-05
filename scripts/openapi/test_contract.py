@@ -5,7 +5,157 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_provider_verification_contract, _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_operation_investigation_contract, _check_provider_verification_contract, _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class OperationInvestigationContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+        self.schemas = self.spec["components"]["schemas"]
+        self.admin_path = "/admin-api/operation-investigations/pending-actions/{id}"
+        self.review_path = "/review-api/operation-investigations/connector-actions/{id}"
+
+    def problems(self):
+        return _check_operation_investigation_contract(self.spec)
+
+    def test_current_contract_matches_go_and_ui(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_projection_field_drift_cannot_hide_behind_route_coverage(self):
+        shape = self.schemas["OperationInvestigationAttempt"]
+        del shape["properties"]["original_run"]
+        shape["required"].remove("generation")
+        self.assertTrue(any("fields or required fields differ" in p for p in self.problems()))
+
+    def test_argument_requester_or_conversation_bags_cannot_enter_summary(self):
+        shape = self.schemas["OperationInvestigation"]
+        shape["additionalProperties"] = True
+        shape["properties"]["requester_identity"] = {"type": "string"}
+        shape["properties"]["messages"] = {"type": "array"}
+        problems = self.problems()
+        self.assertTrue(any("undeclared investigation payloads" in p for p in problems))
+        self.assertTrue(any("forbidden investigation data" in p for p in problems))
+
+    def test_nullable_approval_and_original_run_observations_stay_required(self):
+        self.schemas["OperationInvestigation"]["properties"]["approval"] = {"$ref": "#/components/schemas/OperationInvestigationApproval"}
+        self.schemas["OperationInvestigationOriginalRun"]["properties"]["status"] = {"type": "string"}
+        self.assertTrue(any("required nullable" in p for p in self.problems()))
+
+    def test_nested_typed_evidence_cannot_become_generic_objects(self):
+        self.schemas["OperationInvestigation"]["properties"]["coverage"] = {"type": "object"}
+        self.schemas["OperationInvestigationAttempt"]["properties"]["next_step"] = {"type": "object"}
+        self.assertTrue(any("typed evidence projection" in p for p in self.problems()))
+
+    def test_nullable_values_retain_scalar_timestamp_and_http_bounds(self):
+        self.schemas["OperationInvestigationOperation"]["properties"]["target_revision"] = {"anyOf": [{"type": "object"}, {"type": "null"}]}
+        self.schemas["OperationInvestigationApproval"]["properties"]["expires_at"] = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        self.schemas["OperationInvestigationAttempt"]["properties"]["http_status"]["anyOf"][0]["maximum"] = 9999
+        problems = self.problems()
+        for phrase in ("Go scalar evidence type", "timestamp evidence", "bounded protocol metadata"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_legacy_open_admin_does_not_grant_investigation(self):
+        operation = self.spec["paths"][self.admin_path]["get"]
+        operation["security"].append({})
+        operation["x-runkite-access"]["verified_identity"] = False
+        problems = self.problems()
+        self.assertTrue(any("independent of legacy mode" in p for p in problems))
+        self.assertTrue(any("authenticated workspace" in p for p in problems))
+
+    def test_review_cannot_accept_global_admin_auth_or_lose_tenant_scope(self):
+        operation = self.spec["paths"][self.review_path]["get"]
+        operation["security"] = [{"AdminSessionAuth": []}]
+        operation["x-runkite-access"]["tenant_scoped"] = False
+        problems = self.problems()
+        self.assertTrue(any("authenticated workspace" in p for p in problems))
+        self.assertTrue(any("scoped authority" in p for p in problems))
+
+    def test_admin_tenant_selection_is_mandatory_review_selection_optional(self):
+        for path in (self.admin_path, self.review_path):
+            operation = self.spec["paths"][path]["get"]
+            for parameter in operation["parameters"]:
+                if parameter["name"] == "tenant_id":
+                    parameter["required"] = not parameter["required"]
+        self.assertTrue(any("tenant selection" in p for p in self.problems()))
+
+    def test_ids_are_opaque_and_bounded_rather_than_uuid_only(self):
+        identifier = self.spec["paths"][self.admin_path]["get"]["parameters"][0]["schema"]
+        identifier["format"] = "uuid"
+        identifier["maxLength"] = 4096
+        self.assertTrue(any("opaque bounded non-UUID" in p for p in self.problems()))
+
+    def test_id_schema_cannot_accept_path_separators_or_controls(self):
+        identifier = self.spec["paths"][self.review_path]["get"]["parameters"][0]["schema"]
+        identifier["pattern"] = ".*"
+        identifier.pop("x-runkite-max-utf8-bytes")
+        self.assertTrue(any("opaque bounded non-UUID" in p for p in self.problems()))
+
+    def test_candidate_scan_and_retained_attempts_cannot_expand(self):
+        self.schemas["OperationInvestigation"]["properties"]["attempts"]["maxItems"] = 10000
+        props = self.schemas["OperationInvestigationCoverage"]["properties"]
+        props["candidate_limit"]["const"] = 10000
+        props["attempts_returned"]["maximum"] = 10000
+        problems = self.problems()
+        for phrase in ("bounded non-null", "fixed scan/attempt bounds", "bounded integers"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_schema_check_and_matching_bindings_cannot_become_authority(self):
+        self.schemas["OperationInvestigationCoverage"]["properties"]["current_tool"] = {"type": "string", "const": "verified"}
+        self.schemas["OperationInvestigationApplicability"]["properties"]["state"]["enum"].append("authorized")
+        problems = self.problems()
+        self.assertTrue(any("live current tool-schema" in p for p in problems))
+        self.assertTrue(any("distinct evidence states" in p for p in problems))
+
+    def test_generations_versions_and_rpc_codes_keep_exact_int64_strings(self):
+        for component, field in (("Operation", "generation"), ("Attempt", "generation"), ("Attempt", "version"), ("Attempt", "rpc_error_code"), ("OriginalRun", "current_generation")):
+            with self.subTest(component=component, field=field):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"]["OperationInvestigation" + component]["properties"][field] = {"type": "integer", "format": "int64"}
+                self.assertTrue(any("exact decimal int64" in p for p in _check_operation_investigation_contract(changed)))
+
+    def test_overflow_leading_zeros_or_zero_versions_are_rejected(self):
+        for component, field, pattern in (("Operation", "generation", "^[0-9]+$"), ("Attempt", "version", "^(?:0|[1-9][0-9]*)$")):
+            with self.subTest(component=component, field=field):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"]["OperationInvestigation" + component]["properties"][field]["pattern"] = pattern
+                self.assertTrue(any("exact decimal int64" in p for p in _check_operation_investigation_contract(changed)))
+
+    def test_fixed_guidance_and_coverage_enums_follow_source(self):
+        self.schemas["OperationInvestigationNextStep"]["properties"]["code"]["enum"].append("resume_automatically")
+        self.schemas["OperationInvestigationCoverage"]["properties"]["attempts"]["enum"].remove("partial")
+        problems = self.problems()
+        self.assertTrue(any("fixed Go guidance" in p for p in problems))
+        self.assertTrue(any("shared UI vocabulary" in p for p in problems))
+
+    def test_nontransactional_and_external_effect_limits_are_required(self):
+        limits = self.schemas["OperationInvestigation"]["properties"]["limitations"]
+        limits["uniqueItems"] = False
+        limits["items"]["enum"].remove("external_effects_not_verified")
+        self.assertTrue(any("bounded nontransactional non-authorizing limits" in p for p in self.problems()))
+
+    def test_mutations_and_unscoped_routes_are_not_added(self):
+        self.spec["paths"][self.admin_path]["post"] = {}
+        self.spec["paths"]["/operation-investigations/pending-actions/{id}"] = {}
+        problems = self.problems()
+        self.assertTrue(any("read-only GET" in p for p in problems))
+        self.assertTrue(any("only four Admin/Review" in p for p in problems))
+
+    def test_read_budget_no_override_query_and_typed_success_stay_fixed(self):
+        operation = self.spec["paths"][self.admin_path]["get"]
+        operation["x-runkite-read-deadline-seconds"] = 60
+        operation["requestBody"] = {"required": True}
+        operation["parameters"].append({"name": "callback_url", "in": "query"})
+        operation["responses"]["200"]["content"]["application/json"]["schema"] = {"type": "object"}
+        problems = self.problems()
+        for phrase in ("five-second bounded reads", "tenant selection", "shared typed metadata"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_failures_and_success_remain_uncached(self):
+        for status in ("200", "403", "404", "503"):
+            with self.subTest(status=status):
+                changed = copy.deepcopy(self.spec)
+                changed["paths"][self.review_path]["get"]["responses"][status].pop("headers")
+                self.assertTrue(any("uncached generic evidence handling" in p for p in _check_operation_investigation_contract(changed)))
 
 
 class PolicyPublicationContractTests(unittest.TestCase):

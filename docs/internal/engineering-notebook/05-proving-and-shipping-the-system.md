@@ -32,8 +32,11 @@ wrong assumption about token identity or response shape. An isolated real Vault
 server adds one versioned compatibility boundary, not a database-login result.
 The runner uses normal TLS and the production destination guard on an internal
 Docker network. Final local 14-case race and actual Admin/Review browser runs
-passed against matching frozen source snapshots; hosted amd64 CI remains pending. Record negative
-controls, actual case execution and owned-resource cleanup before changing that
+passed against matching frozen source snapshots. The corrected hosted Linux
+amd64 race job then passed all 14 cases with matching input hashes, and PR #137
+merged as `4a952fd5` after all 18 checks passed. Its first failed private-file
+ownership boundary remains part of the record. Record negative controls, actual
+case execution, evidence consumption and owned-resource cleanup before changing
 status. Image download or container startup alone is insufficient.
 
 The first real run illustrates why evidence helpers need scrutiny too: revoked

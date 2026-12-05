@@ -85,6 +85,11 @@
         <p class="note"><strong>Availability:</strong> included in released control planes since v0.7.0, including v0.10.0. Use matching <a href="install.html#packages">released artifacts</a>; approval and evidence storage require Postgres, MySQL or SQLite.</p>
         <p>Upgrade every HTTP replica before using reviewer roles introduced in v0.7.0; older binaries cannot recognize those role strings. Moving to v0.10.0 also requires the <a href="ops.html#assignment-identity-upgrade">coordinated upgrade</a>. API-key/JWT/webhook providers default to strict permissions unless explicitly overridden; the Helm example also sets them to true.</p>
 
+        <h2 id="operation-investigation">Operation investigation (unreleased)</h2>
+        <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> to pending and connector-action detail. It stays inside the verified tenant with governance read authority. Approvers receive the same metadata-only summary as readers: no arguments, free-form reason, requester identity, conversations or global leases. Existing approval detail and mutations keep their separate contracts.</p>
+        <p>Approval and each attempt remain independent observations. Partial/capped sources stay explicit, and next-step ownership is advisory. Manual <strong>Refresh</strong> performs no provider/PDP request, approval change or execution. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Follow the <a href="operation-investigation.html">walkthrough</a>.</p>
+
+
         <h2 id="scope">Start with the right access</h2>
         <p>Global Admin remains the place for deployment-wide operations. A tenant reviewer uses the separate <code>/admin/review/</code> workspace. Its API takes the tenant from verified authentication, not an editable filter, URL or request header.</p>
         <ul class="expect">

@@ -856,6 +856,178 @@ def _check_provider_verification_contract(spec: dict) -> list[str]:
     return problems
 
 
+def _check_operation_investigation_contract(spec: dict) -> list[str]:
+    """Keep combined evidence bounded, typed, redacted and non-authorizing."""
+    schemas = spec.get("components", {}).get("schemas", {})
+    source = (REPO_ROOT / "internal/investigation/types.go").read_text()
+    build_source = (REPO_ROOT / "internal/investigation/build.go").read_text()
+    evidence_source = (REPO_ROOT / "internal/investigation/evidence.go").read_text()
+    ui_source = (REPO_ROOT / "admin-ui/src/lib/operationInvestigation.ts").read_text()
+    problems = []
+    mapping = {name: "OperationInvestigation" + ("" if name == "Summary" else name) for name in (
+        "Subject", "Operation", "Applicability", "Approval", "OriginalRun", "NextStep", "Attempt", "Coverage", "Summary")}
+    for model, name in mapping.items():
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        fields = re.findall(r'^\s*\w+\s+(\S+)\s+`json:"([^"`]+)"', match.group(1), re.M) if match else []
+        expected = {tag.split(",")[0] for _, tag in fields}
+        required = {tag.split(",")[0] for _, tag in fields if "omitempty" not in tag}
+        actual, actual_required = _schema_shape(spec, schemas.get(name, {}))
+        if not expected or actual != expected or actual_required != required:
+            problems.append(f"{name} fields or required fields differ from Go investigation projection")
+        shape = schemas.get(name, {})
+        if shape.get("type") != "object" or shape.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared investigation payloads")
+        for go_type, tag in fields:
+            field = tag.split(",")[0]
+            prop = shape.get("properties", {}).get(field, {})
+            nullable = prop.get("anyOf", [])
+            if go_type.startswith("*") and (len(nullable) != 2 or nullable[1] != {"type": "null"}):
+                problems.append(f"{name}.{field} must remain required nullable evidence")
+            scalar = nullable[0] if go_type.startswith("*") and len(nullable) == 2 else prop
+            base_type = go_type.removeprefix("*")
+            expected_type = {"string": "string", "int": "integer", "bool": "boolean", "time.Time": "string"}.get(base_type)
+            if expected_type and scalar.get("type") != expected_type:
+                problems.append(f"{name}.{field} must retain its Go scalar evidence type")
+            if base_type == "time.Time" and scalar.get("format") != "date-time":
+                problems.append(f"{name}.{field} must retain timestamp evidence")
+        forbidden = {"args", "arguments", "reason", "requester", "requester_identity", "principal_id", "metadata", "events", "response_body", "conversation", "messages", "leases", "credentials", "url", "token"}
+        if actual & forbidden:
+            problems.append(f"{name} contains forbidden investigation data")
+
+    def props(name):
+        return schemas.get("OperationInvestigation" + name, {}).get("properties", {})
+
+    def enum(name, field):
+        return set(props(name).get(field, {}).get("enum", []))
+
+    expected_refs = {
+        ("", "subject"): "Subject", ("", "operation"): "Operation", ("", "original_run"): "OriginalRun",
+        ("", "next_step"): "NextStep", ("", "coverage"): "Coverage",
+        ("Approval", "applicability"): "Applicability", ("Attempt", "original_run"): "OriginalRun",
+        ("Attempt", "next_step"): "NextStep",
+    }
+    for (name, field), target in expected_refs.items():
+        if props(name).get(field) != {"$ref": "#/components/schemas/OperationInvestigation" + target}:
+            problems.append(f"OperationInvestigation{name}.{field} must retain its typed evidence projection")
+    if props("").get("approval") != {"anyOf": [{"$ref": "#/components/schemas/OperationInvestigationApproval"}, {"type": "null"}]}:
+        problems.append("OperationInvestigation approval must remain required nullable typed evidence")
+    if props("").get("schema_version") != {"type": "integer", "const": 1}:
+        problems.append("investigation must retain supported schema version 1")
+    expected_attempts = {"type": "array", "maxItems": 20, "items": {"$ref": "#/components/schemas/OperationInvestigationAttempt"}}
+    if props("").get("attempts") != expected_attempts:
+        problems.append("investigation must retain bounded non-null typed attempts")
+
+    # Shared literal enum vocabulary catches drift between Go, UI and schema.
+    for ui_name, fields in (
+        ("sourceStates", [("Coverage", name) for name in ("approval", "attempts", "original_run", "current_policy", "current_target")]),
+        ("pendingStates", [("Approval", "recorded_status")]),
+        ("actionStates", [("Attempt", "recorded_state")]),
+        ("attemptStates", [("Attempt", "evidence_state")]),
+        ("owners", [("NextStep", "owner")]),
+    ):
+        match = re.search(r"const " + ui_name + r" = \[([^\]]+)\]", ui_source)
+        values = set(re.findall(r'"([^"]+)"', match.group(1))) if match else set()
+        for name, field in fields:
+            if not values or enum(name, field) != values:
+                problems.append(f"OperationInvestigation{name}.{field} enum differs from shared UI vocabulary")
+    expected_codes = set(re.findall(r'Code:\s*"([^"]+)"', evidence_source))
+    if not expected_codes or enum("NextStep", "code") != expected_codes:
+        problems.append("investigation next-step codes differ from fixed Go guidance")
+    expected_reasons = set(re.findall(r'reason\("[^"]+",\s*"([^"]+)"\)', build_source))
+    actual_reasons = set(props("Applicability").get("reason_codes", {}).get("items", {}).get("enum", []))
+    if not expected_reasons or actual_reasons != expected_reasons:
+        problems.append("investigation applicability reason codes differ from fixed Go observations")
+    for name, field, values in (
+        ("Subject", "kind", "pending-actions connector-actions"),
+        ("", "ownership", "managed app_owned unsupported"),
+        ("Approval", "effective_status", "pending approved consumed denied unsupported expired"),
+        ("Approval", "expiry", "not_applicable within_window elapsed"),
+        ("Applicability", "state", "recorded_bindings_match stale unavailable unsupported"),
+        ("OriginalRun", "state", "matched missing replaced unavailable unsupported not_applicable not_checked"),
+        ("OriginalRun", "attempt_state", "current superseded unknown"),
+        ("OriginalRun", "recovery", "absent required unknown"),
+    ):
+        if enum(name, field) != set(values.split()):
+            problems.append(f"OperationInvestigation{name}.{field} must preserve distinct evidence states")
+    limits = props("").get("limitations", {})
+    expected_limits = {"read_only_no_execution_authority", "nontransactional_snapshot", "bounded_recorded_evidence", "response_not_business_effect", "tool_schema_not_checked", "external_effects_not_verified"}
+    declared = re.search(r"Limitations:\s*\[\]string\{([^}]+)\}", build_source)
+    observed = set(re.findall(r'"([^"]+)"', declared.group(1))) if declared else set()
+    if observed != expected_limits:
+        problems.append("investigation limitation vocabulary differs from Go projection")
+    if limits.get("type") != "array" or limits.get("minItems") != 6 or limits.get("maxItems") != 6 or limits.get("uniqueItems") is not True or set(limits.get("items", {}).get("enum", [])) != expected_limits:
+        problems.append("investigation must declare bounded nontransactional non-authorizing limits")
+    for field, constant in (("candidate_limit", 100), ("attempt_limit", 20)):
+        if props("Coverage").get(field) != {"type": "integer", "const": constant}:
+            problems.append("investigation coverage must retain fixed scan/attempt bounds")
+    for field, maximum in (("candidates_observed", 100), ("attempts_returned", 20)):
+        if props("Coverage").get(field) != {"type": "integer", "minimum": 0, "maximum": maximum}:
+            problems.append("investigation coverage counts must retain bounded integers")
+    if props("Coverage").get("current_tool") != {"type": "string", "const": "not_checked"}:
+        problems.append("investigation must not claim a live current tool-schema check")
+    if props("Attempt").get("http_status") != {"anyOf": [{"type": "integer", "minimum": 100, "maximum": 599}, {"type": "null"}]}:
+        problems.append("investigation response status must remain nullable bounded protocol metadata")
+
+    def exact_decimal(shape, positive=False, signed=False):
+        maximum = "9223372036854775807"
+        valid = ["1", "9", "10", "9007199254740993", maximum]
+        invalid = ["", "+1", "01", "-0", "1.0", "1e3", " 1", "1 ", "١", "9223372036854775808", "99999999999999999999"]
+        (invalid if positive else valid).append("0")
+        (valid if signed else invalid).extend(["-1", "-9007199254740993", "-1000000000000000000", "-9223372036854775807", "-9223372036854775808"])
+        invalid.append("-9223372036854775809")
+        pattern = shape.get("pattern", "")
+        try:
+            matches = pattern.startswith("^") and pattern.endswith("$") and all(re.fullmatch(pattern, x) for x in valid) and all(not re.fullmatch(pattern, x) for x in invalid)
+        except (re.error, TypeError):
+            return False
+        return shape.get("type") == "string" and shape.get("minLength") == 1 and shape.get("maxLength") == (20 if signed else 19) and matches
+
+    for name, field, positive, signed, nullable in (
+        ("Operation", "generation", False, False, False), ("Attempt", "generation", False, False, False),
+        ("Attempt", "version", True, False, False), ("OriginalRun", "current_generation", False, False, True),
+        ("Attempt", "rpc_error_code", False, True, True),
+    ):
+        shape = props(name).get(field, {})
+        if nullable:
+            variants = shape.get("anyOf", [])
+            shape = variants[0] if len(variants) == 2 and variants[1] == {"type": "null"} else {}
+        if not exact_decimal(shape, positive=positive, signed=signed):
+            problems.append(f"OperationInvestigation{name}.{field} must retain exact decimal int64 evidence")
+
+    paths = spec.get("paths", {})
+    expected_paths = {f"/{surface}-api/operation-investigations/{kind}/{{id}}" for surface in ("admin", "review") for kind in ("pending-actions", "connector-actions")}
+    if {p for p in paths if "/operation-investigations/" in p} != expected_paths:
+        problems.append("investigation must expose only four Admin/Review anchored GET routes")
+    for path in sorted(expected_paths):
+        item = paths.get(path, {})
+        if set(item) != {"get"}:
+            problems.append(f"{path} must remain read-only GET with implicit HEAD")
+        operation = item.get("get", {})
+        review = path.startswith("/review-api/")
+        required_access = {"verified_identity": True, **({"governance_read": True, "tenant_scoped": True} if review else {"explicit_admin": True})}
+        if operation.get("x-runkite-access") != required_access:
+            problems.append(f"{path} must retain verified explicit scoped authority independent of legacy mode")
+        allowed_auth = {"ReviewBearerAuth", "ReviewApiKeyAuth", "ReviewSessionAuth"} if review else {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth"}
+        security = operation.get("security", [])
+        if not security or any(len(alternative) != 1 or not set(alternative) <= allowed_auth for alternative in security):
+            problems.append(f"{path} must retain its own authenticated workspace")
+        if operation.get("x-runkite-read-deadline-seconds") != 5 or operation.get("x-runkite-allowed-methods") != ["GET", "HEAD"] or operation.get("x-runkite-query-keys") != ["tenant_id"] or "requestBody" in operation:
+            problems.append(f"{path} must retain five-second bounded reads without body or query overrides")
+        params = {(p.get("in"), p.get("name")): p for p in operation.get("parameters", [])}
+        if set(params) != {("path", "id"), ("query", "tenant_id")} or params.get(("query", "tenant_id"), {}).get("required") is not (not review):
+            problems.append(f"{path} must retain mandatory Admin or optional matching Review tenant selection")
+        identifier = params.get(("path", "id"), {}).get("schema", {})
+        if identifier.get("format") == "uuid" or identifier.get("type") != "string" or identifier.get("minLength") != 1 or identifier.get("maxLength") != 256 or identifier.get("x-runkite-max-utf8-bytes") != 256 or identifier.get("not") != {"enum": [".", ".."]} or identifier.get("pattern") != r"^[^/\\\u0000-\u001f\u007f-\u009f]+$":
+            problems.append(f"{path} must retain opaque bounded non-UUID anchor IDs")
+        response = operation.get("responses", {}).get("200", {})
+        if response.get("content", {}).get("application/json", {}).get("schema") != {"$ref": "#/components/schemas/OperationInvestigation"}:
+            problems.append(f"{path} must return the shared typed metadata projection")
+        for status in ("200", "400", "401", "403", "404", "405", "501", "503"):
+            if operation.get("responses", {}).get(status, {}).get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
+                problems.append(f"{path} {status} must retain uncached generic evidence handling")
+    return problems
+
+
 def main() -> None:
     public = _load_spec("openapi.json")
     admin = _load_spec("openapi-admin.json")
@@ -915,6 +1087,10 @@ def main() -> None:
     integrity.extend(_check_security_completion_contract(admin))
     integrity.extend(_check_credential_health_contract(admin))
     integrity.extend(_check_provider_verification_contract(admin))
+    integrity.extend(_check_operation_investigation_contract(admin))
+    for name, spec in (("public", public), ("internal", internal)):
+        if any("/operation-investigations/" in path for path in spec.get("paths", {})):
+            integrity.append(f"investigation must not be exposed through the {name} API surface")
 
     if missing or integrity:
         if missing:

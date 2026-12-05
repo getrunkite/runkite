@@ -9,7 +9,9 @@ as `e15f604a` after all 18 hosted checks passed. The separate
 [isolated real Vault qualification](vault-live-qualification.md) under
 [RFE #133](https://github.com/getrunkite/runkite/issues/133) passed final frozen-source
 14-case race and actual Admin/Review browser runs on Linux arm64, Go 1.26.11 and
-Vault 2.2.2. The blocking hosted amd64 gate and runtime release remain pending.
+Vault 2.2.2. The corrected hosted Linux amd64 race job also passed all 14 cases
+with the matching executable-input digest. PR #137 merged as `4a952fd5` after all
+18 checks passed. Runtime release remains pending.
 
 ## The missing evidence
 

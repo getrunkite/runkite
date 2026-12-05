@@ -16,6 +16,20 @@ reconstruct undocumented author intent. Compared with an early architecture
 walkthrough, the important change is the precision of the authority carried
 through retries, review, credential issuance, and uncertain outcomes.
 
+## Unreleased follow-up: investigate without creating authority
+
+[CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) joins bounded
+approval, managed-attempt and original-run observations. Its
+[engineering record](../operation-investigation.md) explains why a historical
+`approval_required` attempt can coexist with an approval later consumed by a
+new attempt, why an app correlation ID must not cause a managed run lookup, and
+why a reused public run ID must fail closed. A local recorded-binding match is
+not current authority; tool discovery stays out of this metadata read. Partial
+sources and scan limits must be visible instead of looking like a complete
+negative. Bounded local qualification passed, separately from the v0.10.0
+account below. Hosted CPH-07 CI and review/merge remain pending. The design exercise is to assign the next step to the app, managed caller
+or operator without inventing a generic Resume operation.
+
 ## Identity has several jobs
 
 The **caller** is the authenticated person or application asking for work. The
@@ -524,7 +538,9 @@ under [RFE #133](https://github.com/getrunkite/runkite/issues/133) asks the next
 question: does an actual pinned server emit the identity/type/use-count/TTL and
 four-path capability shapes assumed by the fixture? Final local Linux arm64
 14-case race and actual browser evidence now answers that for the recorded source,
-Go 1.26.11 and Vault 2.2.2; hosted amd64 qualification remains pending. A TLS
+Go 1.26.11 and Vault 2.2.2. The separate corrected hosted Linux amd64 race job
+also passed all 14 cases; PR #137 merged as `4a952fd5` after all 18 checks passed.
+A TLS
 fixture can share the parser's incorrect assumption, so test a normally minted
 token instead of relying only on a custom root token. Explicit inspection ACLs
 are separate from the capabilities reported for database and lease operations.

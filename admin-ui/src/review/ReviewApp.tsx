@@ -7,6 +7,7 @@ import { reviewClient } from "./client";
 import { REVIEW_HELP, REVIEW_ROOT } from "./contracts";
 import { ReviewCredentialLeases, ReviewCredentialLeaseDetail } from "./ReviewCredentialLeases";
 import { ReviewEvidenceDetail, ReviewList, ReviewPendingDetail } from "./ReviewPages";
+import { ReviewOperationInvestigation } from "../pages/OperationInvestigation";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
@@ -27,6 +28,7 @@ function ReviewGate() {
       <Route path="connector-actions/:actionId" element={<ReviewEvidenceDetail />} />
       <Route path="pending" element={<ReviewList kind="pending-actions" />} />
       <Route path="pending/:pendingId" element={<ReviewPendingDetail />} />
+      <Route path="operation-investigations/:subjectKind/:subjectId" element={<ReviewOperationInvestigation />} />
       <Route path="credential-leases" element={<ReviewCredentialLeases />} />
       <Route path="credential-leases/:leaseRef" element={<ReviewCredentialLeaseDetail />} />
       <Route path="*" element={<Navigate to={REVIEW_ROOT} replace />} />

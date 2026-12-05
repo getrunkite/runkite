@@ -692,6 +692,35 @@ it empty. HTTP clients and the public Runner Protocol need no new parameter.
 See [connector configuration](connectors.md#target-bound-managed-approvals-unreleased)
 and the [engineering rationale](internal/target-bound-approvals.md).
 
+## Operation investigation (unreleased)
+
+Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
+add a read-only **Investigate operation** link to approval and connector-action
+detail in Admin and tenant Review. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. There is no new
+execution, resume or recovery mutation.
+
+1. Select the exact anchor and tenant. Admin requires verified explicit Admin
+   authority plus the tenant selection; Review stays in its verified tenant.
+2. Check source availability, caps and the nontransactional observation first.
+   A failed secondary source is not proof of an absent attempt. The candidate
+   scan is 100 plus one lookahead and only 20 matching attempts are retained.
+3. Compare the approval separately from the attempts. An approved row does not
+   mean invoked; a historical `approval_required` attempt need not reflect its
+   approval's later state. Response observed can include tool/RPC errors.
+4. Check exact original-run availability before interpreting run/recovery data.
+   A reused public RunID cannot supply the replacement's state. App correlation
+   IDs never supply managed run observations.
+5. Follow the advisory app, managed-caller or operator next-step ownership through
+   the existing workflow. For uncertain effects, inspect target-side evidence
+   and idempotency before any intentional retry. Refresh never executes.
+
+`recorded_bindings_match` is not current authority, and tool schema is
+`not_checked`. The GETs perform no tool discovery, provider/PDP checks or writes.
+Both projections exclude arguments, reason, requester identity, conversations
+and global leases. Store sensitive incident references according to your own
+access policy. See the [support walkthrough](../site/support/operation-investigation.html)
+and [decision record](internal/operation-investigation.md).
+
 ## Connector action evidence upgrade
 
 **Available since v0.7.0:** use matching released control-plane artifacts;
@@ -1487,8 +1516,9 @@ For repeatable development qualification, use the
 under RFE #133, not production credentials or an existing Vault deployment. The
 runner's default network publishes no host ports and uses ordinary TLS validation
 plus the production pinned-destination client. Its final local Linux arm64
-14-case race and actual browser qualification passed; hosted amd64 CI remains
-pending. Database role existence, plugin configuration, parameter constraints,
+14-case race and actual browser qualification passed. The corrected hosted
+Ubuntu amd64 race job also passed all 14 cases on `9e99326`; PR #137 merged as
+`4a952fd5` after all 18 checks passed. Runtime release remains pending. Database role existence, plugin configuration, parameter constraints,
 SQL access and Enterprise namespaces need separate evidence.
 
 For Linux qualification runners, keep private report files at `0600` and align
@@ -1499,7 +1529,8 @@ creation failed, and an unguarded final hash read masked the failure JSON.
 The [ownership correction](internal/vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer)
 passed a corrected cold-cache local race run with all 14 cases, matching host/workload
 UID/GID and readable mode-0600 reports. Corrected actual browser qualification
-also passed. At pre-commit validation the hosted retry result was not yet
-available; use [PR #137's matching-head checks](https://github.com/getrunkite/runkite/pull/137/checks)
-and artifacts for its current result. Treat unreadable evidence as failed qualification;
+also passed. The corrected [hosted job](https://github.com/getrunkite/runkite/actions/runs/47530988939/job/145707895475)
+then passed on Linux amd64 with workload/host UID/GID `1001:1001`, private mode-0600
+sidecars and matching executable-source hashes. See the
+[validated hosted record](internal/vault-live-qualification.md#hosted-amd64-qualification-and-merge). Treat unreadable evidence as failed qualification;
 preserve a sanitized failure result without weakening report permissions.

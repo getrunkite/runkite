@@ -64,6 +64,12 @@ func TestReviewMiddlewareBearerAllowlistAndScope(t *testing.T) {
 		noProvider              bool
 		status                  int
 	}{
+		{"investigate-pending", "GET", "/review-api/operation-investigations/pending-actions/opaque", "reader", false, 200},
+		{"investigate-action-head", "HEAD", "/review-api/operation-investigations/connector-actions/opaque", "reader", false, 200},
+		{"investigate-list-denied", "GET", "/review-api/operation-investigations", "reader", false, 403},
+		{"investigate-kind-denied", "GET", "/review-api/operation-investigations/credential-leases/opaque", "reader", false, 403},
+		{"investigate-resume-denied", "POST", "/review-api/operation-investigations/pending-actions/opaque", "approver", false, 403},
+		{"investigate-nested-denied", "GET", "/review-api/operation-investigations/pending-actions/opaque/resume", "reader", false, 403},
 		{"read", "GET", "/review-api/pending-actions", "reader", false, 200},
 		{"head", "HEAD", "/review-api/connector-actions/action", "reader", false, 200},
 		{"credential-list", "GET", "/review-api/credential-leases", "reader", false, 200},

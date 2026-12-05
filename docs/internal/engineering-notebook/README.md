@@ -52,6 +52,14 @@ use [Architecture](../../architecture.md), [Limitations](../../limitations.md),
 [operations runbook](../../ops-runbook.md). A study chapter should not silently
 override a later supported contract.
 
+The unreleased [operation investigation record](../operation-investigation.md)
+under [RFE #138](https://github.com/getrunkite/runkite/issues/138) extends the
+notebook's authority and original-identity reasoning. It keeps historical
+approval, execution evidence, partial reads and advisory next-step ownership
+separate. Its bounded local qualification passed; hosted CPH-07 CI and review/merge remain
+pending. It is not part of the v0.10.0
+runtime account.
+
 ## The connected reading path
 
 1. **[Who owns the loop?](01-who-owns-the-loop.md)** Start with the original
@@ -232,5 +240,6 @@ provider operations require their own evidence.
   exact token capture, inspection versus DB access, required audit, pinned
   destinations, limited-use tokens, historical receipts and rotation limits.
 - [Real Vault qualification](../vault-live-qualification.md), RFE #133:
-  isolated provider execution, final local race/browser results, pinned images/TLS, actual protocol shapes,
-  separate inspection permissions and explicit database-access limits.
+  isolated provider execution, local race/browser and hosted amd64 race results,
+  private evidence ownership, pinned images/TLS, actual protocol shapes, separate
+  inspection permissions and explicit database-access limits.

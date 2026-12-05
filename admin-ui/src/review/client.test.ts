@@ -3,11 +3,47 @@ import { test } from "node:test";
 import { createReviewClient, ReviewError } from "./client.ts";
 import { getCSRFToken, setCSRFToken } from "../api/client.ts";
 import type { ReviewSessionStatus, ReviewPendingAction } from "./contracts.ts";
+import { investigationFixture } from "../test-fixtures/operationInvestigation.ts";
 
 function status(tenant = "tenant-a", approve = false): ReviewSessionStatus {
   return { authenticated: true, auth_required: true, configured: true, identity: "reviewer", tenant_id: tenant, can_read: true, can_approve: approve, csrf_token: "review-csrf", expires_at: new Date(Date.now() + 15 * 60_000).toISOString() };
 }
 const pending = { id: "pending-v2-exact/雪?", tenant_id: "tenant-a", status: "pending", args_digest: "bound", run_incarnation_id: "db-proof", target_revision: `target-v1-${"a".repeat(64)}`, policy_revision: `policy-v1-${"a".repeat(64)}` } as ReviewPendingAction;
+
+test("read-only Review can load only its exact metadata investigation without Admin credentials or tenant query", async () => {
+  const old = globalThis.fetch;
+  const seen: { url: string; init: RequestInit }[] = [];
+  globalThis.fetch = async (url, init) => { seen.push({ url: String(url), init: init! }); return Response.json(String(url).endsWith("/session") ? status() : investigationFixture()); };
+  try {
+    const client = createReviewClient();
+    await client.login("synthetic-review-key");
+    const result = await client.getWithMeta<unknown>("/operation-investigations/pending-actions/pending-v2-test");
+    assert.deepEqual(result.data, investigationFixture());
+    assert.equal(seen[1].url, "/review-api/operation-investigations/pending-actions/pending-v2-test");
+    assert.equal(seen[1].init.method, undefined);
+    assert.equal(seen[1].init.body, undefined);
+    assert.equal(new Headers(seen[1].init.headers).get("X-CSRF-Token"), null);
+    assert.equal(new Headers(seen[1].init.headers).get("Authorization"), null);
+    for (const path of ["/operation-investigations/runs/run-a", "/operation-investigations/pending-actions/id/resume", "/operation-investigations/pending-actions/id?tenant_id=tenant-a", "/operation-investigations/pending-actions/a%2Fb", "/operation-investigations/pending-actions/%"]) await assert.rejects(client.getWithMeta(path), /Unsupported Review endpoint/);
+    assert.equal(seen.length, 2);
+  } finally { globalThis.fetch = old; }
+});
+
+test("Review investigation aggregate rejects foreign scope, mismatched anchors, future schemas and raw payloads", async () => {
+  const old = globalThis.fetch;
+  let report: unknown = investigationFixture();
+  globalThis.fetch = async (url) => Response.json(String(url).endsWith("/session") ? status() : report);
+  try {
+    const client = createReviewClient();
+    await client.login("synthetic-review-key");
+    const base = investigationFixture();
+    for (const value of [{ ...base, tenant_id: "foreign" }, { ...base, subject: { kind: "pending-actions", id: "another" } }, { ...base, schema_version: 2 }, { ...base, args: { raw: "must not display" } }, { ...base, attempts: [{ ...base.attempts[0], request_body: "must not display" }] }]) {
+      report = value;
+      await assert.rejects(client.getWithMeta("/operation-investigations/pending-actions/pending-v2-test"), (err: unknown) => err instanceof ReviewError && err.status === 503 && /No records were displayed/.test(err.message));
+      assert.equal(client.snapshot().identity?.tenant_id, "tenant-a");
+    }
+  } finally { globalThis.fetch = old; }
+});
 
 test("Review uses its own API, sends a credential once and never borrows Admin CSRF", async () => {
   const old = globalThis.fetch;

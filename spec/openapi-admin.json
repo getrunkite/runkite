@@ -4894,6 +4894,735 @@
           }
         },
         "description": "Explicit check response, including partial observations. HTTP 503 with a receipt may describe external work that ran before result audit failed. Do not automatically retry after a lost acknowledgement."
+      },
+      "OperationInvestigationSubject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pending-actions",
+              "connector-actions"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 256,
+            "not": {
+              "enum": [
+                ".",
+                ".."
+              ]
+            },
+            "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+          }
+        },
+        "description": ""
+      },
+      "OperationInvestigationOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent_id",
+          "connector",
+          "tool",
+          "run_id",
+          "run_incarnation_id",
+          "generation",
+          "args_digest",
+          "policy_revision",
+          "target_revision",
+          "tool_revision"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "run_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255,
+            "description": "Custom string identifier; new run/thread IDs must not be '.' or '..'. New run IDs also reject control characters and leading/trailing whitespace; Unicode is supported."
+          },
+          "run_incarnation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "x-runkite-max-utf8-bytes": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+          },
+          "args_digest": {
+            "type": "string",
+            "pattern": "^(?:|[0-9a-f]{64})$"
+          },
+          "policy_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^policy-v1-[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^target-v[1-5]-[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tool_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^tool-v1-[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Recorded identities only. App-owned run_id is correlation and never selects a managed run. Missing/unsupported digests are empty or null, not verified."
+      },
+      "OperationInvestigationApplicability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "reason_codes"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "recorded_bindings_match",
+              "stale",
+              "unavailable",
+              "unsupported"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "unsupported_recorded_binding",
+                "invalid_approval_quorum",
+                "inconsistent_approval_status",
+                "unsupported_approval_status",
+                "policy_unavailable",
+                "policy_revision_changed",
+                "approval_requirements_changed",
+                "target_unavailable",
+                "target_revision_changed",
+                "original_run_unavailable",
+                "attempt_state_unavailable",
+                "original_run_not_continuable",
+                "attempt_superseded",
+                "approval_expired"
+              ]
+            }
+          }
+        },
+        "description": "Local recorded policy/quorum/target observations, not current authority. Tool schema is not checked."
+      },
+      "OperationInvestigationApproval": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "recorded_status",
+          "effective_status",
+          "required_approvals",
+          "approval_count",
+          "exclude_requester",
+          "created_at",
+          "updated_at",
+          "expires_at",
+          "expiry",
+          "applicability"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 256,
+            "not": {
+              "enum": [
+                ".",
+                ".."
+              ]
+            },
+            "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+          },
+          "recorded_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "consumed",
+              "denied",
+              "unsupported"
+            ]
+          },
+          "effective_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "consumed",
+              "denied",
+              "unsupported",
+              "expired"
+            ]
+          },
+          "required_approvals": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approval_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exclude_requester": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiry": {
+            "type": "string",
+            "enum": [
+              "not_applicable",
+              "within_window",
+              "elapsed"
+            ]
+          },
+          "applicability": {
+            "$ref": "#/components/schemas/OperationInvestigationApplicability"
+          }
+        },
+        "description": "Approval and every action attempt remain separate. Elapsed pending app expiry can be effective expired; an already-approved row is not silently revoked. Invalid stored quorum remains unsupported evidence."
+      },
+      "OperationInvestigationOriginalRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "status",
+          "current_generation",
+          "attempt_state",
+          "recovery"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "missing",
+              "replaced",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "running",
+                  "error",
+                  "success",
+                  "timeout",
+                  "interrupted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_generation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempt_state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "superseded",
+              "unknown"
+            ]
+          },
+          "recovery": {
+            "type": "string",
+            "enum": [
+              "absent",
+              "required",
+              "unknown"
+            ]
+          }
+        },
+        "description": "Status is exposed only for the exact original run incarnation. Recovery required also matches original operation/current/completion/marker generations; no raw metadata or replacement-run details."
+      },
+      "OperationInvestigationNextStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "code"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "enum": [
+              "application",
+              "managed_caller",
+              "operator",
+              "none",
+              "unknown"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "reconcile_external_outcome",
+              "response_observed_effect_unverified",
+              "unsupported_continuation",
+              "investigate_original_run",
+              "caller_must_reinvoke_exact_operation",
+              "fresh_review_required",
+              "await_review",
+              "review_recorded_denial",
+              "inspect_caller_records",
+              "inspect_recorded_attempts",
+              "decision_denied",
+              "application_owns_execution"
+            ]
+          }
+        },
+        "description": "Fixed advisory only, never execution or approval authority, a callback or universal Resume. Incomplete managed-attempt coverage suppresses caller continuation advice."
+      },
+      "OperationInvestigationAttempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "version",
+          "generation",
+          "recorded_state",
+          "evidence_state",
+          "created_at",
+          "updated_at",
+          "dispatch_id",
+          "response_kind",
+          "http_status",
+          "rpc_error_code",
+          "original_run",
+          "next_step"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 64,
+            "not": {
+              "enum": [
+                ".",
+                ".."
+              ]
+            },
+            "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+          },
+          "generation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$"
+          },
+          "recorded_state": {
+            "type": "string",
+            "enum": [
+              "received",
+              "blocked",
+              "approval_required",
+              "ready",
+              "not_dispatched",
+              "dispatch_intent",
+              "response_observed",
+              "outcome_unknown",
+              "unsupported"
+            ]
+          },
+          "evidence_state": {
+            "type": "string",
+            "enum": [
+              "received",
+              "awaiting_review",
+              "approved_awaiting_caller",
+              "dispatch_recorded",
+              "response_observed",
+              "outcome_unknown",
+              "blocked",
+              "not_dispatched",
+              "ready",
+              "unsupported"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dispatch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "x-runkite-max-utf8-bytes": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jsonrpc_error",
+                  "tool_error_reported",
+                  "jsonrpc_result",
+                  "sdk_jsonrpc_error",
+                  "sdk_tool_error_reported",
+                  "sdk_jsonrpc_result",
+                  "unverified_response"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "http_status": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rpc_error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20,
+                "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807|-(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)|-9223372036854775808)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_run": {
+            "$ref": "#/components/schemas/OperationInvestigationOriginalRun"
+          },
+          "next_step": {
+            "$ref": "#/components/schemas/OperationInvestigationNextStep"
+          }
+        },
+        "description": "One retained attempt, not effect idempotency. Response observed includes errors and does not prove business success. No events, arguments, requester identity, response bodies or provider diagnostics."
+      },
+      "OperationInvestigationCoverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "approval",
+          "attempts",
+          "original_run",
+          "current_policy",
+          "current_target",
+          "current_tool",
+          "candidate_limit",
+          "candidates_observed",
+          "attempt_limit",
+          "attempts_returned"
+        ],
+        "properties": {
+          "approval": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "attempts": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "original_run": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "current_policy": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "current_target": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_found",
+              "unavailable",
+              "unsupported",
+              "not_applicable",
+              "not_checked"
+            ]
+          },
+          "current_tool": {
+            "type": "string",
+            "const": "not_checked"
+          },
+          "candidate_limit": {
+            "type": "integer",
+            "const": 100
+          },
+          "candidates_observed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "attempt_limit": {
+            "type": "integer",
+            "const": 20
+          },
+          "attempts_returned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          }
+        },
+        "description": "Independent source observations. Scan reads at most 100 candidates plus one lookahead, joins exact bindings after the scan and retains at most 20 attempts including an action anchor first. Unrelated rows may hide later matches. Partial/capped is not full history or proof of absent effects."
+      },
+      "OperationInvestigation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "evaluated_at",
+          "tenant_id",
+          "subject",
+          "ownership",
+          "operation",
+          "approval",
+          "attempts",
+          "original_run",
+          "next_step",
+          "coverage",
+          "limitations"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "x-runkite-max-utf8-bytes": 255
+          },
+          "subject": {
+            "$ref": "#/components/schemas/OperationInvestigationSubject"
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "app_owned",
+              "unsupported"
+            ]
+          },
+          "operation": {
+            "$ref": "#/components/schemas/OperationInvestigationOperation"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationInvestigationApproval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/OperationInvestigationAttempt"
+            }
+          },
+          "original_run": {
+            "$ref": "#/components/schemas/OperationInvestigationOriginalRun"
+          },
+          "next_step": {
+            "$ref": "#/components/schemas/OperationInvestigationNextStep"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/OperationInvestigationCoverage"
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "read_only_no_execution_authority",
+                "nontransactional_snapshot",
+                "bounded_recorded_evidence",
+                "response_not_business_effect",
+                "tool_schema_not_checked",
+                "external_effects_not_verified"
+              ]
+            }
+          }
+        },
+        "description": "Unreleased RFE #138. Bounded nontransactional metadata snapshot; approval is not execution, response is not business effect and matching recorded bindings are not current authority. Same allowlist for Admin/Review, including Review approvers. No arguments, free-form reason, requester identity, conversations, raw run metadata, global leases, live tool/PDP/provider requests, mutations or automatic continuation."
       }
     }
   },
@@ -9332,7 +10061,7 @@
           "Admin"
         ],
         "summary": "Replace Live FinOps Overlay",
-        "description": "Replaces the entire stored overlay document with the given partial finops.Config (full replace, not a deep merge onto the previous overlay — omit a key to remove it from the overlay). Validated server-side (rate/budget bounds, agent key shape tenant_id/agent_id, swapped-rate heuristics). Reloads the effective config on this replica immediately; siblings converge within ~15s via poll.",
+        "description": "Replaces the entire stored overlay document with the given partial finops.Config (full replace, not a deep merge onto the previous overlay; omit a key to remove it from the overlay). Validated server-side (rate/budget bounds, agent key shape tenant_id/agent_id, swapped-rate heuristics). Reloads the effective config on this replica immediately; siblings converge within ~15s via poll.",
         "operationId": "admin_put_finops",
         "requestBody": {
           "required": true,
@@ -9346,7 +10075,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success — returns the updated view (same shape as GET)",
+            "description": "Success: returns the updated view (same shape as GET)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10910,6 +11639,832 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProviderCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/operation-investigations/pending-actions/{id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Investigate one pending-action from bounded metadata",
+        "operationId": "admin_investigate_pending_actions",
+        "description": "GET or HEAD only; five-second read deadline. Only tenant_id query is accepted, duplicates/invalid values refused. Verified explicit Admin even in legacy/default-open deployments, with exactly one mandatory nonempty tenant_id. No live tool discovery, policy decision, credential/provider operation, approval change, dispatch or execution. Secondary-source failures remain explicit in a 200 partial snapshot; missing/foreign anchors do not return a summary. HEAD has the same authorization and read behavior with no response body.",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "explicit_admin": true
+        },
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exact tenant identity, no trimming. One value only; nonempty and not whitespace-only. Optional in Review and must match its authenticated tenant."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded metadata snapshot with independent coverage, not execution authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationInvestigation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid identifier, tenant selection or unsupported query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin or scoped Review identity/permission required; tenant mismatch refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside selected/authenticated tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor source unavailable or safe projection unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/operation-investigations/connector-actions/{id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Investigate one connector-action from bounded metadata",
+        "operationId": "admin_investigate_connector_actions",
+        "description": "GET or HEAD only; five-second read deadline. Only tenant_id query is accepted, duplicates/invalid values refused. Verified explicit Admin even in legacy/default-open deployments, with exactly one mandatory nonempty tenant_id. No live tool discovery, policy decision, credential/provider operation, approval change, dispatch or execution. Secondary-source failures remain explicit in a 200 partial snapshot; missing/foreign anchors do not return a summary. HEAD has the same authorization and read behavior with no response body.",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "explicit_admin": true
+        },
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exact tenant identity, no trimming. One value only; nonempty and not whitespace-only. Optional in Review and must match its authenticated tenant."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded metadata snapshot with independent coverage, not execution authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationInvestigation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid identifier, tenant selection or unsupported query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin or scoped Review identity/permission required; tenant mismatch refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside selected/authenticated tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor source unavailable or safe projection unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review-api/operation-investigations/pending-actions/{id}": {
+      "get": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Investigate one pending-action from bounded metadata",
+        "operationId": "review_investigate_pending_actions",
+        "description": "GET or HEAD only; five-second read deadline. Only tenant_id query is accepted, duplicates/invalid values refused. Verified tenant governance:read (governance:approve includes read), with optional exactly matching tenant_id; foreign IDs are 404. No live tool discovery, policy decision, credential/provider operation, approval change, dispatch or execution. Secondary-source failures remain explicit in a 200 partial snapshot; missing/foreign anchors do not return a summary. HEAD has the same authorization and read behavior with no response body.",
+        "security": [
+          {
+            "ReviewBearerAuth": []
+          },
+          {
+            "ReviewApiKeyAuth": []
+          },
+          {
+            "ReviewSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "governance_read": true,
+          "tenant_scoped": true
+        },
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exact tenant identity, no trimming. One value only; nonempty and not whitespace-only. Optional in Review and must match its authenticated tenant."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded metadata snapshot with independent coverage, not execution authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationInvestigation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid identifier, tenant selection or unsupported query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin or scoped Review identity/permission required; tenant mismatch refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside selected/authenticated tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor source unavailable or safe projection unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review-api/operation-investigations/connector-actions/{id}": {
+      "get": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Investigate one connector-action from bounded metadata",
+        "operationId": "review_investigate_connector_actions",
+        "description": "GET or HEAD only; five-second read deadline. Only tenant_id query is accepted, duplicates/invalid values refused. Verified tenant governance:read (governance:approve includes read), with optional exactly matching tenant_id; foreign IDs are 404. No live tool discovery, policy decision, credential/provider operation, approval change, dispatch or execution. Secondary-source failures remain explicit in a 200 partial snapshot; missing/foreign anchors do not return a summary. HEAD has the same authorization and read behavior with no response body.",
+        "security": [
+          {
+            "ReviewBearerAuth": []
+          },
+          {
+            "ReviewApiKeyAuth": []
+          },
+          {
+            "ReviewSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "verified_identity": true,
+          "governance_read": true,
+          "tenant_scoped": true
+        },
+        "x-runkite-read-deadline-seconds": 5,
+        "x-runkite-allowed-methods": [
+          "GET",
+          "HEAD"
+        ],
+        "x-runkite-query-keys": [
+          "tenant_id"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 256,
+              "not": {
+                "enum": [
+                  ".",
+                  ".."
+                ]
+              },
+              "description": "Opaque ID, at most 256 UTF-8 bytes. No slash, backslash or control character. Not limited to UUIDs."
+            }
+          },
+          {
+            "name": "tenant_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$",
+              "x-runkite-max-utf8-bytes": 255
+            },
+            "description": "Exact tenant identity, no trimming. One value only; nonempty and not whitespace-only. Optional in Review and must match its authenticated tenant."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded metadata snapshot with independent coverage, not execution authority",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationInvestigation"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid identifier, tenant selection or unsupported query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin or scoped Review identity/permission required; tenant mismatch refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Anchor missing or outside selected/authenticated tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Read-only endpoint; method refused",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Anchor evidence capability unsupported by store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Anchor source unavailable or safe projection unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
                 }
               }
             }

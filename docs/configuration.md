@@ -615,5 +615,7 @@ capabilities: the checked token needs `read` on `auth/token/lookup-self` and
 of either step does not establish an invalid database credential. See the
 [isolated qualification setup and limits](internal/vault-live-qualification.md)
 under RFE #133. Final local Linux arm64 race/browser qualification passed against
-Vault 2.2.2; the blocking hosted amd64 gate and runtime release remain pending.
+Vault 2.2.2. The corrected hosted amd64 race job also passed all 14 cases;
+PR #137 merged as `4a952fd5` after all 18 checks passed. Runtime release remains
+pending.
 Fixture settings are not a production deployment recipe.
