@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"sync"
 	"time"
 
 	"github.com/getrunkite/runkite/internal/tenant"
@@ -19,6 +20,9 @@ type Manager struct {
 	healthProviderReferences map[string]healthProviderReference
 	check                    ActiveChecker
 	now                      func() time.Time
+	verificationMu           sync.Mutex
+	verificationSlots        map[string]*providerCheckSlot
+	verificationInflight     int
 }
 
 func NewManager(store Store, keys *Keyring, bindings []Binding, check ActiveChecker) (*Manager, error) {
@@ -26,6 +30,7 @@ func NewManager(store Store, keys *Keyring, bindings []Binding, check ActiveChec
 		return nil, ErrUnavailable
 	}
 	m := &Manager{store: store, keys: keys, active: map[string]Binding{}, revisions: map[string]Binding{}, healthProviderReferences: map[string]healthProviderReference{}, check: check, now: func() time.Time { return time.Now().UTC() }}
+	m.verificationSlots = make(map[string]*providerCheckSlot, len(bindings))
 	for _, b := range bindings {
 		if b.ID == "" || b.Revision == "" || b.ConsumerID == "" || b.Provider == nil || b.MaxTTL < time.Second || b.MaxTTL > 24*time.Hour || b.RenewIncrement < time.Second || b.RenewIncrement > b.MaxTTL {
 			return nil, ErrUnavailable
@@ -33,6 +38,10 @@ func NewManager(store Store, keys *Keyring, bindings []Binding, check ActiveChec
 		if _, ok := m.revisions[b.Revision]; ok {
 			return nil, ErrUnavailable
 		}
+		if b.Verification != nil && !b.Verification.matches(b) {
+			return nil, ErrUnavailable
+		}
+		m.verificationSlots[b.Revision] = &providerCheckSlot{}
 		m.revisions[b.Revision] = b
 		m.healthProviderReferences[b.Revision] = captureHealthProviderReference(b)
 		if !b.Retired {

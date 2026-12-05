@@ -42,7 +42,7 @@ import (
 // Server is the HTTP API server for the Agent Protocol.
 type Server struct {
 	actionExportSinkID string
-	credentialManager  *credentials.Manager
+	credentialManager  atomic.Pointer[credentials.Manager]
 	executionPools     *execution.Catalog
 	store              state.Store
 	queue              transport.JobQueue
@@ -512,6 +512,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /admin-api/credential-leases", s.handleAdminCredentialLeases)
 	mux.HandleFunc("GET /admin-api/credential-leases/{id}", s.handleAdminCredentialLease)
 	mux.HandleFunc("POST /admin-api/credential-leases/{id}/{operation}", s.handleAdminCredentialMutation)
+	mux.HandleFunc("POST /admin-api/credential-leases/{id}/check-provider", s.handleAdminCredentialProviderCheck)
 	mux.HandleFunc("GET /review-api/credential-leases", s.handleReviewCredentialLeases)
 	mux.HandleFunc("GET /review-api/credential-leases/{id}", s.handleReviewCredentialLease)
 	mux.HandleFunc("GET /admin-api/pending-actions", s.handleAdminListPendingActions)

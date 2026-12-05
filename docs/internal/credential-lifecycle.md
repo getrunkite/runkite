@@ -231,3 +231,12 @@ live provider benchmark or proof of every backend plugin's revocation behavior.
 No feature here depends on Vault Agentic IAM, its agent registry or an Enterprise
 agent policy engine. Availability of unrelated Vault features follows their own
 licenses and editions.
+
+## Separate provider-token observations
+
+CPH-06B under [RFE #131](https://github.com/getrunkite/runkite/issues/131) adds
+explicit, opt-in management-token inspection, separate from lease operations and
+downstream database access. It uses the retained exact provider registration and
+one token snapshot, writes audit intent first and returns an immutable historical
+receipt. It never modifies lifecycle rows or runs from GET. See the
+[provider-verification decision record](vault-provider-verification.md).

@@ -4506,6 +4506,394 @@
           "health"
         ],
         "description": "Safe durable lifecycle metadata plus transient serving-replica evidence. Metadata updated_at and version are store/CAS observations, not provider verification time or credential generation. use_started_at records consumer invocation intent, not successful access."
+      },
+      "ProviderCheckAvailability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "state",
+          "profile_revision",
+          "can_check"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "disabled",
+              "unregistered",
+              "inconsistent"
+            ]
+          },
+          "profile_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "can_check": {
+            "type": "boolean"
+          }
+        },
+        "description": "Pure serving-replica registration and strict verified Admin authority. No token files, clients, providers or audits are accessed to construct availability. Omitted from Review."
+      },
+      "AdminCredentialLeaseView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lease_ref": {
+            "type": "string",
+            "pattern": "^cred-[0-9a-f]{56}$",
+            "minLength": 61,
+            "maxLength": 61
+          },
+          "binding_id": {
+            "type": "string"
+          },
+          "binding_revision": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/CredentialLeaseOwner"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "issuance_intent",
+              "active",
+              "issuance_unknown",
+              "not_issued",
+              "renewal_intent",
+              "renewal_unknown",
+              "revocation_intent",
+              "revocation_unknown",
+              "revoked"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "granted_ttl_seconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "renewable": {
+            "type": "boolean"
+          },
+          "cleanup_requested": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operation_deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "use_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vault_issue_request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vault_last_renew_request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "health": {
+            "$ref": "#/components/schemas/CredentialHealthEvidence"
+          },
+          "provider_check": {
+            "$ref": "#/components/schemas/ProviderCheckAvailability"
+          }
+        },
+        "required": [
+          "lease_ref",
+          "binding_id",
+          "binding_revision",
+          "owner",
+          "state",
+          "version",
+          "granted_ttl_seconds",
+          "renewable",
+          "cleanup_requested",
+          "created_at",
+          "updated_at",
+          "operation_deadline",
+          "expires_at",
+          "health",
+          "provider_check"
+        ],
+        "description": "Safe durable lifecycle metadata plus transient serving-replica evidence. Metadata updated_at and version are store/CAS observations, not provider verification time or credential generation. use_started_at records consumer invocation intent, not successful access."
+      },
+      "ProviderCheckCapabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issue",
+          "lease_lookup",
+          "renew",
+          "revoke"
+        ],
+        "properties": {
+          "issue": {
+            "type": "string",
+            "enum": [
+              "not_observed",
+              "reported_present",
+              "reported_missing"
+            ]
+          },
+          "lease_lookup": {
+            "type": "string",
+            "enum": [
+              "not_observed",
+              "reported_present",
+              "reported_missing"
+            ]
+          },
+          "renew": {
+            "type": "string",
+            "enum": [
+              "not_observed",
+              "reported_present",
+              "reported_missing"
+            ]
+          },
+          "revoke": {
+            "type": "string",
+            "enum": [
+              "not_observed",
+              "reported_present",
+              "reported_missing"
+            ]
+          }
+        },
+        "description": "Reported fixed path capabilities only. Parameter constraints are not evaluated and no lifecycle operation is executed."
+      },
+      "ProviderCheckReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check_id",
+          "snapshot_id",
+          "tenant_id",
+          "lease_ref",
+          "binding_revision",
+          "profile_revision",
+          "reason_code",
+          "schema_version",
+          "scope",
+          "started_at",
+          "completed_at",
+          "evidence_expires_at",
+          "self_lookup",
+          "capabilities",
+          "database_access",
+          "applicability"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "uuid"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "uuid"
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "lease_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "binding_revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "profile_revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "scope": {
+            "type": "string",
+            "const": "historical_serving_replica"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "self_lookup": {
+            "type": "string",
+            "enum": [
+              "not_checked",
+              "accepted",
+              "denied",
+              "unavailable",
+              "malformed",
+              "limited_use",
+              "unsupported_token"
+            ]
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ProviderCheckCapabilities"
+          },
+          "database_access": {
+            "type": "string",
+            "const": "unverified"
+          },
+          "applicability": {
+            "type": "string",
+            "enum": [
+              "snapshot",
+              "superseded",
+              "expired"
+            ]
+          }
+        },
+        "description": "Immutable observation of one captured Vault management token and exact registered profile. The random snapshot ID identifies this check, not a durable token generation. Expiry bounds evidence age, not future access. No token, accessor, policies, paths, URLs, handles or diagnostics are returned. No current downstream database access is established."
+      },
+      "ProviderCheckRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "expected_binding_revision",
+          "expected_profile_revision"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "expected_binding_revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expected_profile_revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "description": "Existing tenant-owned lease only. The server resolves its exact retained binding. No URL, token, path, scope, namespace or consumer override is accepted. Duplicate JSON members are rejected."
+      },
+      "ProviderCheckResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "receipt",
+          "audit_state",
+          "serving_context",
+          "reason_code"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderCheckReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audit_state": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "recorded",
+              "unconfirmed"
+            ]
+          },
+          "serving_context": {
+            "type": "string",
+            "enum": [
+              "unchanged",
+              "superseded"
+            ]
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "description": "Explicit check response, including partial observations. HTTP 503 with a receipt may describe external work that ran before result audit failed. Do not automatically retry after a lost acknowledgement."
       }
     }
   },
@@ -9357,7 +9745,7 @@
                   "type": "array",
                   "maxItems": 100,
                   "items": {
-                    "$ref": "#/components/schemas/CredentialLeaseView"
+                    "$ref": "#/components/schemas/AdminCredentialLeaseView"
                   }
                 }
               }
@@ -9448,7 +9836,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CredentialLeaseView"
+                  "$ref": "#/components/schemas/AdminCredentialLeaseView"
                 }
               }
             }
@@ -10400,6 +10788,131 @@
           },
           "204": {
             "description": "Review cookie session revoked; bearer-only requests with no cookie are a no-op and do not revoke the API key/JWT."
+          }
+        }
+      }
+    },
+    "/admin-api/credential-leases/{id}/check-provider": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "operationId": "admin_check_credential_provider",
+        "summary": "Explicitly inspect the exact registered Vault management-token snapshot",
+        "description": "Requires explicit verified Admin even in open/legacy mode and an operator-enabled HTTPS destination profile with an unlimited-use token contract. Required audit intent precedes token resolution/network. Fixed self-lookup and capabilities-self only; no issuance, renewal, revocation, lease lookup or database operation is requested. Authenticated requests may consume limited token uses if the configured contract is wrong. One check per binding and four globally in flight per replica, 60-second binding cooldown including failures, 10-second total provider deadline, 64 KiB per response and no retries. Review has no trigger or provider-check projection. Existing lease lifecycle metadata is unchanged.",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": [],
+            "AdminCSRF": []
+          }
+        ],
+        "parameters": [
+          {
+            "description": "Tenant-owned opaque lease reference, never a provider handle.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            },
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid or oversized check request."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Explicit verified Admin or cookie CSRF required."
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Credential lifecycle not configured."
+          },
+          "200": {
+            "description": "Historical complete or partial observation, not database verification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCheckResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Binding/profile precondition changed or concurrency limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCheckResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Binding cooldown; no automatic retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCheckResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "const": "60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or audit unconfirmed; inspect any receipt before retrying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCheckResponse"
+                }
+              }
+            }
           }
         }
       }

@@ -820,6 +820,9 @@ func LoadLangGraphJSON(path string) (*LangGraphConfig, error) {
 	if err := validateCrashRecoverySection(data); err != nil {
 		return nil, err
 	}
+	if err := validateProviderVerificationSection(data); err != nil {
+		return nil, err
+	}
 	var cfg LangGraphConfig
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return nil, fmt.Errorf("parse langgraph.json: %w", err)
@@ -905,17 +908,18 @@ type CredentialLeasesEntry struct {
 	Bindings    []CredentialBindingEntry `json:"bindings"`
 }
 type CredentialBindingEntry struct {
-	ID                    string `json:"id"`
-	Address               string `json:"address"`
-	Namespace             string `json:"namespace,omitempty"`
-	TokenFile             string `json:"token_file"`
-	Mount                 string `json:"mount"`
-	Role                  string `json:"role"`
-	ConsumerID            string `json:"consumer_id"`
-	MaxTTLSeconds         int    `json:"max_ttl_seconds"`
-	RenewSeconds          int    `json:"renew_seconds"`
-	Retired               bool   `json:"retired,omitempty"`
-	AllowInsecureLoopback bool   `json:"allow_insecure_loopback,omitempty"`
+	ID                    string                     `json:"id"`
+	Address               string                     `json:"address"`
+	Namespace             string                     `json:"namespace,omitempty"`
+	TokenFile             string                     `json:"token_file"`
+	Mount                 string                     `json:"mount"`
+	Role                  string                     `json:"role"`
+	ConsumerID            string                     `json:"consumer_id"`
+	MaxTTLSeconds         int                        `json:"max_ttl_seconds"`
+	RenewSeconds          int                        `json:"renew_seconds"`
+	Retired               bool                       `json:"retired,omitempty"`
+	AllowInsecureLoopback bool                       `json:"allow_insecure_loopback,omitempty"`
+	ProviderVerification  *ProviderVerificationEntry `json:"provider_verification,omitempty"`
 }
 
 // ActionExportEntry configures one durable action metadata destination.

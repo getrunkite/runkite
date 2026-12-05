@@ -597,3 +597,14 @@ baselines, predicates, actual PDP rules and FinOps overlays are not changed by a
 SQL full-set publication or historical After-content restore. Published v0.10.0
 lacks this endpoint/UI. See [API](api.md#conditional-policy-publication-unreleased)
 and [recovery runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased).
+
+## Explicit Vault provider inspection (unreleased)
+
+CPH-06B adds optional per-binding `provider_verification` with
+`token_use_policy: "unlimited"` and a required HTTPS `destination_policy`.
+Absence disables checks; invalid/unknown/duplicate configuration fails startup.
+The existing `token_file` is the exact runtime management-token source, not a
+separate checker identity. Inspect the [full contract and example](internal/vault-provider-verification.md#opt-in-without-changing-lifecycle-behavior).
+Authenticated inspection can consume a limited token use if the operator's
+unlimited-use contract is incorrect. This profile does not change existing lease
+binding hashes or apply its network guard to all lifecycle Vault requests.

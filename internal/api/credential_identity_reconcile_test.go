@@ -91,13 +91,13 @@ func TestCredentialReconciliationChecksLivenessWithoutWorkerCertificate(t *testi
 			case <-time.After(3 * time.Second):
 				t.Fatal("timed out waiting for protected consumer")
 			}
-			rows, err := env.s.credentialManager.Search(env.ctx, "acme", 10)
+			rows, err := env.s.credentialManager.Load().Search(env.ctx, "acme", 10)
 			if err != nil || len(rows) != 1 || rows[0].State != credentials.StateActive || provider.issued.Load() != 1 {
 				t.Fatalf("missing active credential: count=%d error=%v", len(rows), err)
 			}
 			row := rows[0]
 			background := tenant.SystemContext(context.Background())
-			if _, err := env.s.credentialManager.Renew(background, row.Owner, row.ID); !errors.Is(err, credentials.ErrStaleOwner) || provider.renewed.Load() != 0 {
+			if _, err := env.s.credentialManager.Load().Renew(background, row.Owner, row.ID); !errors.Is(err, credentials.ErrStaleOwner) || provider.renewed.Load() != 0 {
 				t.Fatal("a background context acquired worker renewal authority")
 			}
 			switch scenario {
@@ -135,11 +135,11 @@ func TestCredentialReconciliationChecksLivenessWithoutWorkerCertificate(t *testi
 				defer timer.Stop()
 				<-timer.C
 			}
-			_, err = env.s.credentialManager.Reconcile(background, 100)
+			_, err = env.s.credentialManager.Load().Reconcile(background, 100)
 			if err != nil {
 				t.Fatalf("background reconciliation failed: %v", err)
 			}
-			current, err := env.s.credentialManager.Get(env.ctx, "acme", row.ID)
+			current, err := env.s.credentialManager.Load().Get(env.ctx, "acme", row.ID)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -147,7 +147,7 @@ func TestCredentialReconciliationChecksLivenessWithoutWorkerCertificate(t *testi
 				if provider.revoked.Load() != 0 || current.State != credentials.StateActive {
 					t.Fatal("background liveness check revoked a valid mTLS-owned credential")
 				}
-				if _, err := env.s.credentialManager.Renew(background, row.Owner, row.ID); !errors.Is(err, credentials.ErrStaleOwner) || provider.renewed.Load() != 0 {
+				if _, err := env.s.credentialManager.Load().Renew(background, row.Owner, row.ID); !errors.Is(err, credentials.ErrStaleOwner) || provider.renewed.Load() != 0 {
 					t.Fatal("reconciliation authority leaked into ordinary renewal")
 				}
 			} else if provider.revoked.Load() != 1 || current.State != credentials.StateRevoked {

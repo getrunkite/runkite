@@ -1469,3 +1469,15 @@ old execution authority in the app, and resubmit the saved proposal for fresh
 review under the new evaluator. Use the existing expiration and review contract
 for obsolete pending rows. The app remains responsible for its continuation
 state and downstream idempotency; no new revocation service is introduced.
+
+## Vault provider-check interpretation (unreleased)
+
+Configure the optional HTTPS verification profile and unlimited-use token contract
+before explicitly checking an existing selected-tenant lease's registered provider.
+A self-lookup acceptance is token authentication for that operation. Reported
+capabilities omit parameter constraints; database access remains unverified.
+Superseded or expired receipts cannot describe current mounted credentials.
+Start-audit failure prevents external work; result-audit failure can follow a
+completed request and returns any receipt. Observe 429 cooldown without automatic
+retry. Limits are per replica, not a fleet rate guarantee. Page reads and Review
+never trigger provider checks. See [design, failure windows and bounds](internal/vault-provider-verification.md).

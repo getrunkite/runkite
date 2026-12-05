@@ -147,6 +147,7 @@ type Binding struct {
 	MaxTTL         time.Duration
 	RenewIncrement time.Duration
 	Provider       Provider
+	Verification   *VaultVerification
 	Retired        bool
 }
 

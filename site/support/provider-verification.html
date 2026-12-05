@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vault provider verification · Runkite Docs</title>
+    <meta name="description" content="Run one explicit Admin check of a registered Vault management token and its reported capabilities while keeping database access unverified." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./support.css?v=20261108-final" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">docs</p>
+        <nav>
+          <div class="nav-group">Start</div>
+          <a  href="./">Overview</a>
+          <a  href="try.html">Try it</a>
+          <a  href="admin-login.html">Admin login</a>
+          <a href="admin-guide.html">Admin UI guide</a>
+          <a  href="credentials.html">Credentials map</a>
+          <a  href="why.html">Why a plane</a>
+          <a  href="scenario.html">Scenario</a>
+          <div class="nav-group">Build</div>
+          <a  href="install.html">Install</a>
+          <a  href="production.html">Production day-0</a>
+          <a  href="first-agent.html">First agent</a>
+          <a  href="agents.html">Agents (Py / JS)</a>
+          <a  href="migrate-agents.html">Migrate agents</a>
+          <a  href="frameworks.html">Framework matrix</a>
+          <a href="sdk-integration.html">SDK integrations</a>
+          <a  href="checkpoints.html">Checkpoints</a>
+          <a  href="connectors.html">Connectors</a>
+          <a  href="registry.html">Registry</a>
+          <div class="nav-group">Operate</div>
+          <a  href="runs.html">Runs &amp; threads</a>
+          <a  href="cron.html">Cron</a>
+          <a  href="webhooks.html">Webhooks</a>
+          <a  href="ops.html">Ops</a>
+          <a  href="runner-auth.html">Runner auth</a>
+          <a  href="secrets.html">Secrets</a>
+          <a href="credential-health.html">Database lease evidence</a>
+          <a class="active" aria-current="page" href="provider-verification.html">Vault provider check</a>
+          <div class="nav-group">Govern</div>
+          <a  href="grants.html">Grants &amp; HITL</a>
+          <a href="connector-actions.html">Connector actions</a>
+          <a href="tenant-review.html">Tenant review</a>
+          <a href="security-completion.html">Security operations (v0.7.0)</a>
+          <a href="security-identity.html">Identity and usage (v0.8.0)</a>
+          <a  href="sim.html">Fixture replay</a>
+          <a  href="hitl-ops.html">HITL ops</a>
+          <a  href="policy.html">PDP / Cedar</a>
+          <a href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
+          <a  href="kill.html">Kill &amp; break-glass</a>
+          <a  href="security.html">Security</a>
+          <a  href="multi-tenant.html">Multi-tenant keys</a>
+          <a  href="finops.html">Spend (FinOps)</a>
+          <div class="nav-group">Connect</div>
+          <a href="integrations.html">Integrations</a>
+          <a  href="a2a.html">A2A coordination</a>
+          <a  href="protocol.html">Protocols</a>
+          <div class="nav-group">Deep</div>
+          <a  href="feature-map.html">Feature map</a>
+          <a  href="chapters/">Chapters</a>
+          <a  href="blog/">Blog</a>
+          <a  href="decisions/">Decisions</a>
+          <a href="./engineering.html">Engineering</a>
+          <a  href="limitations.html">Limitations</a>
+        </nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar">
+          <a href="../">← Product</a>
+          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+        </div>
+
+        <p class="kicker">Operate · Unreleased</p>
+        <h1>Check one registered Vault management token.</h1>
+        <p class="lede">An explicit provider check can show whether the captured Vault token was accepted for self-lookup and what permissions Vault reported. It does not test a database login or execute the protected operation.</p>
+        <p class="note">CPH-06B / <a href="https://github.com/getrunkite/runkite/issues/131">RFE #131</a> is unreleased source work. Qualification is pending. The existing lease view continues to show <strong>Scoped access: Unverified</strong>, and the provider receipt shows <strong>Database access: Unverified</strong>.</p>
+
+        <div class="guide-grid">
+          <section><h2>Availability</h2><p>Admin GET reports only the serving replica's registered verification profile and whether this authenticated caller may request a check. Reading or refreshing metadata performs no provider check.</p></section>
+          <section><h2>Provider observation</h2><p>One explicit action uses one captured management token for self-lookup and fixed capability queries. Reported permissions are separate from actual execution and database access.</p></section>
+          <section><h2>Historical receipt</h2><p>The returned receipt belongs to one captured binding, verification profile, token snapshot and serving replica. Its short evidence age bound does not promise that the current token still works.</p></section>
+        </div>
+
+        <h2 id="setup">Opt in through the registered binding</h2>
+        <p>The supported Vault database binding must have an explicit <code>provider_verification</code> profile. Its <code>token_use_policy</code> must be <code>unlimited</code>, and its <code>destination_policy</code> uses the existing allowlisted destination settings. Verification requires the supported HTTPS profile. Checks are disabled by default.</p>
+        <p>The management token must be unlimited-use. A provider request may create audit records or consume token-use accounting, even when it requests no credential or business effect. Do not configure a limited-use token for this check. The verifier stops after detecting an unsupported limited-use token or token type; that first self-lookup might already have consumed a use.</p>
+        <p>The binding and verification profile identify server-controlled configuration. The browser cannot supply a token, provider URL, namespace, custom path, role or requested capability list. No token value, token ID/accessor, policy list, raw provider error, provider path or token filename is returned to the UI.</p>
+
+        <h2 id="run">Run one explicit check</h2>
+        <ol>
+          <li>Sign in with a verified identity and explicit Admin permission. Open <strong>Credential leases</strong>, select a tenant and open one retained lease.</li>
+          <li>Inspect <strong>Registered Vault provider check</strong>. Missing, disabled, unregistered, inconsistent or unsupported availability does not enable the action.</li>
+          <li>Read the narrow scope and tick the confirmation. Click <strong>Run provider check</strong> once. This requests management-token self-lookup and the fixed capability queries only.</li>
+          <li>Read self-lookup, each reported capability, audit recording and evidence applicability separately. There is no overall healthy or database-access success badge.</li>
+          <li>Investigate missing permissions, unknown responses or changed configuration before choosing another explicit check. There is no automatic probe, poll, retry or replay of a lost check.</li>
+        </ol>
+        <p>No credential issuance, lease lookup, renewal, revocation, connector execution or database query is requested. Existing renew/revoke controls remain separate operations with their own authority checks. A reported permission does not enable those controls or bypass their server checks.</p>
+
+        <h2 id="read">Interpret the receipt</h2>
+        <ul class="expect">
+          <li><strong>Self-lookup accepted:</strong> Vault accepted the captured management token for this self-lookup. It does not establish every permission, a current connector target, a working database credential or fleet convergence.</li>
+          <li><strong>Reported present / reported missing / not observed:</strong> Vault's capability response describes four fixed operations: credential issuance requires <code>read</code>; lease lookup, renewal and revocation each require <code>update</code>. These labels report permissions, not execution of those operations.</li>
+          <li><strong>Denied, unavailable or malformed:</strong> No stronger result is inferred. An unavailable response is not proof that a token is invalid or a database credential is absent.</li>
+          <li><strong>Snapshot superseded:</strong> Captured configuration or material changed, or could not be revalidated safely during the check. Treat the result as historical, not current authority.</li>
+          <li><strong>Serving configuration changed:</strong> a separate response observation reports that the serving manager changed before the response. The audited receipt remains unchanged and describes the earlier captured configuration; it does not establish the new manager's provider access.</li>
+          <li><strong>Evidence age bound elapsed:</strong> The observation passed its recorded age bound. This does not change lifecycle state, revoke a token or prove remote absence.</li>
+        </ul>
+        <p>A receipt has distinct server-generated check and snapshot IDs, the exact selected tenant/lease/binding/profile, start/completion times and an optional evidence expiry. The age bound is at most 60 seconds and may already have elapsed when the response arrives. The UI ages the receipt locally without making a new provider request. Required top-level <code>serving_context</code> reports only whether the serving manager was observed to change during response assembly. It is separate from the immutable audited receipt and is not a new provider fact or fleet acknowledgement.</p>
+        <p>The provider token can rotate independently of the binding revision. External token rotation or provider policy changes after completion are undetectable from this receipt. Database access stays unverified because no database username/password is retained or tested. A management-token result cannot be reused as proof for an IdP, OAuth session, KV reference, model provider or other service.</p>
+
+        <h2 id="unknown">Handle uncertainty and clear local evidence</h2>
+        <p>A timeout, transport loss, malformed response or mismatched receipt leaves the check outcome unknown. The provider might have received the request. Browser cancellation does not undo it, and there is no caller operation ID or idempotent retry guarantee.</p>
+        <p>A typed <code>not_started</code> audit state records a pre-admission outcome, such as cooldown, busy or changed preconditions. It is distinct from recorded start/result evidence and unconfirmed audit acknowledgement. A <code>503</code> response may still carry the completed immutable provider receipt when recording its result audit was not confirmed. The UI preserves that receipt with an audit warning. It does not label the provider check never run or repeat it automatically.</p>
+        <p>A rate-limit response honors <code>Retry-After</code>. Wait for the displayed time and explicitly confirm any later new check. Stale preconditions require refreshing availability. Authentication or authorization loss clears retained receipt data and blocks checks until a fresh authorized metadata read.</p>
+        <p>The receipt lives only in the selected Admin page. Metadata refresh, navigation to another lease, renewal/revocation or sign-out clears it and discards late responses. This first slice adds no cached latest-result record, durable credential generation or automatic fleet observation.</p>
+
+        <h2 id="review">Review remains read-only</h2>
+        <p>Review continues to read only its verified tenant's existing lifecycle and health evidence. It receives no provider-check availability, receipt or action and gains no provider inventory. A Review refresh makes no provider request.</p>
+
+        <p class="note">Read <a href="credential-health.html">database lease evidence</a>, <a href="secrets.html#registered-database-leases">registered database setup</a>, <a href="security-completion.html#credential-lifecycle">existing lifecycle operations</a> and <a href="admin-guide.html">the Admin guide</a>. Synthetic tests and a matching configuration do not establish that any deployed provider token or database credential works.</p>
+      </main>
+    </div>
+      <script src="./docs.js?v=20261108-final" defer></script>
+  </body>
+</html>

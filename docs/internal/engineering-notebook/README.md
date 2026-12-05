@@ -225,3 +225,7 @@ The unreleased [registered database lease evidence record](../credential-health-
 chapter 3 with registration, row/CAS clocks, TTL and revocation interpretation.
 It explains why access remains unverified and why page reads must not contact a
 provider. Qualification is separate and pending; scoped probes remain later work.
+
+- [Vault provider snapshot decision record](../vault-provider-verification.md):
+  exact token capture, inspection versus DB access, required audit, pinned
+  destinations, limited-use tokens, historical receipts and rotation limits.
