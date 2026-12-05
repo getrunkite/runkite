@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { CredentialProviderCheckResult } from "../api/types.ts";
-import { providerReceiptApplicability } from "../lib/providerCheck.ts";
+import { providerCheckOutcome, providerReceiptApplicability } from "../lib/providerCheck.ts";
 import { postureTime } from "../lib/securityPosture.ts";
 
 const selfLabels = {
@@ -22,8 +22,9 @@ export function ProviderCheckReceipt({ result, now = Date.now() }: { result: Cre
   const receipt = result.receipt;
   if (!receipt) return null;
   const applicability = providerReceiptApplicability(receipt, now);
-  const ageLabel = applicability === "expired" ? "Evidence age bound elapsed" : applicability === "superseded" ? "Snapshot superseded during the check" : applicability === "unknown" ? "Evidence age unavailable" : "Historical snapshot only";
+  const ageLabel = applicability === "expired" ? receipt.applicability === "expired" ? "Verifier marked evidence expired" : "Evidence age bound elapsed" : applicability === "superseded" ? "Snapshot superseded during the check" : applicability === "unknown" ? "Evidence age unavailable" : "Historical snapshot only";
   const rows = [
+    field("Provider check outcome", providerCheckOutcome(receipt.reason_code)),
     field("Self-lookup", selfLabels[receipt.self_lookup]),
     field("Evidence applicability", ageLabel),
     field("Capability: issue credential (read)", capabilityLabels[receipt.capabilities.issue]),

@@ -1481,3 +1481,12 @@ Start-audit failure prevents external work; result-audit failure can follow a
 completed request and returns any receipt. Observe 429 cooldown without automatic
 retry. Limits are per replica, not a fleet rate guarantee. Page reads and Review
 never trigger provider checks. See [design, failure windows and bounds](internal/vault-provider-verification.md).
+
+For repeatable development qualification, use the
+[isolated real Vault runner](internal/vault-live-qualification.md#isolated-setup-and-prerequisites)
+under RFE #133, not production credentials or an existing Vault deployment. The
+runner's default network publishes no host ports and uses ordinary TLS validation
+plus the production pinned-destination client. Its final local Linux arm64
+14-case race and actual browser qualification passed; hosted amd64 CI remains
+pending. Database role existence, plugin configuration, parameter constraints,
+SQL access and Enterprise namespaces need separate evidence.

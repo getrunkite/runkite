@@ -20,7 +20,13 @@ under [RFE #129](https://github.com/getrunkite/runkite/issues/129), with bounded
 local qualification passed. PR #130 merged as `9797051d` after all 18 hosted
 checks passed. CPH-06B implements opt-in Vault management-token inspection under
 [RFE #131](https://github.com/getrunkite/runkite/issues/131), with separate
-bounded local qualification passed; hosted CI/merge remain pending. Other provider checks and CPH-07/CPH-08 remain later work.
+bounded local qualification passed. [PR #132](https://github.com/getrunkite/runkite/pull/132)
+merged as `e15f604a` after all 18 hosted checks passed. The separate
+[real Vault qualification](vault-live-qualification.md) under
+[RFE #133](https://github.com/getrunkite/runkite/issues/133) has bounded local
+14-case race and actual Admin/Review browser qualification on frozen Linux arm64
+source. The new blocking hosted amd64 CI job remains pending.
+Other provider checks and CPH-07/CPH-08 remain later work.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -57,8 +63,11 @@ SQL/race, four actual consuming-worker profiles and Admin/browser qualification;
 hosted CPH-05 CI passed all 20 checks and PR #128 merged as `0d930c0b`.
 CPH-06A metadata-only credential evidence has separate local qualification;
 PR #130 merged as `9797051d` after all 18 checks passed. CPH-06B adds a
-separate explicit Vault token snapshot check; its qualification and CPH-07/CPH-08
-remain pending. Runtime release remains deferred. Earlier results do not qualify
+separate explicit Vault token snapshot check with bounded local qualification,
+merged through PR #132 as `e15f604a` after all 18 checks passed. Real Vault
+qualification under RFE #133 passed locally on Linux arm64 with actual Vault
+2.2.2; its blocking hosted amd64 gate remains pending. CPH-07/CPH-08 remain later work.
+Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -140,7 +149,11 @@ these new features as completion of either RFE.
    CPH-06A metadata-only evidence is under [RFE #129](https://github.com/getrunkite/runkite/issues/129),
    with [bounded local qualification](credential-health-evidence.md#qualification-and-remaining-gates)
    passed. PR #130 merged as `9797051d` after all 18 checks passed. CPH-06B
-   implements explicit Vault token inspection separately under RFE #131.
+   implements explicit Vault token inspection separately under RFE #131, merged
+   through PR #132 as `e15f604a` after all 18 checks passed. RFE #133 tracks its
+   [isolated real-provider qualification](vault-live-qualification.md), passed
+   locally with 14 race cases and actual Admin/Review browser evidence. Hosted
+   amd64 qualification remains pending.
 7. **CPH-07: join existing records into an operation investigation view.**
 8. **CPH-08: provide bounded, scoped evidence downloads.**
 
@@ -445,6 +458,20 @@ adds an [explicit Vault token snapshot check](vault-provider-verification.md),
 with required audit, opt-in unlimited-use token contract and pinned HTTPS
 destinations. Its receipt keeps database access unverified. Other scoped probes
 and the wider acceptance proposal below are not implemented by that check.
+PR #132 merged as `e15f604a` after all 18 hosted checks passed. The next bounded
+qualification uses a real, disposable Vault server under
+[RFE #133](https://github.com/getrunkite/runkite/issues/133). Its
+[test boundary and qualification record](vault-live-qualification.md) keep management
+token inspection separate from issued database credentials and deployment health.
+Its first local Linux arm64 run executed all 13 cases, with two revoked/expired
+audit-evidence assertions red. The fixture correction preserves exact
+valid-token identity correlation while distinguishing rejected-token request
+windows. A corrected preliminary native run passed all 14 cases, including the
+new untrusted-CA control, with no cleanup failures. Final 14-case race and actual
+Admin/Review browser runs then passed against the same frozen source digest on
+Linux arm64, actual Go 1.26.11 and Vault 2.2.2, with no skips or cleanup failures.
+The new Ubuntu amd64 real-TLS job blocks the existing required `test` aggregate
+and remains pending. Runtime release and CPH-07/CPH-08 remain later work.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -461,8 +488,10 @@ verified. Configuration alone is unverified. Old observations must not overwrite
 health after rotation. Distinguish local removal, attempted provider revocation,
 confirmed provider revocation and an unknown result.
 
-An explicit authorized verification action may use a documented harmless read
-against the exact endpoint, identity, grant and scopes. Keep secrets out of
+An explicit authorized verification action must document its scoped operation
+against the exact endpoint, identity, grant and scopes, including any token-use
+effects. Even token self lookup can consume a limited use when the unlimited-use
+operator assertion is wrong. Keep secrets out of
 responses, logs and exports. A Vault database `GET /creds` issues credentials;
 never call it on page load or describe it as a read-only health probe. If no safe
 probe exists, show unverified. Bind any verification to the tested target,
@@ -571,13 +600,16 @@ foundation-neutral project roadmap.
 
 CPH-01 through CPH-05 are merged through PR #128, with the recorded local and
 hosted results above. CPH-06A adds metadata-only lease evidence with separate
-local Go/race, UI/browser and API/static qualification under RFE #129. Complete
-its follow-up qualification independently. PR #130 merged as `9797051d`
+local Go/race, UI/browser and API/static qualification under RFE #129.
+PR #130 merged as `9797051d`
 after all 18 checks passed. Runtime release
 remains deferred.
 
 CPH-06B under RFE #131 implements explicit Vault management-token inspection.
-Its bounded local qualification passed; hosted CI/merge and runtime release remain pending. Actual database and other
+Its bounded local qualification passed; PR #132 merged as `e15f604a` after all 18
+hosted checks passed. The [real Vault qualification follow-up](vault-live-qualification.md)
+under RFE #133 passed its final local race/browser runs on frozen Linux arm64
+source. The blocking hosted amd64 gate and runtime release remain pending. Actual database and other
 provider-specific operations need their own explicitly authorized contracts. CPH-07 investigation and CPH-08 scoped
 evidence remain later work. Keep each boundary, regression evidence,
 operator/UI guidance and release availability distinct.

@@ -9,19 +9,55 @@ permissions:
   contents: read
 
 jobs:
+  vault-provider:
+    name: Vault provider qualification (real TLS)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Test owned qualification failure and cleanup paths
+        run: python3 -m unittest discover -s python/tests -p test_vault_provider_qualification.py -v
+
+      - name: Qualify the production provider boundary against real TLS Vault
+        run: python3 scripts/qualify-vault-provider.py --race --evidence-dir "${{ runner.temp }}/vault-provider-qualification" --timeout-seconds 900
+
+      - name: Retain only sanitized qualification receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vault-provider-qualification-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/vault-provider-qualification/runner-result.json
+            ${{ runner.temp }}/vault-provider-qualification/vault-provider-qualification.json
+            ${{ runner.temp }}/vault-provider-qualification/go-test.jsonl
+            ${{ runner.temp }}/vault-provider-qualification/image-build.log
+            ${{ runner.temp }}/vault-provider-qualification/dependency-preparation.log
+          if-no-files-found: error
+          retention-days: 7
+
   test:
     name: test
-    needs: [test-suite, admin-audit]
+    needs: [test-suite, admin-audit, vault-provider]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require full test suite and Admin audit
+      - name: Require full test suite, Admin audit and real Vault qualification
         env:
           TEST_SUITE_RESULT: ${{ needs.test-suite.result }}
           ADMIN_AUDIT_RESULT: ${{ needs.admin-audit.result }}
+          VAULT_PROVIDER_RESULT: ${{ needs.vault-provider.result }}
         run: |
-          if [ "$TEST_SUITE_RESULT" != "success" ] || [ "$ADMIN_AUDIT_RESULT" != "success" ]; then
-            printf 'Required jobs did not both succeed: test-suite=%s admin-audit=%s\n' "$TEST_SUITE_RESULT" "$ADMIN_AUDIT_RESULT"
+          if [ "$TEST_SUITE_RESULT" != "success" ] || [ "$ADMIN_AUDIT_RESULT" != "success" ] || [ "$VAULT_PROVIDER_RESULT" != "success" ]; then
+            printf 'Required jobs did not all succeed: test-suite=%s admin-audit=%s vault-provider=%s\n' "$TEST_SUITE_RESULT" "$ADMIN_AUDIT_RESULT" "$VAULT_PROVIDER_RESULT"
             exit 1
           fi
 
@@ -295,6 +331,7 @@ jobs:
           python -m unittest discover -s python/tests -p test_isolated_usage.py
           python -m unittest discover -s python/tests -p test_isolated_fixture.py
           python -m unittest discover -s python/tests -p test_runner_image_qualification.py
+          python -m unittest discover -s python/tests -p test_vault_provider_qualification.py
           python -m unittest discover -s python/tests -p test_assignment_identity.py
           python python/tests/test_completion.py
           python python/tests/test_worker_completion.py

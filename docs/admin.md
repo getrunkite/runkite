@@ -542,3 +542,11 @@ No automatic checks or retries run. HTTP 503 can retain a receipt after result
 audit failed; do not assume the provider request never happened.
 See the [engineering record](internal/vault-provider-verification.md) and
 [support guide](https://getrunkite.com/support/provider-verification.html).
+
+HTTP 200 can describe an audited provider denial; inspect the receipt's individual
+observations instead of treating the HTTP status as a working credential. A
+separate `serving_context` field reports manager replacement without changing the
+audited receipt. The [real Vault qualification follow-up](internal/vault-live-qualification.md)
+under RFE #133 records passing local race and actual Admin/Review browser results,
+with actual database access outside its scope. Hosted amd64 CI and runtime release
+remain pending.

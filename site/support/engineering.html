@@ -127,7 +127,14 @@
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/credential-health-evidence.md">database lease evidence record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/129">RFE #129</a>, CPH-06A: why a row update is not a provider check,
           why token rotation can leave a binding hash unchanged and why TTL/local cleanup cannot prove revocation. GET remains metadata-only and access unverified.
-          Qualification is pending. Read the <a href="credential-health.html">operator guide</a>.</p>
+          Bounded local qualification passed, and <a href="https://github.com/getrunkite/runkite/pull/130">PR #130</a> merged after all 18 hosted checks passed. Runtime release remains pending. Read the <a href="credential-health.html">operator guide</a>.</p>
+        <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/vault-live-qualification.md">real Vault qualification record</a>
+          tracks <a href="https://github.com/getrunkite/runkite/issues/133">RFE #133</a>: production TLS and pinned destinations,
+          actual token/capability response shapes, separate inspection permissions and honest database-access limits.
+          The earlier inspection implementation merged through <a href="https://github.com/getrunkite/runkite/pull/132">PR #132</a>
+          after all 18 hosted checks passed. Final Linux arm64 real-provider qualification passed 14 race cases
+          and actual Admin/Review browser checks on frozen source. The blocking hosted amd64 gate and runtime release remain pending. Read the
+          <a href="provider-verification.html">operator guide</a>.</p>
         <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md">per-agent crash recovery record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>: frozen trusted recovery intent, same/new-generation execution guards,
           delivered-terminal precedence and an honest unknown disposition. It explains why fencing, native receipts and external-effect idempotency solve different problems.

@@ -240,3 +240,9 @@ downstream database access. It uses the retained exact provider registration and
 one token snapshot, writes audit intent first and returns an immutable historical
 receipt. It never modifies lifecycle rows or runs from GET. See the
 [provider-verification decision record](vault-provider-verification.md).
+
+Its [isolated real Vault qualification](vault-live-qualification.md), tracked in
+[RFE #133](https://github.com/getrunkite/runkite/issues/133), is a separate qualification
+boundary from the live database lifecycle fixture above. It checks management
+token self inspection and reported capabilities, without issuing a database
+credential, exercising a role/plugin or establishing downstream access.
