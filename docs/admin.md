@@ -97,6 +97,16 @@ Manual dead-letter replay uses indexed ID lookup on built-in stores, including
 records older than the latest 1,000. Replay refuses redirects, succeeds only on
 2xx and remains unsigned. See [upgrade guidance](ops-runbook.md#hardening-upgrade).
 
+## Crash recovery in Run Detail (unreleased)
+
+Run Detail shows the admitted manifest's crash recovery mode separately from
+any recorded reconciliation disposition. An older manifest without a mode means
+legacy reclaim behavior, not a verified safe-to-repeat operation. A run that
+requires reconciliation remains `error` and displays the explicit unknown
+outcome, exact attempt generation and observation time. Inspect the downstream
+operation before creating new work. This view adds no resume or retry control.
+See [recovery operations](ops-runbook.md#per-agent-crash-recovery-unreleased).
+
 ## Policy preview (unreleased)
 
 Open **Platform → Policy preview** at `/admin/policy-preview` on a source build

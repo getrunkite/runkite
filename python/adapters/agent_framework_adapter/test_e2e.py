@@ -24,6 +24,7 @@ import time
 import unittest
 import uuid
 from collections.abc import Callable
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -99,6 +100,7 @@ class ManagedAgentFrameworkE2E(unittest.TestCase):
         "allowed_agent",
         "blocked_agent",
         "deny_all_agent",
+        "reconcile_agent",
     )
     extra_runner_args: tuple[str, ...] = ()
     extra_worker_environment: dict[str, str] = {}
@@ -106,6 +108,7 @@ class ManagedAgentFrameworkE2E(unittest.TestCase):
 
     def additional_configuration(self) -> dict[str, Any]:
         return {
+            "crash_recovery": {self.extra_graphs["reconcile_agent"]: "reconcile"},
             "allowed_tools": {
                 self.extra_graphs["allowed_agent"]: ["record_effect"],
                 self.extra_graphs["blocked_agent"]: ["a_different_tool"],
@@ -457,6 +460,7 @@ class ManagedAgentFrameworkE2E(unittest.TestCase):
                         outcome.update(
                             run_id=self.headers.get("X-Runkite-Run-Id"),
                             run_incarnation_id=self.headers.get("X-Runkite-Run-Incarnation"),
+                            generation=self.headers.get("X-Runkite-Generation"),
                             receipt=json.loads(body),
                         )
                         # The real plane has committed, but the actual worker has
@@ -489,6 +493,77 @@ class ManagedAgentFrameworkE2E(unittest.TestCase):
         self.relays.append(relay)
         threading.Thread(target=relay.serve_forever, daemon=True).start()
         return f"http://127.0.0.1:{relay.server_port}", committed, outcome
+
+    def assert_reconciliation(self, run: dict, generation: str) -> None:
+        self.assertIsInstance(generation, str)
+        self.assertRegex(generation, r"\A(?:0|[1-9][0-9]*)\Z")
+        self.assertLessEqual(int(generation), 9223372036854775807)
+        self.assertEqual(run["status"], "error", json.dumps(run))
+        self.assertEqual(run["metadata"]["run_manifest"]["crash_recovery"], "reconcile")
+        self.assertEqual(run["metadata"]["_runkite_attempt_generation"], int(generation))
+        self.assertEqual(run["metadata"]["_runkite_completion_generation"], int(generation))
+        evidence = run["metadata"]["_runkite_crash_recovery"]
+        self.assertEqual(
+            {key: value for key, value in evidence.items() if key != "observed_at"},
+            {
+                "schema_version": 1,
+                "mode": "reconcile",
+                "disposition": "reconciliation_required",
+                "outcome": "unknown",
+                "attempt_generation": generation,
+                "reason": "prior_dispatch_may_have_executed",
+            },
+        )
+        self.assertIsNotNone(datetime.fromisoformat(evidence["observed_at"].replace("Z", "+00:00")).tzinfo)
+        self.assertNotIn("messages", run.get("output") or {})
+
+    def test_reconcile_crash_after_external_effect(self) -> None:
+        if self.install_extra != "agent-framework":
+            self.skipTest("CPH-05 native crash qualification uses the installed Microsoft runner")
+        thread = self.new_thread()
+        before_values = self.request(f"/threads/{thread}").get("values")
+        created = self.new_run(thread, "hold-after-external-effect", agent=self.extra_graphs["reconcile_agent"])
+        self.assertEqual(created["metadata"]["run_manifest"]["crash_recovery"], "reconcile")
+        run_id = created["run_id"]
+        wait_for("external effect before any native receipt", lambda: self.records(run_id, "tool"))
+        observed = self.request(f"/threads/{thread}/runs/{run_id}")["metadata"]["_runkite_attempt_generation"]
+        self.assertIs(type(observed), int)
+        self.assertEqual(self.records(run_id, "tool")[0]["generation"], observed)
+        self.runner.stop(kill=True)
+        self.start_runner()
+        final = self.completed(thread, run_id)
+        self.assert_reconciliation(final, str(observed))
+        self.assertEqual(len(self.records(run_id, "factory")), 1, "replacement invoked the agent factory")
+        self.assertEqual(len(self.records(run_id, "model")), 1, "replacement repeated native model work")
+        self.assertEqual(len(self.records(run_id, "tool")), 1, "replacement repeated an uncertain external effect")
+        self.assertEqual(self.request(f"/threads/{thread}").get("values"), before_values)
+        # A fresh admission is a new operator decision, not a retry of uncertain work.
+        healthy_thread = self.new_thread()
+        healthy = self.new_run(healthy_thread, "normal", agent=self.extra_graphs["reconcile_agent"])["run_id"]
+        self.final_usage(self.completed(healthy_thread, healthy), 20, 4)
+        print(
+            f"PASS {self.profile}: installed Python reconcile worker is not reexecuted after external effect",
+            flush=True,
+        )
+
+    def test_reconcile_does_not_infer_adapter_receipt_delivery(self) -> None:
+        if self.install_extra != "agent-framework":
+            self.skipTest("CPH-05 native crash qualification uses the installed Microsoft runner")
+        thread = self.new_thread()
+        self.runner.stop()
+        proxy, committed, outcome = self.crash_after_commit_proxy(thread)
+        self.start_runner(proxy)
+        run_id = self.new_run(thread, "normal", agent=self.extra_graphs["reconcile_agent"])["run_id"]
+        self.assertTrue(committed.wait(25), "no committed native receipt observed")
+        self.assertNotIn("error", outcome)
+        self.assertEqual(outcome["receipt"]["completed"]["run_id"], run_id)
+        self.start_runner()
+        final = self.completed(thread, run_id)
+        self.assert_reconciliation(final, outcome["generation"])
+        self.assertEqual(len(self.records(run_id, "factory")), 1)
+        self.assertEqual(len(self.records(run_id, "model")), 2)
+        self.assertEqual(len(self.records(run_id, "tool")), 1)
+        print(f"PASS {self.profile}: reconcile distinguishes adapter receipt from delivered terminal", flush=True)
 
     @unittest.skipUnless(
         os.environ.get("RUNKITE_TEST_CHAT_BRIDGE"), "Set RUNKITE_TEST_CHAT_BRIDGE for native UI transport"
@@ -580,6 +655,7 @@ class ManagedAgentFrameworkE2E(unittest.TestCase):
             thread = self.new_thread()
             first = self.new_run(thread, "tenant-a-first-turn")["run_id"]
             final = self.completed(thread, first)
+            self.assertEqual(final["metadata"]["run_manifest"]["crash_recovery"], "reclaim")
             self.final_usage(final, 20, 4)
             self.assertIn("users=1; tool_results=1", json.dumps(final["output"]["messages"]))
             self.assertEqual(len(self.records(first, "factory")), 1)

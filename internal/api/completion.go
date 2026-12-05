@@ -41,7 +41,7 @@ func (s *Server) BeginRunAttempt(ctx context.Context, id, incarnation string, ge
 	}
 	previous := state.MetadataGeneration(run.Metadata, state.AttemptGenerationKey)
 	_, attempted := run.Metadata[state.AttemptGenerationKey]
-	if attempted && generation > previous {
+	if attempted && generation >= previous {
 		accepted, err := s.recoverDeliveredCompletion(ctx, run)
 		if err != nil {
 			return false, err
@@ -50,7 +50,91 @@ func (s *Server) BeginRunAttempt(ctx context.Context, id, incarnation string, ge
 			return false, nil
 		}
 	}
-	return s.store.BeginRunAttempt(tenant.SystemContext(ctx), id, incarnation, generation)
+	accepted, err := s.store.BeginRunAttempt(tenant.SystemContext(ctx), id, incarnation, generation)
+	var required *state.ErrRecoveryRequired
+	if errors.As(err, &required) {
+		// The transaction may have observed another dispatch after the read
+		// above. Recover or durably record uncertainty before authorizing Ack.
+		disposable, recoveryErr := s.reconcileUncertainRun(ctx, id, incarnation)
+		if recoveryErr != nil {
+			return false, recoveryErr
+		}
+		if !disposable {
+			return false, fmt.Errorf("run recovery is not durably settled")
+		}
+		return false, nil
+	}
+	if err == nil && !accepted {
+		// A terminal result may have won the transaction after our earlier
+		// read. Its finalization still needs a recovery handle until it succeeds.
+		current, readErr := s.store.GetRun(tenant.SystemContext(ctx), id)
+		var missing *state.ErrNotFound
+		if errors.As(readErr, &missing) {
+			return false, nil
+		}
+		if readErr != nil {
+			return false, readErr
+		}
+		if state.RunIdentity(current) != incarnation {
+			if auth.ValidRunIncarnation(state.RunIdentity(current)) {
+				return false, nil
+			}
+			return false, fmt.Errorf("run recovery identity unavailable")
+		}
+		if state.TerminalRunStatus(current.Status) {
+			if _, done := current.Metadata[state.CompletionGenerationKey]; done {
+				return false, s.finalizeCommittedRun(tenant.WithContext(ctx, current.TenantID), current, false)
+			}
+			return false, nil
+		}
+		if state.MetadataGeneration(current.Metadata, state.AttemptGenerationKey) > generation {
+			return false, nil
+		}
+		return false, fmt.Errorf("run attempt refusal is not durably settled")
+	}
+	return accepted, err
+}
+
+// reconcileUncertainRun never returns executable work. The original record and
+// observed prior attempt fence the completion transaction. A refused or failed
+// write is not permission to discard an unresolved assignment.
+func (s *Server) reconcileUncertainRun(ctx context.Context, id, incarnation string) (bool, error) {
+	run, err := s.store.GetRun(tenant.SystemContext(ctx), id)
+	if err != nil {
+		return false, err
+	}
+	if state.RunIdentity(run) != incarnation {
+		return auth.ValidRunIncarnation(state.RunIdentity(run)), nil
+	}
+	if state.TerminalRunStatus(run.Status) {
+		if _, done := run.Metadata[state.CompletionGenerationKey]; done {
+			return true, s.finalizeCommittedRun(tenant.WithContext(ctx, run.TenantID), run, false)
+		}
+		return true, nil
+	}
+	if accepted, err := s.recoverDeliveredCompletion(ctx, run); accepted || err != nil {
+		return accepted, err
+	}
+	if _, attempted := run.Metadata[state.AttemptGenerationKey]; !attempted {
+		return false, fmt.Errorf("run recovery has no recorded dispatch")
+	}
+	accepted, err := s.CompleteRun(ctx, &state.RunCompletion{
+		TrustedSystem: true, RecoveryRequired: true,
+		RunID: id, ExpectedIncarnationID: incarnation,
+		Generation: state.MetadataGeneration(run.Metadata, state.AttemptGenerationKey),
+		Status:     models.RunStatusError,
+		Error:      "Crash recovery requires reconciliation: a prior dispatch may have executed; external outcome is unknown.",
+	})
+	if err != nil || accepted {
+		return accepted, err
+	}
+	// A concurrent authoritative completion may have won. Re-read and finish
+	// its bookkeeping; never infer a durable terminal result from a false CAS.
+	current, err := s.getObservedRun(tenant.WithContext(ctx, run.TenantID), run)
+	if err != nil || !state.TerminalRunStatus(current.Status) {
+		return false, err
+	}
+	return true, s.finalizeCommittedRun(tenant.WithContext(ctx, run.TenantID), current, false)
 }
 
 // recoverDeliveredCompletion preserves a delivered agent outcome when the
@@ -128,12 +212,23 @@ func (s *Server) CompleteReclaimedRun(ctx context.Context, pill transport.Poison
 		if accepted, err := s.recoverDeliveredCompletion(ctx, run); accepted || err != nil {
 			return accepted, err
 		}
+		mode, err := state.RunCrashRecovery(run.Metadata)
+		if err != nil {
+			return false, err
+		}
+		if mode == models.CrashRecoveryReconcile {
+			return s.reconcileUncertainRun(ctx, pill.RunID, pill.RunIncarnationID)
+		}
 	}
 	// A queue claim may have outlived its GetJob process before dispatch was
 	// recorded. Only the trusted reaper can bind that retained lease here.
 	if current != generation || !attempted {
 		recovery := state.WithTrustedAttemptRecovery(transport.WithWorkloadIdentity(tenant.SystemContext(ctx), assignment.WorkloadOwner))
 		accepted, err := s.store.BeginRunAttempt(recovery, pill.RunID, pill.RunIncarnationID, generation)
+		var required *state.ErrRecoveryRequired
+		if errors.As(err, &required) {
+			return s.reconcileUncertainRun(ctx, pill.RunID, pill.RunIncarnationID)
+		}
 		if err != nil || !accepted {
 			return false, err
 		}
@@ -266,7 +361,7 @@ func (s *Server) completeRunResult(ctx context.Context, c *state.RunCompletion) 
 		}
 		// A pending-only enqueue failure has no admitted worker output. Do not
 		// make definite rejection recovery depend on a healthy event broker.
-		if !completion.FailUnstarted {
+		if !completion.FailUnstarted && !completion.RecoveryRequired {
 			events, err := s.broker.Replay(ctx, c.RunID, state.RunIdentity(run), 0)
 			if err != nil {
 				return state.CompletionResult{}, fmt.Errorf("replay final output: %w", err)

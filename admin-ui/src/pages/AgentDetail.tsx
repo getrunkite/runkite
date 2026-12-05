@@ -6,6 +6,8 @@ import { DocsLink, ErrorState, formatTimestamp, PageHeader, supportPage } from "
 import { adminAgentPath, adminAgentSchemasPath, adminAgentVersionsPath } from "../lib/adminPaths";
 import { agentProfileView } from "../lib/agentCapabilities";
 import { AgentCapabilities } from "../components/agent-capabilities";
+import { agentCrashRecoveryForRoute } from "../lib/crashRecovery";
+import { AgentCrashRecoveryCard } from "../components/crash-recovery";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -40,6 +42,7 @@ export function AgentDetail() {
   if (!agent.data) return null;
 
   const a = agent.data;
+  const crashRecovery = agentCrashRecoveryForRoute(a, agentId, tenantId);
   const tryHref = `/admin/try?tenant_id=${encodeURIComponent(a.tenant_id)}&agent_id=${encodeURIComponent(a.agent_id)}`;
 
   return (
@@ -97,6 +100,8 @@ export function AgentDetail() {
             <JsonBlock value={a.metadata} />
           </CardContent>
         </Card>
+
+        {crashRecovery && <div className="lg:col-span-2"><AgentCrashRecoveryCard value={crashRecovery} /></div>}
 
         <Card>
           <CardHeader>

@@ -283,6 +283,7 @@ type RunManifest struct {
 	RequestedAlias   string                `json:"requested_alias,omitempty"`
 	AgentVersion     int                   `json:"agent_version,omitempty"`
 	RunnerKind       string                `json:"runner_kind"`
+	CrashRecovery    string                `json:"crash_recovery,omitempty"`
 	ConnectorNeeds   []string              `json:"connector_needs,omitempty"`
 	AllowedTools     *[]string             `json:"allowed_tools,omitempty"`
 	PolicyFailClosed bool                  `json:"policy_fail_closed"`

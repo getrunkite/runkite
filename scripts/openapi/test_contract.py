@@ -396,6 +396,47 @@ class RunManifestContractTests(unittest.TestCase):
                 part["properties"]["metadata"] = {"type": "object"}
         self.assertTrue(any("response metadata" in problem for problem in _check_run_manifest_contract(self.spec)))
 
+    def test_recovery_modes_cannot_be_required_on_legacy_or_broadened(self):
+        manifest = self.spec["components"]["schemas"]["RunManifest"]
+        manifest["required"].append("crash_recovery")
+        manifest["properties"]["crash_recovery"]["enum"].append("retry_safe")
+        problems = _check_run_manifest_contract(self.spec)
+        for phrase in ("optional for legacy", "exact reclaim/reconcile"):
+            self.assertTrue(any(phrase in problem for problem in problems))
+
+    def test_recovery_evidence_cannot_drop_fields_or_accept_invented_authority(self):
+        recovery = self.spec["components"]["schemas"]["RunCrashRecoveryDisposition"]
+        recovery["required"].remove("reason")
+        recovery["additionalProperties"] = True
+        recovery["properties"]["force_resume"] = {"type": "boolean"}
+        self.assertTrue(any("complete strict evidence" in p for p in _check_run_manifest_contract(self.spec)))
+
+    def test_recovery_outcome_cannot_imply_known_effect_or_a_resume_handle(self):
+        recovery = self.spec["components"]["schemas"]["RunCrashRecoveryDisposition"]["properties"]
+        recovery["outcome"]["const"] = "not_executed"
+        recovery["mode"]["const"] = "reclaim"
+        recovery["observed_at"] = {"type": "string"}
+        problems = _check_run_manifest_contract(self.spec)
+        for phrase in ("outcome must retain", "mode must retain", "observation must retain"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_recovery_generation_cannot_round_overflow_or_accept_noncanonical_strings(self):
+        generation = self.spec["components"]["schemas"]["RunCrashRecoveryDisposition"]["properties"]["attempt_generation"]
+        for unsafe in ({"type": "integer"}, {"type": "string", "pattern": "^[0-9]+$", "minLength": 1, "maxLength": 19}):
+            with self.subTest(unsafe=unsafe):
+                original = generation.copy()
+                generation.clear()
+                generation.update(unsafe)
+                self.assertTrue(any("exact nonnegative int64" in p for p in _check_run_manifest_contract(self.spec)))
+                generation.clear()
+                generation.update(original)
+
+    def test_unused_recovery_schema_cannot_hide_untyped_run_metadata(self):
+        for part in self.spec["components"]["schemas"]["Run"]["allOf"]:
+            if "metadata" in part.get("properties", {}):
+                del part["properties"]["metadata"]["properties"]["_runkite_crash_recovery"]
+        self.assertTrue(any("typed recovery disposition" in p for p in _check_run_manifest_contract(self.spec)))
+
 
 class ReviewContractTests(unittest.TestCase):
     def setUp(self):

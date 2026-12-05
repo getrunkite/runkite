@@ -578,3 +578,16 @@ PR or release gate, and workflow presence is not a hosted-run result. Preserve t
 historical v0.7.0 runtime/CNI results above; they do not prove this newer combined
 deployment. See [the usage contract](internal/isolated-usage.md) and
 [combined qualification](internal/constrained-execution.md#combined-ha-tls-and-durable-usage-qualification).
+
+
+## Per-agent crash recovery (unreleased)
+
+Trusted `reclaim`/`reconcile` selection controls whether uncertain dispatched work
+can get another executable attempt. It cannot prove whether the external action
+occurred. `reconcile` can require investigation even if the worker never actually
+started, and deliberately does not inspect adapter-only receipts without matching
+delivered terminal proof. Legacy missing mode keeps reclaim; stricter isolated
+rules remain. There is no manual resume/force-retry API, downstream idempotency,
+process-kill or fleet acknowledgement. Matching plane/runner upgrades are required.
+Bounded local qualification passed for the named Go/SQL, packaged Python/TypeScript SQLite and Postgres/Redis profiles and Admin/browser checks. Other profiles and hosted CPH-05 CI, merge and runtime release remain pending. See the
+[design boundary](internal/crash-recovery-policy.md).

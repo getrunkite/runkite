@@ -15,7 +15,7 @@ import (
 
 func TestBuildRunManifestDefaults(t *testing.T) {
 	captured := time.Date(2026, 3, 15, 12, 0, 0, 0, time.UTC)
-	m := buildRunManifest(runManifestInput{
+	m := mustBuildRunManifest(t, runManifestInput{
 		capturedAt: captured,
 		tenantID:   "t1",
 		agentID:    "agent-a",
@@ -44,7 +44,7 @@ func TestBuildRunManifestDefaults(t *testing.T) {
 func TestRunManifestIdentityProvenanceIsVerifiedBoundedAndCopied(t *testing.T) {
 	p := &models.IdentityProvenance{Issuer: "https://issuer.invalid", Subject: "alice", Audience: "runkite", ExpiresAt: time.Now().Add(time.Minute), Actors: []models.IdentityActor{{Subject: "agent-service"}}}
 	in := runManifestInput{user: &transport.UserContext{Identity: "alice"}, identityVerified: true, provenance: p}
-	m := buildRunManifest(in)
+	m := mustBuildRunManifest(t, in)
 	if m.Principal.Provenance == nil {
 		t.Fatal("verified provenance absent")
 	}
@@ -53,12 +53,12 @@ func TestRunManifestIdentityProvenanceIsVerifiedBoundedAndCopied(t *testing.T) {
 		t.Fatal("manifest provenance was mutable")
 	}
 	in.identityVerified = false
-	if buildRunManifest(in).Principal.Provenance != nil {
+	if mustBuildRunManifest(t, in).Principal.Provenance != nil {
 		t.Fatal("unverified provenance promoted")
 	}
 	in.identityVerified = true
 	in.user.Identity = "different"
-	if buildRunManifest(in).Principal.Provenance != nil {
+	if mustBuildRunManifest(t, in).Principal.Provenance != nil {
 		t.Fatal("another subject borrowed provenance")
 	}
 }
@@ -75,7 +75,7 @@ func TestBuildRunManifestFromAgentMetadata(t *testing.T) {
 		},
 	}
 	parent := "parent-run-id"
-	m := buildRunManifest(runManifestInput{
+	m := mustBuildRunManifest(t, runManifestInput{
 		capturedAt:       time.Now(),
 		tenantID:         "acme",
 		agentID:          "sales-bot",
@@ -114,7 +114,7 @@ func TestBuildRunManifestFromAgentMetadata(t *testing.T) {
 }
 
 func TestRunManifestToMetadataRoundTrip(t *testing.T) {
-	m := buildRunManifest(runManifestInput{
+	m := mustBuildRunManifest(t, runManifestInput{
 		capturedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 		tenantID:   "t",
 		agentID:    "a",
@@ -290,7 +290,7 @@ func TestCreateRunCtx_A2ADoesNotShortCircuitOnCache(t *testing.T) {
 }
 
 func TestRunManifestToRaw(t *testing.T) {
-	m := buildRunManifest(runManifestInput{
+	m := mustBuildRunManifest(t, runManifestInput{
 		capturedAt: time.Now(),
 		tenantID:   "t",
 		agentID:    "a",

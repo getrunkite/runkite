@@ -81,11 +81,9 @@ func (d Driver) load(ctx context.Context, tx Tx, runID string) (string, string, 
 	if err != nil {
 		return "", "", "", nil, err
 	}
-	meta := map[string]interface{}{}
-	if len(raw) > 0 {
-		if err := json.Unmarshal(raw, &meta); err != nil {
-			return "", "", "", nil, err
-		}
+	meta, err := state.DecodeRunMetadata(raw)
+	if err != nil {
+		return "", "", "", nil, err
 	}
 	if meta == nil {
 		meta = map[string]interface{}{}
@@ -114,6 +112,9 @@ func (d Driver) BeginRunAttempt(ctx context.Context, runID, incarnation string, 
 	}
 	if state.TerminalRunStatus(st) || state.MetadataGeneration(meta, state.AttemptGenerationKey) > generation {
 		return false, nil
+	}
+	if err := state.CheckRunAttemptRecovery(meta, generation); err != nil {
+		return false, err
 	}
 	if err := state.BindAttemptWorkload(ctx, meta, generation); err != nil {
 		return false, err
@@ -172,6 +173,7 @@ func (d Driver) CompleteRunInTx(ctx context.Context, tx Tx, c *state.RunCompleti
 	if !result.Applied {
 		return result, nil
 	}
+	c = state.WithoutRecoveryValues(c)
 	// Snapshot reports and completion serialize on this run lock. Prefer the
 	// durable snapshot over broker progress or arbitrary output.usage content.
 	usage, err := d.loadRunUsage(ctx, tx, c.RunID, tid)
@@ -191,6 +193,7 @@ func (d Driver) CompleteRunInTx(ctx context.Context, tx Tx, c *state.RunCompleti
 	}
 	now := time.Now().UTC()
 	meta[state.CompletionGenerationKey] = c.Generation
+	state.RecordRunRecovery(meta, c, now)
 	rawMeta, err := json.Marshal(meta)
 	if err != nil {
 		return state.CompletionResult{}, err
@@ -210,7 +213,7 @@ func (d Driver) CompleteRunInTx(ctx context.Context, tx Tx, c *state.RunCompleti
 		output = raw
 	}
 	// Cancellation usage belongs to the run, not to conversation history.
-	if c.Values != nil && !c.CancelCurrentAttempt {
+	if c.Values != nil && !c.CancelCurrentAttempt && !c.RecoveryRequired {
 		var oldRaw []byte
 		if err := tx.Row(ctx, d.query(`SELECT values_json FROM threads WHERE thread_id = ? AND tenant_id = ?`+d.lock()), threadID, tid).Scan(&oldRaw); err != nil {
 			return state.CompletionResult{}, err

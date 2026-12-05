@@ -31,6 +31,9 @@ type RunCompletion struct {
 	// still pending and no worker attempt has begun. Publication errors can
 	// follow acceptance, so a started assignment must keep its thread claim.
 	FailUnstarted bool `json:"-"`
+	// RecoveryRequired is a trusted reconciliation decision after an uncertain
+	// prior dispatch. It does not assert that business execution failed.
+	RecoveryRequired bool `json:"-"`
 	// RunnerKind is the authenticated bridge identity; ReplayOnly permits only
 	// acknowledgement of an already committed result after the lease is gone.
 	// CancelCurrentAttempt is for trusted control-plane cancellation/timeout only.
@@ -94,11 +97,17 @@ func CheckCompletion(metadata map[string]interface{}, status models.RunStatus, c
 	if c.FailUnstarted && (!c.TrustedSystem || c.ExpectedIncarnationID == "" || c.Generation != 0 || c.Status != models.RunStatusError || c.CancelCurrentAttempt || c.ReplayOnly || c.Values != nil) {
 		return CompletionResult{}
 	}
+	if c.RecoveryRequired && !validRecoveryCompletion(metadata, c) {
+		return CompletionResult{}
+	}
 	current := MetadataGeneration(metadata, AttemptGenerationKey)
 	if c.Generation != current {
 		return CompletionResult{}
 	}
 	if _, exists := metadata[CompletionGenerationKey]; exists {
+		if c.RecoveryRequired && !hasRecoveryDisposition(metadata, c.Generation) {
+			return CompletionResult{}
+		}
 		return CompletionResult{Accepted: MetadataGeneration(metadata, CompletionGenerationKey) == c.Generation && status == c.Status}
 	}
 	if c.ReplayOnly {

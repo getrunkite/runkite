@@ -15,6 +15,7 @@ import (
 )
 
 func runCompletionTests(t *testing.T, factory StoreFactory) {
+	t.Run("crash_recovery", func(t *testing.T) { runCrashRecoveryTests(t, factory) })
 	seed := func(t *testing.T) (state.Store, context.Context) {
 		s := factory(t)
 		ctx := tenant.WithContext(context.Background(), "completion-tenant")

@@ -31,7 +31,7 @@ func TestDelegatedAssertionRequiresVerifiedFrozenParentProvenance(t *testing.T) 
 			if tc.provenance {
 				provenance = &models.IdentityProvenance{Issuer: "https://issuer.invalid", Subject: "alice", Audience: "runkite", ExpiresAt: time.Now().Add(time.Minute)}
 			}
-			manifest := buildRunManifest(runManifestInput{user: user, identityVerified: tc.verified, provenance: provenance})
+			manifest := mustBuildRunManifest(t, runManifestInput{user: user, identityVerified: tc.verified, provenance: provenance})
 			parent := &models.Run{TenantID: "acme", Metadata: map[string]interface{}{"run_manifest": runManifestToMetadata(manifest)}}
 			principal, err := a2aDelegatedPrincipal(user, parent, json.RawMessage(`{"permissions":["read"]}`))
 			if err != nil {
@@ -48,7 +48,7 @@ func TestDelegatedAssertionRequiresVerifiedFrozenParentProvenance(t *testing.T) 
 			if childUser == nil || childUser.DelegatedJWTAssertion != want || len(childUser.Permissions) != 1 || childUser.Permissions[0] != "read" {
 				t.Fatal("child assignment lost typed assertion or permission attenuation")
 			}
-			childManifest := buildRunManifest(runManifestInput{user: childUser, identityVerified: auth.HasVerifiedIdentity(principal), provenance: principal.Provenance})
+			childManifest := mustBuildRunManifest(t, runManifestInput{user: childUser, identityVerified: auth.HasVerifiedIdentity(principal), provenance: principal.Provenance})
 			raw, err := json.Marshal(childManifest)
 			if err != nil || strings.Contains(string(raw), "original-strict-jwt") || strings.Contains(string(raw), "forgery") || strings.Contains(string(raw), transport.DelegatedJWTAssertionKey) {
 				t.Fatal("raw assertion or arbitrary claim escaped into the durable manifest", err)

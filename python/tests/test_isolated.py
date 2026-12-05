@@ -133,6 +133,83 @@ class IsolatedTests(unittest.IsolatedAsyncioTestCase):
         terminal = next(i for i, event in enumerate(events) if event["method"] == "end")
         self.assertLess(cleanup, terminal)
 
+    async def test_frozen_recovery_modes_preserve_receipt_replay_without_relaunch(self):
+        for mode in ("reclaim", "reconcile"):
+            with self.subTest(crash_recovery=mode):
+                adapter, runtime, client = self.adapter()
+                assignment = self.assignment()
+                assignment["run_manifest"].update({"schema_version": 1, "crash_recovery": mode})
+                self.assertEqual(await adapter.execute(assignment, AsyncMock(), asyncio.Event()), "success")
+                retained = client.raw
+                receipt = decode_frame(retained)["receipts"]["first"]
+                self.assertEqual(receipt["output"]["count"], 1)
+                self.assertEqual(receipt["output"]["keys"], ["input", "run", "state", "type"])
+                self.assertEqual(len(runtime.starts), 1)
+
+                # Restart the adapter to prove the retained receipt, not local state, prevents launch.
+                replay, replay_runtime, _unused_client = self.adapter()
+                replay.client = client
+                replay.usage_client = adapter.usage_client
+                for generation in (1, 2):
+                    with self.subTest(crash_recovery=mode, generation=generation):
+                        assignment["generation"] = generation
+                        events = []
+                        callback = AsyncMock(side_effect=lambda event: events.append(event))
+                        self.assertEqual(await replay.execute(assignment, callback, asyncio.Event()), "success")
+                        self.assertEqual(replay_runtime.starts, [])
+                        self.assertEqual(client.raw, retained)
+                        values = [event["data"] for event in events if event["method"] == "values"]
+                        self.assertEqual(len(values), 1)
+                        self.assertEqual(values[0]["count"], 1)
+                        self.assertEqual(events[-1]["method"], "end")
+                self.assertEqual(replay_runtime.cleanups, [receipt["sandbox"], receipt["sandbox"]])
+
+    async def test_frozen_recovery_modes_never_relaunch_retained_uncertain_intent(self):
+        script = """
+import json,sys,time
+sys.stdin.readline()
+print(json.dumps({'type':'event','method':'custom','data':{'fixture':'received_work'}}),flush=True)
+time.sleep(60)
+"""
+        for mode in ("reclaim", "reconcile"):
+            with self.subTest(crash_recovery=mode):
+                adapter, runtime, client = self.adapter(Runtime(script))
+                assignment = self.assignment()
+                assignment["run_manifest"].update({"schema_version": 1, "crash_recovery": mode})
+                received = asyncio.Event()
+
+                async def callback(event):
+                    if event["method"] == "custom" and event["data"] == {
+                        "source": "workload", "event": {"fixture": "received_work"}
+                    }:
+                        received.set()
+
+                task = asyncio.create_task(adapter.execute(assignment, callback, asyncio.Event()))
+                try:
+                    await asyncio.wait_for(received.wait(), 3)
+                finally:
+                    task.cancel()
+                    with self.assertRaises(asyncio.CancelledError):
+                        await asyncio.wait_for(task, 3)
+                retained = client.raw
+                state = decode_frame(retained)
+                self.assertEqual(state["intent"]["run_incarnation_id"], "first")
+                self.assertNotIn("first", state["receipts"])
+                self.assertEqual(len(runtime.starts), 1)
+                self.assertEqual(runtime.cleanups, runtime.starts)
+
+                retry, retry_runtime, _unused_client = self.adapter()
+                retry.client = client
+                retry.usage_client = adapter.usage_client
+                for generation in (1, 2):
+                    with self.subTest(crash_recovery=mode, generation=generation):
+                        assignment["generation"] = generation
+                        with self.assertRaisesRegex(CompletionDeliveryError, "requires reconciliation"):
+                            await retry.execute(assignment, AsyncMock(), asyncio.Event())
+                        self.assertEqual(retry_runtime.starts, [])
+                        self.assertEqual(retry_runtime.cleanups, [])
+                        self.assertEqual(client.raw, retained)
+
     async def test_lost_commit_ack_replays_without_second_execution(self):
         adapter, runtime, client = self.adapter()
         client.fail_committed_result = True

@@ -1,14 +1,17 @@
 /** Real Go plane and packaged Node runner. Offline model, SQLite or Postgres/Redis. */
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 const binary = process.env.RUNKITE_TEST_BINARY;
 const seedBinary = process.env.RUNKITE_TEST_SEED_BINARY;
@@ -17,6 +20,70 @@ const testRedisUrl = process.env.RUNKITE_TEST_REDIS_URL;
 const profile = testPostgresDsn && testRedisUrl ? "Postgres + Redis" : "SQLite + in-process";
 const sourceDirectory = path.dirname(fileURLToPath(import.meta.url));
 const runnerDirectory = path.dirname(sourceDirectory);
+const packedRunner = process.env.RUNKITE_TEST_PACKED_RUNNER === "1";
+const execFileAsync = promisify(execFile);
+
+async function installPackedRunner(
+  directory: string,
+): Promise<{ cli: string; version: string; files: number; sha256: string }> {
+  const artifacts = path.join(directory, "artifacts");
+  await mkdir(artifacts);
+  const { stdout } = await execFileAsync(
+    "npm",
+    ["pack", "--ignore-scripts", "--json", "--pack-destination", artifacts],
+    {
+      cwd: runnerDirectory,
+      maxBuffer: 8_000_000,
+      timeout: 60_000,
+    },
+  );
+  const [artifact] = JSON.parse(stdout) as Array<{ filename: string; files: Array<{ path: string }> }>;
+  const manifest = JSON.parse(await readFile(path.join(runnerDirectory, "package.json"), "utf8"));
+  await writeFile(path.join(directory, "package.json"), JSON.stringify({ private: true, type: "module" }));
+  await execFileAsync(
+    "npm",
+    [
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--package-lock=false",
+      "--save-exact",
+      path.join(artifacts, artifact.filename),
+      `ai@${manifest.devDependencies.ai}`,
+    ],
+    { cwd: directory, maxBuffer: 8_000_000, timeout: 180_000 },
+  );
+  const installed = path.join(directory, "node_modules", "runkite-runner");
+  const installedManifest = JSON.parse(await readFile(path.join(installed, "package.json"), "utf8"));
+  assert.equal(installedManifest.name, manifest.name);
+  assert.equal(installedManifest.version, manifest.version);
+  let verified = 0;
+  for (const file of artifact.files) {
+    if (!file.path.startsWith("dist/") && !file.path.startsWith("proto/")) continue;
+    const [expected, actual] = await Promise.all([
+      readFile(path.join(runnerDirectory, file.path)),
+      readFile(path.join(installed, file.path)),
+    ]);
+    assert.equal(
+      createHash("sha256").update(actual).digest("hex"),
+      createHash("sha256").update(expected).digest("hex"),
+      `Installed package differs from built distribution: ${file.path}`,
+    );
+    verified++;
+  }
+  assert.ok(verified > 0, "packed runner contained no runtime distribution files");
+  assert.ok(artifact.files.some((file) => file.path === "dist/cli.js"));
+  assert.ok(artifact.files.some((file) => file.path.startsWith("proto/")));
+  return {
+    cli: path.join(installed, "dist", "cli.js"),
+    version: installedManifest.version,
+    files: verified,
+    sha256: createHash("sha256")
+      .update(await readFile(path.join(artifacts, artifact.filename)))
+      .digest("hex"),
+  };
+}
 
 type ProcessHandle = { child: ChildProcess; log: () => string; stop: () => Promise<void> };
 
@@ -111,7 +178,8 @@ function heldStream(parts, signal) {
     cancel() { cancelled = true; },
   }) };
 }
-function buildAgent(context: { runId: string; signal: AbortSignal }, hold = false) {
+function buildAgent(context: { runId: string; signal: AbortSignal }, hold = false, holdEffect = false) {
+  appendFileSync(process.env.E2E_FACTORIES_FILE, JSON.stringify({ runId: context.runId }) + '\\n');
   let step = 0;
   return {
     model: new MockLanguageModelV4({ modelId: 'e2e-offline-model', doStream: async (options) => {
@@ -134,6 +202,11 @@ function buildAgent(context: { runId: string; signal: AbortSignal }, hold = fals
       inputSchema: jsonSchema({ type: 'object', properties: { title: { type: 'string' } }, required: ['title'] }),
       execute: async ({ title }) => {
         appendFileSync(process.env.E2E_EFFECTS_FILE, JSON.stringify({ runId: context.runId, title }) + '\\n');
+        if (holdEffect) {
+          // Do not return to the SDK. The externally observed effect exists,
+          // but neither a native turn receipt nor a terminal event can follow.
+          await new Promise(() => {});
+        }
         return { noteId: 'note-one' };
       },
     }) },
@@ -141,6 +214,9 @@ function buildAgent(context: { runId: string; signal: AbortSignal }, hold = fals
 }
 export function agent(context: { runId: string; signal: AbortSignal }) {
   return buildAgent(context);
+}
+export function reconcile(context: { runId: string; signal: AbortSignal }) {
+  return buildAgent(context, false, true);
 }
 export function reconnect(context: { runId: string; signal: AbortSignal }) {
   context.signal.addEventListener('abort', () => {
@@ -179,7 +255,7 @@ test(
   `managed AI SDK runs through a real control plane and packaged runner (${profile})`,
   {
     skip: binary ? false : "Set RUNKITE_TEST_BINARY to a built runkite binary for subprocess integration coverage",
-    timeout: 180_000,
+    timeout: packedRunner ? 360_000 : 180_000,
   },
   async (t) => {
     assert.equal(
@@ -187,7 +263,7 @@ test(
       Boolean(testRedisUrl),
       "Set RUNKITE_TEST_POSTGRES_DSN and RUNKITE_TEST_REDIS_URL together for the dedicated external test profile",
     );
-    const directory = await mkdtemp(path.join(runnerDirectory, ".ai-sdk-e2e-"));
+    const directory = await mkdtemp(path.join(packedRunner ? tmpdir() : runnerDirectory, ".ai-sdk-e2e-"));
     let plane: ProcessHandle | undefined;
     let runner: ProcessHandle | undefined;
     t.after(async () => {
@@ -195,7 +271,15 @@ test(
       await plane?.stop();
       await rm(directory, { recursive: true, force: true });
     });
+    const installed = packedRunner ? await installPackedRunner(directory) : undefined;
+    const runnerCli = installed?.cli ?? path.join(runnerDirectory, "dist", "cli.js");
+    t.diagnostic(
+      installed
+        ? `Installed runner ${installed.version}: ${installed.files} runtime files match, tarball SHA-256 ${installed.sha256}`
+        : "Consumer uses built checkout distribution",
+    );
     const callsFile = path.join(directory, "calls.jsonl");
+    const factoriesFile = path.join(directory, "factories.jsonl");
     const effectsFile = path.join(directory, "effects.jsonl");
     const cancelFile = path.join(directory, "cancelled.txt");
     const releaseFile = path.join(directory, "release-model");
@@ -211,7 +295,10 @@ test(
           e2e_denied: "./agent.ts:agent",
           e2e_reconnect: "./agent.ts:reconnect",
           e2e_agui: "./agent.ts:agui",
+          e2e_reconcile: "./agent.ts:reconcile",
+          e2e_reconcile_receipt: "./agent.ts:agent",
         },
+        crash_recovery: { e2e_reconcile: "reconcile", e2e_reconcile_receipt: "reconcile" },
         allowed_tools: { e2e_denied: [] },
         auth: {
           type: "api_key",
@@ -237,6 +324,7 @@ test(
       RUNNER_TENANTS_TYPESCRIPT_AI_SDK: "default,acme雪",
       RUNKITE_HTTP_URL: baseUrl,
       E2E_CALLS_FILE: callsFile,
+      E2E_FACTORIES_FILE: factoriesFile,
       E2E_EFFECTS_FILE: effectsFile,
       E2E_CANCEL_FILE: cancelFile,
       E2E_RELEASE_FILE: releaseFile,
@@ -292,7 +380,7 @@ test(
       runner = launch(
         process.execPath,
         [
-          path.join(runnerDirectory, "dist", "cli.js"),
+          runnerCli,
           "--framework",
           "ai-sdk",
           "--config",
@@ -357,6 +445,7 @@ test(
 
       await runCase("dispatch, persisted output, Admin visibility, custom UI events and usage", async () => {
         const created = await createRun(threadId, "e2e_agent", "Create the first note");
+        assert.equal(created.metadata.run_manifest.crash_recovery, "reclaim");
         firstRunId = created.run_id;
         const final = await completedRun(threadId, firstRunId);
         assert.equal(final.status, "success", JSON.stringify(final));
@@ -451,6 +540,61 @@ test(
         );
         await helper.verifyManagedBridge({ baseUrl, threadId: await createThread(), agentId: "e2e_agent" });
       });
+
+      await runCase(
+        "reconcile refuses another native execution after an external effect before checkpoint commit",
+        async () => {
+          const recoveryThread = await createThread();
+          const before = await request(`/threads/${recoveryThread}`);
+          const created = await createRun(recoveryThread, "e2e_reconcile", "Hold after an uncertain external write");
+          assert.equal(created.metadata.run_manifest.crash_recovery, "reconcile");
+          await waitFor("native external effect before receipt", async () => {
+            const effects = (await readJsonLines(effectsFile)).filter((row) => row.runId === created.run_id);
+            return effects.length === 1;
+          });
+          const dispatched = await request(`/threads/${recoveryThread}/runs/${created.run_id}`);
+          const dispatchedGeneration = dispatched.metadata._runkite_attempt_generation;
+          assert.ok(Number.isSafeInteger(dispatchedGeneration) && dispatchedGeneration >= 1);
+          const crashed = runner!;
+          const exited = once(crashed.child, "exit");
+          crashed.child.kill("SIGKILL");
+          await exited;
+          previousRunnerLogs.push(crashed.log());
+          await startRunner();
+          const final = await completedRun(recoveryThread, created.run_id);
+          assert.equal(final.status, "error", JSON.stringify(final));
+          assert.equal(final.metadata.run_manifest.crash_recovery, "reconcile");
+          const { observed_at: observedAt, ...evidence } = final.metadata._runkite_crash_recovery;
+          assert.deepEqual(evidence, {
+            schema_version: 1,
+            mode: "reconcile",
+            disposition: "reconciliation_required",
+            outcome: "unknown",
+            attempt_generation: String(dispatchedGeneration),
+            reason: "prior_dispatch_may_have_executed",
+          });
+          assert.equal(typeof observedAt, "string");
+          assert.equal(final.metadata._runkite_attempt_generation, dispatchedGeneration);
+          assert.ok(!Number.isNaN(Date.parse(observedAt)));
+          assert.ok(!("messages" in (final.output ?? {})), "uncertain business output was promoted");
+          assert.deepEqual((await request(`/threads/${recoveryThread}`)).values, before.values);
+          assert.equal(
+            (await readJsonLines(factoriesFile)).filter((row) => row.runId === created.run_id).length,
+            1,
+            "replacement invoked the native agent factory",
+          );
+          assert.equal(
+            (await readJsonLines(callsFile)).filter((row) => row.runId === created.run_id).length,
+            1,
+            "replacement repeated native model work",
+          );
+          assert.equal(
+            (await readJsonLines(effectsFile)).filter((row) => row.runId === created.run_id).length,
+            1,
+            "replacement repeated the uncertain external effect",
+          );
+        },
+      );
 
       if (process.env.RUNKITE_TEST_AG_UI === "1") {
         await runCase("official AG-UI client renders and replaces a retained real managed text run", async () => {
@@ -590,115 +734,141 @@ test(
         assert.equal((await readJsonLines(effectsFile)).filter((effect) => effect.runId === runId).length, 0);
       });
 
-      await runCase(
-        "crash after native state commit reclaims the receipt without repeating model or tool work",
-        async () => {
-          const recoveryThread = await createThread();
-          const usageTotals = (rows: Array<{ run_count: number; tokens_in: number; tokens_out: number }>) =>
-            rows.reduce(
-              (total, row) => ({
-                runs: total.runs + row.run_count,
-                input: total.input + row.tokens_in,
-                output: total.output + row.tokens_out,
-              }),
-              { runs: 0, input: 0, output: 0 },
-            );
-          const beforeUsage = usageTotals(await request("/admin-api/usage/summary?agent_id=e2e_agent"));
-          let committed: { runId: string; receipt: { completed: { run_id: string } } } | undefined;
-          let relayError: unknown;
-          const statePath = `/internal/checkpoints/${encodeURIComponent(recoveryThread)}/adapter-state`;
-          const relay = createHttpServer((incoming, outgoing) => {
-            void (async () => {
-              const parts: Buffer[] = [];
-              for await (const part of incoming) parts.push(Buffer.from(part));
-              const body = Buffer.concat(parts);
-              const headers = new Headers();
-              for (const [name, value] of Object.entries(incoming.headers)) {
-                if (
-                  value !== undefined &&
-                  !["host", "connection", "content-length", "transfer-encoding"].includes(name)
-                ) {
-                  headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+      for (const [recoveryAgent, mode] of [
+        ["e2e_agent", "reclaim"],
+        ["e2e_reconcile_receipt", "reconcile"],
+      ]) {
+        await runCase(
+          `crash after native state commit respects ${mode} without repeating model or tool work`,
+          async () => {
+            const recoveryThread = await createThread();
+            const usageTotals = (rows: Array<{ run_count: number; tokens_in: number; tokens_out: number }>) =>
+              rows.reduce(
+                (total, row) => ({
+                  runs: total.runs + row.run_count,
+                  input: total.input + row.tokens_in,
+                  output: total.output + row.tokens_out,
+                }),
+                { runs: 0, input: 0, output: 0 },
+              );
+            const beforeUsage = usageTotals(await request(`/admin-api/usage/summary?agent_id=${recoveryAgent}`));
+            let committed:
+              { runId: string; generation: string; receipt: { completed: { run_id: string } } } | undefined;
+            let relayError: unknown;
+            const statePath = `/internal/checkpoints/${encodeURIComponent(recoveryThread)}/adapter-state`;
+            const relay = createHttpServer((incoming, outgoing) => {
+              void (async () => {
+                const parts: Buffer[] = [];
+                for await (const part of incoming) parts.push(Buffer.from(part));
+                const body = Buffer.concat(parts);
+                const headers = new Headers();
+                for (const [name, value] of Object.entries(incoming.headers)) {
+                  if (
+                    value !== undefined &&
+                    !["host", "connection", "content-length", "transfer-encoding"].includes(name)
+                  ) {
+                    headers.set(name, Array.isArray(value) ? value.join(", ") : value);
+                  }
                 }
-              }
-              const upstream = await fetch(baseUrl + incoming.url, {
-                method: incoming.method,
-                headers,
-                body: body.length ? body : undefined,
-                signal: AbortSignal.timeout(10_000),
-              });
-              const responseBody = Buffer.from(await upstream.arrayBuffer());
-              if (incoming.method === "PUT" && incoming.url === statePath && upstream.ok && !committed) {
-                // Go has committed the receipt, but the runner has not received
-                // any successful response and therefore cannot publish success.
-                const crashed = runner!;
-                const exited = once(crashed.child, "exit");
-                crashed.child.kill("SIGKILL");
-                await exited;
-                previousRunnerLogs.push(crashed.log());
+                const upstream = await fetch(baseUrl + incoming.url, {
+                  method: incoming.method,
+                  headers,
+                  body: body.length ? body : undefined,
+                  signal: AbortSignal.timeout(10_000),
+                });
+                const responseBody = Buffer.from(await upstream.arrayBuffer());
+                if (incoming.method === "PUT" && incoming.url === statePath && upstream.ok && !committed) {
+                  // Go has committed the receipt, but the runner has not received
+                  // any successful response and therefore cannot publish success.
+                  const crashed = runner!;
+                  const exited = once(crashed.child, "exit");
+                  crashed.child.kill("SIGKILL");
+                  await exited;
+                  previousRunnerLogs.push(crashed.log());
+                  outgoing.destroy();
+                  committed = {
+                    runId: headers.get("X-Runkite-Run-Id") ?? "",
+                    generation: headers.get("X-Runkite-Generation") ?? "",
+                    receipt: JSON.parse(body.toString("utf8")),
+                  };
+                  return;
+                }
+                outgoing.writeHead(upstream.status, Object.fromEntries(upstream.headers));
+                outgoing.end(responseBody);
+              })().catch((error) => {
+                relayError = error;
                 outgoing.destroy();
-                committed = {
-                  runId: headers.get("X-Runkite-Run-Id") ?? "",
-                  receipt: JSON.parse(body.toString("utf8")),
-                };
+              });
+            });
+            relay.listen(0, "127.0.0.1");
+            await once(relay, "listening");
+            const relayAddress = relay.address();
+            assert.ok(relayAddress && typeof relayAddress !== "string");
+            try {
+              await runner!.stop();
+              previousRunnerLogs.push(runner!.log());
+              await startRunner(`http://127.0.0.1:${relayAddress.port}`);
+              const created = await createRun(
+                recoveryThread,
+                recoveryAgent,
+                "Create exactly one note despite a runner crash",
+              );
+              const saved = await waitFor("native receipt committed before runner crash", async () => {
+                if (relayError) throw relayError;
+                return committed ?? false;
+              });
+              assert.equal(saved.runId, created.run_id);
+              assert.equal(saved.receipt.completed.run_id, created.run_id);
+              assert.match(saved.generation, /^[1-9][0-9]*$/);
+              const unfinished = await request(`/threads/${recoveryThread}/runs/${created.run_id}`);
+              assert.notEqual(unfinished.status, "success", "the crashed runner never confirmed completion");
+              await startRunner();
+              const final = await completedRun(recoveryThread, created.run_id);
+              if (mode === "reconcile") {
+                assert.equal(final.status, "error", JSON.stringify(final));
+                assert.equal(final.metadata.run_manifest.crash_recovery, "reconcile");
+                assert.equal(final.metadata._runkite_crash_recovery.outcome, "unknown");
+                assert.equal(final.metadata._runkite_crash_recovery.disposition, "reconciliation_required");
+                assert.equal(final.metadata._runkite_crash_recovery.attempt_generation, saved.generation);
+                assert.equal(String(final.metadata._runkite_attempt_generation), saved.generation);
+                assert.ok(!("messages" in (final.output ?? {})), "adapter receipt became business output");
+                assert.equal(
+                  (await readJsonLines(callsFile)).filter((call) => call.runId === created.run_id).length,
+                  2,
+                );
+                assert.equal(
+                  (await readJsonLines(effectsFile)).filter((effect) => effect.runId === created.run_id).length,
+                  1,
+                );
                 return;
               }
-              outgoing.writeHead(upstream.status, Object.fromEntries(upstream.headers));
-              outgoing.end(responseBody);
-            })().catch((error) => {
-              relayError = error;
-              outgoing.destroy();
-            });
-          });
-          relay.listen(0, "127.0.0.1");
-          await once(relay, "listening");
-          const relayAddress = relay.address();
-          assert.ok(relayAddress && typeof relayAddress !== "string");
-          try {
-            await runner!.stop();
-            previousRunnerLogs.push(runner!.log());
-            await startRunner(`http://127.0.0.1:${relayAddress.port}`);
-            const created = await createRun(
-              recoveryThread,
-              "e2e_agent",
-              "Create exactly one note despite a runner crash",
-            );
-            const saved = await waitFor("native receipt committed before runner crash", async () => {
-              if (relayError) throw relayError;
-              return committed ?? false;
-            });
-            assert.equal(saved.runId, created.run_id);
-            assert.equal(saved.receipt.completed.run_id, created.run_id);
-            const unfinished = await request(`/threads/${recoveryThread}/runs/${created.run_id}`);
-            assert.notEqual(unfinished.status, "success", "the crashed runner never confirmed completion");
-            await startRunner();
-            const final = await completedRun(recoveryThread, created.run_id);
-            assert.equal(final.status, "success", JSON.stringify(final));
-            assert.ok(final.metadata._runkite_attempt_generation >= 2);
-            assert.ok(final.metadata._runkite_completion_generation >= 2);
-            assert.equal(final.output.ai_sdk.generation, final.metadata._runkite_completion_generation);
-            assert.equal(final.output.usage.prompt_tokens, 20);
-            assert.equal(final.output.usage.completion_tokens, 4);
-            const calls = (await readJsonLines(callsFile)).filter((call) => call.runId === created.run_id);
-            const effects = (await readJsonLines(effectsFile)).filter((effect) => effect.runId === created.run_id);
-            assert.equal(calls.length, 2, "receipt replay must not invoke either model step again");
-            assert.equal(effects.length, 1, "receipt replay must not repeat the native tool");
-            await waitFor("recovered turn's settled usage", async () => {
-              assert.deepEqual(usageTotals(await request("/admin-api/usage/summary?agent_id=e2e_agent")), {
-                runs: beforeUsage.runs + 1,
-                input: beforeUsage.input + 20,
-                output: beforeUsage.output + 4,
+              assert.equal(final.status, "success", JSON.stringify(final));
+              assert.ok(final.metadata._runkite_attempt_generation >= 2);
+              assert.ok(final.metadata._runkite_completion_generation >= 2);
+              assert.equal(final.output.ai_sdk.generation, final.metadata._runkite_completion_generation);
+              assert.equal(final.output.usage.prompt_tokens, 20);
+              assert.equal(final.output.usage.completion_tokens, 4);
+              const calls = (await readJsonLines(callsFile)).filter((call) => call.runId === created.run_id);
+              const effects = (await readJsonLines(effectsFile)).filter((effect) => effect.runId === created.run_id);
+              assert.equal(calls.length, 2, "receipt replay must not invoke either model step again");
+              assert.equal(effects.length, 1, "receipt replay must not repeat the native tool");
+              await waitFor("recovered turn's settled usage", async () => {
+                assert.deepEqual(usageTotals(await request(`/admin-api/usage/summary?agent_id=${recoveryAgent}`)), {
+                  runs: beforeUsage.runs + 1,
+                  input: beforeUsage.input + 20,
+                  output: beforeUsage.output + 4,
+                });
+                return true;
               });
-              return true;
-            });
-            const thread = await request(`/threads/${recoveryThread}`);
-            assert.deepEqual(thread.values, final.output);
-          } finally {
-            relay.closeAllConnections();
-            await new Promise<void>((resolve, reject) => relay.close((error) => (error ? reject(error) : resolve())));
-          }
-        },
-      );
+              const thread = await request(`/threads/${recoveryThread}`);
+              assert.deepEqual(thread.values, final.output);
+            } finally {
+              relay.closeAllConnections();
+              await new Promise<void>((resolve, reject) => relay.close((error) => (error ? reject(error) : resolve())));
+            }
+          },
+        );
+      }
       if (seedBinary) {
         await runCase("non-default tenant and Unicode run ID retain exact status and checkpoint binding", async () => {
           const key = "acme-e2e-key";

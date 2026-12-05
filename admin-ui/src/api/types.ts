@@ -79,6 +79,8 @@ export interface RunManifest {
   requested_alias?: string;
   agent_version?: number;
   runner_kind: string;
+  /** Frozen admission choice. Older manifests omit this field. */
+  crash_recovery?: string;
   connector_needs?: string[];
   /** Absent = no in-graph tool allowlist (unrestricted). Present, even
    *  empty, = runner must refuse every tool not listed. */

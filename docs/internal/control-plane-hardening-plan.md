@@ -9,8 +9,12 @@ detached preview only. CPH-04B1 merged through PR #120 as `e80a2809` after all
 18 checks passed, under [RFE #123](https://github.com/getrunkite/runkite/issues/123).
 CPH-04B4 implements conditional publication and content rollback under
 [RFE #125](https://github.com/getrunkite/runkite/issues/125), with bounded local
-qualification passed. Hosted B4 CI, merge and runtime release remain pending.
-CPH-05 through CPH-08 remain proposals.
+qualification passed. It merged through [PR #126](https://github.com/getrunkite/runkite/pull/126)
+as `64fccb15` after all 18 checks passed; all nine observed post-merge workflows,
+including CI and Pages, succeeded. CPH-05 has bounded local runtime, SQL/race,
+four consuming-worker profiles and Admin/browser qualification under
+[RFE #127](https://github.com/getrunkite/runkite/issues/127); hosted CPH-05 CI and
+merge remain pending. CPH-06 through CPH-08 remain proposals.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -41,8 +45,11 @@ CPH-02 and CPH-03 have their own bounded qualification and merged source.
 CPH-04A is a preview-only implementation with bounded local qualification.
 The merged CPH-04B2 foundation adds internal conditional storage and recorded history;
 CPH-04B3 applied authority merged through PR #124. CPH-04B4 conditional
-publication/rollback has bounded local qualification; hosted B4 CI/merge and
-release remain pending. CPH-05 through CPH-08 remain proposals. Earlier results do not qualify
+publication/rollback merged through PR #126 after all 18 checks passed, with
+post-merge workflows successful. CPH-05 has separate bounded local runtime,
+SQL/race, four actual consuming-worker profiles and Admin/browser qualification;
+hosted CPH-05 CI, merge and release remain pending. CPH-06 through CPH-08 remain
+proposals. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -111,9 +118,15 @@ these new features as completion of either RFE.
    [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032` after all
    18 checks passed. CPH-04B4 conditional publication/content rollback is under
    [RFE #125](https://github.com/getrunkite/runkite/issues/125), with bounded local
-   qualification passed in its [record](policy-publication-and-rollback.md). Hosted
-   B4 CI, merge and runtime release remain pending.
-5. **CPH-05: make automatic execution after worker loss an agent policy.**
+   qualification passed in its [record](policy-publication-and-rollback.md), merged
+   through PR #126 as `64fccb15` after all 18 checks passed. All nine observed
+   post-merge workflows succeeded. Runtime release remains pending.
+5. **CPH-05: make automatic execution after worker loss an agent policy.** Trusted
+   frozen reclaim/reconcile modes and explicit unknown outcomes have bounded
+   local runtime, SQL/race, four actual consuming-worker profiles and Admin/browser
+   qualification under [RFE #127](https://github.com/getrunkite/runkite/issues/127).
+   Hosted CI, merge and runtime release remain pending; see the
+   [record](crash-recovery-policy.md).
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
 7. **CPH-07: join existing records into an operation investigation view.**
 8. **CPH-08: provide bounded, scoped evidence downloads.**
@@ -328,7 +341,9 @@ drift and unavailable archives are never silently repaired. Engineering/support,
 API and Admin UI changes are tracked in the
 [implementation record](policy-publication-and-rollback.md), with bounded local
 Go/race, real SQL-consuming API, Admin/browser and schema/site checks passed.
-Hosted B4 CI and merge remain pending. This adds no fleet acknowledgement,
+[PR #126](https://github.com/getrunkite/runkite/pull/126) merged as `64fccb15` after
+all 18 checks passed; all nine observed post-merge workflows succeeded. This adds
+no fleet acknowledgement,
 config/PDP publication or release.
 
 Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
@@ -363,41 +378,43 @@ Langflow's component/model catalog into Runkite.
 
 ## CPH-05 Choose crash recovery according to the agent
 
-Priority: next runtime feature after the policy changes above.
+**Implementation:** [RFE #127](https://github.com/getrunkite/runkite/issues/127)
+adds trusted per-graph `crash_recovery` with `reclaim` and `reconcile`, frozen in
+newly admitted manifests. The compatible default and legacy missing field keep
+reclaim behavior. Invalid values fail configuration loading; run callers cannot
+weaken the selected policy. The predecessor, [PR #126](https://github.com/getrunkite/runkite/pull/126),
+merged as `64fccb15` after all 18 checks passed. This feature's qualification is
+separate. Bounded local Go/SQL/race, all four actual installed/packed worker
+profiles and Admin/browser checks passed in the
+[engineering record](crash-recovery-policy.md#local-qualification-5-december-2026).
+Hosted CPH-05 CI, merge and runtime release remain pending.
 
-Langflow's [worker-loss handling][lf-recovery] distinguishes explicitly
-repeatable work from work that should fail for investigation. Runkite already
-has generation fencing, original-record identity, committed-result recovery,
-global reclaim ceilings and conservative isolated-launch handling. Those do not
-deduplicate an ordinary SDK tool's external effect before its receipt commits.
+Langflow's [worker-loss handling][lf-recovery] supplied the design comparison,
+not copied code. Generation fencing protects stored results, not an ordinary SDK
+tool's external effect before receipt commit. `reconcile` first recovers matching
+delivered terminals; otherwise recorded dispatch uncertainty prevents another
+executable handoff and produces a durable `reconciliation_required` disposition
+with `outcome: unknown`. Same-generation duplicates and newer-generation reclaim
+need the same atomic guard. Stored usage is retained; uncertain business values
+are not promoted. Adapter-only receipts are deliberately not inspected under this
+conservative mode. Stricter isolated uncertain-launch rules remain under both modes.
 
-Add a trusted per-agent recovery policy, captured in the admitted run manifest.
-Specify compatible existing reclaim and conservative no-automatic-reexecution
-after-start modes. First recover authoritative delivered terminal results;
-otherwise retain an explicit unknown/reconciliation disposition before a
-replacement receives executable work. A caller must not weaken this policy with
-run metadata. A `retry_safe` declaration is an operator assertion, not proof of
-downstream idempotency.
-Define the boundary using observable delivery/attempt evidence. An attempt can
-be recorded before delivery, and an uncertain handoff cannot prove that native
-execution never began. Preserve any stricter adapter rule, including refusal to
-relaunch an isolated workload with an uncertain durable launch intent.
+**Acceptance:** use real installed Python and npm-packed TypeScript workers,
+scripted models and an external counter. Kill after the effect and before receipt
+commit; reconcile must not increment again. Qualify SQLite/in-process and
+Postgres/Redis separately. Preserve compatible committed-receipt replay, delivered
+terminal precedence, concurrent reapers, cancel, bounded attempts, failures,
+finalization and run-ID reuse. Record exact consuming artifacts, not only unit
+results. The final bounded local receipts and remaining limits are in the
+[engineering record](crash-recovery-policy.md).
 
-**Acceptance:** use a synthetic external counter and real packaged workers.
-Kill after the effect but before commit; conservative recovery must not increment
-again. Test repeatable work with bounded attempts, death before execution, a
-committed receipt, concurrent reapers, cancellation, storage/broker failure and
-run-ID reuse. Preserve existing fencing, settlement and terminal recovery.
-Test committed receipt replay and retained isolated intents under both proposed
-modes. The compatibility mode must not weaken an existing adapter guard.
-
-**Rollout and docs:** define whether a conservative profile intentionally refuses
-to inspect an adapter-specific receipt. Preserve existing configurations on the
-first compatible rollout and document migration. All participating planes and
-runners must understand the policy. Qualify SQLite and Postgres/Redis with real
-Python and TypeScript workers; other transports remain separately qualified.
-Update Run Detail, runner manuals, recovery notebook and limitations. No
-exactly-once external-effect or instant process-termination claim follows.
+**Rollout and docs:** deploy matching planes and runners together. Existing
+admitted intent remains frozen; future config changes do not reinterpret it.
+Run Detail, configuration, Python/TypeScript manuals, support pages and the
+recovery notebook explain the unknown outcome and explicit investigation/new-run
+procedure. No force-resume endpoint, automatic external compensation, exactly-once
+effect, process-kill or fleet acknowledgement is added. Other backends/transports,
+real providers, extended outages and backup restore remain separately qualified.
 
 ## CPH-06 Separate credential lifecycle from verified health
 
@@ -524,11 +541,17 @@ foundation-neutral project roadmap.
 
 ## Next implementation handoff
 
-CPH-01 completed its deterministic reproduction, paired-snapshot fix and bounded
-qualification in PR #112, which is merged. CPH-02 is a separate opt-in transport
-change under RFE #113. Implement and qualify its complete MCP/OAuth routing path,
-record the actual result and update the operator/UI guidance before review.
-Keep CPH-03 through CPH-08 separate from this slice.
+CPH-01 through CPH-04 are merged through PR #126, with the recorded local and
+hosted results above. CPH-05 has separate bounded local runtime, SQL/race,
+four consuming-worker profiles and Admin/browser qualification. Complete its
+hosted CI and review/merge before treating the source as integrated. Runtime
+release remains deferred.
+
+The next feature is CPH-06: separate credential configuration, lifecycle and
+verified access without confusing a saved reference or recent observation with
+working current credentials. CPH-07 investigation and CPH-08 scoped evidence
+remain later work. Keep each boundary, regression evidence, operator/UI guidance
+and release availability distinct.
 
 ## Source anchors
 

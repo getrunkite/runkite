@@ -181,6 +181,34 @@ The same distinction explains why an uncertain connector response is not a
 safe automatic replay. Better recovery of Runkite's records does not establish
 exactly-once business effects.
 
+## Choose whether uncertain work may execute again (unreleased)
+
+[CPH-05 / RFE #127](../crash-recovery-policy.md) adds a trusted per-agent choice:
+compatible `reclaim`, or `reconcile` when a previous dispatch may have performed
+an effect that should be investigated before another execution. The normalized
+choice is frozen in the admitted manifest, not supplied by a run caller or read
+from current configuration during recovery.
+
+A recorded attempt is not proof the worker actually executed. It is enough to
+make execution uncertain. A delivered matching terminal can be recovered first;
+otherwise the conservative mode records an explicit unknown-outcome `error`
+before a replacement gets executable work. The store must guard duplicate
+same-generation handoff as well as newer-generation reclaim. Native adapter
+receipts remain useful evidence, but this conservative path does not execute a
+replacement adapter to inspect them.
+
+The learning is to distinguish three safety claims: fencing protects the winning
+stored result, recovery policy controls another execution attempt, and downstream
+idempotency protects an external operation. None implies the other two. Choosing
+`reconcile` can leave a never-started operation for investigation. That is the
+intentional availability cost of refusing an uncertain repeat. Final consuming
+worker qualification is recorded separately in the linked engineering record.
+The record also retains pre-publication findings: validating the wrong loader,
+acknowledging a lost CAS before finalization, confusing tenant bootstrap scope,
+rounding control generations before string output, and assuming the first
+executing worker must have generation 1. These are examples of why evidence must
+follow the consuming path and actual operation identity.
+
 ## Cancellation and exhaustion must retain the right unfinished work
 
 A superseded attempt should stop itself. A genuine user cancellation should
