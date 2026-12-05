@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { ApprovalTargetRevision } from "../components/approval-target-revision";
 import { CONNECTOR_ACTION_STATES, connectorActionState } from "../lib/connectorActions";
+import { OperationInvestigationLink } from "../components/operation-investigation-link";
 import { reviewClient } from "./client";
 import { useReview } from "./context";
 import { useReviewRead } from "./useReviewRead";
@@ -89,7 +90,7 @@ function EvidenceDetail({ id }: { id: string }) {
   const history = useReviewRead<ReviewActionDetail>(reviewDetailPath("connector-actions", id));
   return <div className="space-y-4">
     <Link to={REVIEW_ROOT} className="text-sm text-primary hover:underline">← Connector evidence</Link>
-    <PageHeader title="Connector action" subtitle={<code className="break-all text-xs">{id}</code>} actions={<EvidenceRefresh refresh={history.reload} loading={history.loading} />} />
+    <PageHeader title="Connector action" subtitle={<code className="break-all text-xs">{id}</code>} actions={<>{history.data && <OperationInvestigationLink kind="connector-actions" id={history.data.action.action_id} tenant={history.data.action.tenant_id} review />}<EvidenceRefresh refresh={history.reload} loading={history.loading} /></>} />
     {history.error && <ErrorState message={history.error} />}
     {history.loading && !history.data && <p className="text-sm text-muted-foreground">Loading evidence...</p>}
     {history.data && <ConnectorActionRecord data={history.data} review pendingHref={history.data.action.pending_action_id ? reviewDetailHref("pending-actions", history.data.action.pending_action_id) : `${REVIEW_ROOT}/pending`} />}
@@ -122,7 +123,7 @@ function PendingDetail({ id }: { id: string }) {
   };
   return <div className="space-y-4">
     <Link to={`${REVIEW_ROOT}/pending`} className="text-sm text-primary hover:underline">← Approval review</Link>
-    <PageHeader title="Approval record" subtitle={<code className="break-all text-xs">{id}</code>} actions={<EvidenceRefresh refresh={history.reload} loading={history.loading || busy} />} />
+    <PageHeader title="Approval record" subtitle={<code className="break-all text-xs">{id}</code>} actions={<>{action && <OperationInvestigationLink kind="pending-actions" id={action.id} tenant={action.tenant_id} review />}<EvidenceRefresh refresh={history.reload} loading={history.loading || busy} /></>} />
     {(history.error || failure) && <ErrorState message={failure || history.error!} />}{result && <p role="status" className="rounded-sm border border-border p-3 text-sm">{result}</p>}
     {history.loading && !action && <p className="text-sm text-muted-foreground">Loading approval...</p>}
     {action && <><Card><CardHeader><CardTitle>{action.connector}.{action.tool}</CardTitle></CardHeader><CardContent><dl className="space-y-3 text-sm">

@@ -10,6 +10,20 @@ v0.10.0 artifacts retain their original recovery behavior. The predecessor
 [PR #126](https://github.com/getrunkite/runkite/pull/126) merged as `64fccb15`
 after all 18 checks passed; that does not qualify this separate change.
 
+## Investigation follow-up (unreleased)
+
+[CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) connects a
+read-only approval/action summary to existing crash recovery evidence. A marker
+is shown only for the exact original run incarnation and generation, with the
+strict reserved shape validated. A replacement row reusing the public RunID
+cannot supply its status or recovery marker to old evidence. An app-owned
+correlation ID never triggers a managed run lookup. Unknown or missing evidence
+is not a safe-retry signal, and this adds no manual resume or replay control.
+See the [investigation record](operation-investigation.md) and
+[operator guide](../../site/support/operation-investigation.html).
+Bounded local qualification of that follow-up passed; hosted CPH-07 CI and
+review/merge remain pending.
+
 ## The failure window this addresses
 
 A worker can write to a downstream system and die before saving its native turn

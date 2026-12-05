@@ -12,6 +12,7 @@ import { EvidenceRefresh } from "../components/connector-action-evidence";
 import { DocsLink, ErrorState, PageHeader, supportPage } from "../components/common";
 import { Skeleton } from "../components/ui/skeleton";
 import { adminPendingActionHref } from "../lib/adminPaths";
+import { OperationInvestigationLink } from "../components/operation-investigation-link";
 
 export function ConnectorActionDetail() {
   const { actionId } = useParams<{ actionId: string }>();
@@ -64,6 +65,7 @@ function ActionDetail({ actionId }: { actionId: string }) {
         }
         actions={
           <>
+            <OperationInvestigationLink kind="connector-actions" id={action.action_id} tenant={action.tenant_id} />
             <DocsLink href={supportPage("connector-actions.html")}>Docs: connector actions →</DocsLink>
             <EvidenceRefresh refresh={history.reload} loading={history.loading} />
           </>

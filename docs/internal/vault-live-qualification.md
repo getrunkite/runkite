@@ -9,10 +9,12 @@ browser exercise used the same frozen executable inputs. The first hosted job on
 [PR #137](https://github.com/getrunkite/runkite/pull/137), head `8134e71`, failed
 at private report-file ownership and artifact consumption. Its corrected local
 cold-cache race run passed all 14 cases, and corrected actual browser qualification
-also passed. At pre-commit validation, the matching-head hosted retry result was
-not yet available. Use PR #137's matching-head checks and artifacts for its current
-hosted result. Local qualification does not establish merge or runtime release.
-It does not publish a runtime release or verify a production credential.
+also passed. The corrected hosted Ubuntu amd64 race job then passed all 14
+cases on head `9e99326`, with the same 802 executable-input hashes. All 18 checks
+passed and PR #137 merged as `4a952fd5d1c1ea748f41e4aa64c6daaa342a330b`.
+The [hosted record](#hosted-amd64-qualification-and-merge) identifies the matching
+job and artifact. This does not publish a runtime release or verify a production
+credential.
 
 ## Why another test boundary is necessary
 
@@ -138,9 +140,10 @@ The recorded final local runs below passed on Linux arm64 with Go 1.26.11.
 The new `Vault provider qualification (real TLS)` job in
 [CI](../../.github/workflows/ci.yml) targets the standard Ubuntu 24.04 amd64
 runner and invokes the same script with `--race`. Its Go test deadline is 900
-seconds, within a 30-minute job bound. At pre-commit validation, its retry result
-was not yet available; use PR #137's matching-head checks/artifacts for the current
-hosted result. The local arm64 run cannot substitute for it. Runner failure/cleanup unit tests
+seconds, within a 30-minute job bound. The corrected matching-head hosted run
+passed on Linux amd64 as recorded [below](#hosted-amd64-qualification-and-merge).
+That separate result, rather than the local arm64 run, qualifies the hosted
+platform within the same bounded fixture. Runner failure/cleanup unit tests
 also run in that job, the existing Python CI unit step and `make test`.
 The existing required `test` aggregate depends on `test-suite`, `admin-audit`
 and `vault-provider` and requires all three to succeed. The new real-Vault job
@@ -409,9 +412,9 @@ These final local results retain their exact source, version, topology and
 operation limits. An isolated real Vault run does not establish a
 production token, database login, backend plugin, Enterprise namespace, live IdP,
 HA/fleet topology, extended outage, independent security assessment or released
-artifact. Consult PR #137's matching-head checks/artifacts for the blocking Ubuntu
-amd64 result. Linux arm64 results do not qualify that hosted platform or establish
-follow-up merge and runtime release.
+artifact. The separate [hosted Ubuntu amd64 result](#hosted-amd64-qualification-and-merge)
+passed on its recorded source and PR #137 merged after all 18 checks passed.
+Neither platform's fixture result establishes a runtime release.
 
 ## Hosted correction: private evidence must reach its consumer
 
@@ -467,9 +470,52 @@ in the same maintainer evidence root.
 Independent inspection corroborated all 802 source hashes and four retained
 artifact hashes for `uid-race-1`, its main test plus 14 passing subcase events,
 zero skips/failures/race warnings, receipt scopes and unchanged rows. At pre-commit
-validation the hosted Ubuntu amd64 retry result was not yet available; use
-PR #137's matching-head checks and artifacts for the current result. These local UID/GID and bind-mount results
-do not establish the hosted runner's result or a runtime release.
+validation the hosted Ubuntu amd64 retry result was not yet available. These
+local UID/GID and bind-mount results did not establish that platform's result.
+The subsequent matching-head hosted evidence below supplies that separate proof;
+a runtime release remains pending.
+
+## Hosted amd64 qualification and merge
+
+On 5 December 2026, the corrected
+[real-TLS job](https://github.com/getrunkite/runkite/actions/runs/47530988939/job/145707895475)
+passed for PR #137 head `9e99326869af3d577109c1d72c5e12f3eaa6c892`.
+Its checkout was GitHub's synthetic merge
+`3856c2717ec96c55d109743aba219a5fafbe7c35`, whose parents were the expected
+base `e15f604a` and that exact head. The downloaded artifact
+`vault-provider-qualification-1`, ID `15936944740`, contains the five explicitly
+allowlisted files. The maintainer validation receipt is
+`outputs/runkite-vault-live-20261205/hosted-pr137-fixed-validation.json`.
+
+The runtime observed Go `1.26.11`, Linux `amd64`, Vault `2.2.2` and race mode.
+All 14 subcases passed, with no skips, failing events or race warnings. All 802
+executable-input hashes match the PR head and aggregate
+`2400be15a0379736830cf12238c893c9265e8006eba3c6e583c3109e0e7f4647`.
+Four producer-recorded artifact hashes and all five downloaded file hashes were
+validated. Cleanup and evidence-hash failure arrays were empty.
+
+The process and configured container identity were `1001:1001`, matching the
+hosted runner identity. The committed evidence writer checks regular-file
+ownership and mode `0600` before writing, and the main test includes its cleanup
+assertion. Ownership of the downloaded copy is not proof of the original hosted
+filesystem's ownership; runtime identity, the checked writer and successful
+host-side consumption supply those separate facts.
+
+All 13 historical receipts retained their expected scopes and all lifecycle rows
+were unchanged. Observed check windows contained only the expected self-lookup
+and capability requests. Valid tokens retained exact token-HMAC correlation;
+revoked/expired rejection windows remained separately labeled and did not claim
+an authenticated token identity. Database access remained unverified. The
+parameter-control requests are outside the check windows, as specified above.
+
+The recorded PR status had all 18 checks successful on this head, including the
+required aggregate. PR #137 then merged as
+`4a952fd5d1c1ea748f41e4aa64c6daaa342a330b`. This closes the bounded hosted
+qualification gate for RFE #133 and the report-consumption correction. The
+optional actual browser exercise remains separately recorded local evidence,
+not part of this hosted protocol job. No production credential, downstream SQL
+login, Enterprise namespace, live IdP, HA/fleet, soak or released artifact is
+qualified by this run.
 
 ## Recall when revisiting this work
 

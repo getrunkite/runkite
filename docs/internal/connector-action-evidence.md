@@ -6,6 +6,24 @@ do not implement these settings or Admin routes. See the
 [operator manual](../../site/support/connector-actions.html) and
 [upgrade procedure](../ops-runbook.md#connector-action-evidence-upgrade).
 
+## Operation investigation follow-up (unreleased)
+
+[CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) adds a
+bounded, read-only projection anchored by an exact pending or connector-action
+ID. It preserves each attempt's recorded evidence separately from its linked
+approval's later state. A historical `approval_required` action is not silently
+changed when a later attempt consumes the capability. Exact tenant, pending ID
+and operation bindings determine joins; reused public RunIDs cannot borrow a
+replacement run's state or recovery marker.
+
+The summary embeds no action-event timeline. Its candidate scan and retained
+attempt limits, partial sources and nontransactional nature are explicit. Both
+Admin and Review use a metadata allowlist without arguments, free-form reason,
+requester identity, conversations or global leases. This adds no tool discovery,
+PDP/provider call or continuation. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See the
+[design record](operation-investigation.md) and
+[operator walkthrough](../../site/support/operation-investigation.html).
+
 ## The question a decision row cannot answer
 
 A policy allow tells us which decision the plane made. It does not tell us

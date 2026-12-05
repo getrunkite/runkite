@@ -59,6 +59,9 @@ func reviewRoutePermission(method, path string) string {
 		return GovernanceReadPermission
 	}
 	parts := strings.Split(strings.TrimPrefix(path, "/review-api/"), "/")
+	if len(parts) == 3 && parts[0] == "operation-investigations" && (parts[1] == "pending-actions" || parts[1] == "connector-actions") && validReviewID(parts[2]) && (method == http.MethodGet || method == http.MethodHead) {
+		return GovernanceReadPermission
+	}
 	if len(parts) == 0 || (parts[0] != "pending-actions" && parts[0] != "connector-actions" && parts[0] != "credential-leases") {
 		return ""
 	}

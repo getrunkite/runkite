@@ -40,8 +40,15 @@ release evidence, with a decision map and self-study prompts. It links actual
 code/tests and distinguishes recorded history from reconstructed rationale.
 The unreleased [Vault inspection qualification record](internal/vault-live-qualification.md)
 under [RFE #133](https://github.com/getrunkite/runkite/issues/133) documents the
-isolated real-provider setup, preliminary native evidence and remaining gates,
+isolated real-provider setup, local arm64 and hosted amd64 qualification evidence,
 separately from database login.
+The unreleased [operation investigation record](internal/operation-investigation.md)
+under [RFE #138](https://github.com/getrunkite/runkite/issues/138) documents
+bounded, redacted joins across approvals, managed attempts and original-run
+recovery, with explicit partial-source limits. Start with the
+[operator walkthrough](../site/support/operation-investigation.html).
+Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+
 The [historical walkthrough](internal/architecture-deep-dive.md) preserves the
 earlier foundation and its current-contract correction map; the
 [embedded governance design record](internal/embedded-governance-next-release.md)

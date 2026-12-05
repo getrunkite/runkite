@@ -11,6 +11,7 @@ import { ErrorState, formatTimestamp, PageHeader, StatusBadge } from "../compone
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { pendingApprovalBlockReason, pendingDecisionFeedback } from "../lib/pendingApproval";
+import { OperationInvestigationLink } from "../components/operation-investigation-link";
 
 export function PendingActionDetail() {
   const { pendingId } = useParams<{ pendingId: string }>();
@@ -34,7 +35,7 @@ function PendingRecord({ id }: { id: string }) {
   };
   return <div className="space-y-4">
     <Link to="/admin/pending" className="text-sm text-primary hover:underline">← Pending actions</Link>
-    <PageHeader title="Approval record" subtitle={<code className="break-all text-xs">{id}</code>} actions={<Button variant="outline" disabled={history.loading || busy} onClick={history.reload}>Refresh</Button>} />
+    <PageHeader title="Approval record" subtitle={<code className="break-all text-xs">{id}</code>} actions={<>{action && <OperationInvestigationLink kind="pending-actions" id={action.id} tenant={action.tenant_id} />}<Button variant="outline" disabled={history.loading || busy} onClick={history.reload}>Refresh</Button></>} />
     {history.error && <ErrorState message={history.error} />}
     {history.loading && !action && <p className="text-sm text-muted-foreground">Loading approval...</p>}
     {action && <><Card><CardHeader><CardTitle>{action.connector}.{action.tool}</CardTitle></CardHeader><CardContent><dl className="space-y-3 text-sm">

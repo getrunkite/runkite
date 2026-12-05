@@ -7,6 +7,20 @@ original permissions/session slice adds no SQL migration or identity directory. 
 source also includes [target-bound approvals](target-bound-approvals.md), whose
 migration and maintenance-window requirements apply when upgrading from a release.
 
+## Operation investigation follow-up (unreleased)
+
+[CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) adds
+read-only pending/action investigation under `/review-api` and a shared detail
+view inside the Review workspace. The verified tenant and governance read
+permission remain mandatory. Both read-only reviewers and approvers receive the
+same investigation allowlist: no arguments, free-form reason, requester identity,
+conversations or global leases. Existing approval detail and mutation contracts
+remain separate. Partial or unsupported secondary sources remain explicit;
+Refresh never changes an approval or executes work. See the
+[engineering contract](operation-investigation.md) and
+[support guide](../../site/support/operation-investigation.html).
+Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+
 ## The caller we could not serve
 
 A tenant's security reviewer needs to inspect an operation and approve or deny

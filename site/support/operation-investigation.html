@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Operation investigation · Runkite Docs</title>
+    <meta name="description" content="Read bounded approval, attempt and original-run evidence without confusing permission with execution." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./support.css?v=20261108-final" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">docs</p>
+                                        <nav>
+          <div class="nav-group">Start</div>
+          <a  href="./">Overview</a>
+          <a  href="try.html">Try it</a>
+          <a  href="admin-login.html">Admin login</a>
+          <a href="admin-guide.html">Admin UI guide</a>
+          <a  href="credentials.html">Credentials map</a>
+          <a  href="why.html">Why a plane</a>
+          <a  href="scenario.html">Scenario</a>
+          <div class="nav-group">Build</div>
+          <a  href="install.html">Install</a>
+          <a  href="production.html">Production day-0</a>
+          <a  href="first-agent.html">First agent</a>
+          <a  href="agents.html">Agents (Py / JS)</a>
+          <a  href="migrate-agents.html">Migrate agents</a>
+          <a  href="frameworks.html">Framework matrix</a>
+          <a href="sdk-integration.html">SDK integrations</a>
+          <a  href="checkpoints.html">Checkpoints</a>
+          <a  href="connectors.html">Connectors</a>
+          <a  href="registry.html">Registry</a>
+          <div class="nav-group">Operate</div>
+          <a  href="runs.html">Runs &amp; threads</a>
+          <a  href="cron.html">Cron</a>
+          <a  href="webhooks.html">Webhooks</a>
+          <a  href="ops.html">Ops</a>
+          <a  href="runner-auth.html">Runner auth</a>
+          <a  href="secrets.html">Secrets</a>
+          <div class="nav-group">Govern</div>
+          <a href="grants.html">Grants &amp; HITL</a>
+          <a href="connector-actions.html">Connector actions</a>
+          <a class="active" aria-current="page" href="operation-investigation.html">Operation investigation</a>
+          <a href="tenant-review.html">Tenant review</a>
+          <a href="security-completion.html">Security operations (v0.7.0)</a>
+          <a href="security-identity.html">Identity and usage (v0.8.0)</a>
+          <a  href="sim.html">Fixture replay</a>
+          <a  href="hitl-ops.html">HITL ops</a>
+          <a  href="policy.html">PDP / Cedar</a>
+          <a  href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
+          <a  href="kill.html">Kill &amp; break-glass</a>
+          <a  href="security.html">Security</a>
+          <a  href="multi-tenant.html">Multi-tenant keys</a>
+          <a  href="finops.html">Spend (FinOps)</a>
+          <div class="nav-group">Connect</div>
+          <a href="integrations.html">Integrations</a>
+          <a  href="a2a.html">A2A coordination</a>
+          <a  href="protocol.html">Protocols</a>
+          <div class="nav-group">Deep</div>
+          <a  href="feature-map.html">Feature map</a>
+          <a  href="chapters/">Chapters</a>
+          <a  href="blog/">Blog</a>
+          <a  href="decisions/">Decisions</a>
+          <a href="./engineering.html">Engineering</a>
+          <a  href="limitations.html">Limitations</a>
+        </nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar">
+          <a href="../">← Product</a>
+          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+        </div>
+
+        <p class="kicker">Govern</p>
+        <h1>Operation investigation</h1>
+        <p class="lede">See the approval, related managed attempts and original-run observations together, with the limits of each source visible.</p>
+        <p class="note"><strong>Availability:</strong> unreleased source work under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07. Published v0.10.0 does not include this view. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. This is a metadata read, not execution, approval or recovery authority.</p>
+
+        <h2 id="open">Start with an exact record</h2>
+        <ol class="steps">
+          <li>Open a pending approval or connector-action detail in Admin, or in your authorized tenant Review workspace.</li>
+          <li>Select <strong>Investigate operation</strong>. The selected pending-action or connector-action ID anchors the investigation.</li>
+          <li>Check source availability and completeness first. Read the approval separately from each attempt, then the original run and recorded recovery observation if available.</li>
+          <li>Use manual <strong>Refresh</strong> for another observation. Keep the tenant and anchor ID when reporting an incident.</li>
+        </ol>
+        <p>Admin requires verified explicit Admin authority and an explicit selected tenant, even if older Admin pages allow legacy open reads. Tenant Review stays within its verified authenticated tenant with governance read authority. Both investigation views omit arguments, free-form reasons, requester identity, conversations and global credential leases. Existing detail pages keep their own access rules.</p>
+
+        <h2 id="approval">Approval does not execute</h2>
+        <p>A pending approval is a permission record. An action ID identifies one managed attempt. An older attempt can still say <strong>Approval required</strong> after a later attempt consumes the linked approval. Read the approval state and every attempt independently.</p>
+        <ul class="expect">
+          <li><strong>Approved and waiting:</strong> the owning caller still has to invoke its exact saved operation through its normal checks.</li>
+          <li><strong>Dispatch intent:</strong> intent committed before sending. It does not prove delivery or an external effect.</li>
+          <li><strong>Response observed:</strong> a complete correlated protocol response was seen. This can be an RPC or tool error, so it does not prove business success.</li>
+          <li><strong>Outcome unknown:</strong> the effect might have happened. Inspect the target's own records before considering another attempt.</li>
+        </ul>
+        <p>An action UUID is not target-side idempotency. Approval, Refresh and investigation never invoke a tool or fill an evidence gap by retrying it.</p>
+        <p>An elapsed app-owned expiry can make a still-pending row effectively expired. It does not silently revoke an already-approved row. The app still enforces its execution deadline and current polling contract.</p>
+
+        <h2 id="owner">Find who owns the next step</h2>
+        <p>The next-step owner is advisory: the application, managed caller or operator. It does not grant new authority or promise universal framework continuation.</p>
+        <ul class="expect">
+          <li><strong>App-owned operation:</strong> the app keeps its model loop, exact proposal, credentials, polling, deadline and effect idempotency. Its correlation run ID does not create or identify a managed run.</li>
+          <li><strong>Managed attempt:</strong> the existing managed caller remains responsible for invoking through the current connector checks. A recorded approval alone cannot bypass those checks.</li>
+          <li><strong>Unknown effect or unavailable evidence:</strong> the operator investigates the downstream effect or missing source. The view supplies no generic Resume or automatic execution control.</li>
+        </ul>
+        <p>See <a href="sdk-integration.html">app-owned and managed SDK setup</a>, <a href="connector-actions.html#unknown">unknown connector outcomes</a> and <a href="run-recovery.html">crash recovery</a> for the separate continuation contracts.</p>
+
+        <h2 id="identity">An old run ID cannot borrow a new run</h2>
+        <p>Managed evidence is joined only with its exact recorded identity and original run incarnation. If a run was deleted and the same public ID reused, the replacement run's status or recovery result does not describe the old action. Missing historical bindings remain unsupported. The app-owned correlation path does not look up a managed run at all.</p>
+        <p>Crash recovery is shown only for a verified original run and a valid, generation-matched recorded marker. A reconciliation-required outcome still needs downstream investigation. There is no manual resume endpoint and no safe-retry conclusion from a missing or malformed marker.</p>
+
+        <h2 id="bindings">Matching bindings are an observation</h2>
+        <p><code>recorded_bindings_match</code> means the observed local bindings match the recorded fields. It does not mean current execution authority or a verified upstream contract. The response can become stale immediately and another replica can differ.</p>
+        <p>Current tool schema is <code>not_checked</code>. Refresh performs no live discovery, PDP decision, provider check, credential resolution or approval mutation. The ordinary execution path still enforces its current policy, schema, target and credential checks.</p>
+
+        <h2 id="completeness">Read the limits before drawing a conclusion</h2>
+        <p>The projection is bounded and nontransactional. It scans at most 100 candidate attempts plus one lookahead and retains at most 20 matching attempts, including a connector-action anchor. Exact matching happens after the scan, so unrelated candidates can hide later matches. Capped means incomplete, not that the displayed list is the complete history.</p>
+        <p>A secondary source can be unavailable or unsupported while other evidence remains readable. A missing record, failed read, unsupported store and confirmed negative are different observations. No event timeline is embedded; use the existing action detail for that separate bounded history. Approval, attempt and run reads can see different instants. Refresh does not create a transaction or prove the absence of an external effect.</p>
+        <p class="note">Do not repeat an uncertain payment, deletion or other write just to make the timeline look complete. Preserve the anchor and target-side correlation, inspect the downstream system, and use your application's reconciliation and idempotency rules. Bounded evidence downloads are separate later work.</p>
+
+        <h2 id="api">Read-only API</h2>
+        <pre class="mono-block">GET /admin-api/operation-investigations/pending-actions/{id}?tenant_id={tenant}
+GET /admin-api/operation-investigations/connector-actions/{id}?tenant_id={tenant}
+GET /review-api/operation-investigations/pending-actions/{id}
+GET /review-api/operation-investigations/connector-actions/{id}</pre>
+        <p>GET and HEAD are accepted; HEAD performs the same authorized read without a response body. IDs are opaque, at most 256 UTF-8 bytes, and exclude slash, backslash, controls, <code>.</code> and <code>..</code>. Admin requires exactly one tenant query value; Review needs no query and accepts only an exactly matching optional tenant. No other query is accepted. Reads use a five-second deadline, fixed generic errors and <code>Cache-Control: no-store</code>. These endpoints add no approval, retry, callback or resume mutation. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#operation-investigation-unreleased">API guide</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/operation-investigation.md">engineering decisions and qualification limits</a>.</p>
+        <p><a href="tenant-review.html">Tenant Review</a> · <a href="connector-actions.html">Connector actions</a> · <a href="run-recovery.html">Crash recovery</a> · <a href="admin-guide.html">Admin guide</a></p>
+      </main>
+    </div>
+      <script src="./docs.js?v=20261108-final" defer></script>
+  </body>
+</html>

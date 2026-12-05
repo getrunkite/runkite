@@ -48,6 +48,7 @@
           <div class="nav-group">Govern</div>
           <a href="grants.html">Grants &amp; HITL</a>
           <a class="active" aria-current="page" href="connector-actions.html">Connector actions</a>
+          <a href="operation-investigation.html">Operation investigation</a>
           <a href="tenant-review.html">Tenant review</a>
           <a href="security-completion.html">Security operations (v0.7.0)</a>
           <a href="security-identity.html">Identity and usage (v0.8.0)</a>
@@ -105,6 +106,10 @@
           <li>Use <code>X-Runkite-Connector-Action-Id</code> from the tool response to find a particular attempt. Existing policy audit and policy exports carry <code>connector_action_id</code> for correlation.</li>
         </ol>
         <p>Admin remains globally privileged. Filters are not tenant-scoped reviewer permissions. Archived actions remain readable when their run is pruned; run navigation is offered only for a verified matching incarnation. An incomplete event list is labeled. Background refresh is bounded; use Refresh when it stops.</p>
+
+        <h2 id="operation-investigation">Investigate the related operation (unreleased)</h2>
+        <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> on action and approval detail. The bounded metadata summary keeps the approval's later state separate from every attempt, including a historical approval-required attempt. Exact identities prevent a replacement run lending its state to old evidence. Partial sources and caps stay visible; no event history or execution is manufactured. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See <a href="operation-investigation.html">Operation investigation</a>.</p>
+
 
         <h2 id="states">Read the states precisely</h2>
         <ul class="expect">

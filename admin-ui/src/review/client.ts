@@ -1,9 +1,16 @@
 import { pendingApprovalBlockReason } from "../lib/pendingApproval.ts";
 import { reviewDetailPath } from "./contracts.ts";
 import type { ReviewIdentity, ReviewPendingAction, ReviewSessionStatus, ReviewSnapshot } from "./contracts.ts";
+import { parseOperationInvestigation } from "../lib/operationInvestigation.ts";
+import { investigationIdentifier, type InvestigationSubjectKind } from "../lib/operationInvestigationPaths.ts";
 
 const BASE = "/review-api";
 function assertReviewScope(data: unknown, tenant: string, path: string): void {
+  const investigation = /^\/operation-investigations\/(pending-actions|connector-actions)\/([^/?#]+)$/.exec(path);
+  if (investigation) {
+    if (!parseOperationInvestigation(data, { kind: investigation[1] as InvestigationSubjectKind, id: decodeURIComponent(investigation[2]), tenant })) throw new ReviewError(503, "Review returned invalid or unsupported operation investigation evidence. No records were displayed.");
+    return;
+  }
   if (/^\/credential-leases(?:[/?]|$)/.test(path)) {
     const checkLease = (row: unknown) => {
       if (!row || typeof row !== "object" || !("lease_ref" in row) || typeof row.lease_ref !== "string" || !("owner" in row) || !row.owner || typeof row.owner !== "object" || !("tenant_id" in row.owner) || row.owner.tenant_id !== tenant) throw new ReviewError(503, "Review returned an unexpected credential tenant scope. No records were displayed.");
@@ -56,7 +63,12 @@ export function createReviewClient() {
     publish({ identity: status.identity, tenant_id: status.tenant_id, can_read: true, can_approve: status.can_approve, expires_at: status.expires_at }, true);
   }
   async function request<T>(path: string, init: RequestInit = {}, session = false): Promise<{ data: T; nextCursor: string | null; revision: number }> {
-    if (!/^\/(?:connector-actions|pending-actions|credential-leases)(?:\/[^/?#]+)?(?:\?[^#]*)?$/.test(path) && !/^\/pending-actions\/[^/?#]+\/(?:approve|deny)$/.test(path) && path !== "/session") throw new ReviewError(400, "Unsupported Review endpoint.");
+    const investigation = /^\/operation-investigations\/(pending-actions|connector-actions)\/([^/?#]+)$/.exec(path);
+    if (investigation) {
+      let id: string;
+      try { id = decodeURIComponent(investigation[2]); } catch { throw new ReviewError(400, "Unsupported Review endpoint."); }
+      if (!investigationIdentifier(id) || (init.method ?? "GET") !== "GET") throw new ReviewError(400, "Unsupported Review endpoint.");
+    } else if (!/^\/(?:connector-actions|pending-actions|credential-leases)(?:\/[^/?#]+)?(?:\?[^#]*)?$/.test(path) && !/^\/pending-actions\/[^/?#]+\/(?:approve|deny)$/.test(path) && path !== "/session") throw new ReviewError(400, "Unsupported Review endpoint.");
     const identity = session ? null : current();
     if (!session && !identity) throw new ReviewError(401, "Your Review session ended. Sign in again.");
     const revision = snapshot.revision;

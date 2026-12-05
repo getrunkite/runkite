@@ -460,6 +460,29 @@ a bounded window; manual Refresh remains available.
 See [Connector actions](../site/support/connector-actions.html) for the complete
 operator workflow, states, retry guidance and independent retention.
 
+## Operation investigation (unreleased)
+
+Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
+add **Investigate operation** on pending-approval and connector-action detail in
+Admin and tenant Review. The shared **Operation investigation** page uses manual
+**Refresh**. Published v0.10.0 does not include it; bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending.
+
+Admin requires verified explicit Admin authority and an explicit tenant, even
+where legacy Admin reads are open. Review uses verified tenant governance read
+authority. Both summaries omit arguments, free-form reason, requester identity,
+conversations and global credential leases. Existing detail/approval permissions
+remain separate.
+
+Read the approval independently from each attempt. Approval does not execute;
+an old attempt can remain `approval_required` after another attempt consumes its
+approval. Binding matches are local metadata observations, not current authority;
+current tool schema stays `not_checked`. App correlation IDs never manufacture
+managed runs. Run status/recovery requires the original incarnation and matching
+generation. Partial, unsupported and capped sources remain visible in a bounded,
+nontransactional snapshot. Next-step ownership is advisory, with no Resume or
+automatic execution. See the [operator guide](../site/support/operation-investigation.html)
+and [engineering record](internal/operation-investigation.md).
+
 <a id="target-bound-approval-review-unreleased"></a>
 
 ## Target-bound approval review (v0.7.0)
@@ -548,5 +571,6 @@ observations instead of treating the HTTP status as a working credential. A
 separate `serving_context` field reports manager replacement without changing the
 audited receipt. The [real Vault qualification follow-up](internal/vault-live-qualification.md)
 under RFE #133 records passing local race and actual Admin/Review browser results,
-with actual database access outside its scope. Hosted amd64 CI and runtime release
-remain pending.
+with actual database access outside its scope. Its corrected hosted amd64 race
+job passed all 14 cases; PR #137 merged as `4a952fd5` after all 18 checks passed.
+Runtime release remains pending.

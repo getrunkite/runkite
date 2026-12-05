@@ -6,6 +6,23 @@ wants Runkite to decide whether a tool call may proceed. Both independent
 [website walkthrough](https://getrunkite.com/support/sdk-integration.html#governance-setup)
 and this guide describe the same operator and application responsibilities.
 
+## Investigating an app-owned approval (unreleased)
+
+[CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) adds a
+read-only investigation link from pending approval detail in Admin and tenant
+Review. Its approval observation is separate from managed attempt evidence.
+Your app's correlation `run_id` is never treated as a managed run, even if the
+same string happens to identify a real run. No run, dispatch or provider request
+is manufactured by opening the view.
+
+An approved app-owned row does not mean your executor ran. The app still owns
+its exact saved proposal, bounded polling, credentials, execution deadline,
+effect reconciliation and idempotency. The summary shows app expiry evidence
+without silently turning an already-approved row into a revoked approval merely
+because its deadline elapsed. It provides advisory next-step ownership, not a
+Resume command or a new continuing authorization check. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. See the [operator walkthrough](../site/support/operation-investigation.html)
+and [design record](internal/operation-investigation.md).
+
 ## Why a separate governance package?
 
 `runkite-runner` executes work dispatched by the control plane and creates

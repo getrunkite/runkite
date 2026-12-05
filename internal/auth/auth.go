@@ -124,7 +124,7 @@ func Middleware(provider Provider, adminProvider Provider, runnerTokens *RunnerT
 func MiddlewareWithOpts(provider Provider, adminProvider Provider, runnerTokens *RunnerTokens, opts MiddlewareOpts, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
-		if isReviewAPIPath(path) {
+		if isReviewAPIPath(path) || path == "/admin-api/operation-investigations" || strings.HasPrefix(path, "/admin-api/operation-investigations/") {
 			w.Header().Set("Cache-Control", "no-store")
 		}
 

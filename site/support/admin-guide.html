@@ -57,6 +57,7 @@
           <div class="nav-group">Govern</div>
           <a href="grants.html">Grants &amp; HITL</a>
           <a href="connector-actions.html">Connector actions</a>
+          <a href="operation-investigation.html">Operation investigation</a>
           <a href="tenant-review.html">Tenant review</a>
           <a href="security-completion.html">Security operations (v0.7.0)</a>
           <a href="security-identity.html">Identity and usage (v0.8.0)</a>
@@ -150,6 +151,11 @@
           Admin shows that sign out was not confirmed. Retry after the service recovers;
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
+
+        <h2 id="operation-investigation">Operation investigation (unreleased)</h2>
+        <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
+        <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; hosted CPH-07 CI and review/merge remain pending. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+
 
         <h2 id="policy-publication">Conditional policy publication and rollback (unreleased)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> adds <strong>Platform → Policy publication</strong>
