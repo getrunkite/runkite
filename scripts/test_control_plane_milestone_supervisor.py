@@ -251,12 +251,17 @@ class MilestoneSupervisorTests(unittest.TestCase):
             source = (
                 "import fcntl,signal,time; handle=open("
                 + repr(str(lock))
-                + ",'a'); fcntl.flock(handle,fcntl.LOCK_EX); signal.signal(signal.SIGTERM,signal.SIG_IGN); time.sleep(30)"
+                + ",'a'); fcntl.flock(handle,fcntl.LOCK_EX); signal.signal(signal.SIGTERM,signal.SIG_IGN); print('controlled fixture is waiting',flush=True); time.sleep(30)"
             )
             supervisor = MODULE.Supervisor(directory, MODULE.clean_environment(os.environ))
-            with self.assertRaisesRegex(MODULE.QualificationFailure, "timed out"):
+            with self.assertRaisesRegex(MODULE.QualificationFailure, "held-command timed out"):
                 supervisor.run([sys.executable, "-c", source], "held-command", timeout=0.3)
             self.assertFalse(lock_held(lock), "owned timed-out process still holds its external lock")
+            self.assertEqual(supervisor.command_failure["command"], "held-command")
+            self.assertEqual(supervisor.command_failure["reason"], "timeout")
+            self.assertGreaterEqual(supervisor.command_failure["elapsed_seconds"], 0.3)
+            self.assertEqual(supervisor.command_failure["limit_seconds"], 0.3)
+            self.assertIn("controlled fixture is waiting", (directory / "01-held-command.log").read_text())
 
     def test_successful_leader_exit_still_stops_its_owned_descendant(self):
         with tempfile.TemporaryDirectory(prefix="runkite-milestone-child-") as temporary:

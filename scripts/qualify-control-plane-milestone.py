@@ -227,6 +227,7 @@ class Supervisor:
         self.sequence = 0
         self.run_id = uuid.uuid4().hex
         self.containers = []
+        self.command_failure = None
 
     def on_signal(self, number, _frame):
         self.interrupted = number
@@ -237,8 +238,11 @@ class Supervisor:
         log = self.output / f"{self.sequence:02d}-{name}.log"
         remaining = timeout if cleanup else min(timeout, self.deadline - time.monotonic())
         if remaining <= 0:
-            raise QualificationFailure("The milestone qualification deadline expired")
+            if self.command_failure is None and not cleanup:
+                self.command_failure = {"command": name, "reason": "global_deadline", "elapsed_seconds": 0}
+            raise QualificationFailure(f"The milestone qualification deadline expired before command {name}")
         process = None
+        started = time.monotonic()
         with log.open("wb") as stream:
             try:
                 process = subprocess.Popen(
@@ -255,7 +259,17 @@ class Supervisor:
                     if self.interrupted is not None and not cleanup:
                         raise QualificationFailure("Milestone qualification was interrupted")
                     if time.monotonic() >= deadline:
-                        raise QualificationFailure("A bounded milestone command timed out")
+                        elapsed = round(time.monotonic() - started, 3)
+                        if self.command_failure is None and not cleanup:
+                            self.command_failure = {
+                                "command": name,
+                                "reason": "timeout",
+                                "elapsed_seconds": elapsed,
+                                "limit_seconds": round(remaining, 3),
+                            }
+                        raise QualificationFailure(
+                            f"Milestone command {name} timed out after {elapsed:.3f} seconds within its bounded deadline"
+                        )
                     time.sleep(0.05)
                 code = process.wait()
             finally:
@@ -273,6 +287,13 @@ class Supervisor:
                     except OSError as error:
                         raise QualificationFailure("Owned milestone process-group cleanup is unconfirmed") from error
         if code and not allow_failure:
+            if self.command_failure is None and not cleanup:
+                self.command_failure = {
+                    "command": name,
+                    "reason": "exit_status",
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "exit_code": code,
+                }
             raise QualificationFailure(f"Milestone command {name} failed; inspect its sanitized log")
         if log.stat().st_size > 16_000_000:
             raise QualificationFailure("A qualification log exceeded its bounded evidence size")
@@ -675,6 +696,8 @@ def main():
         report.update(status="pass", receipt_sha256=sha256(receipt))
     except (OSError, ValueError, KeyError, QualificationFailure, subprocess.SubprocessError) as error:
         report["error"] = type(error).__name__
+        if supervisor.command_failure is not None:
+            report["command_failure"] = supervisor.command_failure
         detail = str(error) if isinstance(error, QualificationFailure) else type(error).__name__
         report["failure_detail"] = detail
         print("Milestone qualification did not pass: " + detail, file=sys.stderr)
