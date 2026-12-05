@@ -7,6 +7,27 @@ design as of v0.10.0. It is an engineering account, not a current deployment
 checklist. Follow [Releasing](../../releasing.md) and the
 [operator runbook](../../ops-runbook.md) when performing those operations.
 
+## Unreleased follow-up: qualify the chain after its slices
+
+The eight CPH slices have separate bounded evidence and merged source.
+[The cross-feature milestone](../control-plane-milestone-qualification.md),
+RFE #142, asks a different question: do freshly installed workers and a native
+LFX caller preserve the same policy contract while policy and credentials change
+and an assigned worker crashes? The bounded local artifact-fresh run passed all
+three consumers and five cases on the named Postgres/Redis fixture. Each consumer
+retained four observed effects, one assignment and six original-attempt action
+rows, including an unknown final action. SIGKILL plus an explicit trusted-queue
+Nack drove replacement recovery. Autonomous lease-reaper timing was not tested.
+Package creation and earlier green suites would not establish these observations.
+Hosted qualification and runtime release remain pending.
+
+Record the exact artifact and executable-source hashes even while a source-built
+package retains version 0.10.0. Preserve failures and cleanup receipts. This
+maintainer qualification neither establishes independent assessment under RFE
+#52 nor changes deployed Security posture from Unknown. CPH-08 also retains a
+separate pre-release browser check: Save was clicked, but an actual saved local
+file was not observed. A test at a different boundary cannot fill that gap.
+
 ## Begin with the claim, then choose the test
 
 Suppose a worker test passes with a mocked model and mocked network. That can

@@ -1,0 +1,92 @@
+name: Control-plane milestone qualification
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/control-plane-milestone.yml
+      - scripts/qualify-control-plane-milestone.py
+      - scripts/test_control_plane_milestone_supervisor.py
+      - test/e2e/milestone/**
+      - examples/langflow_mcp/requirements.txt
+      - internal/**
+      - cmd/**
+      - python/**
+      - typescript/runkite-runner/**
+      - go.mod
+      - go.sum
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/control-plane-milestone.yml
+      - scripts/qualify-control-plane-milestone.py
+      - scripts/test_control_plane_milestone_supervisor.py
+      - test/e2e/milestone/**
+      - examples/langflow_mcp/requirements.txt
+      - internal/**
+      - cmd/**
+      - python/**
+      - typescript/runkite-runner/**
+      - go.mod
+      - go.sum
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consuming-milestone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CGO_ENABLED: "0"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONNOUSERSITE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "26"
+
+      - name: Install the pinned isolated package builder
+        run: python -m pip --isolated install 'uv==0.12.23'
+
+      - name: Native caller and supervisor regression checks
+        run: |
+          python -m unittest discover -s test/e2e/milestone -p test_langflow_client.py -v
+          python -m unittest discover -s scripts -p test_control_plane_milestone_supervisor.py -v
+
+      - name: Install the separate pinned native LFX caller
+        run: |
+          python -m venv "$RUNNER_TEMP/langflow-client"
+          "$RUNNER_TEMP/langflow-client/bin/python" -m pip --isolated install -r examples/langflow_mcp/requirements.txt
+
+      - name: Qualify installed consumers against owned SQL and Redis services
+        # The bounded supervisor builds fresh runner distributions, installs
+        # consumers outside the source tree, and cleans up only its own services.
+        run: |
+          python scripts/qualify-control-plane-milestone.py \
+            --langflow-python "$RUNNER_TEMP/langflow-client/bin/python" \
+            --output-dir "$RUNNER_TEMP/milestone"
+
+      - name: Retain only the sanitized final qualification receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: control-plane-milestone-receipts
+          path: |
+            ${{ runner.temp }}/milestone/report.json
+            ${{ runner.temp }}/milestone/milestone-receipt.json
+          if-no-files-found: ignore
+          retention-days: 14

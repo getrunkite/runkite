@@ -4,8 +4,9 @@ Status: CPH-08 source work under
 [RFE #140](https://github.com/getrunkite/runkite/issues/140), based on
 [PR #139](https://github.com/getrunkite/runkite/pull/139),
 merged as `d2a7ad93` after all 19 hosted checks succeeded. This first slice is
-implemented and bounded local qualification passed. Hosted CI and review/merge
-remain pending. Published v0.10.0 does not
+implemented and bounded local qualification passed.
+[PR #141](https://github.com/getrunkite/runkite/pull/141) merged as `5c56189d` after
+all 19 hosted checks passed on `cad61bf`. Runtime release remains pending. Published v0.10.0 does not
 include this download or the CPH-07 investigation view. Release remains a
 separate milestone.
 
@@ -339,8 +340,10 @@ publication evidence.
 
 The maintainer evidence root is `outputs/runkite-cph08-20261205`, with UI proof in
 `outputs/runkite-evidence-export-ui-20261205` and documentation/schema proof in
-`outputs/runkite-cph08-docs-20261205`. Hosted CPH-08 CI, review/merge, cross-feature milestone qualification and runtime
-release remain separate remaining gates. Mobile visual
+`outputs/runkite-cph08-docs-20261205`. CPH-08 merged through PR #141 as `5c56189d` after all 19 hosted checks passed.
+[Cross-feature milestone qualification](control-plane-milestone-qualification.md)
+passed its bounded local artifact-fresh run under RFE #142; its hosted result and
+runtime release remain separate gates. Mobile visual
 layout, production deployment/providers, actual filesystem-save completion,
 signed attestation, complete audit history, multi-batch cursors and tenant
 Review export are not qualified here.

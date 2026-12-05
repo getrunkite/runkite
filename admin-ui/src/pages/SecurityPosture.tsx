@@ -115,6 +115,7 @@ export function SecurityPosture() {
           <Field label="Recorded deployment qualification"><Badge variant="outline">Unknown</Badge></Field>
           <Field label="Reason code"><Text value={report.qualification?.reason_code} /></Field>
           <Field label="Connector routing configuration"><Link className="text-primary underline underline-offset-4" to="/admin/connectors">View configured connector profiles →</Link></Field>
+          <Field label="Maintainer qualification scope"><DocsLink href={supportPage("security.html#milestone-qualification")}>Read tested boundaries and remaining checks →</DocsLink></Field>
         </Section>
       </div>
     </>}

@@ -130,7 +130,7 @@
 
         <h2 id="export">Prepare a scoped file (unreleased)</h2>
         <p>CPH-08 under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a> adds <strong>Prepare evidence</strong> to this exact Admin investigation. The browser requires a valid final completeness record, matching scope/counts and a byte digest before offering <strong>Save checked collection</strong> or <strong>Save partial collection</strong>. Partial stays partial and full historical coverage is never claimed. Review has no export in this slice.</p>
-        <p>Preparation makes a fresh authorized bounded read; it does not execute or retry the operation. Saved copies can contain sensitive metadata and persist after session expiry. Read the <a href="evidence-export.html">export guide</a> for source limits, disconnect handling, late commits, retention and the unsigned digest's limits. Export implementation and qualification are in progress; published v0.10.0 does not include it.</p>
+        <p>Preparation makes a fresh authorized bounded read; it does not execute or retry the operation. Saved copies can contain sensitive metadata and persist after session expiry. Read the <a href="evidence-export.html">export guide</a> for source limits, disconnect handling, late commits, retention and the unsigned digest's limits. Bounded local export qualification passed and <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged after all 19 hosted checks passed. Actual filesystem-save completion remains an unverified pre-release check; published v0.10.0 does not include the export.</p>
 
         <h2 id="api">Read-only API</h2>
         <pre class="mono-block">GET /admin-api/operation-investigations/pending-actions/{id}?tenant_id={tenant}
