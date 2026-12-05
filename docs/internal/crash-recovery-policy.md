@@ -235,6 +235,12 @@ cause, then run the complete fixture again against the intended fresh state.
 
 ## Local qualification (5 December 2026)
 
+Hosted qualification found two Python test callbacks capturing loop variables.
+Bind each replay collector directly to its own list and capture each notification
+event when defining the callback. Passing runtime assertions alone does not
+qualify Python lint or formatting. The follow-up reruns both repository-wide
+checks with the hosted Ruff 0.17.6 version and the fifteen isolated adapter tests.
+
 The final production Go implementation and built Admin asset were exercised
 locally. Receipts, hashes, failed attempts and final logs are retained under
 `outputs/runkite-cph05-20261205` in the maintainer workspace. These results qualify

@@ -154,7 +154,7 @@ class IsolatedTests(unittest.IsolatedAsyncioTestCase):
                     with self.subTest(crash_recovery=mode, generation=generation):
                         assignment["generation"] = generation
                         events = []
-                        callback = AsyncMock(side_effect=lambda event: events.append(event))
+                        callback = AsyncMock(side_effect=events.append)
                         self.assertEqual(await replay.execute(assignment, callback, asyncio.Event()), "success")
                         self.assertEqual(replay_runtime.starts, [])
                         self.assertEqual(client.raw, retained)
@@ -178,9 +178,10 @@ time.sleep(60)
                 assignment["run_manifest"].update({"schema_version": 1, "crash_recovery": mode})
                 received = asyncio.Event()
 
-                async def callback(event):
+                async def callback(event, received=received):
                     if event["method"] == "custom" and event["data"] == {
-                        "source": "workload", "event": {"fixture": "received_work"}
+                        "source": "workload",
+                        "event": {"fixture": "received_work"},
                     }:
                         received.set()
 
