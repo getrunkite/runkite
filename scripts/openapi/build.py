@@ -2809,6 +2809,73 @@ def _add_credential_health(spec: dict) -> None:
             op["description"] = op.get("description", "") + " Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified."
 
 
+def _add_provider_verification(spec: dict) -> None:
+    schemas = spec["components"]["schemas"]
+
+    def obj(properties, description):
+        return {"type": "object", "additionalProperties": False, "required": list(properties),
+                "properties": properties, "description": description}
+
+    text = {"type": "string", "minLength": 1, "maxLength": 128}
+    stamp = {"type": "string", "format": "date-time"}
+    nullable_stamp = {"anyOf": [stamp, {"type": "null"}]}
+    capability = {"type": "string", "enum": ["not_observed", "reported_present", "reported_missing"]}
+    schemas["ProviderCheckAvailability"] = obj({
+        "schema_version": {"type": "integer", "const": 1},
+        "state": {"type": "string", "enum": ["available", "disabled", "unregistered", "inconsistent"]},
+        "profile_revision": {"type": ["string", "null"], "minLength": 1, "maxLength": 128},
+        "can_check": {"type": "boolean"},
+    }, "Pure serving-replica registration and strict verified Admin authority. No token files, clients, providers or audits are accessed to construct availability. Omitted from Review.")
+    view = copy.deepcopy(schemas["CredentialLeaseView"])
+    view["properties"]["provider_check"] = _ref("ProviderCheckAvailability")
+    view["required"].append("provider_check")
+    schemas["AdminCredentialLeaseView"] = view
+    for suffix, many in (("", True), ("/{id}", False)):
+        response = spec["paths"]["/admin-api/credential-leases" + suffix]["get"]["responses"]["200"]["content"]["application/json"]
+        response["schema"] = {"type": "array", "maxItems": 100, "items": _ref("AdminCredentialLeaseView")} if many else _ref("AdminCredentialLeaseView")
+    schemas["ProviderCheckCapabilities"] = obj({name: copy.deepcopy(capability) for name in ("issue", "lease_lookup", "renew", "revoke")}, "Reported fixed path capabilities only. Parameter constraints are not evaluated and no lifecycle operation is executed.")
+    receipt = {name: copy.deepcopy(text) for name in ("check_id", "snapshot_id", "tenant_id", "lease_ref", "binding_revision", "profile_revision", "reason_code")}
+    for name in ("check_id", "snapshot_id"):
+        receipt[name]["format"] = "uuid"
+    receipt.update({
+        "schema_version": {"type": "integer", "const": 1},
+        "scope": {"type": "string", "const": "historical_serving_replica"},
+        "started_at": stamp, "completed_at": nullable_stamp, "evidence_expires_at": nullable_stamp,
+        "self_lookup": {"type": "string", "enum": ["not_checked", "accepted", "denied", "unavailable", "malformed", "limited_use", "unsupported_token"]},
+        "capabilities": _ref("ProviderCheckCapabilities"),
+        "database_access": {"type": "string", "const": "unverified"},
+        "applicability": {"type": "string", "enum": ["snapshot", "superseded", "expired"]},
+    })
+    schemas["ProviderCheckReceipt"] = obj(receipt, "Immutable observation of one captured Vault management token and exact registered profile. The random snapshot ID identifies this check, not a durable token generation. Expiry bounds evidence age, not future access. No token, accessor, policies, paths, URLs, handles or diagnostics are returned. No current downstream database access is established.")
+    schemas["ProviderCheckRequest"] = obj({
+        "schema_version": {"type": "integer", "const": 1},
+        "expected_binding_revision": copy.deepcopy(text), "expected_profile_revision": copy.deepcopy(text),
+    }, "Existing tenant-owned lease only. The server resolves its exact retained binding. No URL, token, path, scope, namespace or consumer override is accepted. Duplicate JSON members are rejected.")
+    response = obj({
+        "schema_version": {"type": "integer", "const": 1},
+        "receipt": {"anyOf": [_ref("ProviderCheckReceipt"), {"type": "null"}]},
+        "audit_state": {"type": "string", "enum": ["not_started", "recorded", "unconfirmed"]},
+        "serving_context": {"type": "string", "enum": ["unchanged", "superseded"]},
+        "reason_code": {"type": ["string", "null"], "maxLength": 128},
+        "message": {"type": "string"},
+    }, "Explicit check response, including partial observations. HTTP 503 with a receipt may describe external work that ran before result audit failed. Do not automatically retry after a lost acknowledgement.")
+    response["required"].remove("message")
+    schemas["ProviderCheckResponse"] = response
+    op = {
+        "tags": ["Admin"], "operationId": "admin_check_credential_provider",
+        "summary": "Explicitly inspect the exact registered Vault management-token snapshot",
+        "description": "Requires explicit verified Admin even in open/legacy mode and an operator-enabled HTTPS destination profile with an unlimited-use token contract. Required audit intent precedes token resolution/network. Fixed self-lookup and capabilities-self only; no issuance, renewal, revocation, lease lookup or database operation is requested. Authenticated requests may consume limited token uses if the configured contract is wrong. One check per binding and four globally in flight per replica, 60-second binding cooldown including failures, 10-second total provider deadline, 64 KiB per response and no retries. Review has no trigger or provider-check projection. Existing lease lifecycle metadata is unchanged.",
+        "security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": [], "AdminCSRF": []}],
+        "parameters": [_path_param("id", "Tenant-owned opaque lease reference, never a provider handle.", fmt=""), {"in": "query", "name": "tenant_id", "required": True, "schema": {"type": "string", "minLength": 1}}],
+        "requestBody": {"required": True, "content": {"application/json": {"schema": _ref("ProviderCheckRequest")}}},
+        "responses": {"400": {"description": "Invalid or oversized check request."}, "401": {"description": "Authentication required."}, "403": {"description": "Explicit verified Admin or cookie CSRF required."}, "404": _ERR_404, "501": {"description": "Credential lifecycle not configured."}},
+    }
+    for code, description in (("200", "Historical complete or partial observation, not database verification"), ("409", "Binding/profile precondition changed or concurrency limit reached"), ("429", "Binding cooldown; no automatic retry"), ("503", "Unavailable or audit unconfirmed; inspect any receipt before retrying")):
+        op["responses"].update(_json_response(code, description, _ref("ProviderCheckResponse")))
+    op["responses"]["429"]["headers"] = {"Retry-After": {"schema": {"type": "string", "const": "60"}}}
+    spec["paths"]["/admin-api/credential-leases/{id}/check-provider"] = {"post": op}
+
+
 def _add_security_completion(spec: dict) -> None:
     """Approval authority and metadata lifecycle contracts available from v0.7.0."""
     schemas = spec["components"]["schemas"]
@@ -3252,6 +3319,7 @@ def main() -> None:
     _add_identity_and_usage(internal, internal=True)
     _add_assignment_binding(internal)
     _add_credential_health(admin)
+    _add_provider_verification(admin)
 
     n_pub = _write_spec(public, SPEC_DIR / "openapi.json")
     n_admin = _write_spec(admin, SPEC_DIR / "openapi-admin.json")

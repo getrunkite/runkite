@@ -146,7 +146,7 @@ func TestVaultConnectorRequiresAuthorizationBeforeIssue(t *testing.T) {
 			if err != nil || action.CredentialRef == nil || action.State != models.ConnectorActionResponseObserved || action.RunIncarnationID != env.binding.RunIncarnationID {
 				t.Fatal("missing credential action provenance", err)
 			}
-			lease, err := env.s.credentialManager.Get(env.ctx, "acme", *action.CredentialRef)
+			lease, err := env.s.credentialManager.Load().Get(env.ctx, "acme", *action.CredentialRef)
 			if err != nil || lease.State != credentials.StateRevoked || lease.Owner.ActionID != action.ID {
 				t.Fatal("lease not correlated and cleaned", err)
 			}
@@ -160,7 +160,7 @@ func TestVaultApprovalConsumptionAndIntentPrecedeIssuance(t *testing.T) {
 	env, p := newVaultActionFixture(t, "approved")
 	approvalID := env.approve(t)
 	p.issueHook = func(ctx context.Context) {
-		rows, err := env.s.credentialManager.Search(ctx, "acme", 10)
+		rows, err := env.s.credentialManager.Load().Search(ctx, "acme", 10)
 		if err != nil || len(rows) != 1 {
 			t.Fatal("no durable issuance intent", err)
 		}
@@ -205,7 +205,7 @@ func TestVaultCleanupFailurePreservesObservedToolResponse(t *testing.T) {
 	if err != nil || action.State != models.ConnectorActionResponseObserved {
 		t.Fatal("cleanup erased observed evidence", err)
 	}
-	lease, err := env.s.credentialManager.Get(env.ctx, "acme", *action.CredentialRef)
+	lease, err := env.s.credentialManager.Load().Get(env.ctx, "acme", *action.CredentialRef)
 	if err != nil || lease.State != credentials.StateRevocationUnknown {
 		t.Fatal("cleanup falsely confirmed", err)
 	}
@@ -223,7 +223,7 @@ func TestVaultUnknownIssuanceDoesNotDispatchOrExposeProviderError(t *testing.T) 
 	if err != nil || action.State != models.ConnectorActionOutcomeUnknown || action.ReasonCode != "credential_phase_failed" {
 		t.Fatal("credential intent outcome was misrepresented", err)
 	}
-	lease, err := env.s.credentialManager.Get(env.ctx, "acme", *action.CredentialRef)
+	lease, err := env.s.credentialManager.Load().Get(env.ctx, "acme", *action.CredentialRef)
 	if err != nil || lease.State != credentials.StateIssuanceUnknown {
 		t.Fatal("unknown grant was hidden", err)
 	}

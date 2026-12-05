@@ -529,3 +529,16 @@ and state. Offset paging is bounded and can shift during updates. A dead-letter
 retry queues the same delivery ID for its configured sink; it never executes or
 retries a tool. See [the operations guide](../site/support/security-completion.html)
 for setup, scope, capacity and incident response.
+
+## Explicit provider-token inspection (unreleased)
+
+A selected-tenant credential detail can run a configured Vault management-token
+check. It requires explicit verified Admin and cookie CSRF even on a compatibility
+deployment. The action inspects one token snapshot and fixed reported path
+capabilities. It does not issue, renew, revoke or test a database credential.
+Receipts are historical, bounded and local to the current detail view. Refresh,
+navigation, authentication loss or a lease mutation clears the local result.
+No automatic checks or retries run. HTTP 503 can retain a receipt after result
+audit failed; do not assume the provider request never happened.
+See the [engineering record](internal/vault-provider-verification.md) and
+[support guide](https://getrunkite.com/support/provider-verification.html).

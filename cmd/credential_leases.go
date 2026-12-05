@@ -2,6 +2,9 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -62,13 +65,12 @@ func initCredentialLeases(ctx context.Context, path string, store state.Store, s
 	var bindings []credentials.Binding
 	active := map[string]string{}
 	for _, entry := range cfg.CredentialLeases.Bindings {
-		vp, err := credentials.NewVaultProvider(credentials.VaultConfig{Address: entry.Address, Namespace: entry.Namespace, TokenFile: resolve(entry.TokenFile), Mount: entry.Mount, Role: entry.Role, AllowInsecureLoopback: entry.AllowInsecureLoopback})
+		binding, err := configuredCredentialBinding(entry, resolve(entry.TokenFile))
 		if err != nil {
-			return errors.New("invalid registered credential issuer")
+			return err
 		}
-		maxTTL, renew := time.Duration(entry.MaxTTLSeconds)*time.Second, time.Duration(entry.RenewSeconds)*time.Second
-		revision := vp.Revision(entry.ConsumerID, maxTTL, renew)
-		bindings = append(bindings, credentials.Binding{ID: entry.ID, Revision: revision, ConsumerID: entry.ConsumerID, MaxTTL: maxTTL, RenewIncrement: renew, Provider: vp, Retired: entry.Retired})
+		revision := binding.Revision
+		bindings = append(bindings, binding)
 		if !entry.Retired {
 			c, err := registry.Get(entry.ConsumerID)
 			if err != nil || c.Config.Auth.Type != "vault_database" || c.Config.Auth.CredentialBinding != entry.ID {
@@ -107,4 +109,44 @@ func initCredentialLeases(ctx context.Context, path string, store state.Store, s
 		}
 	}()
 	return nil
+}
+
+func configuredCredentialBinding(entry config.CredentialBindingEntry, tokenFile string) (credentials.Binding, error) {
+	vp, err := credentials.NewVaultProvider(credentials.VaultConfig{Address: entry.Address, Namespace: entry.Namespace, TokenFile: tokenFile, Mount: entry.Mount, Role: entry.Role, AllowInsecureLoopback: entry.AllowInsecureLoopback})
+	if err != nil {
+		return credentials.Binding{}, errors.New("invalid registered credential issuer")
+	}
+	maxTTL, renew := time.Duration(entry.MaxTTLSeconds)*time.Second, time.Duration(entry.RenewSeconds)*time.Second
+	revision := vp.Revision(entry.ConsumerID, maxTTL, renew)
+	binding := credentials.Binding{ID: entry.ID, Revision: revision, ConsumerID: entry.ConsumerID, MaxTTL: maxTTL, RenewIncrement: renew, Provider: vp, Retired: entry.Retired}
+	if entry.ProviderVerification != nil {
+		if entry.ProviderVerification.TokenUsePolicy != "unlimited" {
+			return credentials.Binding{}, errors.New("invalid credential provider verification token use policy")
+		}
+		factory, identity, err := connector.NewProviderVerificationClientFactory(entry.Address, entry.ProviderVerification.DestinationPolicy)
+		if err != nil {
+			return credentials.Binding{}, errors.New("invalid credential provider verification destination")
+		}
+		profile := credentialVerificationProfileRevision(revision, identity, tokenFile)
+		binding.Verification, err = credentials.NewVaultVerification(vp, profile, credentials.VerificationClientFactory(factory))
+		if err != nil {
+			return credentials.Binding{}, errors.New("invalid registered credential provider verification")
+		}
+	}
+	return binding, nil
+}
+
+// The lifecycle revision deliberately excludes token rotation. Verification has
+// a separate profile that also binds the trusted token source and network policy.
+// Only a digest of the source path enters this identifier, never the raw path.
+func credentialVerificationProfileRevision(bindingRevision, destinationIdentity, tokenFile string) string {
+	pathDigest := sha256.Sum256([]byte(filepath.Clean(tokenFile)))
+	raw, _ := json.Marshal(struct {
+		Protocol            string
+		BindingRevision     string
+		DestinationIdentity string
+		TokenSourceDigest   string
+	}{"vault-management-token-self-lookup-v1", bindingRevision, destinationIdentity, hex.EncodeToString(pathDigest[:])})
+	digest := sha256.Sum256(raw)
+	return "vault-verification-profile-v1-" + hex.EncodeToString(digest[:])
 }

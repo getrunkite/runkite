@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_provider_verification_contract, _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
 
 
 class PolicyPublicationContractTests(unittest.TestCase):
@@ -468,6 +468,34 @@ class ReviewContractTests(unittest.TestCase):
         problems = _check_review_contract(self.spec)
         self.assertTrue(any("default-open" in p for p in problems))
         self.assertTrue(any("separate cookie" in p for p in problems))
+
+
+class ProviderVerificationContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_fixed_provider_contract_matches_source(self):
+        self.assertEqual(_check_provider_verification_contract(self.spec), [])
+
+    def test_provider_success_cannot_claim_current_database_access(self):
+        props = self.spec["components"]["schemas"]["ProviderCheckReceipt"]["properties"]
+        props["database_access"] = {"type": "string", "const": "verified"}
+        props["scope"] = {"type": "string", "const": "current_fleet"}
+        self.assertTrue(any("database access unverified" in p for p in _check_provider_verification_contract(self.spec)))
+
+    def test_arbitrary_destinations_and_credentials_are_not_supported_inputs(self):
+        self.spec["components"]["schemas"]["ProviderCheckRequest"]["properties"]["url"] = {"type": "string"}
+        self.spec["components"]["schemas"]["ProviderCheckReceipt"]["properties"]["token"] = {"type": "string"}
+        problems = _check_provider_verification_contract(self.spec)
+        self.assertTrue(any("credential overrides" in p for p in problems))
+        self.assertTrue(any("forbidden provider" in p for p in problems))
+
+    def test_review_and_failure_evidence_stay_separate(self):
+        self.spec["components"]["schemas"]["CredentialLeaseView"]["properties"]["provider_check"] = {"type": "object"}
+        self.spec["paths"]["/admin-api/credential-leases/{id}/check-provider"]["post"]["responses"]["503"]["content"]["application/json"]["schema"] = {"type": "object"}
+        problems = _check_provider_verification_contract(self.spec)
+        self.assertTrue(any("Review lease view" in p for p in problems))
+        self.assertTrue(any("preserve typed receipt" in p for p in problems))
 
 
 class CredentialHealthContractTests(unittest.TestCase):

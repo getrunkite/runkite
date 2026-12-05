@@ -14,7 +14,7 @@ import (
 	"github.com/getrunkite/runkite/internal/tenant"
 )
 
-func (s *Server) SetCredentialManager(m *credentials.Manager) { s.credentialManager = m }
+func (s *Server) SetCredentialManager(m *credentials.Manager) { s.credentialManager.Store(m) }
 
 type operatorCredentialRenewKey struct{}
 
@@ -22,13 +22,26 @@ type operatorCredentialRenewKey struct{}
 // durable record. It is never written back to the lifecycle store.
 type credentialLeaseView struct {
 	*credentials.Record
-	Health credentials.HealthEvidence `json:"health"`
+	Health        credentials.HealthEvidence        `json:"health"`
+	ProviderCheck *credentialProviderCheckAvailable `json:"provider_check,omitempty"`
+}
+
+func credentialView(manager *credentials.Manager, row *credentials.Record, review bool, r *http.Request) credentialLeaseView {
+	view := credentialLeaseView{Record: row, Health: manager.Health(row)}
+	if !review {
+		availability := manager.ProviderCheckAvailability(row)
+		result := auth.FromContext(r.Context())
+		view.ProviderCheck = &credentialProviderCheckAvailable{ProviderCheckAvailability: availability,
+			CanCheck: availability.State == "available" && auth.AllowsAdminAccess(result, true) && auth.HasVerifiedIdentity(result)}
+	}
+	return view
 }
 
 // CheckCredentialOwner checks the durable action and current assignment. No
 // owner, provider path or raw lease handle is accepted from an HTTP body.
 func (s *Server) CheckCredentialOwner(ctx context.Context, o credentials.Owner, bindingID string) error {
-	if s.credentialManager == nil || s.queue == nil || s.connectors == nil || s.policy == nil || !s.policy.AuditRequired() || !s.policy.ActionEvidenceEnabled() {
+	manager := s.credentialManager.Load()
+	if manager == nil || s.queue == nil || s.connectors == nil || s.policy == nil || !s.policy.AuditRequired() || !s.policy.ActionEvidenceEnabled() {
 		return credentials.ErrUnavailable
 	}
 	ctx = tenant.ScopedContext(ctx, o.TenantID)
@@ -92,7 +105,7 @@ func (s *Server) CheckCredentialOwner(ctx context.Context, o credentials.Owner, 
 	if err != nil || action.TenantID != o.TenantID || action.RunID != o.RunID || action.RunIncarnationID != o.RunIncarnationID || action.Generation != o.Generation || action.AgentID != live.GraphID || action.ThreadID != live.ThreadID || action.Principal != principal || action.Connector != o.ConsumerID || action.State != models.ConnectorActionDispatchIntent || action.DispatchDeadlineAt == nil || !action.DispatchDeadlineAt.After(time.Now()) || action.PolicyRevision == nil || *action.PolicyRevision != s.policy.Revision() {
 		return credentials.ErrStaleOwner
 	}
-	expectedRef, refErr := s.credentialManager.ReferenceFor(o, bindingID)
+	expectedRef, refErr := manager.ReferenceFor(o, bindingID)
 	if refErr != nil || action.CredentialRef == nil || *action.CredentialRef != expectedRef {
 		return credentials.ErrStaleOwner
 	}
@@ -101,15 +114,15 @@ func (s *Server) CheckCredentialOwner(ctx context.Context, o credentials.Owner, 
 		return credentials.ErrUnavailable
 	}
 	currentID, revision, err := s.connectors.BoundCredentialBinding(target, o.ConsumerID)
-	expected, managerErr := s.credentialManager.BindingRevision(bindingID)
+	expected, managerErr := manager.BindingRevision(bindingID)
 	if err != nil || managerErr != nil || currentID != bindingID || revision != expected {
 		return credentials.ErrUnavailable
 	}
 	return nil
 }
 
-func (s *Server) credentialReadTenant(w http.ResponseWriter, r *http.Request, review bool) (context.Context, string, bool) {
-	if s.credentialManager == nil {
+func (s *Server) credentialReadTenant(w http.ResponseWriter, r *http.Request, review bool, manager *credentials.Manager) (context.Context, string, bool) {
+	if manager == nil {
 		writeError(w, http.StatusNotImplemented, "credential lifecycle is not configured")
 		return nil, "", false
 	}
@@ -129,11 +142,11 @@ func (s *Server) credentialReadTenant(w http.ResponseWriter, r *http.Request, re
 }
 
 func (s *Server) credentialList(w http.ResponseWriter, r *http.Request, review bool) {
-	ctx, t, ok := s.credentialReadTenant(w, r, review)
+	manager := s.credentialManager.Load()
+	ctx, t, ok := s.credentialReadTenant(w, r, review, manager)
 	if !ok {
 		return
 	}
-	manager := s.credentialManager
 	rows, err := manager.Search(ctx, t, 100)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "credential metadata unavailable")
@@ -141,17 +154,17 @@ func (s *Server) credentialList(w http.ResponseWriter, r *http.Request, review b
 	}
 	views := make([]credentialLeaseView, 0, len(rows))
 	for _, row := range rows {
-		views = append(views, credentialLeaseView{Record: row, Health: manager.Health(row)})
+		views = append(views, credentialView(manager, row, review, r))
 	}
 	writeJSON(w, http.StatusOK, views)
 }
 
 func (s *Server) credentialDetail(w http.ResponseWriter, r *http.Request, review bool) {
-	ctx, t, ok := s.credentialReadTenant(w, r, review)
+	manager := s.credentialManager.Load()
+	ctx, t, ok := s.credentialReadTenant(w, r, review, manager)
 	if !ok {
 		return
 	}
-	manager := s.credentialManager
 	row, err := manager.Get(ctx, t, r.PathValue("id"))
 	if err != nil {
 		status := http.StatusServiceUnavailable
@@ -161,7 +174,7 @@ func (s *Server) credentialDetail(w http.ResponseWriter, r *http.Request, review
 		writeError(w, status, "credential lease metadata unavailable")
 		return
 	}
-	writeJSON(w, http.StatusOK, credentialLeaseView{Record: row, Health: manager.Health(row)})
+	writeJSON(w, http.StatusOK, credentialView(manager, row, review, r))
 }
 
 func (s *Server) handleAdminCredentialLeases(w http.ResponseWriter, r *http.Request) {
@@ -178,14 +191,15 @@ func (s *Server) handleReviewCredentialLease(w http.ResponseWriter, r *http.Requ
 }
 
 func (s *Server) handleAdminCredentialMutation(w http.ResponseWriter, r *http.Request) {
-	ctx, t, ok := s.credentialReadTenant(w, r, false)
+	manager := s.credentialManager.Load()
+	ctx, t, ok := s.credentialReadTenant(w, r, false, manager)
 	if !ok {
 		return
 	}
 	if !reviewEmptyDecisionBody(w, r) {
 		return
 	}
-	row, err := s.credentialManager.Get(ctx, t, r.PathValue("id"))
+	row, err := manager.Get(ctx, t, r.PathValue("id"))
 	if err != nil {
 		status := http.StatusServiceUnavailable
 		if errors.Is(err, credentials.ErrNotFound) {
@@ -200,9 +214,9 @@ func (s *Server) handleAdminCredentialMutation(w http.ResponseWriter, r *http.Re
 		// This Admin-only operation renews the exact current owner's lease. It
 		// neither releases credentials nor extends the worker certificate.
 		ctx = context.WithValue(ctx, operatorCredentialRenewKey{}, true)
-		result, err = s.credentialManager.Renew(ctx, row.Owner, row.ID)
+		result, err = manager.Renew(ctx, row.Owner, row.ID)
 	case "revoke":
-		result, err = s.credentialManager.Revoke(ctx, row.Owner, row.ID)
+		result, err = manager.Revoke(ctx, row.Owner, row.ID)
 	default:
 		writeError(w, http.StatusNotFound, "unknown credential operation")
 		return

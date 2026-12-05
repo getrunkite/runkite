@@ -77,7 +77,7 @@ func (s *Server) handleRecordedConnectorAction(w http.ResponseWriter, r *http.Re
 		return
 	}
 	var credentialOwner credentials.Owner
-	credentialManager := s.credentialManager
+	credentialManager := s.credentialManager.Load()
 	if credentialBinding != "" {
 		if credentialManager == nil || binding.RunIncarnationID == "" {
 			writeConnectorActionUnavailable(w, false)

@@ -2,8 +2,8 @@
 
 Status: unreleased CPH-06A source work under
 [RFE #129](https://github.com/getrunkite/runkite/issues/129).
-Bounded local qualification passed as recorded below. Hosted CI and merge remain
-pending. This first slice adds metadata interpretation for
+Bounded local qualification passed as recorded below. PR #130 merged as
+`9797051d` after all 18 hosted checks passed. Runtime release remains pending. This first slice adds metadata interpretation for
 registered database credential leases. It does not add a verification probe,
 change provider authority or qualify real providers and IdPs.
 
@@ -203,7 +203,8 @@ to require that existing rejection and separately test the own-tenant read.
 The default local Python 3.9 cannot import the existing OpenAPI union annotations;
 checks were run with Python 3.12 instead. Neither issue weakened a gate.
 
-Hosted CI, review/merge and runtime publication remain pending for CPH-06A.
+PR #130 merged as `9797051d` after all 18 hosted checks passed; runtime
+publication remains pending for CPH-06A.
 Provider-specific scoped verification remains a separate slice. No live provider,
 credential/IdP, production fleet, soak or current downstream access result is
 established by these checks. Configuration hashes and a green test suite are
@@ -227,3 +228,10 @@ authority or issuing another credential.
 The useful design distinction is between the history of an operation, the
 configuration available to one process and a fresh successful access test.
 Present all three honestly, even when the third has not been performed.
+
+## Follow-up: provider inspection
+
+Metadata-only CPH-06A merged through PR #130 as `9797051d` after all 18 checks
+passed. CPH-06B is a separate [explicit Vault token snapshot check](vault-provider-verification.md),
+under RFE #131. It keeps this health schema and database access unverified.
+Management-token acceptance and reported path capabilities are narrower facts.

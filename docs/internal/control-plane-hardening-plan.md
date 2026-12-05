@@ -17,8 +17,10 @@ four consuming-worker profiles and Admin/browser qualification under
 [PR #128](https://github.com/getrunkite/runkite/pull/128) as `0d930c0b` after all
 20 checks passed on `91c696c`. CPH-06A adds metadata-only credential evidence
 under [RFE #129](https://github.com/getrunkite/runkite/issues/129), with bounded
-local qualification passed. Its hosted CI and merge remain pending.
-Provider-specific verification and CPH-07/CPH-08 remain later work.
+local qualification passed. PR #130 merged as `9797051d` after all 18 hosted
+checks passed. CPH-06B implements opt-in Vault management-token inspection under
+[RFE #131](https://github.com/getrunkite/runkite/issues/131), with separate
+bounded local qualification passed; hosted CI/merge remain pending. Other provider checks and CPH-07/CPH-08 remain later work.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -54,8 +56,9 @@ post-merge workflows successful. CPH-05 has separate bounded local runtime,
 SQL/race, four actual consuming-worker profiles and Admin/browser qualification;
 hosted CPH-05 CI passed all 20 checks and PR #128 merged as `0d930c0b`.
 CPH-06A metadata-only credential evidence has separate local qualification;
-its hosted CI/merge, provider-specific verification and CPH-07/CPH-08 remain
-pending. Runtime release remains deferred. Earlier results do not qualify
+PR #130 merged as `9797051d` after all 18 checks passed. CPH-06B adds a
+separate explicit Vault token snapshot check; its qualification and CPH-07/CPH-08
+remain pending. Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -136,7 +139,8 @@ these new features as completion of either RFE.
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
    CPH-06A metadata-only evidence is under [RFE #129](https://github.com/getrunkite/runkite/issues/129),
    with [bounded local qualification](credential-health-evidence.md#qualification-and-remaining-gates)
-   passed. Hosted CI/merge and provider-specific scoped probes remain pending.
+   passed. PR #130 merged as `9797051d` after all 18 checks passed. CPH-06B
+   implements explicit Vault token inspection separately under RFE #131.
 7. **CPH-07: join existing records into an operation investigation view.**
 8. **CPH-08: provide bounded, scoped evidence downloads.**
 
@@ -435,10 +439,12 @@ that remains uniformly unverified. Row update/CAS clocks are not provider-check
 or secret-generation clocks. Admin and own-tenant Review GETs must make no
 provider call, owner check, secret-file read, decryption or lifecycle write.
 The [engineering record](credential-health-evidence.md) tracks design tradeoffs,
-regressions, bounded local qualification and pending hosted CI/merge.
-Provider-specific harmless scoped probes
-remain a separate later slice; the wider acceptance proposal below is not
-implemented by this metadata view.
+regressions and bounded local qualification. PR #130 merged as `9797051d`
+after all 18 checks passed. CPH-06B under [RFE #131](https://github.com/getrunkite/runkite/issues/131)
+adds an [explicit Vault token snapshot check](vault-provider-verification.md),
+with required audit, opt-in unlimited-use token contract and pinned HTTPS
+destinations. Its receipt keeps database access unverified. Other scoped probes
+and the wider acceptance proposal below are not implemented by that check.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -566,11 +572,13 @@ foundation-neutral project roadmap.
 CPH-01 through CPH-05 are merged through PR #128, with the recorded local and
 hosted results above. CPH-06A adds metadata-only lease evidence with separate
 local Go/race, UI/browser and API/static qualification under RFE #129. Complete
-its hosted CI and review/merge before treating it as integrated. Runtime release
+its follow-up qualification independently. PR #130 merged as `9797051d`
+after all 18 checks passed. Runtime release
 remains deferred.
 
-CPH-06 provider-specific scoped verification remains later work. Define a safe
-explicit operation before adding a probe. CPH-07 investigation and CPH-08 scoped
+CPH-06B under RFE #131 implements explicit Vault management-token inspection.
+Its bounded local qualification passed; hosted CI/merge and runtime release remain pending. Actual database and other
+provider-specific operations need their own explicitly authorized contracts. CPH-07 investigation and CPH-08 scoped
 evidence remain later work. Keep each boundary, regression evidence,
 operator/UI guidance and release availability distinct.
 

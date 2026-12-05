@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api, ApiError } from "../api/client";
 import { useApi } from "../api/useApi";
 import type { CredentialLease } from "../api/types";
 import { CredentialHealthEvidence } from "../components/credential-health-evidence";
+import { ProviderTokenCheck } from "../components/provider-token-check";
 import { CredentialLeaseRecord } from "../components/credential-lease-record";
 import { DocsLink, ErrorState, PageHeader, supportPage } from "../components/common";
 import { Button } from "../components/ui/button";
@@ -48,10 +49,14 @@ export function CredentialLeaseDetail() {
 function LeaseDetail({ tenant, id }: { tenant: string; id: string }) {
   const history = useApi<CredentialLease>(credentialLeasePath(tenant, id));
   const [busy, setBusy] = useState(false);
+  const [checkEpoch, setCheckEpoch] = useState(0);
+  const checkCooldown = useRef({ notBefore: 0 });
+  const refresh = () => { setCheckEpoch((value) => value + 1); history.reload(); };
   const record = history.data;
   const wrongScope = record && (record.owner?.tenant_id !== tenant || record.lease_ref !== id);
   const controls = record ? leaseControls(record) : null;
   const operate = async (verb: "renew" | "revoke") => {
+    setCheckEpoch((value) => value + 1);
     setBusy(true);
     try {
       await api.post<CredentialLease>(credentialLeasePath(tenant, id, verb));
@@ -61,9 +66,9 @@ function LeaseDetail({ tenant, id }: { tenant: string; id: string }) {
     finally { setBusy(false); }
   };
   return <div className="space-y-4"><Link to={`/admin/credential-leases?${new URLSearchParams({ tenant_id: tenant })}`} className="text-sm text-primary hover:underline">← Credential leases</Link>
-    <PageHeader title="Credential lifecycle and health evidence" subtitle={<code className="break-all text-xs">{id}</code>} actions={<Button variant="outline" disabled={history.loading || busy} onClick={history.reload}>Refresh</Button>} />
+    <PageHeader title="Credential lifecycle and health evidence" subtitle={<code className="break-all text-xs">{id}</code>} actions={<Button variant="outline" disabled={history.loading || busy} onClick={refresh}>Refresh</Button>} />
     {(history.error || wrongScope) && <ErrorState message={wrongScope ? "The response did not match this tenant and lease. No metadata was displayed." : history.error!} />}
     {history.loading && !record && <p className="text-sm text-muted-foreground">Loading lease metadata...</p>}
-    {record && !wrongScope && <><CredentialLeaseRecord record={record} /><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy || !controls?.canRenew} onClick={() => operate("renew")}>Renew lease</Button><Button variant="destructive" disabled={busy || !controls?.canRevoke} onClick={() => operate("revoke")}>Revoke lease</Button></div><p className="text-xs text-muted-foreground">Renewal requires the current owner, an active renewable lease and remaining authority. Revocation requests cleanup for this exact original lease, including after its run ends.</p></>}
+    {record && !wrongScope && <><CredentialLeaseRecord record={record} />{!history.loading && !history.error && !busy && <ProviderTokenCheck key={checkEpoch} record={record} cooldown={checkCooldown.current} />}<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy || !controls?.canRenew} onClick={() => operate("renew")}>Renew lease</Button><Button variant="destructive" disabled={busy || !controls?.canRevoke} onClick={() => operate("revoke")}>Revoke lease</Button></div><p className="text-xs text-muted-foreground">Renewal requires the current owner, an active renewable lease and remaining authority. Revocation requests cleanup for this exact original lease, including after its run ends.</p></>}
   </div>;
 }

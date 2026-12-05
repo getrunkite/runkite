@@ -507,3 +507,14 @@ must `receipt_applied`, `newer_applied` and pending reload remain separate? What
 exact request material is needed after an uncertain POST, and what is lost when
 a memory-only UI clears global data after access loss? B4 bounded local qualification is recorded separately from the merged B3
 results; hosted B4 CI, merge and runtime release remain pending.
+
+## Why provider inspection does not turn a lease green
+
+The [CPH-06B decision record](../vault-provider-verification.md) separates an
+explicit Vault management-token snapshot from ephemeral issued DB credentials.
+Self lookup proves one authenticated inspection; path capabilities omit parameter
+constraints. A token file can rotate after the check, and an audit write can fail
+after external work. Preserve historical receipts, partial outcomes and unknown
+current access. Do not overwrite lifecycle records or trigger provider work on a
+page read. Explain the package-cycle solution through a trusted client factory,
+the destination guard and the difference between evidence age and validity.

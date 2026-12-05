@@ -508,7 +508,42 @@ export interface CredentialLeaseHealth {
   };
 }
 
+export interface CredentialProviderCheckAvailability {
+  schema_version: 1;
+  state: "available" | "disabled" | "unregistered" | "inconsistent";
+  profile_revision: string | null;
+  can_check: boolean;
+}
+export type CredentialProviderCapability = "not_observed" | "reported_present" | "reported_missing";
+export interface CredentialProviderCheckReceipt {
+  schema_version: 1;
+  check_id: string;
+  snapshot_id: string;
+  scope: "historical_serving_replica";
+  tenant_id: string;
+  lease_ref: string;
+  binding_revision: string;
+  profile_revision: string;
+  started_at: string;
+  completed_at: string;
+  evidence_expires_at: string | null;
+  self_lookup: "not_checked" | "accepted" | "denied" | "unavailable" | "malformed" | "limited_use" | "unsupported_token";
+  capabilities: { issue: CredentialProviderCapability; lease_lookup: CredentialProviderCapability; renew: CredentialProviderCapability; revoke: CredentialProviderCapability };
+  database_access: "unverified";
+  applicability: "snapshot" | "superseded" | "expired";
+  reason_code: string;
+}
+export interface CredentialProviderCheckResult {
+  schema_version: 1;
+  serving_context: "unchanged" | "superseded";
+  receipt: CredentialProviderCheckReceipt | null;
+  audit_state: "not_started" | "recorded" | "unconfirmed";
+  reason_code: string | null;
+}
+
 export interface CredentialLease {
+  /** Availability metadata exists only on Admin reads. It never initiates a check. */
+  provider_check?: CredentialProviderCheckAvailability;
   health?: CredentialLeaseHealth;
   vault_issue_request_id?: string;
   vault_last_renew_request_id?: string;

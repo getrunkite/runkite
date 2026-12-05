@@ -801,11 +801,58 @@ def _check_credential_health_contract(spec: dict) -> list[str]:
         for suffix, many in (("", True), ("/{id}", False)):
             path = prefix + "/credential-leases" + suffix
             shape = spec.get("paths", {}).get(path, {}).get("get", {}).get("responses", {}).get("200", {}).get("content", {}).get("application/json", {}).get("schema", {})
-            expected_ref = {"$ref": "#/components/schemas/CredentialLeaseView"}
+            expected_ref = {"$ref": "#/components/schemas/" + ("AdminCredentialLeaseView" if prefix == "/admin-api" else "CredentialLeaseView")}
             if many:
                 expected_ref = {"type": "array", "maxItems": 100, "items": expected_ref}
             if shape != expected_ref:
                 problems.append(f"GET {path} must return bounded typed lease evidence")
+    return problems
+
+
+def _check_provider_verification_contract(spec: dict) -> list[str]:
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    for filename, model, name in (
+        ("internal/credentials/provider_verification.go", "ProviderCheckReceipt", "ProviderCheckReceipt"),
+        ("internal/credentials/provider_verification.go", "ProviderCheckCapabilities", "ProviderCheckCapabilities"),
+        ("internal/api/credential_provider_check.go", "credentialProviderCheckRequest", "ProviderCheckRequest"),
+        ("internal/api/credential_provider_check.go", "credentialProviderCheckResponse", "ProviderCheckResponse"),
+    ):
+        source = (REPO_ROOT / filename).read_text()
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1)) if match else []
+        fields = {t.split(",")[0] for t in tags}
+        required = {t.split(",")[0] for t in tags if "omitempty" not in t}
+        schema = schemas.get(name, {})
+        actual_fields, actual_required = _schema_shape(spec, schema)
+        if not fields or fields != actual_fields or required != actual_required:
+            problems.append(f"{name} fields differ from provider-check source")
+        if schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared provider fields")
+    request = schemas.get("ProviderCheckRequest", {}).get("properties", {})
+    if set(request) != {"schema_version", "expected_binding_revision", "expected_profile_revision"}:
+        problems.append("Provider check request must not accept destination or credential overrides")
+    receipt = schemas.get("ProviderCheckReceipt", {}).get("properties", {})
+    if receipt.get("database_access") != {"type": "string", "const": "unverified"} or receipt.get("scope") != {"type": "string", "const": "historical_serving_replica"}:
+        problems.append("Provider check must remain historical and database access unverified")
+    for name in ("ProviderCheckReceipt", "ProviderCheckRequest", "ProviderCheckResponse", "ProviderCheckAvailability", "ProviderCheckCapabilities"):
+        properties = schemas.get(name, {}).get("properties", {})
+        if set(properties) & {"token", "password", "username", "url", "address", "path", "paths", "accessor", "policies", "handle", "token_file", "provider_error"}:
+            problems.append(f"{name} contains forbidden provider or credential data")
+    if "provider_check" in schemas.get("CredentialLeaseView", {}).get("properties", {}):
+        problems.append("Review lease view must not expose global provider-check registration")
+    expected = copy.deepcopy(schemas.get("CredentialLeaseView", {}))
+    expected.setdefault("properties", {})["provider_check"] = {"$ref": "#/components/schemas/ProviderCheckAvailability"}
+    expected.setdefault("required", []).append("provider_check")
+    actual = schemas.get("AdminCredentialLeaseView", {})
+    if any(actual.get(k) != expected.get(k) for k in ("type", "properties", "required", "additionalProperties")):
+        problems.append("Admin lease evidence must add only typed provider availability")
+    operation = spec.get("paths", {}).get("/admin-api/credential-leases/{id}/check-provider", {}).get("post", {})
+    if operation.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema") != {"$ref": "#/components/schemas/ProviderCheckRequest"}:
+        problems.append("Provider check must use its fixed typed request")
+    for status in ("200", "409", "429", "503"):
+        if operation.get("responses", {}).get(status, {}).get("content", {}).get("application/json", {}).get("schema") != {"$ref": "#/components/schemas/ProviderCheckResponse"}:
+            problems.append("Provider check success and failure must preserve typed receipt evidence")
     return problems
 
 
@@ -867,6 +914,7 @@ def main() -> None:
             integrity.append(f"publication must not be exposed through the {name} API surface")
     integrity.extend(_check_security_completion_contract(admin))
     integrity.extend(_check_credential_health_contract(admin))
+    integrity.extend(_check_provider_verification_contract(admin))
 
     if missing or integrity:
         if missing:
