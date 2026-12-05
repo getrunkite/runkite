@@ -53,9 +53,16 @@ pending.
 
 The unreleased [scoped evidence export record](internal/scoped-evidence-export.md)
 explains Admin-only bounded NDJSON, source versions, mandatory terminal
-completeness and byte-digest limits. Its first slice has bounded local qualification passed; hosted CI, review/merge
-and runtime release remain pending. See the [operator guide](../site/support/evidence-export.html) before
+completeness and byte-digest limits. Its first slice has bounded local qualification
+passed. PR #141 merged as `5c56189d` after all 19 hosted checks passed. Actual
+filesystem-save completion remains unverified; runtime release remains pending.
+See the [operator guide](../site/support/evidence-export.html) before
 sharing a saved collection.
+
+The unreleased [installed-consumer milestone record](internal/control-plane-milestone-qualification.md),
+RFE #142, records a bounded local artifact-fresh pass across Python, TypeScript
+and native LFX against one Postgres/Redis policy contract. Hosted qualification
+and runtime release remain pending; this is not deployment attestation.
 
 The [historical walkthrough](internal/architecture-deep-dive.md) preserves the
 earlier foundation and its current-contract correction map; the

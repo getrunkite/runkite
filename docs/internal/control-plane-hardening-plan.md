@@ -37,9 +37,15 @@ CPH-07's first read-only investigation slice is implemented under
 [RFE #138](https://github.com/getrunkite/runkite/issues/138), with bounded local
 Go/race, UI/browser and schema/static qualification passed. [PR #139](https://github.com/getrunkite/runkite/pull/139)
 merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending. CPH-08 scoped evidence is source work under
-[RFE #140](https://github.com/getrunkite/runkite/issues/140); other provider checks
-retain their separate contracts.
+pending. CPH-08 scoped evidence merged through
+[PR #141](https://github.com/getrunkite/runkite/pull/141) as `5c56189d`, after all
+19 hosted checks passed on `cad61bf`, under
+[RFE #140](https://github.com/getrunkite/runkite/issues/140). Cross-feature
+[installed-consumer milestone qualification](control-plane-milestone-qualification.md)
+passed its bounded local artifact-fresh run under
+[RFE #142](https://github.com/getrunkite/runkite/issues/142). Hosted qualification
+and runtime release remain pending;
+other provider checks retain their separate contracts.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -84,7 +90,9 @@ merged as `4a952fd5` after all 18 checks passed. CPH-07's first read-only slice
 under RFE #138 has bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
 merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
 pending. CPH-08 is implemented as an Admin-only bounded first-slice evidence export,
-with bounded local qualification passed; hosted CI and review/merge remain pending.
+with bounded local qualification passed. PR #141 merged as `5c56189d` after all
+19 hosted checks passed. The cross-feature milestone passed its bounded local
+artifact-fresh run; hosted qualification remains pending.
 Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
@@ -183,7 +191,10 @@ these new features as completion of either RFE.
    First slice is source work under [RFE #140](https://github.com/getrunkite/runkite/issues/140):
    Admin-only, one tenant/investigation, one bounded NDJSON batch with a mandatory
    terminal completeness record. See the [engineering record](scoped-evidence-export.md).
-   Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending.
+   Bounded local qualification passed. PR #141 merged as `5c56189d` after all
+   19 hosted checks passed. Cross-feature milestone local qualification passed
+   under RFE #142; hosted qualification, actual browser filesystem-save completion
+   and runtime release remain separate pending gates.
 
 CPH-01 is the first correctness patch and does not depend on the feature work.
 CPH-02 precedes any network-based credential check. CPH-03 supplies status for
@@ -504,8 +515,8 @@ hashes; PR #137 merged as `4a952fd5` after all 18 checks passed. See the
 [hosted evidence](vault-live-qualification.md#hosted-amd64-qualification-and-merge).
 Runtime release remains deferred. CPH-07 merged through PR #139 as `d2a7ad93`
 after all 19 checks passed. CPH-08 source work under RFE #140 adds a separate
-Admin-only bounded export; bounded local qualification passed, with hosted CI,
-review/merge and release pending.
+Admin-only bounded export; bounded local qualification passed. PR #141 merged
+as `5c56189d` after all 19 hosted checks passed. Release remains pending.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -593,8 +604,10 @@ validates and labels the collection before Save. Review export, arbitrary filter
 CSV and resumable cursors are not offered. Any cursor is rejected, including reuse
 under another tenant or filter. Every request is one newly authorized batch.
 The broader acceptance baseline below remains explicit for later multi-batch
-extensions; no full-history or snapshot guarantee is introduced. Bounded local qualification of the first slice passed; hosted CI and review/merge
-remain pending. Runtime release is separate.
+extensions; no full-history or snapshot guarantee is introduced. Bounded local
+qualification of the first slice passed. PR #141 merged as `5c56189d` after all
+19 hosted checks passed. Actual filesystem-save completion was not observed and
+remains a pre-release check. Runtime release is separate.
 
 Priority: after CPH-07's authorized query contract.
 
@@ -641,6 +654,11 @@ types, Admin/Review UI and examples in the same PR where relevant. Add landing
 page wording only after the feature is available and its scope is qualified.
 Keep planned, source-only, experimental and published labels distinct.
 
+The [cross-feature milestone record](control-plane-milestone-qualification.md)
+records a bounded local artifact-fresh pass under RFE #142 across all three
+consumers and five cases on Postgres/Redis. Hosted qualification and runtime
+release remain pending. This result is separate from the individually merged
+slices and does not establish a production deployment qualification.
 At milestone qualification, exercise one managed Python agent, one managed
 TypeScript agent and the Langflow MCP specialist caller against the same policy
 contract on the Supported SQL profile. Include a denied connector, changed
@@ -676,7 +694,10 @@ is implemented with bounded local qualification passed. PR #139 merged as
 `d2a7ad93` after all 19 hosted checks succeeded. CPH-08 first-slice source work
 under [RFE #140](https://github.com/getrunkite/runkite/issues/140) uses the
 investigation's authorized query contract for one Admin-only bounded collection;
-bounded local qualification passed; hosted CI and review/merge remain pending. Future reviewer/multi-batch
+bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
+hosted checks passed. The [installed-consumer milestone](control-plane-milestone-qualification.md)
+passed its bounded local artifact-fresh run under RFE #142, with hosted
+qualification and release still pending. Future reviewer/multi-batch
 exports require their own explicit contracts. No full-history claim is made. Keep each boundary,
 regression evidence, operator/UI guidance and release availability distinct.
 

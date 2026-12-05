@@ -114,6 +114,27 @@
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/effective-security-posture.md">engineering rationale</a>.
           Published v0.10.0 does not include the report. It adds no new permission or independent security certification.</p>
 
+        <h2 id="milestone-qualification">Cross-feature qualification (unreleased)</h2>
+        <p>The eight control plane hardening slices have individual qualification records. The next milestone,
+          <a href="https://github.com/getrunkite/runkite/issues/142">RFE #142</a>, tests their connected boundary:
+          installed Python and TypeScript workers and a native LFX specialist caller on an owned Postgres/Redis fixture,
+          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. Hosted qualification and runtime release remain pending.</p>
+        <p>The local run used Go 1.26.11 on macOS arm64, PostgreSQL 17.12, Redis 7.4.11, Python 3.12.15/LangGraph 1.2.25,
+          Node 26.11.0/AI SDK 7.0.155 and native LFX 1.13.2/MCP 1.30.0. The contract covered a denied connector, changed policy,
+          stale approval, rotated fixture credential and a worker crash after an observed effect. Each consumer retained four effects,
+          one assignment and six action rows. SIGKILL followed by an explicit trusted-queue Nack tested replacement recovery,
+          without claiming autonomous lease-reaper timing. An unknown outcome is not business success or permission to retry.
+          Langflow keeps responsibility for its surrounding workflow and tools; this only governs the delegated specialist.</p>
+        <p>A source-built package can still report <code>0.10.0</code> while containing unreleased code. Exact artifact hashes,
+          installed versions, executed cases and limits belong in the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/control-plane-milestone-qualification.md">engineering record</a>.
+          A maintainer fixture does not qualify your deployment or change the posture report's Unknown state.
+          The fixture uses loopback HTTP/gRPC with API-key and runner-token authentication; PostgreSQL trust authentication
+          and unauthenticated Redis remain confined to owned loopback ports. Production TLS, database authentication,
+          RLS and network posture were not qualified.
+          Live external providers/models, cloud services, multi-replica rollout and independent assessment remain outside this contract.
+          Published v0.10.0 does not contain these hardening slices.</p>
+
         <h2>Layer 1, can you talk to the plane at all?</h2>
         <p>
           Protected API requests need a credential (an API key or JWT) unless you've deliberately
