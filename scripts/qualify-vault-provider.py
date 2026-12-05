@@ -56,7 +56,7 @@ def source_snapshot():
     return {"sha256": hashlib.sha256(encoded).hexdigest(), "files_sha256": hashes}
 
 
-def validate_provider_evidence(evidence, browser):
+def validate_provider_evidence(evidence, browser, container_user):
     filename = "vault-provider-browser.json" if browser else "vault-provider-qualification.json"
     report = json.loads((evidence / filename).read_text())
     if (
@@ -66,6 +66,12 @@ def validate_provider_evidence(evidence, browser):
         or report.get("vault_version") != "2.2.2"
     ):
         raise QualificationFailure("real provider evidence is not a passing versioned report")
+    if (
+        type(report.get("process_uid")) is not int
+        or type(report.get("process_gid")) is not int
+        or (str(report["process_uid"]) + ":" + str(report["process_gid"]) != container_user)
+    ):
+        raise QualificationFailure("real provider evidence does not match the invoking host identity")
     cases = report.get("cases")
     if (
         not isinstance(cases, list)
@@ -225,6 +231,7 @@ def main():
     container = "runkite-vault-qualification-" + run_id
     preparation = container + "-deps"
     image = "runkite-vault-qualification:" + run_id
+    container_user = str(os.getuid()) + ":" + str(os.getgid())
     result = {
         "schema_version": 1,
         "run_id": run_id,
@@ -233,6 +240,7 @@ def main():
         "go_image": GO_IMAGE,
         "race": args.race,
         "browser": args.browser,
+        "container_user": container_user,
         "source_commit": command(["git", "-C", str(ROOT), "rev-parse", "HEAD"]).strip(),
         "scope": "owned local TLS Vault, production destination guard and synthetic SQLite lease rows",
         "limits": ["not production Vault, Enterprise namespaces, HA/fleet, database login or soak qualification"],
@@ -272,7 +280,18 @@ def main():
         if result["fixture_image_id"] != image_id:
             raise QualificationFailure("fixture image identity differs from the builder receipt")
         result["vault_version"] = command(
-            ["docker", "run", "--rm", "--network", "none", image_id, "/usr/local/bin/vault", "version"]
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--user",
+                container_user,
+                "--network",
+                "none",
+                image_id,
+                "/usr/local/bin/vault",
+                "version",
+            ]
         ).strip()
         modules = args.module_cache.expanduser().resolve() if args.module_cache else evidence / "module-cache"
         cache = args.build_cache.expanduser().resolve() if args.build_cache else evidence / "build-cache"
@@ -288,6 +307,8 @@ def main():
                 "docker",
                 "run",
                 "--rm",
+                "--user",
+                container_user,
                 "--name",
                 preparation,
                 "--label",
@@ -300,6 +321,10 @@ def main():
                 "type=bind,source=" + str(cache) + ",target=/gocache",
                 "--env",
                 "GOTOOLCHAIN=local",
+                "--env",
+                "GOENV=off",
+                "--env",
+                "GOPATH=/gocache/gopath",
                 "--env",
                 "GOMODCACHE=/go/pkg/mod",
                 "--env",
@@ -321,6 +346,8 @@ def main():
             "docker",
             "run",
             "--detach",
+            "--user",
+            container_user,
             "--name",
             container,
             "--network",
@@ -339,6 +366,10 @@ def main():
             "type=bind,source=" + str(cache) + ",target=/gocache",
             "--env",
             "GOTOOLCHAIN=local",
+            "--env",
+            "GOENV=off",
+            "--env",
+            "GOPATH=/gocache/gopath",
             "--env",
             "CGO_ENABLED=1",
             "--env",
@@ -392,7 +423,7 @@ def main():
                 if not passed or not any(t == selection.removeprefix("^").removesuffix("$") for t in passed):
                     raise QualificationFailure("test command passed without the required live case")
                 result["passed_tests"] = passed
-                validate_provider_evidence(evidence, args.browser)
+                validate_provider_evidence(evidence, args.browser, container_user)
                 if source_snapshot() != result["source_snapshot"]:
                     raise QualificationFailure("qualification source changed during this run")
                 result["status"] = "passed"
@@ -442,12 +473,23 @@ def main():
             for name in ("go-test.jsonl", "vault-provider-qualification.json", "vault-provider-browser.json")
             if (evidence / name).is_file()
         ]
-        result["logs_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in retained}
+        result["logs_sha256"] = {}
+        result["evidence_hash_failures"] = []
+        for path in retained:
+            try:
+                result["logs_sha256"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError:
+                result["evidence_hash_failures"].append(path.name)
+        if result["evidence_hash_failures"]:
+            if result["status"] == "passed":
+                result["test_status"] = "passed"
+                result["status"] = "failed"
+            result.setdefault("failure_class", "EvidenceReadError")
         (evidence / "runner-result.json").write_text(json.dumps(result, indent=2) + "\n")
         signal.signal(signal.SIGTERM, old_term)
         if failures:
             print("Owned fixture cleanup needs attention: " + ", ".join(failures), file=sys.stderr)
-    if result["cleanup_failures"]:
+    if result["cleanup_failures"] or result["evidence_hash_failures"]:
         return 1
     print("Live Vault qualification passed; only sanitized evidence was retained", flush=True)
     return 0

@@ -69,11 +69,20 @@ test diagnostics. Private files are removed with their owned temporary directory
 and the Vault child is stopped at cleanup.
 
 If an evidence directory is supplied, `vault-provider-qualification.json`
-contains the observed Vault/Go versions, OS/architecture, topology, case results, immutable redacted receipts, safe
-request counts and lifecycle comparison results. The runner records image
+contains the observed Vault/Go versions, OS/architecture, process UID/GID,
+topology, case results, immutable redacted receipts, safe request counts and
+lifecycle comparison results. The runner records image
 digests separately. A passing receipt describes one historical serving-replica
 snapshot. It does not qualify Enterprise namespaces, Vault HA, production
 credentials, database authentication, CLI deployment or future access.
+
+The container runs Go and its Vault child with the invoking host UID/GID. Public
+sanitized sidecars retain mode `0600`; the writer checks regular-file mode and
+current-UID ownership before writing them. It creates a new file exclusively,
+preserving existing results and refusing links. The host artifact collector can
+then read the file as its owner. Writable Go state belongs under the mounted
+cache directories, with `GOENV=off` and an explicit `GOPATH`, `GOMODCACHE` and
+`GOCACHE` so this unprivileged process does not depend on a home directory.
 
 ## Actual browser fixture
 

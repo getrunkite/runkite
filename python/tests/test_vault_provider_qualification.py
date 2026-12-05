@@ -41,6 +41,8 @@ def synthetic_provider_report(browser=False):
         "schema_version": 1,
         "status": "pass",
         "vault_version": "2.2.2",
+        "process_uid": 1001,
+        "process_gid": 1001,
         "cases": [
             {"name": name, "status": "pass", "lifecycle_unchanged": True, "captured_snapshot_unchanged": True}
             for name in names
@@ -246,6 +248,7 @@ class VaultQualificationRunnerTests(unittest.TestCase):
         provider_report=DEFAULT_REPORT,
         provider_report_filename=None,
         forwarder_error=False,
+        denied_hash=None,
     ):
         runner = load_runner()
         with tempfile.TemporaryDirectory(prefix="vault-qualification-unit-") as directory:
@@ -283,8 +286,17 @@ class VaultQualificationRunnerTests(unittest.TestCase):
             output, error = io.StringIO(), io.StringIO()
             # Supply only synthetic host-command metadata. Never inspect ambient
             # environment variables or run a Docker/provider command in unit tests.
-            synthetic_os = types.SimpleNamespace(environ={"PATH": "/synthetic/tools"})
+            synthetic_os = types.SimpleNamespace(
+                environ={"PATH": "/synthetic/tools"}, getuid=lambda: 1001, getgid=lambda: 1001
+            )
             stable_snapshot = {"sha256": "a" * 64, "files_sha256": {"go.mod": "b" * 64}}
+            original_read_bytes = Path.read_bytes
+
+            def read_bytes(path):
+                if path.name == denied_hash:
+                    raise PermissionError("synthetic unreadable retained evidence")
+                return original_read_bytes(path)
+
             with (
                 patch.object(runner, "arguments", return_value=args),
                 patch.object(runner, "os", synthetic_os),
@@ -294,6 +306,7 @@ class VaultQualificationRunnerTests(unittest.TestCase):
                 patch.object(runner.time, "sleep", side_effect=AssertionError("Unit fixture must not wait")),
                 patch.object(runner, "source_snapshot", side_effect=snapshots, return_value=stable_snapshot),
                 patch.object(runner, "browser_forwarder", side_effect=forward),
+                patch.object(Path, "read_bytes", new=read_bytes),
                 contextlib.redirect_stdout(output),
                 contextlib.redirect_stderr(error),
             ):
@@ -367,6 +380,24 @@ class VaultQualificationRunnerTests(unittest.TestCase):
                     self.assertEqual(receipt["status"], "failed")
                     self.assertEqual(docker.resources, {})
                     self.assertNotIn("qualification passed", output)
+
+    def test_report_must_confirm_expected_numeric_process_uid_and_gid(self):
+        for browser in (False, True):
+            for field in ("process_uid", "process_gid"):
+                for value in (None, 0, 1002, "1001"):
+                    report = synthetic_provider_report(browser)
+                    if value is None:
+                        report.pop(field)
+                    else:
+                        report[field] = value
+                    with self.subTest(browser=browser, field=field, value=value):
+                        status, receipt, docker, _calls, output, _error, _base = self.invoke(
+                            browser=browser, provider_report=report
+                        )
+                        self.assertEqual(status, 1)
+                        self.assertEqual(receipt["status"], "failed")
+                        self.assertEqual(docker.resources, {})
+                        self.assertNotIn("qualification passed", output)
 
     def test_incomplete_duplicate_or_unrelated_provider_cases_cannot_pass(self):
         for browser in (False, True):
@@ -606,6 +637,66 @@ class VaultQualificationRunnerTests(unittest.TestCase):
         runs = [argv for argv, _ in calls if argv[:2] == ["docker", "run"]]
         self.assertEqual(len(runs), 3)
         self.assertTrue(all(image_id in argv for argv in runs))
+
+    def test_every_container_uses_host_uid_gid_and_go_paths_are_owned_writable_mounts(self):
+        status, receipt, _docker, calls, _output, _error, _base = self.invoke()
+        self.assertEqual(status, 0)
+        self.assertEqual(receipt["container_user"], "1001:1001")
+        runs = [argv for argv, _ in calls if argv[:2] == ["docker", "run"]]
+        self.assertEqual(len(runs), 3)
+        for run in runs:
+            with self.subTest(run=run[-3:]):
+                self.assertEqual(run.count("--user"), 1)
+                self.assertEqual(run[run.index("--user") + 1], "1001:1001")
+                self.assertNotIn("--privileged", run)
+        go_runs = [run for run in runs if "go" in run]
+        self.assertEqual(len(go_runs), 2)
+        for run in go_runs:
+            with self.subTest(run=run[-3:]):
+                self.assertIn("GOCACHE=/gocache", run)
+                self.assertIn("GOPATH=/gocache/gopath", run)
+                self.assertIn("GOMODCACHE=/go/pkg/mod", run)
+                self.assertIn("GOENV=off", run)
+                for target in ("/gocache", "/go/pkg/mod"):
+                    mount = next(
+                        value for value in run if value.startswith("type=bind,") and "target=" + target in value
+                    )
+                    self.assertNotIn("readonly", mount)
+
+    def test_unreadable_retained_evidence_never_passes_and_still_writes_runner_receipt(self):
+        for browser, denied in (
+            (False, "vault-provider-qualification.json"),
+            (True, "vault-provider-browser.json"),
+            (False, "go-test.jsonl"),
+            (False, "dependency-preparation.log"),
+        ):
+            with self.subTest(browser=browser, denied=denied):
+                status, receipt, docker, _calls, output, error, _base = self.invoke(browser=browser, denied_hash=denied)
+                self.assertEqual(status, 1)
+                self.assertNotEqual(receipt["status"], "passed")
+                self.assertEqual(receipt["cleanup_failures"], [])
+                self.assertEqual(docker.resources, {})
+                self.assertEqual(receipt["test_status"], "passed")
+                self.assertEqual(receipt["failure_class"], "EvidenceReadError")
+                self.assertEqual(receipt["evidence_hash_failures"], [denied])
+                self.assertNotIn(denied, receipt["logs_sha256"])
+                self.assertNotIn("qualification passed", output)
+                self.assertNotIn("synthetic unreadable retained evidence", output + error)
+
+    def test_evidence_hash_failure_preserves_prior_test_failure_and_cleanup_failure(self):
+        for options, expected_status in (({"exit_code": 1}, "failed"), ({"cleanup_fail": True}, "cleanup_failed")):
+            with self.subTest(options=options):
+                status, receipt, _docker, _calls, output, _error, _base = self.invoke(
+                    denied_hash="go-test.jsonl", **options
+                )
+                self.assertEqual(status, 1)
+                self.assertEqual(receipt["status"], expected_status)
+                self.assertEqual(receipt["evidence_hash_failures"], ["go-test.jsonl"])
+                if options.get("exit_code"):
+                    self.assertEqual(receipt["failure_class"], "QualificationFailure")
+                else:
+                    self.assertEqual(receipt["cleanup_failures"], ["container"])
+                self.assertNotIn("qualification passed", output)
 
     def test_build_tags_are_unique_to_each_run_to_keep_captured_image_ids_anchored(self):
         tags = []

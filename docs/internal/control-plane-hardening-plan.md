@@ -25,7 +25,13 @@ merged as `e15f604a` after all 18 hosted checks passed. The separate
 [real Vault qualification](vault-live-qualification.md) under
 [RFE #133](https://github.com/getrunkite/runkite/issues/133) has bounded local
 14-case race and actual Admin/Review browser qualification on frozen Linux arm64
-source. The new blocking hosted amd64 CI job remains pending.
+source. The first blocking hosted amd64 job on PR #137 (`8134e71`) failed at
+private evidence-file ownership/report consumption. Its corrected cold-cache
+local race run passed all 14 cases while preserving private readable evidence,
+and corrected actual Admin/Review browser qualification passed against the same
+source. At pre-commit validation the hosted retry result was not yet available;
+use PR #137's matching-head checks/artifacts for its current result. See the
+[recorded failure boundary](vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer).
 Other provider checks and CPH-07/CPH-08 remain later work.
 Runtime release remains deferred.
 Updated 5 December 2026.

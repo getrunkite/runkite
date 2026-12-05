@@ -163,6 +163,7 @@ path "sys/leases/revoke" { capabilities = ["deny"] }
 	})
 	ready, err := json.MarshalIndent(map[string]any{
 		"schema_version": 1, "status": "ready", "vault_version": f.version,
+		"process_uid": os.Getuid(), "process_gid": os.Getgid(),
 		"tenant_id": c.row.Owner.TenantID, "lease_ref": c.row.ID,
 		"admin_list_path":    "/admin/credential-leases?tenant_id=" + url.QueryEscape(c.row.Owner.TenantID),
 		"admin_detail_path":  "/admin/credential-leases/" + c.row.ID + "?tenant_id=" + url.QueryEscape(c.row.Owner.TenantID),
@@ -170,7 +171,7 @@ path "sys/leases/revoke" { capabilities = ["deny"] }
 		"review_detail_path": "/admin/review/credential-leases/" + c.row.ID,
 		"stop_flag":          "browser-stop",
 	}, "", "  ")
-	if err != nil || os.WriteFile(filepath.Join(directory, "browser-ready.json"), append(ready, '\n'), 0600) != nil {
+	if err != nil || writePublicSidecar(filepath.Join(directory, "browser-ready.json"), append(ready, '\n')) != nil {
 		t.Fatal("could not write sanitized browser readiness sidecar")
 	}
 	ticker := time.NewTicker(200 * time.Millisecond)

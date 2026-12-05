@@ -494,6 +494,8 @@ type qualificationEvidence struct {
 	GoVersion     string          `json:"go_version"`
 	GOOS          string          `json:"goos"`
 	GOARCH        string          `json:"goarch"`
+	ProcessUID    int             `json:"process_uid"`
+	ProcessGID    int             `json:"process_gid"`
 	Topology      string          `json:"topology"`
 	NonClaims     []string        `json:"non_claims"`
 	Cases         []*caseEvidence `json:"cases"`
@@ -506,6 +508,7 @@ func (f *vaultFixture) writeEvidence(t *testing.T, evidence *qualificationEviden
 func (f *vaultFixture) writeEvidenceFile(t *testing.T, evidence *qualificationEvidence, filename string) {
 	t.Helper()
 	evidence.GoVersion, evidence.GOOS, evidence.GOARCH = runtime.Version(), runtime.GOOS, runtime.GOARCH
+	evidence.ProcessUID, evidence.ProcessGID = os.Getuid(), os.Getgid()
 	directory := os.Getenv("RUNKITE_VAULT_EVIDENCE_DIR")
 	if directory == "" {
 		return
@@ -523,7 +526,38 @@ func (f *vaultFixture) writeEvidenceFile(t *testing.T, evidence *qualificationEv
 			return
 		}
 	}
-	if os.MkdirAll(directory, 0700) != nil || os.WriteFile(filepath.Join(directory, filename), append(raw, '\n'), 0600) != nil {
+	if os.MkdirAll(directory, 0700) != nil || writePublicSidecar(filepath.Join(directory, filename), append(raw, '\n')) != nil {
 		t.Error("could not persist sanitized qualification evidence")
 	}
+}
+
+// Public means sanitized, not world readable. The host artifact collector must
+// run as this same UID. Never replace an existing file or follow a planted link.
+func writePublicSidecar(path string, data []byte) error {
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return fmt.Errorf("sanitized sidecar creation unavailable")
+	}
+	complete := false
+	defer func() {
+		_ = file.Close()
+		if !complete {
+			_ = os.Remove(path)
+		}
+	}()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm() != 0600 {
+		return fmt.Errorf("sanitized sidecar private mode not established")
+	}
+	if known, owned := publicSidecarOwnership(info); known && !owned {
+		return fmt.Errorf("sanitized sidecar process ownership not established")
+	}
+	if n, err := file.Write(data); err != nil || n != len(data) {
+		return fmt.Errorf("sanitized sidecar write unavailable")
+	}
+	if file.Close() != nil {
+		return fmt.Errorf("sanitized sidecar completion unavailable")
+	}
+	complete = true
+	return nil
 }

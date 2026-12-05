@@ -5,8 +5,13 @@ Status: qualification follow-up for unreleased CPH-06B under
 through [PR #132](https://github.com/getrunkite/runkite/pull/132) as `e15f604a`
 after all 18 hosted checks passed. Bounded local qualification passed on
 5 December 2026: all 14 real-provider race cases and the actual built Admin/Review
-browser exercise used the same frozen executable inputs. The new hosted CI gate,
-review/merge of this follow-up and runtime release remain pending.
+browser exercise used the same frozen executable inputs. The first hosted job on
+[PR #137](https://github.com/getrunkite/runkite/pull/137), head `8134e71`, failed
+at private report-file ownership and artifact consumption. Its corrected local
+cold-cache race run passed all 14 cases, and corrected actual browser qualification
+also passed. At pre-commit validation, the matching-head hosted retry result was
+not yet available. Use PR #137's matching-head checks and artifacts for its current
+hosted result. Local qualification does not establish merge or runtime release.
 It does not publish a runtime release or verify a production credential.
 
 ## Why another test boundary is necessary
@@ -133,13 +138,14 @@ The recorded final local runs below passed on Linux arm64 with Go 1.26.11.
 The new `Vault provider qualification (real TLS)` job in
 [CI](../../.github/workflows/ci.yml) targets the standard Ubuntu 24.04 amd64
 runner and invokes the same script with `--race`. Its Go test deadline is 900
-seconds, within a 30-minute job bound. The hosted result remains pending;
-the local arm64 run cannot substitute for it. Runner failure/cleanup unit tests
+seconds, within a 30-minute job bound. At pre-commit validation, its retry result
+was not yet available; use PR #137's matching-head checks/artifacts for the current
+hosted result. The local arm64 run cannot substitute for it. Runner failure/cleanup unit tests
 also run in that job, the existing Python CI unit step and `make test`.
 The existing required `test` aggregate depends on `test-suite`, `admin-audit`
 and `vault-provider` and requires all three to succeed. The new real-Vault job
-therefore blocks that aggregate; it is not an advisory result. A hosted pass is
-still required after publication of this follow-up.
+therefore blocks that aggregate; it is not an advisory result. Verify the
+matching-head hosted result rather than inferring it from the local suite.
 This job selects the protocol qualification test, not the optional interactive
 browser fixture. Browser evidence needs its own explicitly recorded exercise.
 
@@ -296,7 +302,8 @@ path. The corrected browser mode keeps that network isolated, publishes no
 Docker ports and uses only the fixed local TCP relay described above. Its host
 routing prerequisite must be tested, not inferred from a requested port mapping.
 The final race/browser runs against these corrected inputs passed. They do not
-replace the still-pending hosted amd64 gate.
+replace the required hosted amd64 gate; its current result is tracked by
+PR #137's matching-head checks and artifacts.
 
 ## Source review and compatibility questions
 
@@ -402,8 +409,67 @@ These final local results retain their exact source, version, topology and
 operation limits. An isolated real Vault run does not establish a
 production token, database login, backend plugin, Enterprise namespace, live IdP,
 HA/fleet topology, extended outage, independent security assessment or released
-artifact. The new blocking Ubuntu amd64 job, follow-up review/merge and runtime
-release remain pending. Linux arm64 results do not qualify that hosted platform.
+artifact. Consult PR #137's matching-head checks/artifacts for the blocking Ubuntu
+amd64 result. Linux arm64 results do not qualify that hosted platform or establish
+follow-up merge and runtime release.
+
+## Hosted correction: private evidence must reach its consumer
+
+The first PR #137 hosted run passed all 30 runner unit tests, then failed while
+the host runner consumed `vault-provider-qualification.json`. Docker's default
+root process had written the sanitized sidecar with mode `0600` on a Linux bind
+mount. The unprivileged host runner could not read it. The `finally` block tried
+to hash that same unreadable file, raised another `PermissionError` and masked
+the structured failure receipt. Artifact ZIP creation then failed with `EACCES`.
+The terminal-safe job log is retained as
+`outputs/runkite-vault-live-20261205/hosted-pr137-job.log` in the maintainer
+workspace.
+
+The file's presence was not evidence that its consuming process could open,
+validate, hash or upload it. Earlier local arm64 results did not establish those
+Linux host/container ownership semantics. This failed hosted run supplies no
+complete passing amd64 qualification receipt; the report/ZIP errors do not
+establish a provider-protocol regression either.
+
+The correction keeps evidence private instead of widening its permissions:
+run the qualification workload with the invoking host's numeric UID/GID, provide
+writable Go cache/GOPATH locations as needed, and record the observed identity
+alongside file ownership. Error reporting must also fail closed: an unreadable
+report must remain a qualification failure, while still producing a sanitized
+failure record rather than throwing again during final hashing. No raw provider
+body, token or private Vault log is a substitute diagnostic.
+
+These changes are a source follow-up on PR #137. The earlier local `18ae77eb...`
+qualification remains historical evidence for its own executable inputs, not
+proof for the modified runner.
+
+### Corrected local ownership requalification
+
+The cold-cache `uid-race-1` run passed all 14 cases in 51.004 runner seconds on
+Linux arm64, actual Go `1.26.11` and Vault `2.2.2`. The workload observed UID/GID
+`501:20`, matching this local host. Host inspection of the sidecar confirmed
+owner `501:20`, mode `0600` and successful reading. Both `cleanup_failures` and
+`evidence_hash_failures` were empty. Thirty-four runner unit regressions passed.
+This keeps private evidence private while testing its consuming process.
+
+The run's executable-input digest was
+`2400be15a0379736830cf12238c893c9265e8006eba3c6e583c3109e0e7f4647`.
+Sanitized records are under `outputs/runkite-vault-live-20261205/uid-race-1`.
+The corrected `uid-browser-1` run passed in 116.333 runner seconds against the
+same executable-input digest. Actual browser inspection covered all four
+Admin/Review list/detail views and the explicit provider check. The native Vault
+audit confirmed one self lookup and one capability request with exact token-HMAC
+correlation, unchanged lifecycle rows and database access still unverified.
+Its sidecar was host-readable, owned by `501:20`, mode `0600`, with no cleanup or
+evidence-hash failures. The fresh screenshot is `admin-provider-receipt-uid.jpg`
+in the same maintainer evidence root.
+
+Independent inspection corroborated all 802 source hashes and four retained
+artifact hashes for `uid-race-1`, its main test plus 14 passing subcase events,
+zero skips/failures/race warnings, receipt scopes and unchanged rows. At pre-commit
+validation the hosted Ubuntu amd64 retry result was not yet available; use
+PR #137's matching-head checks and artifacts for the current result. These local UID/GID and bind-mount results
+do not establish the hosted runner's result or a runtime release.
 
 ## Recall when revisiting this work
 
@@ -412,3 +478,6 @@ behavior; a real Vault response establishes compatibility for one server/version
 a successful database read would establish a different operation. Explain why
 inspection permissions differ from reported capabilities, why a single consumed
 token use matters, and why a root-token-only fixture would miss important cases.
+Then follow the evidence to its last consumer: who owns a mode-0600 file inside
+the container, which identity opens it on the host, and what happens if reporting
+itself fails after the workload finishes?

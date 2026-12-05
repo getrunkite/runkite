@@ -1490,3 +1490,16 @@ plus the production pinned-destination client. Its final local Linux arm64
 14-case race and actual browser qualification passed; hosted amd64 CI remains
 pending. Database role existence, plugin configuration, parameter constraints,
 SQL access and Enterprise namespaces need separate evidence.
+
+For Linux qualification runners, keep private report files at `0600` and align
+the workload's numeric UID/GID with the host process that validates and uploads
+them. A report existing on a bind mount does not establish that its consumer can
+read it. PR #137 exposed this boundary: private sidecar reads and artifact ZIP
+creation failed, and an unguarded final hash read masked the failure JSON.
+The [ownership correction](internal/vault-live-qualification.md#hosted-correction-private-evidence-must-reach-its-consumer)
+passed a corrected cold-cache local race run with all 14 cases, matching host/workload
+UID/GID and readable mode-0600 reports. Corrected actual browser qualification
+also passed. At pre-commit validation the hosted retry result was not yet
+available; use [PR #137's matching-head checks](https://github.com/getrunkite/runkite/pull/137/checks)
+and artifacts for its current result. Treat unreadable evidence as failed qualification;
+preserve a sanitized failure result without weakening report permissions.
