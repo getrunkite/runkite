@@ -522,6 +522,22 @@ provider bindings until their exact leases have confirmed cleanup. Actual
 provider TTL bounds the consumer callback; there is no automatic renewal loop.
 See [lease operations](../site/support/security-completion.html#credential-lifecycle).
 
+### Registered database lease evidence (unreleased)
+
+A build containing CPH-06A adds metadata interpretation to the existing lease
+GETs without a new provider configuration or probe. Admin selects an explicit
+tenant; Review sees only its verified tenant's lease rows. Registration describes
+this serving replica, not the fleet or working credentials. Keep old revisions
+and keyring keys for cleanup. Token rotation does not change the configured
+binding hash or prove that access works.
+
+The schema-version-1 `health` projection separates registration, recorded TTL,
+revocation evidence and `access_verification`. Verification stays unverified
+with reason `no_scoped_check_recorded`, null `checked_at` and null `valid_until`.
+No provider operation, secret-file read or lifecycle write runs on GET. Missing
+old-server evidence stays unavailable. See [the operator guide](../site/support/credential-health.html)
+and [engineering rationale](internal/credential-health-evidence.md).
+
 <a id="execution-pools-and-external-workloads-unreleased"></a>
 
 ## Execution pools and external workloads (v0.7.0)

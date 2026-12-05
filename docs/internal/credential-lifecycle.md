@@ -5,6 +5,22 @@ credential lifecycle package and the managed connector integration qualified by
 the [bounded fixture record](security-completion-qualification.md).
 It does not describe a feature in the published v0.6.1 binaries.
 
+## Metadata evidence view (unreleased CPH-06A)
+
+[RFE #129](https://github.com/getrunkite/runkite/issues/129) adds an additive
+`health` interpretation to tenant-scoped lease reads. Configuration registration
+on the serving replica, stored lifecycle, recorded TTL and actual access
+verification are separate facts. Access is uniformly unverified in this slice;
+page reads make no provider call or lifecycle write.
+
+`updated_at` and `version` are row/CAS metadata and can advance during scan
+rotation. `use_started_at` is invocation intent. The binding revision excludes
+rotated token contents. None proves a successful current login. Read
+[the evidence design](credential-health-evidence.md) and
+[operator guide](../../site/support/credential-health.html) before interpreting
+those fields. The existing issuance/renewal/revocation contract below remains
+separate; provider-specific scoped verification is later work.
+
 ## The caller that needs it
 
 A trusted external MCP database executor needs a short-lived PostgreSQL identity

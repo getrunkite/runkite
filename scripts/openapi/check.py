@@ -5,6 +5,7 @@ OpenAPI spec (after path-param normalization).
 Exit 0 if complete; exit 1 with a missing-route listing otherwise.
 """
 
+import copy
 import json
 import re
 import sys
@@ -760,6 +761,54 @@ def _check_security_completion_contract(spec: dict) -> list[str]:
         problems.append("Action delivery pagination must remain bounded")
     return problems
 
+def _check_credential_health_contract(spec: dict) -> list[str]:
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    source = (REPO_ROOT / "internal/credentials/health.go").read_text()
+    for model, schema_name in (
+        ("HealthEvidence", "CredentialHealthEvidence"),
+        ("BindingRegistrationEvidence", "CredentialBindingRegistrationEvidence"),
+        ("ProviderReferenceEvidence", "CredentialProviderReferenceEvidence"),
+        ("RecordedTTLEvidence", "CredentialRecordedTTLEvidence"),
+        ("RevocationEvidence", "CredentialRevocationEvidence"),
+        ("AccessVerificationEvidence", "CredentialAccessVerificationEvidence"),
+    ):
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        wire = set(re.findall(r'`json:"([^",`]+)', match.group(1))) if match else set()
+        schema = schemas.get(schema_name, {})
+        fields, required = _schema_shape(spec, schema)
+        if not wire or fields != wire or required != wire:
+            problems.append(f"{schema_name} fields differ from Go health model")
+        if schema.get("additionalProperties") is not False:
+            problems.append(f"{schema_name} must exclude undeclared credential fields")
+    view = schemas.get("CredentialLeaseView", {})
+    expected = copy.deepcopy(schemas.get("CredentialLease", {}))
+    expected.setdefault("properties", {})["health"] = {"$ref": "#/components/schemas/CredentialHealthEvidence"}
+    expected.setdefault("required", []).append("health")
+    if any(view.get(key) != expected.get(key) for key in ("type", "properties", "required", "additionalProperties")):
+        problems.append("CredentialLeaseView must contain only safe record fields and typed health")
+    health = schemas.get("CredentialHealthEvidence", {}).get("properties", {})
+    if health.get("schema_version") != {"type": "integer", "const": 1} or health.get("scope") != {"type": "string", "const": "serving_replica"}:
+        problems.append("Credential health must declare schema 1 and serving-replica scope")
+    access = schemas.get("CredentialAccessVerificationEvidence", {}).get("properties", {})
+    for field, value in (("state", "unverified"), ("reason_code", "no_scoped_check_recorded")):
+        if access.get(field) != {"type": "string", "const": value}:
+            problems.append("Metadata-only credential health must remain unverified")
+    for field in ("checked_at", "valid_until"):
+        if access.get(field) != {"type": "null"}:
+            problems.append("Metadata-only credential health cannot invent verification timestamps")
+    for prefix in ("/admin-api", "/review-api"):
+        for suffix, many in (("", True), ("/{id}", False)):
+            path = prefix + "/credential-leases" + suffix
+            shape = spec.get("paths", {}).get(path, {}).get("get", {}).get("responses", {}).get("200", {}).get("content", {}).get("application/json", {}).get("schema", {})
+            expected_ref = {"$ref": "#/components/schemas/CredentialLeaseView"}
+            if many:
+                expected_ref = {"type": "array", "maxItems": 100, "items": expected_ref}
+            if shape != expected_ref:
+                problems.append(f"GET {path} must return bounded typed lease evidence")
+    return problems
+
+
 def main() -> None:
     public = _load_spec("openapi.json")
     admin = _load_spec("openapi-admin.json")
@@ -817,6 +866,7 @@ def main() -> None:
         if any(path.endswith("/policy-publication") for path in spec.get("paths", {})):
             integrity.append(f"publication must not be exposed through the {name} API surface")
     integrity.extend(_check_security_completion_contract(admin))
+    integrity.extend(_check_credential_health_contract(admin))
 
     if missing or integrity:
         if missing:

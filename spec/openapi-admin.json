@@ -4235,6 +4235,277 @@
           }
         },
         "description": "Registered exchange intent. Does not establish that an exchange or downstream operation ran, or that the configured actor possessed a key."
+      },
+      "CredentialBindingRegistrationEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "recorded_revision_registered",
+          "active_revision"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "superseded",
+              "retired_only",
+              "unregistered",
+              "inconsistent"
+            ]
+          },
+          "recorded_revision_registered": {
+            "type": "boolean"
+          },
+          "active_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "description": "Registration on this serving replica only. Matching configuration does not prove credentials work or fleet convergence. A missing or retired binding does not prove revocation."
+      },
+      "CredentialProviderReferenceEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "revision"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vault_database",
+              "unreported"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "description": "Opaque reference for the exact locally registered historical binding. Never a provider URL, namespace, mount, role, credential path or token-file reference. Custom providers remain unreported."
+      },
+      "CredentialRecordedTTLEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_established",
+              "within_recorded_ttl",
+              "elapsed"
+            ]
+          }
+        },
+        "description": "Comparison with the recorded expiry, not a live provider lookup. Elapsed TTL neither changes lifecycle state nor confirms revocation."
+      },
+      "CredentialRevocationEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_requested",
+              "cleanup_requested",
+              "intent_recorded",
+              "unconfirmed",
+              "provider_confirmed_revoked",
+              "provider_confirmed_absent",
+              "not_issued",
+              "unknown"
+            ]
+          }
+        },
+        "description": "Evidence from the exact recorded lifecycle state and reason pair. Saved intent is not proof a provider request was sent; confirmed absent and confirmed revoke remain distinct historical outcomes."
+      },
+      "CredentialAccessVerificationEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "reason_code",
+          "checked_at",
+          "valid_until"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "unverified"
+          },
+          "reason_code": {
+            "type": "string",
+            "const": "no_scoped_check_recorded"
+          },
+          "checked_at": {
+            "type": "null"
+          },
+          "valid_until": {
+            "type": "null"
+          }
+        },
+        "description": "No exact downstream target, credential generation, grant and permissions were verified by this metadata read. No supported access probe is implemented in this slice."
+      },
+      "CredentialHealthEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "evaluated_at",
+          "scope",
+          "binding_registration",
+          "provider_reference",
+          "recorded_ttl",
+          "revocation",
+          "access_verification"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "const": "serving_replica"
+          },
+          "binding_registration": {
+            "$ref": "#/components/schemas/CredentialBindingRegistrationEvidence"
+          },
+          "provider_reference": {
+            "$ref": "#/components/schemas/CredentialProviderReferenceEvidence"
+          },
+          "recorded_ttl": {
+            "$ref": "#/components/schemas/CredentialRecordedTTLEvidence"
+          },
+          "revocation": {
+            "$ref": "#/components/schemas/CredentialRevocationEvidence"
+          },
+          "access_verification": {
+            "$ref": "#/components/schemas/CredentialAccessVerificationEvidence"
+          }
+        },
+        "description": "Versioned transient projection for registered database lease metadata. Evaluated at is page projection time, not provider-check time. Reads call no credential providers or authority checker and mutate no lease records. KV, OAuth, IdP, Admin/runner and model-provider credentials are outside this view."
+      },
+      "CredentialLeaseView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lease_ref": {
+            "type": "string",
+            "pattern": "^cred-[0-9a-f]{56}$",
+            "minLength": 61,
+            "maxLength": 61
+          },
+          "binding_id": {
+            "type": "string"
+          },
+          "binding_revision": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/CredentialLeaseOwner"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "issuance_intent",
+              "active",
+              "issuance_unknown",
+              "not_issued",
+              "renewal_intent",
+              "renewal_unknown",
+              "revocation_intent",
+              "revocation_unknown",
+              "revoked"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "granted_ttl_seconds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "renewable": {
+            "type": "boolean"
+          },
+          "cleanup_requested": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operation_deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "use_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vault_issue_request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vault_last_renew_request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "health": {
+            "$ref": "#/components/schemas/CredentialHealthEvidence"
+          }
+        },
+        "required": [
+          "lease_ref",
+          "binding_id",
+          "binding_revision",
+          "owner",
+          "state",
+          "version",
+          "granted_ttl_seconds",
+          "renewable",
+          "cleanup_requested",
+          "created_at",
+          "updated_at",
+          "operation_deadline",
+          "expires_at",
+          "health"
+        ],
+        "description": "Safe durable lifecycle metadata plus transient serving-replica evidence. Metadata updated_at and version are store/CAS observations, not provider verification time or credential generation. use_started_at records consumer invocation intent, not successful access."
       }
     }
   },
@@ -9086,7 +9357,7 @@
                   "type": "array",
                   "maxItems": 100,
                   "items": {
-                    "$ref": "#/components/schemas/CredentialLease"
+                    "$ref": "#/components/schemas/CredentialLeaseView"
                   }
                 }
               }
@@ -9127,7 +9398,8 @@
           "503": {
             "description": "Credential metadata or lifecycle provider operation unavailable/unconfirmed."
           }
-        }
+        },
+        "description": " Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified."
       }
     },
     "/admin-api/credential-leases/{id}": {
@@ -9176,7 +9448,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CredentialLease"
+                  "$ref": "#/components/schemas/CredentialLeaseView"
                 }
               }
             }
@@ -9216,7 +9488,8 @@
           "503": {
             "description": "Credential metadata or lifecycle provider operation unavailable/unconfirmed."
           }
-        }
+        },
+        "description": " Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified."
       }
     },
     "/admin-api/credential-leases/{id}/{operation}": {
@@ -9835,7 +10108,7 @@
         ],
         "operationId": "review_list_credential_leases",
         "summary": "Read at most 100 own-tenant lease metadata records",
-        "description": "Tenant is fixed by verified primary identity. Request headers, filters and IDs cannot widen it. Responses are not cacheable.",
+        "description": "Tenant is fixed by verified primary identity. Request headers, filters and IDs cannot widen it. Responses are not cacheable. Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified.",
         "security": [
           {
             "ReviewBearerAuth": []
@@ -9856,7 +10129,7 @@
                   "type": "array",
                   "maxItems": 100,
                   "items": {
-                    "$ref": "#/components/schemas/CredentialLease"
+                    "$ref": "#/components/schemas/CredentialLeaseView"
                   }
                 }
               }
@@ -9893,7 +10166,7 @@
         ],
         "operationId": "review_get_credential_lease",
         "summary": "Read own-tenant credential lifecycle metadata",
-        "description": "Tenant is fixed by verified primary identity. Request headers, filters and IDs cannot widen it. Responses are not cacheable.",
+        "description": "Tenant is fixed by verified primary identity. Request headers, filters and IDs cannot widen it. Responses are not cacheable. Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified.",
         "security": [
           {
             "ReviewBearerAuth": []
@@ -9911,7 +10184,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CredentialLease"
+                  "$ref": "#/components/schemas/CredentialLeaseView"
                 }
               }
             }

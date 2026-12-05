@@ -487,7 +487,29 @@ export interface AdminConnectorActionDetail {
 }
 
 /** Metadata only. Provider handles and credential values are never returned. */
+/** A serving-replica metadata projection, never proof of scoped provider access. */
+export interface CredentialLeaseHealth {
+  schema_version: 1;
+  evaluated_at: string;
+  scope: "serving_replica";
+  binding_registration: {
+    state: "current" | "superseded" | "retired_only" | "unregistered" | "inconsistent";
+    recorded_revision_registered: boolean;
+    active_revision: string | null;
+  };
+  provider_reference: { kind: "vault_database" | "unreported"; revision: string | null };
+  recorded_ttl: { state: "not_established" | "within_recorded_ttl" | "elapsed" };
+  revocation: { state: "not_requested" | "cleanup_requested" | "intent_recorded" | "unconfirmed" | "provider_confirmed_revoked" | "provider_confirmed_absent" | "not_issued" | "unknown" };
+  access_verification: {
+    state: "unverified";
+    reason_code: "no_scoped_check_recorded";
+    checked_at: null;
+    valid_until: null;
+  };
+}
+
 export interface CredentialLease {
+  health?: CredentialLeaseHealth;
   vault_issue_request_id?: string;
   vault_last_renew_request_id?: string;
   lease_ref: string;

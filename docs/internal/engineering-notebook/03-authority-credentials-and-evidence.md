@@ -324,6 +324,26 @@ handle was observed, local bookkeeping cannot discover the credential by optimis
 Provider audit, the registered role's own TTL ceiling, and explicit reconciliation
 remain necessary.
 
+## Credential evidence has more than one clock (unreleased)
+
+[CPH-06A / RFE #129](../credential-health-evidence.md) separates a local
+configuration observation, a historical lifecycle row and a real scoped access
+check. The first slice projects metadata only. Access remains unverified; a page
+read must not issue, renew, revoke, look up or decrypt a provider lease.
+
+An active row can have a recent timestamp because reconciliation saved an
+unchanged record to rotate its scan. Its CAS version is not a secret generation.
+The provider binding hash can also stay constant while token contents rotate.
+Those observations are accurate individually but cannot be combined into a
+working-login claim. Likewise, a recorded TTL passing is not provider-confirmed
+revocation, and a revocation intent can precede the actual network call.
+
+Read the exact state/reason pair, keep historical configuration for old cleanup
+and display absent/malformed evidence as unavailable. A future verification
+feature must define the harmless operation and exact tested target, identity,
+grant/scopes, secret generation and expiry before it can report a scoped success.
+That is a different authority boundary from making the existing ledger readable.
+
 ## Walking through an uncertain operation
 
 Consider a hypothetical invoice-refund agent. Alice requests a refund, and a
