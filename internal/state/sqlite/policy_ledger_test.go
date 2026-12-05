@@ -13,6 +13,18 @@ import (
 	"github.com/getrunkite/runkite/internal/tenant"
 )
 
+func TestPolicyPublicationReplaySQLite(t *testing.T) {
+	store, err := New(filepath.Join(t.TempDir(), "publication-replay.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	if err := store.Init(tenant.SystemContext(t.Context())); err != nil {
+		t.Fatal(err)
+	}
+	conformance.RunPolicyPublicationReplay(t, store)
+}
+
 func TestPolicyAuthoritySQLite(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "authority.db")
 	store, err := New(path)

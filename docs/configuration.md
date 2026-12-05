@@ -538,3 +538,17 @@ preserved, not guessed or backfilled; a collision requires explicit reconciliati
 and fresh operation IDs for intentional new work. No new public Run field is
 added. Mongo's internal ObjectID proof does not enable SQL-only public run
 references, governance or durable usage.
+
+## Conditional SQL publication (unreleased)
+
+No new policy configuration flag is needed for the separate
+[conditional publication workflow](admin.md#conditional-policy-publication-and-rollback-unreleased)
+under [RFE #125](https://github.com/getrunkite/runkite/issues/125). It requires an
+enabled supported SQL policy engine with matching applied source, the B2/B3
+protocol and verified explicit Admin access. Upgrade all enforcing HTTP replicas
+and enable strict permissions deployment-wide. Null ledger head remains valid
+before the first real mutation; source GET does not initialize it. Configuration
+baselines, predicates, actual PDP rules and FinOps overlays are not changed by a
+SQL full-set publication or historical After-content restore. Published v0.10.0
+lacks this endpoint/UI. See [API](api.md#conditional-policy-publication-unreleased)
+and [recovery runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased).

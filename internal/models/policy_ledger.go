@@ -8,8 +8,8 @@ const (
 	MaxPolicyCommitRows   = 256
 )
 
-// PolicyPublicationHead describes a durable SQL commit, not runtime authority.
-// B2 does not incorporate this lineage into the effective policy revision.
+// PolicyPublicationHead describes a durable SQL commit. A checked engine may
+// bind it into runtime identity; a storage read alone proves no application.
 type PolicyPublicationHead struct {
 	LineageID       string
 	Generation      int64
@@ -58,6 +58,16 @@ type PolicyOverlayArchive struct {
 	RowsFingerprint    string
 }
 
+// PolicyPublicationBinding records public publication intent separately from
+// execution authority. The server supplies it after validating its source.
+// An omitted binding preserves legacy/internal operation replay identities.
+type PolicyPublicationBinding struct {
+	SourceDigest         string `json:"source_digest"`
+	PolicyRevision       string `json:"policy_revision"`
+	IntentDigest         string `json:"intent_digest"`
+	RestorePublicationID string `json:"restore_publication_id,omitempty"`
+}
+
 type PolicyPublicationSummary struct {
 	Head                 PolicyPublicationHead
 	ParentPublicationID  string
@@ -68,6 +78,7 @@ type PolicyPublicationSummary struct {
 	Reason               string
 	SnapshotMetadataOnly bool
 	SnapshotReason       string
+	PublicationBinding   *PolicyPublicationBinding `json:",omitempty"`
 }
 
 type PolicyPublication struct {

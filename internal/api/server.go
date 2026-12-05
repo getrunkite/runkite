@@ -471,6 +471,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /admin-api/policy-history/{publication_id}", s.handleAdminPolicyHistoryDetail)
 	mux.HandleFunc("GET /admin-api/policy-preview", s.handleAdminPolicyPreviewSource)
 	mux.HandleFunc("POST /admin-api/policy-preview", s.handleAdminPolicyPreview)
+	mux.HandleFunc("GET /admin-api/policy-publication", s.handleAdminPolicyPublicationSource)
+	mux.HandleFunc("POST /admin-api/policy-publication", s.handleAdminPolicyPublication)
 	mux.HandleFunc("GET /admin-api/agents", s.handleAdminListAgents)
 	mux.HandleFunc("GET /admin-api/agents/{agentID}", s.handleAdminGetAgent)
 	mux.HandleFunc("GET /admin-api/agents/{agentID}/schemas", s.handleAdminGetAgentSchemas)

@@ -13,6 +13,26 @@ import (
 	"github.com/getrunkite/runkite/internal/tenant"
 )
 
+func TestPolicyPublicationReplayPostgresLive(t *testing.T) {
+	dsn := os.Getenv("POSTGRES_DSN")
+	if dsn == "" {
+		t.Skip("POSTGRES_DSN is not configured")
+	}
+	ctx := tenant.SystemContext(t.Context())
+	store, err := New(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	if err := store.Init(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.TruncateAll(ctx); err != nil {
+		t.Fatal(err)
+	}
+	conformance.RunPolicyPublicationReplay(t, store)
+}
+
 func TestPolicyAuthorityPostgresLive(t *testing.T) {
 	dsn := os.Getenv("POSTGRES_DSN")
 	if dsn == "" {

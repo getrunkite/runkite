@@ -107,7 +107,7 @@ func validatePreviewRequest(request *PreviewRequest) error {
 	if request == nil || request.SchemaVersion != 1 || !previewDigest(request.ExpectedSourceDigest, "preview-source-v1-") || !previewDigest(request.ExpectedPolicyRevision, "policy-v1-") || request.Candidate.Grants == nil || request.Candidate.MandatoryHITL == nil || len(request.Cases) == 0 || len(request.Cases) > maxPreviewCases {
 		return ErrPreviewInvalid
 	}
-	if !validPreviewGrants(request.Candidate.Grants, true) || !validPreviewHITL(request.Candidate.MandatoryHITL, true) {
+	if ValidatePreviewOverlaySet(request.Candidate) != nil {
 		return ErrPreviewInvalid
 	}
 	ids := make(map[string]bool, len(request.Cases))
@@ -116,6 +116,15 @@ func validatePreviewRequest(request *PreviewRequest) error {
 			return ErrPreviewInvalid
 		}
 		ids[c.ID] = true
+	}
+	return nil
+}
+
+// ValidatePreviewOverlaySet checks only the bounded candidate shape. It does
+// not evaluate a policy, access a provider or authorize publication/execution.
+func ValidatePreviewOverlaySet(candidate PreviewOverlaySet) error {
+	if candidate.Grants == nil || candidate.MandatoryHITL == nil || !validPreviewGrants(candidate.Grants, true) || !validPreviewHITL(candidate.MandatoryHITL, true) {
+		return ErrPreviewInvalid
 	}
 	return nil
 }

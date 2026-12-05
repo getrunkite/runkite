@@ -554,6 +554,7 @@ export interface PolicyHistoryMeta {
   actor: { identity: string | null; provenance: "unknown" | "authenticated" | "internal"; auth_mode: string | null };
   reason: string | null; operation_id: string | null;
   snapshot_state: "available" | "metadata_only"; snapshot_reason: string | null;
+  restore_from_publication_id?: string;
 }
 export interface PolicyHistoryPair {
   grants: { id: string; tenant_id: string; agent_id: string; connector: string; tools?: { allow?: string[]; deny?: string[] } | null; created_at?: string; updated_at?: string }[];
@@ -575,3 +576,27 @@ export interface AdminPolicyHistoryDetail {
 export type OverlayAuthoritySnapshot =
   | { mode: "content_only"; head: null }
   | { mode: "sql_publication"; head: PolicyHistoryHead };
+
+
+export interface PolicyPublicationExpected {
+  head: PolicyHistoryHead | null;
+  rows_fingerprint: string;
+}
+export interface AdminPolicyPublicationSource {
+  schema_version: 1; source: "conditional_sql_policy_publication";
+  instance_id: string; sampled_at: string; authorizes_execution: false;
+  expected: PolicyPublicationExpected;
+  preview_source: AdminPolicyPreviewSource;
+  candidate: AdminPolicyPreviewSource["overlays"];
+  restore_from_publication_id: string | null;
+}
+export interface AdminPolicyPublicationResult {
+  schema_version: 1; source: "conditional_sql_policy_publication";
+  instance_id: string; sampled_at: string; authorizes_execution: false;
+  receipt: { head: PolicyHistoryHead; operation_id: string; replayed: boolean; restore_from_publication_id: string | null };
+  local_application: {
+    state: "receipt_applied" | "newer_applied" | "pending" | "unavailable";
+    policy_revision: string | null;
+    overlay_authority: OverlayAuthoritySnapshot | null;
+  };
+}

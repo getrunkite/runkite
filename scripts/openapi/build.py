@@ -244,9 +244,68 @@ def _policy_preview_schemas() -> dict:
     }
 
 
+
+def _policy_publication_schemas() -> dict:
+    def obj(properties, optional=()):
+        return {"type": "object", "additionalProperties": False, "properties": properties,
+                "required": [name for name in properties if name not in optional]}
+    def nullable(schema):
+        return {"anyOf": [schema, {"type": "null"}]}
+
+    identifier = {"type": "string", "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                  "not": {"const": "00000000-0000-0000-0000-000000000000"}}
+    identity = {"type": "string", "minLength": 1, "maxLength": 255,
+                "description": "Exact identity bytes; publication does not trim or repair legacy values."}
+    text = {"type": "string", "maxLength": 255}
+    tool = {"type": "string", "minLength": 1, "maxLength": 256}
+    tools = {"type": "array", "items": tool, "maxItems": 128, "uniqueItems": True}
+    revision = {"type": "string", "pattern": "^policy-v1-[0-9a-f]{64}$"}
+    stamp = {"type": "string", "format": "date-time"}
+    flags = {"schema_version": {"type": "integer", "const": 1},
+             "source": {"type": "string", "const": "conditional_sql_policy_publication"},
+             "instance_id": {"type": "string", "format": "uuid"}, "sampled_at": stamp,
+             "authorizes_execution": {"type": "boolean", "const": False}}
+    return {
+        "PolicyPublicationGrant": obj({"id": identity, "tenant_id": identity, "agent_id": identity,
+                                       "connector": identity, "tools": _ref("PolicyPreviewToolFilter")}, ("tools",)),
+        "PolicyPublicationHITL": obj({"id": identity, "tenant_id": identity, "agent_id": text,
+                                      "connector": identity, "tools": tools}, ("agent_id", "tools")),
+        "PolicyPublicationOverlaySet": {**obj({
+            "grants": {"type": "array", "items": _ref("PolicyPublicationGrant"), "maxItems": 256},
+            "mandatory_hitl": {"type": "array", "items": _ref("PolicyPublicationHITL"), "maxItems": 256}}),
+            "description": "Full canonical SQL pair. Sort rows by exact UTF-8 tenant_id then id, omit empty grant tool filters and retain exact identity/tool bytes. Noncanonical input rejects instead of being silently rewritten; re-evaluate after explicit normalization."},
+        "PolicyPublicationExpected": obj({
+            "head": nullable(_ref("OverlayAuthorityHead")),
+            "rows_fingerprint": {"type": "string", "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"}}),
+        "PolicyPublicationSource": obj({**flags, "expected": _ref("PolicyPublicationExpected"),
+            "preview_source": _ref("PolicyPreviewSource"), "candidate": _ref("PolicyPublicationOverlaySet"),
+            "restore_from_publication_id": nullable(identifier)}),
+        "PolicyPublicationRequest": obj({
+            "schema_version": {"type": "integer", "const": 1}, "operation_id": identifier,
+            "reason": {"type": "string", "minLength": 1, "maxLength": 1024},
+            "expected": _ref("PolicyPublicationExpected"),
+            "preview": {"allOf": [_ref("PolicyPreviewRequest"), {"type": "object", "properties": {"candidate": _ref("PolicyPublicationOverlaySet")}}],
+                        "description": "Exact submitted detached preview request, including candidate and declared cases. The server re-evaluates it without live providers before a fresh CAS. One MiB limit covers the entire outer request."},
+            "restore_from_publication_id": nullable(identifier)}),
+        "PolicyPublicationReceipt": obj({"head": _ref("OverlayAuthorityHead"), "operation_id": identifier,
+            "replayed": {"type": "boolean"}, "restore_from_publication_id": nullable(identifier)}),
+        "PolicyPublicationApplication": obj({
+            "state": {"type": "string", "enum": ["receipt_applied", "newer_applied", "pending", "unavailable"],
+                      "description": "One process's current sampled application relative to the original receipt. A successful reload may observe a newer head; no fleet acknowledgement is implied."},
+            "policy_revision": nullable(revision), "overlay_authority": nullable(_ref("OverlayAuthority"))}),
+        "PolicyPublicationResponse": obj({**flags, "receipt": _ref("PolicyPublicationReceipt"),
+                                           "local_application": _ref("PolicyPublicationApplication")}),
+        "PolicyPublicationError": obj({"code": {"type": "string", "enum": [
+            "publication_admin_required", "publication_content_type", "publication_too_large", "publication_invalid",
+            "publication_restore_unavailable", "publication_source_changed", "publication_source_unavailable", "publication_conflict",
+            "publication_drift", "publication_restore_changed", "publication_operation_conflict", "publication_unsupported",
+            "publication_unavailable", "publication_commit_unknown"]}, "message": {"type": "string"}}),
+    }
+
 def _policy_history_schemas() -> dict:
-    def obj(properties):
-        return {"type": "object", "additionalProperties": False, "properties": properties, "required": list(properties)}
+    def obj(properties, optional=()):
+        return {"type": "object", "additionalProperties": False, "properties": properties, "required": [name for name in properties if name not in optional]}
     def nullable(schema):
         return {"anyOf": [schema, {"type": "null"}]}
     text = {"type": "string"}
@@ -265,7 +324,8 @@ def _policy_history_schemas() -> dict:
         "PolicyHistoryEntry": obj({"head": _ref("PolicyHistoryHead"), "parent_publication_id": nullable(identifier),
             "kind": {"type": "string", "enum": ["bootstrap", "grant_upsert", "grant_delete", "hitl_upsert", "hitl_delete", "replace", "reconcile"]},
             "actor": _ref("PolicyHistoryActor"), "reason": nullable(text), "operation_id": nullable(identifier),
-            "snapshot_state": {"type": "string", "enum": ["available", "metadata_only"]}, "snapshot_reason": nullable(text)}),
+            "snapshot_state": {"type": "string", "enum": ["available", "metadata_only"]}, "snapshot_reason": nullable(text),
+            "restore_from_publication_id": identifier}, ("restore_from_publication_id",)),
         "PolicyHistoryPage": obj({"upper_generation": nullable(generation), "entries": {"type": "array", "maxItems": 100, "items": _ref("PolicyHistoryEntry")},
             "next_cursor": nullable({"type": "string", "maxLength": 2048})}),
         "PolicyHistoryResponse": obj({**flags, "state": {"type": "string", "enum": ["uninitialized", "recorded", "drift"]}, "head": nullable(_ref("PolicyHistoryHead")), "page": _ref("PolicyHistoryPage")}),
@@ -1599,6 +1659,7 @@ def _build_admin_spec() -> dict:
                 **_security_posture_schemas(),
                 **_policy_preview_schemas(),
                 **_policy_history_schemas(),
+                **_policy_publication_schemas(),
                 "ConnectorDestinationPolicy": _connector_destination_schema(),
                 "ConnectorInfo": {
                     "type": "object",
@@ -1964,6 +2025,29 @@ def _build_admin_spec() -> dict:
                     "responses": {"200": {"description": "Recorded metadata and available content", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyHistoryDetailResponse")}}},
                         **_json_response("400", "Invalid recorded ID or query", _ref("PolicyHistoryError")), **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Admin required", _ref("ErrorResponse")),
                         **_json_response("404", "Recorded publication not found", _ref("PolicyHistoryError")), **_json_response("501", "Unsupported store", _ref("PolicyHistoryError")), **_json_response("503", "Read unavailable or outside bounds", _ref("PolicyHistoryError"))}},
+            },
+            "/admin-api/policy-publication": {
+                "get": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}],
+                    "x-runkite-access": {"explicit_admin": True, "verified_identity": True},
+                    "tags": ["Admin"], "summary": "Observe a conditional SQL policy publication source", "operationId": "admin_policy_publication_source",
+                    "description": "Authenticated explicit Admin read of coherent SQL preconditions and a matching process-local preview source. Optional restore source loads complete historical After content as a candidate only. GET never initializes history, publishes, restores, repairs SQL or reloads the engine. Source JSON is bounded to two MiB. Observations are not future readiness or fleet authority.",
+                    "parameters": [{"name": "restore_from_publication_id", "in": "query", "required": False,
+                                    "schema": {"type": "string", "format": "uuid"},
+                                    "description": "Canonical nonzero recorded publication UUID whose available After snapshot is proposed. Metadata-only, invalid or cross-lineage content is refused, never truncated."}],
+                    "responses": {"200": {"description": "Observed conditional source, not publication authority", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": _ref("PolicyPublicationSource")}}},
+                        **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Verified explicit Admin required", {"anyOf": [_ref("PolicyPublicationError"), _ref("ErrorResponse")]}),
+                        **_json_response("409", "Source stale, drifted or unavailable", _ref("PolicyPublicationError")), **_json_response("422", "Invalid query, unavailable restore archive or candidate outside supported bounds", _ref("PolicyPublicationError")),
+                        **_json_response("501", "Unsupported SQL publication store", _ref("PolicyPublicationError")), **_json_response("503", "Read unavailable", _ref("PolicyPublicationError"))}},
+                "post": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": [], "AdminCSRF": []}],
+                    "x-runkite-access": {"explicit_admin": True, "verified_identity": True},
+                    "tags": ["Admin"], "summary": "Conditionally publish or restore a complete SQL overlay pair", "operationId": "admin_policy_publication",
+                    "description": "Unreleased RFE #125. Requires authenticated explicit Admin even in legacy/open deployments and normal session CSRF. No query string is accepted. Strict one-MiB unique-key version-1 JSON carries operation UUID, reason, exact observed head/rows, complete preview and required nullable restore origin. Replay-only same-input/caller lookup precedes current-source checks, without writing on a miss. A fresh operation re-evaluates detached preview and uses SQL CAS; restore validates matching complete archived After content and creates a new generation. Receipt is distinct from current local application and grants no execution or fleet authority. On unknown commit outcome retain the exact operation and body; retry only that same intent, never automatically create a new UUID.",
+                    "requestBody": {"required": True, "content": {"application/json": {"schema": _ref("PolicyPublicationRequest")}}},
+                    "responses": {"200": {"description": "Original durable receipt and separately sampled local application", "headers": {"Cache-Control": {"schema": {"type": "string", "const": "no-store"}}, "X-Runkite-Policy-Reload": {"schema": {"type": "string", "enum": ["checked", "pending"]}, "description": "checked means a latest-snapshot reload succeeded, not that the original receipt is current or fleet-applied. Read local_application separately."}}, "content": {"application/json": {"schema": _ref("PolicyPublicationResponse")}}},
+                        **_json_response("401", "Authentication required", _ref("ErrorResponse")), **_json_response("403", "Verified explicit Admin or CSRF denied", {"anyOf": [_ref("PolicyPublicationError"), _ref("ErrorResponse")]}),
+                        **_json_response("409", "Source/precondition changed, row drift, restore mismatch or operation reused", _ref("PolicyPublicationError")),
+                        **_json_response("413", "Entire request exceeds one MiB", _ref("PolicyPublicationError")), **_json_response("415", "application/json required", _ref("PolicyPublicationError")), **_json_response("422", "Invalid request or unrestorable snapshot", _ref("PolicyPublicationError")),
+                        **_json_response("501", "Unsupported SQL publication store", _ref("PolicyPublicationError")), **_json_response("503", "Interrupted, unavailable or commit unknown; preserve exact operation/body", _ref("PolicyPublicationError"))}},
             },
             "/admin-api/policy-preview": {
                 "get": {"security": [{"BearerAuth": []}, {"ApiKeyAuth": []}, {"AdminSessionAuth": []}], "tags": ["Admin"], "summary": "Capture an active local policy preview source", "operationId": "admin_policy_preview_source",

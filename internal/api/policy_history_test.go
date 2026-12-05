@@ -31,6 +31,8 @@ type historyReadTrap struct {
 	request state.PolicyPublicationListRequest
 }
 
+var _ state.PolicyLedgerStore = (*historyReadTrap)(nil)
+
 func (f *historyReadTrap) LoadPolicyPublicationHead(context.Context) (*models.PolicyPublicationHead, error) {
 	panic("unexpected separate head read")
 }
@@ -39,6 +41,9 @@ func (f *historyReadTrap) LoadPolicyPublicationState(context.Context) (*models.P
 }
 func (f *historyReadTrap) CommitPolicyOverlaySet(context.Context, state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
 	panic("history read attempted commit")
+}
+func (f *historyReadTrap) FindPolicyCommitReceipt(context.Context, state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
+	panic("history read attempted operation reconciliation")
 }
 func (f *historyReadTrap) ReconcilePolicyOverlaySet(context.Context, state.PolicyReconcileRequest) (*models.PolicyCommitReceipt, error) {
 	panic("history read attempted reconcile")
@@ -89,7 +94,7 @@ func historyRequest(handler http.Handler, method, path, key, body string) *httpt
 	return w
 }
 
-func TestPolicyHistoryOnlyAdminReadsAndNoPublicationSurface(t *testing.T) {
+func TestPolicyHistoryOnlyAdminReadsAndNoHistoryMutation(t *testing.T) {
 	trap := &historyReadTrap{page: &models.PolicyPublicationPage{}}
 	handler := historyHandler(trap, true)
 	for _, key := range []string{"", "history-read", "history-write", "history-review"} {

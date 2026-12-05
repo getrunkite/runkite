@@ -34,6 +34,11 @@ func (s *Store) CommitPolicyOverlaySet(ctx context.Context, request state.Policy
 	return s.completionDriver().CommitPolicyOverlaySet(ctx, request)
 }
 
+// FindPolicyCommitReceipt only reconciles an identical committed operation.
+func (s *Store) FindPolicyCommitReceipt(ctx context.Context, request state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
+	return s.completionDriver().FindPolicyCommitReceipt(ctx, request)
+}
+
 func (s *Store) GetPolicyPublication(ctx context.Context, id string) (*models.PolicyPublication, error) {
 	return s.completionDriver().GetPolicyPublication(ctx, id)
 }

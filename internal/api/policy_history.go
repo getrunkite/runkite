@@ -39,14 +39,15 @@ type policyHistoryActor struct {
 }
 
 type policyHistoryEntry struct {
-	Head                policyHistoryHead  `json:"head"`
-	ParentPublicationID *string            `json:"parent_publication_id"`
-	Kind                string             `json:"kind"`
-	Actor               policyHistoryActor `json:"actor"`
-	Reason              *string            `json:"reason"`
-	OperationID         *string            `json:"operation_id"`
-	SnapshotState       string             `json:"snapshot_state"`
-	SnapshotReason      *string            `json:"snapshot_reason"`
+	Head                     policyHistoryHead  `json:"head"`
+	ParentPublicationID      *string            `json:"parent_publication_id"`
+	Kind                     string             `json:"kind"`
+	Actor                    policyHistoryActor `json:"actor"`
+	Reason                   *string            `json:"reason"`
+	OperationID              *string            `json:"operation_id"`
+	SnapshotState            string             `json:"snapshot_state"`
+	SnapshotReason           *string            `json:"snapshot_reason"`
+	RestoreFromPublicationID *string            `json:"restore_from_publication_id,omitempty"`
 }
 
 type policyHistoryPage struct {
@@ -207,7 +208,11 @@ func historyEntry(value models.PolicyPublicationSummary) policyHistoryEntry {
 	case "commit":
 		kind = "replace"
 	}
-	return policyHistoryEntry{Head: historyHead(value.Head), ParentPublicationID: historyNullable(value.ParentPublicationID), Kind: kind, Actor: actor, Reason: historyNullable(value.Reason), OperationID: historyNullable(value.OperationID), SnapshotState: snapshotState, SnapshotReason: snapshotReason}
+	var restore *string
+	if value.PublicationBinding != nil {
+		restore = historyNullable(value.PublicationBinding.RestorePublicationID)
+	}
+	return policyHistoryEntry{Head: historyHead(value.Head), ParentPublicationID: historyNullable(value.ParentPublicationID), Kind: kind, Actor: actor, Reason: historyNullable(value.Reason), OperationID: historyNullable(value.OperationID), SnapshotState: snapshotState, SnapshotReason: snapshotReason, RestoreFromPublicationID: restore}
 }
 
 func historyPair(archive *models.PolicyOverlayArchive) *policyHistoryPair {

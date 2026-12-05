@@ -314,6 +314,11 @@
         <h2 id="security-completion-controls">Revision-bound review and lifecycle (v0.7.0)</h2>
         <p><code>policy.approvals</code> can require one to five distinct authenticated identities and exclude the immutable requester. Partial reviews remain pending. Managed approval binds arguments, incarnation/generation, target, configured policy and optional observed schema. Standalone plan changes need fresh review, without creating a managed run or adding kill/spend controls.</p>
         <p>Durable action export records delivery intent with the action transaction; retries resend metadata under the same delivery ID and never replay tools. Registered Vault database bindings preserve Vault's authentication, policy and revocation authority. Runkite stores metadata and encrypted cleanup handles only. See <a href="security-completion.html">the operation-specific controls and limits</a>.</p>
+        <p class="note"><strong>Unreleased conditional SQL policy changes:</strong> source builds with
+          <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> add a separate verified-Admin
+          <a href="admin-guide.html#policy-publication">publication and content-rollback workflow</a>.
+          Immediate Grants/HITL forms keep their existing behavior. A restore advances generation; an unknown POST requires exact-operation recovery,
+          and a storage receipt does not prove local or fleet application. Published v0.10.0 lacks this surface.</p>
       </main>
     </div>
       <script src="./docs.js?v=20261108-final" defer></script>

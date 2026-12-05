@@ -199,3 +199,11 @@ Retain failed qualification outcomes when later work repairs them. Do not
 retroactively turn a source-only example into a package, a reconstruction into
 a personal memory, or a maintainer test into independent endorsement. Preserve
 existing anchors when changing headings so earlier references keep working.
+
+The unreleased [conditional publication and rollback record](../policy-publication-and-rollback.md)
+([RFE #125](https://github.com/getrunkite/runkite/issues/125)) continues the authority
+chapter with source/CAS separation, replay-before-freshness recovery, immutable
+restore provenance and receipt-versus-application truth. It is separate from B3,
+merged through [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032`
+after all 18 checks passed. B4 bounded local qualification passed; hosted B4 CI,
+merge and runtime release remain pending.

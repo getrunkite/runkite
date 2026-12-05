@@ -5,7 +5,111 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+
+
+class PolicyPublicationContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def problems(self):
+        return _check_policy_publication_contract(self.spec)
+
+    def test_current_contract(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_expected_head_and_rows_cannot_be_optional_or_generic(self):
+        schema = self.spec["components"]["schemas"]["PolicyPublicationExpected"]
+        schema["required"].remove("head")
+        schema["properties"]["head"] = {"$ref": "#/components/schemas/PolicyHistoryHead"}
+        schema["properties"]["rows_fingerprint"] = {"type": "string"}
+        problems = self.problems()
+        for phrase in ("required fields differ", "positive-generation", "timestamp-bearing rows"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_complete_preview_and_candidate_cannot_be_replaced_by_a_patch(self):
+        schemas = self.spec["components"]["schemas"]
+        schemas["PolicyPublicationRequest"]["properties"]["preview"] = {"type": "object"}
+        schemas["PolicyPublicationOverlaySet"]["required"].remove("mandatory_hitl")
+        schemas["PolicyPublicationOverlaySet"]["properties"]["grants"]["type"] = ["array", "null"]
+        problems = self.problems()
+        self.assertTrue(any("complete typed preview" in p for p in problems))
+        self.assertTrue(any("both complete non-null" in p for p in problems))
+
+    def test_no_body_actor_or_undeclared_authority_override(self):
+        request = self.spec["components"]["schemas"]["PolicyPublicationRequest"]
+        request["additionalProperties"] = True
+        request["properties"]["actor"] = {"type": "string"}
+        request["properties"]["ignore_source_conflict"] = {"type": "boolean"}
+        problems = self.problems()
+        self.assertTrue(any("fields or required fields differ" in p for p in problems))
+        self.assertTrue(any("undeclared publication payloads" in p for p in problems))
+
+    def test_operation_identity_cannot_be_an_arbitrary_string_or_nullable(self):
+        for name in ("PolicyPublicationRequest", "PolicyPublicationReceipt"):
+            with self.subTest(name=name):
+                original = self.spec["components"]["schemas"][name]["properties"]["operation_id"]
+                self.spec["components"]["schemas"][name]["properties"]["operation_id"] = {"type": ["string", "null"]}
+                self.assertTrue(any("canonical nonzero operation UUIDs" in p for p in self.problems()))
+                self.spec["components"]["schemas"][name]["properties"]["operation_id"] = original
+
+    def test_restore_origin_stays_required_nullable_and_canonical(self):
+        for name in ("PolicyPublicationRequest", "PolicyPublicationSource", "PolicyPublicationReceipt"):
+            with self.subTest(name=name):
+                changed = copy.deepcopy(self.spec)
+                changed["components"]["schemas"][name]["required"].remove("restore_from_publication_id")
+                changed["components"]["schemas"][name]["properties"]["restore_from_publication_id"] = {"type": "string"}
+                problems = _check_policy_publication_contract(changed)
+                self.assertTrue(any("required fields differ" in p for p in problems))
+                self.assertTrue(any("required nullable canonical restore" in p for p in problems))
+
+    def test_storage_receipt_cannot_be_promoted_to_execution_or_fleet_authority(self):
+        schemas = self.spec["components"]["schemas"]
+        schemas["PolicyPublicationResponse"]["properties"]["authorizes_execution"]["const"] = True
+        schemas["PolicyPublicationResponse"]["properties"]["local_application"] = {"$ref": "#/components/schemas/PolicyPublicationReceipt"}
+        schemas["PolicyPublicationApplication"]["properties"]["state"]["enum"].append("fleet_applied")
+        problems = self.problems()
+        for phrase in ("must not grant execution", "separate durable receipt", "matching receipt, newer state"):
+            self.assertTrue(any(phrase in p for p in problems))
+
+    def test_local_missing_authority_cannot_be_invented_by_generic_payload(self):
+        schema = self.spec["components"]["schemas"]["PolicyPublicationApplication"]
+        schema["properties"]["overlay_authority"] = {"type": "object"}
+        schema["properties"]["policy_revision"] = {"type": "string"}
+        self.assertTrue(any("separately nullable typed local authority" in p for p in self.problems()))
+
+    def test_publication_keeps_stricter_sql_identity_bounds(self):
+        for name in ("PolicyPublicationGrant", "PolicyPublicationHITL"):
+            self.spec["components"]["schemas"][name]["properties"]["tenant_id"]["maxLength"] = 256
+        self.assertTrue(any("SQL-compatible publication identity bounds" in p for p in self.problems()))
+
+    def test_unknown_commit_requires_a_distinct_recovery_code(self):
+        schema = self.spec["components"]["schemas"]["PolicyPublicationError"]
+        schema["properties"]["code"]["enum"].remove("publication_commit_unknown")
+        self.assertTrue(any("including commit-unknown" in p for p in self.problems()))
+
+    def test_middleware_authorization_error_shape_stays_documented(self):
+        route = self.spec["paths"]["/admin-api/policy-publication"]
+        route["post"]["responses"]["403"]["content"]["application/json"]["schema"] = {"$ref": "#/components/schemas/PolicyPublicationError"}
+        self.assertTrue(any("handler and middleware authorization errors" in p for p in self.problems()))
+
+    def test_explicit_admin_and_cookie_csrf_remain_required(self):
+        route = self.spec["paths"]["/admin-api/policy-publication"]
+        route["get"]["x-runkite-access"]["explicit_admin"] = False
+        route["post"]["security"] = [{"AdminSessionAuth": []}]
+        problems = self.problems()
+        self.assertTrue(any("independently of legacy mode" in p for p in problems))
+        self.assertTrue(any("CSRF together with the Admin cookie" in p for p in problems))
+
+    def test_publication_route_cannot_escape_admin_or_lose_typed_uncached_response(self):
+        route = self.spec["paths"]["/admin-api/policy-publication"]
+        route["delete"] = {}
+        route["post"]["responses"]["200"] = {}
+        route["post"]["requestBody"]["required"] = False
+        self.spec["paths"]["/review-api/policy-publication"] = {}
+        problems = self.problems()
+        for phrase in ("only the Admin GET", "typed projection", "no-store", "strict typed JSON request", "tenant Review analogue"):
+            self.assertTrue(any(phrase in p for p in problems))
 
 
 class OverlayAuthorityContractTests(unittest.TestCase):

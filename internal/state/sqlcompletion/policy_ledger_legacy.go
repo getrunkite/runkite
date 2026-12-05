@@ -149,7 +149,7 @@ func (d Driver) legacyPolicyMutation(ctx context.Context, kind, id, newTenant st
 		return nil, err
 	}
 	digest := sha256.Sum256(raw)
-	if _, err := d.appendPolicyPublication(ctx, tx, head, before, after, kind, operationID.String(), "Legacy row mutation through the state store.", hex.EncodeToString(digest[:]), actor, now); err != nil {
+	if _, err := d.appendPolicyPublication(ctx, tx, head, before, after, kind, operationID.String(), "Legacy row mutation through the state store.", hex.EncodeToString(digest[:]), actor, nil, now); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {

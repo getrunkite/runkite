@@ -65,3 +65,10 @@ test("legacy snapshot bytes are retained without preview scope caps or invented 
   assert.ok(parsePolicyHistoryDetail(manySmallRows, uuid("2")));
   assert.equal(parsePolicyHistoryDetail({ ...value, after: { grants: null, mandatory_hitl: [] } }, uuid("2")), null);
 });
+
+test("restore provenance is optional on replacement records and cannot turn history into execution authority", () => {
+  const value = { ...detail(), entry: { ...meta(), kind: "replace", restore_from_publication_id: uuid("9") } };
+  assert.equal(parsePolicyHistoryDetail(value, uuid("2"))?.entry.restore_from_publication_id, uuid("9"));
+  for (const patch of [{ restore_from_publication_id: null }, { restore_from_publication_id: "bad" }, { kind: "bootstrap" }, { kind: "grant_delete" }]) assert.equal(parsePolicyHistoryDetail({ ...value, entry: { ...value.entry, ...patch } }, uuid("2")), null);
+  assert.equal(parsePolicyHistoryDetail({ ...value, authorizes_execution: true }, uuid("2")), null);
+});

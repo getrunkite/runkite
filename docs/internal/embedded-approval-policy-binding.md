@@ -247,3 +247,13 @@ screenshots are retained under `outputs/runkite-cph04b1-20261204` and
 - Why does A-to-B mismatch protection not solve A-to-B-to-A authority reuse?
 - Why must legacy CRUD, old replicas and database role grants be considered before
   adding a conditional SQL publisher?
+
+## Subsequent conditional publication boundary
+
+The separate [CPH-04B4 record](policy-publication-and-rollback.md) under
+[RFE #125](https://github.com/getrunkite/runkite/issues/125) adds a verified Admin
+source/CAS workflow and recorded After-content rollback as a fresh generation.
+It reconciles identical operations before freshness checks, separates durable
+receipts from local application and keeps unknown responses recoverable by exact
+retry. That later implementation and qualification are separate from this slice.
+Preview/history alone still grant no mutation or execution authority.

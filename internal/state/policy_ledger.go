@@ -21,11 +21,14 @@ type PolicyLedgerPrecondition struct {
 	ExpectedRowsFingerprint string
 }
 
+type PolicyPublicationBinding = models.PolicyPublicationBinding
+
 type PolicyCommitRequest struct {
 	PolicyLedgerPrecondition
-	OperationID string
-	Reason      string
-	Candidate   models.PolicyOverlayContent
+	OperationID        string
+	Reason             string
+	Candidate          models.PolicyOverlayContent
+	PublicationBinding *PolicyPublicationBinding
 }
 
 type PolicyReconcileRequest struct {
@@ -42,11 +45,13 @@ type PolicyPublicationListRequest struct {
 }
 
 // All methods are global metadata operations and require SystemContext.
-// Commit and reconciliation remain internal storage APIs in B2.
+// Public HTTP publication validates its source separately before calling commit.
+// Receipt lookup is read-only and never substitutes for that fresh-source gate.
 type PolicyLedgerStore interface {
 	LoadPolicyPublicationHead(context.Context) (*models.PolicyPublicationHead, error)
 	LoadPolicyPublicationState(context.Context) (*models.PolicyPublicationState, error)
 	CommitPolicyOverlaySet(context.Context, PolicyCommitRequest) (*models.PolicyCommitReceipt, error)
+	FindPolicyCommitReceipt(context.Context, PolicyCommitRequest) (*models.PolicyCommitReceipt, error)
 	GetPolicyPublication(context.Context, string) (*models.PolicyPublication, error)
 	ListPolicyPublications(context.Context, PolicyPublicationListRequest) (*models.PolicyPublicationPage, error)
 	ReconcilePolicyOverlaySet(context.Context, PolicyReconcileRequest) (*models.PolicyCommitReceipt, error)

@@ -218,6 +218,61 @@ approve/deny and connector-action list/detail. It never derives scope from an
 editable tenant filter. SQL is required for durable approval/evidence operations.
 See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
+## Conditional policy publication and rollback (unreleased)
+
+Source builds with [RFE #125](https://github.com/getrunkite/runkite/issues/125)
+add **Platform → Policy publication**. Published v0.10.0 does not include it.
+Both source reads and mutations require an authenticated, verified explicit
+`admin` identity, including on deployments that allow older open/legacy Admin
+reads. Session writes use normal CSRF. Enable strict permissions for the whole
+deployment and upgrade every enforcing HTTP replica/custom integration first.
+Tenant Review gains no publication page or global API.
+
+1. Select **Load source**. This explicitly reads coherent SQL preconditions and
+   a matching active process preview source. It does not initialize history,
+   reload policy or reserve a future write. A stale process, unknown-origin row
+   drift or unsupported source blocks a fresh publication.
+2. Edit the complete candidate pair and declared fixture cases. Empty arrays
+   remove that overlay layer, not the private configured baseline. SQL publication
+   supports at most 256 rows per layer and 255-byte row identities. Candidate rows
+   must be canonical by exact UTF-8 tenant ID then row ID; empty grant tool filters
+   are omitted. **Normalize draft** is explicit, clears old results/operation and
+   requires another evaluation. It never trims identity/tool bytes.
+3. Evaluate and inspect the detached comparison. It calls no live model, tool,
+   credential resolver or external PDP. Indeterminate remote assumptions are not
+   passing tests. A preview result is not execution or publication authority.
+4. Enter a nonempty reason, explicitly confirm the reviewed proposal and publish.
+   SQL compares the observed head and actual row fingerprint before replacing
+   both collections in one transaction. A concurrent publisher or immediate CRUD
+   writer can make the conditions stale; reload and review rather than forcing it.
+5. Read the original durable receipt separately from **Local application**.
+   `receipt_applied` describes this process matching it; `newer_applied` means a
+   later generation is already applied; `pending`/`unavailable` do not undo the
+   SQL commit. Neither receipt nor reload success proves fleet convergence.
+
+To roll back, choose a recorded history detail with complete supported **After**
+content and open its restore proposal. Loading a proposal does not change policy.
+Review it against the current source and publish it as a **new generation**.
+The originating record is retained as structured restore provenance. Historical
+approvals, caches and publication identity are never reinstated. Metadata-only,
+unavailable, cross-lineage or invalid legacy archives cannot be treated as empty
+policy or truncated to make a restore work. This is not full-database restoration
+or public drift reconciliation.
+
+After a timeout, interrupted response or `publication_commit_unknown`, keep the
+same UUID and exact complete request for explicit retry. The server reconciles
+an identical committed operation before testing current freshness; a new UUID
+could create another mutation. Do not edit/reload an unresolved request as if it
+failed. The UI keeps recovery data in the authenticated application context across
+route changes, without browser storage. Use **Save exact recovery request** before
+leaving the application, reloading or signing out. A 401/403 clears global contents;
+the operation UUID alone cannot recreate its body. After independent outcome
+reconciliation, **Finish manual reconciliation** clears only browser recovery
+state and does not cancel or undo a committed publication. See
+[API contract](api.md#conditional-policy-publication-unreleased),
+[runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased)
+and [engineering decisions](internal/policy-publication-and-rollback.md).
+
 ## Applied SQL policy identity (unreleased)
 
 Security posture now reports optional `policy.overlay_authority`, captured with
@@ -240,8 +295,7 @@ still a storage observation and does not attest local application. Tenant Review
 gains no global fetch. See [API](api.md#applied-sql-policy-identity-unreleased),
 [rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and the
 [RFE #123 record](internal/policy-authority-generation.md). Published v0.10.0
-does not contain this change; public Publish/Restore and fleet acknowledgements
-remain future work.
+does not contain this change. The separate [conditional publication workflow](#conditional-policy-publication-and-rollback-unreleased) adds SQL mutation controls; fleet acknowledgements remain future work.
 
 ## Recorded policy changes (unreleased)
 
@@ -276,7 +330,9 @@ reload. Nothing is saved in browser storage. Check
 observations. Existing Grants/HITL forms still save immediately, now through the
 shared ledger transaction. Drift blocks participating writes until explicit
 internal reconciliation; B2 does not add a runtime drift-deny gate.
-No public Publish/Restore mutation is exposed. See
+History reads themselves grant no Publish/Restore authority. The separate
+[conditional workflow](#conditional-policy-publication-and-rollback-unreleased)
+can propose a supported recorded After snapshot as a fresh generation. See
 [API](api.md#recorded-policy-changes-unreleased),
 [upgrade/runbook](ops-runbook.md#policy-history-foundation-unreleased) and
 [design record](internal/policy-history-foundation.md).
