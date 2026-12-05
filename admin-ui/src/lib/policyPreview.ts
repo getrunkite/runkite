@@ -13,7 +13,7 @@ function digest(value: unknown, prefix: string): value is string { return typeof
 function keys(value: Record<string, unknown>, allowed: string[]): boolean { return Object.keys(value).every((key) => allowed.includes(key)); }
 function stringList(value: unknown, max = 128): value is string[] { return Array.isArray(value) && value.length <= max && value.every((item) => text(item)); }
 function optionalString(value: unknown): boolean { return value === undefined || text(value, true); }
-function overlays(value: unknown): boolean {
+export function validPolicyPreviewOverlays(value: unknown): boolean {
   const pair = object(value);
   if (!pair || !keys(pair, ["grants", "mandatory_hitl"]) || !Array.isArray(pair.grants) || pair.grants.length > 256 || !Array.isArray(pair.mandatory_hitl) || pair.mandatory_hitl.length > 256) return false;
   const grants = pair.grants.every((item) => {
@@ -35,7 +35,7 @@ function envelope(value: Record<string, unknown>): boolean {
 /** GET contains string-only overlay rows, so formatting that pair loses no numbers. */
 export function parsePolicyPreviewSource(value: unknown): AdminPolicyPreviewSource | null {
   const source = object(value);
-  if (!source || !envelope(source) || source.preview_only !== true || source.authorizes_execution !== false || !digest(source.source_digest, "preview-source-v1-") || !digest(source.policy_revision, "policy-v1-") || !digest(source.overlay_digest, "preview-overlays-v1-") || !overlays(source.overlays) || typeof source.remote_policy !== "boolean" || !clean(source.remote_policy_revision, true)) return null;
+  if (!source || !envelope(source) || source.preview_only !== true || source.authorizes_execution !== false || !digest(source.source_digest, "preview-source-v1-") || !digest(source.policy_revision, "policy-v1-") || !digest(source.overlay_digest, "preview-overlays-v1-") || !validPolicyPreviewOverlays(source.overlays) || typeof source.remote_policy !== "boolean" || !clean(source.remote_policy_revision, true)) return null;
   if (source.overlay_authority !== undefined && !parseOverlayAuthority(source.overlay_authority)) return null;
   return {
     schema_version: 1, source: "active_http_process_policy", instance_id: source.instance_id as string, sampled_at: source.sampled_at as string,

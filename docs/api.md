@@ -327,6 +327,82 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Conditional policy publication (unreleased)
+
+[RFE #125](https://github.com/getrunkite/runkite/issues/125) adds
+`GET /admin-api/policy-publication` and `POST /admin-api/policy-publication` to
+source builds. Published v0.10.0 lacks them. Both require verified explicit
+Admin access, independent of open/legacy compatibility, and responses are
+`Cache-Control: no-store`. Cookie POST also requires normal Admin CSRF.
+No tenant Review or public client analogue exists. The source JSON is bounded
+to two MiB; the whole publication request is bounded to one MiB. The source uses a five-second operation context, publication ten seconds, and
+post-receipt latest local reload a separate bounded five-second context even if
+the client disconnects. These are not a reservation, fleet convergence deadline
+or guarantee that waiting for a serialized local operation has no latency.
+
+GET returns `schema_version: 1`,
+`source: "conditional_sql_policy_publication"`, process/sample identity,
+`authorizes_execution: false`, a matched `preview_source`, canonical `candidate`,
+`expected: {head, rows_fingerprint}` and required nullable
+`restore_from_publication_id`. A null expected head describes an uninitialized
+ledger; a present head uses complete exact positive-decimal generation metadata.
+The existing preview GET remains local-only; this new GET reads SQL but never
+bootstraps, repairs, publishes, restores or reloads it. Optional query
+`restore_from_publication_id=<record-UUID>` proposes a complete supported recorded
+After snapshot in the current lineage. Null/unavailable archives are not empty
+replacement arrays.
+
+POST accepts only exact unique-key JSON, bounded to one MiB for the whole request:
+`schema_version`, `operation_id`, `reason`, `expected`, `preview` and required
+nullable `restore_from_publication_id`. `preview` is the complete detached
+version-1 PreviewRequest, including source/revision preconditions, candidate and
+nonempty declared cases. Candidate collections are complete non-null arrays,
+at most 256 rows per layer; row identities are at most 255 bytes. Publication
+requires exact UTF-8 tenant-ID/row-ID order and omits empty grant tool filters.
+A noncanonical candidate is rejected, not silently reordered. Normalize and
+re-evaluate explicitly; the standalone preview API retains its raw semantics.
+The server re-evaluates without live gates before a fresh SQL CAS. No actor,
+force flag, partial patch or caller-supplied execution authority is accepted.
+POST rejects any query string; source GET rejects malformed, duplicate or
+unsupported query parameters.
+
+A matching same-operation/caller/complete-intent replay returns the original
+receipt before current-source or archive checks. A replay lookup miss performs
+no mutation and must pass the fresh source/CAS path. Changed operation input or
+actor conflicts. A final read-only replay recheck can reconcile a peer that
+committed the same operation during fresh validation. A 409 still does not prove
+that an earlier concurrent attempt rolled back. Restore additionally verifies its recorded After content and
+commits it as a new generation with structured source-record provenance.
+Current drift still blocks; this endpoint does not publicly reconcile it.
+
+HTTP 200 returns a `receipt` (original head, operation UUID, replay flag and
+nullable restore origin) and separate `local_application`:
+`receipt_applied`, `newer_applied`, `pending` or `unavailable`, with separately
+nullable captured revision/authority. A reload can fail after commit or observe
+a later head. The receipt never means fleet application or execution permission.
+The successful response also uses `X-Runkite-Policy-Reload: checked|pending`.
+`checked` confirms only a latest-snapshot reload, not that the receipt is still
+current; `pending` leaves the known durable receipt intact.
+
+Recorded history may include optional string `restore_from_publication_id` for
+restore commits; it is omitted for ordinary older/normal records. Its existing
+storage-only authority flags remain false.
+
+Fixed error families include 403 `publication_admin_required`, 415
+`publication_content_type`, 413 `publication_too_large`, 422
+`publication_invalid`/`publication_restore_unavailable`, 409
+`publication_source_changed`/`publication_source_unavailable`/
+`publication_conflict`/`publication_drift`/`publication_restore_changed`/
+`publication_operation_conflict`, 501 `publication_unsupported`, and 503
+`publication_unavailable`/`publication_commit_unknown`. Preserve the exact body
+and operation after an uncertain POST; an explicit same-intent retry reconciles
+it. Do not reinterpret a timeout as rollback or automatically create a new UUID.
+The same actor must authenticate again if access expires. See
+[operator flow](admin.md#conditional-policy-publication-and-rollback-unreleased),
+[recovery](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased),
+[design/limits](internal/policy-publication-and-rollback.md) and
+[`spec/openapi-admin.json`](../spec/openapi-admin.json).
+
 ### Applied SQL policy identity (unreleased)
 
 Source builds containing [RFE #123](https://github.com/getrunkite/runkite/issues/123)
@@ -355,7 +431,7 @@ must not be silently promoted. Preview still applies/publishes nothing.
 
 History GETs retain `runtime_authority_bound: false` and
 `authorizes_execution: false`: they project storage, not the responding process.
-No public Publish/Restore mutation or Review global API is introduced. See
+B3 alone introduces no mutation. The separate [conditional publication API](#conditional-policy-publication-unreleased) adds Admin writes, with no Review global analogue. See
 [operator semantics](admin.md#applied-sql-policy-identity-unreleased) and the
 [engineering/limits record](internal/policy-authority-generation.md).
 Published v0.10.0 APIs remain unchanged.
@@ -365,7 +441,7 @@ Published v0.10.0 APIs remain unchanged.
 `GET /admin-api/policy-history?limit=25&cursor=...` and
 `GET /admin-api/policy-history/{publication_id}` are Admin-only, no-store reads
 under [RFE #121](https://github.com/getrunkite/runkite/issues/121). Published
-v0.10.0 lacks them. There is no public publication/reconciliation/restore POST.
+v0.10.0 lacks them. The separate [conditional publication API](#conditional-policy-publication-unreleased) supplies publication/restore; there is no public drift-reconciliation POST.
 Reads do not initialize the ledger, repair SQL or reload the engine.
 
 Both responses declare `schema_version: 1`, source

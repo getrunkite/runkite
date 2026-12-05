@@ -99,6 +99,24 @@
           </section>
         </div>
 
+        <h2 id="policy-publication">Publish a complete SQL policy conditionally (unreleased)</h2>
+        <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> connects detached preview, exact SQL conditions
+          and operation recovery in <strong>Platform → Policy publication</strong>. Both source GET and mutation POST require verified
+          explicit Admin access. Published v0.10.0 lacks this workflow. Existing Grants/HITL forms still save immediately and independently.</p>
+        <p>Load a matching process/SQL source, edit the full canonical pair, evaluate declared cases, enter a reason and explicitly confirm.
+          SQL compare-and-swap allows only one fresh writer against the observed head and actual row fingerprint. A read never bootstraps,
+          reloads or repairs policy. Noncanonical order/empty filter representation is rejected; explicit normalization clears the old preview
+          and requires a new evaluation. Identity/tool bytes are never trimmed.</p>
+        <p>Rollback proposes a complete supported recorded After snapshot and publishes it as a new generation with structured origin.
+          It does not revive historical approvals or caches. Metadata-only/invalid archives are not empty policy; current drift still blocks.
+          Configured baselines, predicates and actual PDP rules remain outside the SQL candidate. This is not a database backup restore.</p>
+        <p>Receipts identify durable operations, while <code>local_application</code> separately reports this process matching the receipt,
+          applying a later generation, pending or unavailable. An unknown response retains the same operation and entire body for explicit
+          retry before current-source checks. Do not make a fresh UUID to recover a lost acknowledgement. Nothing here proves fleet application
+          or grants execution permission. See the <a href="admin-guide.html#policy-publication">operator workflow</a>,
+          <a href="ops.html#policy-publication">recovery runbook</a> and
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">design record</a>.</p>
+
         <h2 id="applied-sql-authority">Applied SQL policy identity (unreleased)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/123">RFE #123</a> binds valid applied SQL lineage,
           generation and publication/content identity into the existing <code>policy-v1-</code> hash. After a newer tuple
@@ -110,7 +128,8 @@
           Missing metadata is Not reported; explicit content-only/null head is a legacy or uninitialized snapshot, not empty policy.</p>
         <p>Preview reports its captured baseline authority and marks the candidate revision hypothetical; no future publication ID
           is minted. History reads remain storage observations. Config/PDP-label ABA without SQL advancement, old/partitioned replicas
-          and full database restore/restart remain outside this local SQL guarantee. No public Publish/Restore action is added.
+          and full database restore/restart remain outside this local SQL guarantee. B3 alone adds no mutation action;
+          the <a href="#policy-publication">conditional publication workflow</a> is separate.
           See <a href="ops.html#sql-policy-authority">rollout</a> and the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">engineering record</a>.</p>
 
@@ -118,7 +137,8 @@
         <p>RFE #121 adds a read-only <strong>Platform → Recorded policy changes</strong> page and SQL head/history foundation.
           Published v0.10.0 lacks them. Select <strong>Load history</strong> to read durable SQL records. Storage generation,
           commit time and the sampled head do not prove current local enforcement or fleet application. B2 explicitly reports
-          runtime authority unbound and grants no execution authority. No Publish/Restore mutation is exposed.</p>
+          runtime authority unbound and grants no execution authority. A historical snapshot can only be proposed through
+          the separate <a href="#policy-publication">conditional restore workflow</a>.</p>
         <p>The first page fixes an upper generation for cursor navigation. Detail loads only when selected. Bootstrap captures
           a baseline without identifying earlier authors; reconciliation acknowledges content without proving its origin.
           Null/metadata-only snapshots are not empty policy. Escaped legacy strings retain their exact returned values.
@@ -128,7 +148,8 @@
           fenced: upgrade every writer. See the <a href="admin-guide.html#recorded-policy-changes">Admin workflow</a>,
           <a href="ops.html#policy-history-foundation">migration/runbook</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">design record</a>.
-          Applied generation is reported separately in <a href="admin-guide.html#applied-sql-authority">process posture</a>; safe public restore remains future work.</p>
+          Applied generation is reported separately in <a href="admin-guide.html#applied-sql-authority">process posture</a>. A historical After snapshot can be proposed as a fresh generation through the
+          <a href="#policy-publication">conditional publication surface</a>.</p>
 
         <h2 id="policy-preview">Compare a policy candidate (unreleased)</h2>
         <p><strong>Platform → Policy preview</strong> compares the responding HTTP process's active policy with a
@@ -144,7 +165,7 @@
           save immediately and independently. A source conflict requires a manual reload, which resets editors.
           Nothing is saved in browser storage. See the <a href="admin-guide.html#policy-preview">operator guide</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md">RFE #117 design record</a>.
-          Read-only SQL history is separate. Public transactional publication and rollback remain future work.</p>
+          Read-only SQL history and <a href="#policy-publication">conditional publication/rollback</a> are separate surfaces.</p>
 
         <h2 id="security-posture">Observe local policy state (unreleased)</h2>
         <p>The <a href="admin-guide.html#security-posture">Admin Security posture page</a> reports configured policy,

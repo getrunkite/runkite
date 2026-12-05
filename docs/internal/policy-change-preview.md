@@ -226,3 +226,13 @@ See [Admin operation](../admin.md#policy-preview-unreleased), the
 - Why must editing a draft invalidate a late response even without SQL writes?
 - What transaction, publication identity and approval/cache rules are still
   required before adding real publication or rollback?
+
+## Subsequent conditional publication boundary
+
+The separate [CPH-04B4 record](policy-publication-and-rollback.md) under
+[RFE #125](https://github.com/getrunkite/runkite/issues/125) adds a verified Admin
+source/CAS workflow and recorded After-content rollback as a fresh generation.
+It reconciles identical operations before freshness checks, separates durable
+receipts from local application and keeps unknown responses recoverable by exact
+retry. That later implementation and qualification are separate from this slice.
+Preview/history alone still grant no mutation or execution authority.

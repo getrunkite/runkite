@@ -344,3 +344,14 @@ application persistence and idempotent continuation. The
 local function middleware. Their offline tests use no paid provider. See
 [governance distribution](internal/governance-distribution.md) for installed
 artifact qualification and immutable publication boundaries.
+
+### Conditional policy publication does not resume an app-owned effect
+
+The unreleased [Admin publication/rollback workflow](admin.md#conditional-policy-publication-and-rollback-unreleased)
+([RFE #125](https://github.com/getrunkite/runkite/issues/125)) changes SQL overlays
+as a fresh generation. Restoring older rule text does not restore an old pending
+or approved policy binding after that generation applies locally. Keep old
+history, obtain a fresh decision/review where required, and preserve the app's
+exact proposal, execution deadline and side-effect idempotency. A publication
+receipt is not approval or fleet convergence. Already returned application allows
+and already executed external effects cannot be recalled by the policy endpoint.

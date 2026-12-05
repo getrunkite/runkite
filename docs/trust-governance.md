@@ -69,8 +69,8 @@ head/content-drifted snapshots cannot replace last-good local enforcement.
 
 Stale replicas can still enforce their earlier applied state. Generation is not
 instant fleet revocation, proof of actual PDP rules, config-file ABA protection
-or safe full-database backup restore/restart. No public Publish/Restore control
-is added. Audit/export callbacks can precede a final changed-revision veto;
+or safe full-database backup restore/restart. B3 itself adds no mutation control;
+[conditional publication](#conditional-publication-and-content-rollback-unreleased) is a separate surface. Audit/export callbacks can precede a final changed-revision veto;
 recorded evaluation is not proof of returned permission or effect. See
 [Admin observations](admin.md#applied-sql-policy-identity-unreleased),
 [rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and
@@ -91,8 +91,9 @@ ledger or probe providers. Bootstrap/reconcile provenance cannot reconstruct
 original authorship. Application-managed history is not tamper-proof against a
 database administrator. Cooperative locking does not fence old binaries or
 out-of-band SQL; observed drift blocks upgraded writes until explicit internal
-acknowledgement, without adding a runtime drift-deny gate. There is no public
-Publish/Restore mutation or Review history route. See
+acknowledgement, without adding a runtime drift-deny gate. History has no
+mutation authority or Review route. Separate conditional publication/restore does
+not publicly reconcile drift. See
 [Admin semantics](admin.md#recorded-policy-changes-unreleased),
 [upgrade](ops-runbook.md#policy-history-foundation-unreleased) and
 [design/qualification record](internal/policy-history-foundation.md).
@@ -592,3 +593,21 @@ See [review design](internal/approval-authority-and-quorum.md),
 [credential design](internal/credential-lifecycle.md), and
 [operations](ops-runbook.md#security-completion-upgrade). These v0.7.0
 controls are not a guarantee of exactly-once external effects or arbitrary-code safety.
+
+## Conditional publication and content rollback (unreleased)
+
+[RFE #125](https://github.com/getrunkite/runkite/issues/125) supplies a separate
+verified explicit-Admin source/CAS surface. It compares a complete canonical SQL
+overlay candidate against a matching local source and exact durable conditions;
+ordinary Grants/HITL requests still save immediately. Exact public intent and
+actor bind an operation so an unknown response can be reconciled before current
+freshness checks without a new write on lookup miss. A timeout is not rollback.
+
+Historical After content can be proposed and restored only as a new generation,
+with structured origin, not old approvals or authority. Metadata-only/invalid
+archives and current drift block. The original receipt and this process's sampled
+application remain separate; no fleet acknowledgement, config/PDP publication or
+full database restore guarantee follows. See [Admin workflow](admin.md#conditional-policy-publication-and-rollback-unreleased),
+[API](api.md#conditional-policy-publication-unreleased),
+[runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased)
+and [engineering record](internal/policy-publication-and-rollback.md).

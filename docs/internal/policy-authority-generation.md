@@ -3,7 +3,8 @@
 Status: unreleased CPH-04B3 implementation record, 5 December 2026.
 Tracking: [RFE #123](https://github.com/getrunkite/runkite/issues/123) in the
 [hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
-Bounded local qualification passed; hosted CI, merge and release remain pending.
+Bounded local qualification passed. [PR #124](https://github.com/getrunkite/runkite/pull/124)
+merged as `ad78e032` after all 18 checks passed; runtime release remains pending.
 Published v0.10.0 artifacts do not include this change.
 The preceding SQL head/history slice merged through
 [PR #122](https://github.com/getrunkite/runkite/pull/122) as `7a7f8f6b` after all
@@ -198,9 +199,9 @@ that later connector/API change.
 Independent bounded source reviews covered the authority engine, its consumers,
 startup/loader, UI projections and OpenAPI. No additional blocker remained in
 those reviews. Local success does not qualify a production fleet, remote PDP,
-live provider, database outage, full backup restore or extended soak. Hosted CI,
-merge and runtime release remain separate gates. Recheck the current PR before
-merging; prior green runs do not qualify later changes.
+live provider, database outage, full backup restore or extended soak. Hosted PR qualification subsequently passed all 18 checks and PR #124 merged
+as `ad78e032`. Post-merge deployment observations and runtime release remain
+separate gates; these results do not qualify later B4 changes.
 
 ## Questions for later recall
 
@@ -209,3 +210,11 @@ merging; prior green runs do not qualify later changes.
 - Why do failed refresh, active local enforcement and latest durable intent differ?
 - Why can a historical audit allow coexist with a returned late policy-change deny?
 - Which config, remote-policy, fleet and backup-restore cases remain outside this guarantee?
+
+## Subsequent mutation boundary
+
+The separate [CPH-04B4 record](policy-publication-and-rollback.md) connects preview,
+SQL CAS and exact operation reconciliation to a verified Admin mutation surface.
+It restores historical content only as a fresh generation. B3's authority binding
+is the prerequisite, not evidence that B4 is qualified or that every replica has
+applied a publication.

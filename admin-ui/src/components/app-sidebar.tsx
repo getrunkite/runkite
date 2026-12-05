@@ -61,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/admin/cron", label: "Cron", icon: Clock },
       { to: "/admin/webhooks", label: "Webhooks", icon: WebhookIcon },
       { to: "/admin/policy-preview", label: "Policy preview", icon: FlaskConical },
+      { to: "/admin/policy-publication", label: "Policy publication", icon: ShieldCheck },
       { to: "/admin/policy-history", label: "Recorded policy changes", icon: Clock },
       { to: "/admin/grants", label: "Grants", icon: KeyRound },
       { to: "/admin/mandatory-hitl", label: "Mandatory HITL", icon: ShieldCheck },

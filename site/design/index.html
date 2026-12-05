@@ -112,17 +112,24 @@
 
       <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">CPH-04B1 app-owned approval record</a>
         tracks <a href="https://github.com/getrunkite/runkite/issues/119">RFE #119</a> and explains why expiring reviews must retain their decision policy revision before adding bulk policy writers.
-        It separates current-local checks from app-owned execution and future durable-generation authority. Bounded local qualification passed. <a href="https://github.com/getrunkite/runkite/pull/120">PR #120</a> merged as <code>e80a2809</code> after all 18 checks passed; runtime release and public publication/restore remain future work.</p>
+        It separates current-local checks from app-owned execution and future durable-generation authority. Bounded local qualification passed. <a href="https://github.com/getrunkite/runkite/pull/120">PR #120</a> merged as <code>e80a2809</code> after all 18 checks passed; runtime release remains pending. B1 itself adds no publication/restore mutation.</p>
 
       <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">CPH-04B2 durable-history record</a>
         tracks <a href="https://github.com/getrunkite/runkite/issues/121">RFE #121</a>: one conditional SQL head and all-writer
         history without pretending that a recorded generation is active runtime authority. It explains bootstrap provenance,
-        drift, lost commit acknowledgements and exact decimal IDs. <a href="https://github.com/getrunkite/runkite/pull/122">PR #122</a> merged as <code>7a7f8f6b</code> after all 18 checks passed; runtime release and public Publish/Restore remain future.</p>
+        drift, lost commit acknowledgements and exact decimal IDs. <a href="https://github.com/getrunkite/runkite/pull/122">PR #122</a> merged as <code>7a7f8f6b</code> after all 18 checks passed; runtime release remains pending. B2 itself adds no public Publish/Restore mutation.</p>
 
       <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">CPH-04B3 authority record</a>
         tracks <a href="https://github.com/getrunkite/runkite/issues/123">RFE #123</a>: why a repeated policy body needs a fresh
         applied SQL identity, why retained enforcement can coexist with stale synchronization, and why an observer's audit record can
-        precede a returned deny. Wire format, local/remote boundaries and hypothetical preview identity remain explicit. Bounded local runtime, SQL, UI and browser qualification passed; hosted checks, merge and runtime release remain pending.</p>
+        precede a returned deny. Wire format, local/remote boundaries and hypothetical preview identity remain explicit. Bounded local runtime, SQL, UI and browser qualification passed. <a href="https://github.com/getrunkite/runkite/pull/124">PR #124</a> merged as <code>ad78e032</code> after all 18 checks passed; runtime release remains pending.</p>
+
+      <p>The unreleased <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">conditional publication and rollback record</a>
+        tracks <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a>: why SQL CAS and preview source protect different races,
+        why exact-operation reconciliation must precede current freshness without writing on a miss, and why restoring content must advance authority.
+        It separates durable receipts from current local application and explains unavailable archives, explicit verified Admin access and unknown-outcome recovery.
+        Bounded local Go/race, SQL-consuming API, Admin/browser and schema/site qualification passed. Hosted B4 checks, merge and runtime release remain pending; no fleet acknowledgement is claimed. Start with the
+        <a href="../support/admin-guide.html#policy-publication">operator workflow</a>.</p>
 
       <ul class="note-list">
         <li>

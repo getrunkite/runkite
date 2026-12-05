@@ -300,3 +300,13 @@ Evidence is retained in the workspace's `pr122-mysql-scoped-*` logs.
 - Why does bootstrap or reconciliation provenance not establish original authorship?
 - How should a caller distinguish commit failure from an unconfirmed outcome?
 - What can an anchored history page say when newer commits already exist?
+
+## Subsequent conditional publication boundary
+
+The separate [CPH-04B4 record](policy-publication-and-rollback.md) under
+[RFE #125](https://github.com/getrunkite/runkite/issues/125) adds a verified Admin
+source/CAS workflow and recorded After-content rollback as a fresh generation.
+It reconciles identical operations before freshness checks, separates durable
+receipts from local application and keeps unknown responses recoverable by exact
+retry. That later implementation and qualification are separate from this slice.
+Preview/history alone still grant no mutation or execution authority.

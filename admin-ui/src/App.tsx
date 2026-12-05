@@ -19,6 +19,8 @@ import { Connectors } from "./pages/Connectors";
 import { SecurityPosture } from "./pages/SecurityPosture";
 import { PolicyPreview } from "./pages/PolicyPreview";
 import { PolicyHistory } from "./pages/PolicyHistory";
+import { PolicyPublication } from "./pages/PolicyPublication";
+import { PolicyPublicationProvider } from "./api/PolicyPublicationProvider";
 import { Cron } from "./pages/Cron";
 import { Webhooks } from "./pages/Webhooks";
 import { PolicyGrants } from "./pages/PolicyGrants";
@@ -58,7 +60,7 @@ function Gate() {
   }
 
   return (
-    <Routes>
+    <PolicyPublicationProvider><Routes>
       <Route path="/admin" element={<Layout />}>
         <Route index element={<Overview />} />
         <Route path="agents" element={<Agents />} />
@@ -75,6 +77,7 @@ function Gate() {
         <Route path="security-posture" element={<SecurityPosture />} />
         <Route path="policy-preview" element={<PolicyPreview />} />
         <Route path="policy-history" element={<PolicyHistory />} />
+        <Route path="policy-publication" element={<PolicyPublication />} />
         <Route path="cron" element={<Cron />} />
         <Route path="webhooks" element={<Webhooks />} />
         <Route path="grants" element={<PolicyGrants />} />
@@ -93,7 +96,7 @@ function Gate() {
         <Route path="try" element={<TryAgent />} />
       </Route>
       <Route path="*" element={<Navigate to="/admin" replace />} />
-    </Routes>
+    </Routes></PolicyPublicationProvider>
   );
 }
 

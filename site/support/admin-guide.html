@@ -149,6 +149,35 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
+        <h2 id="policy-publication">Conditional policy publication and rollback (unreleased)</h2>
+        <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> adds <strong>Platform → Policy publication</strong>
+          to source builds. Published v0.10.0 lacks it. Source reads and writes require a verified explicit <code>admin</code>
+          identity, even when older Admin reads permit open/legacy access. Session writes retain normal CSRF.
+          Upgrade every enforcing HTTP replica/custom integration and enable strict permissions for the deployment.</p>
+        <ol>
+          <li><strong>Load source</strong> to observe coherent SQL conditions and a matching active process source.
+            Loading does not initialize, repair, reload or reserve policy. Stale process state or unknown-origin SQL drift blocks a fresh write.</li>
+          <li>Edit both complete overlay arrays and declared cases. Row identities are limited to 255 bytes, with at most 256 rows per layer.
+            Publication requires exact UTF-8 tenant-ID/row-ID order and omitted empty grant tool filters. Use <strong>Normalize draft</strong>
+            explicitly when needed; it clears the prior result/operation and requires another evaluation without trimming identity/tool bytes.</li>
+          <li>Evaluate the detached comparison and inspect both outcomes. It contacts no live model, tool, secret resolver or PDP.
+            Indeterminate assumptions are not passes. Enter a reason and explicitly confirm the reviewed proposal before publication.</li>
+          <li>Read the original durable receipt separately from local application. <code>receipt_applied</code> matches that receipt on this process;
+            <code>newer_applied</code> reports a later applied generation. Pending/unavailable application does not undo a committed SQL write.</li>
+        </ol>
+        <p>To roll back, open a recorded history detail with complete supported <strong>After</strong> content and prepare its restore proposal.
+          Review it against the current source and publish as a <strong>new generation</strong>, preserving the source record.
+          Historical approvals, cache identities and publication authority are never reinstated. Metadata-only, invalid or cross-lineage archives
+          cannot be treated as empty policy or trimmed. This is neither full-database restore nor public drift reconciliation.</p>
+        <p class="note"><strong>An uncertain POST is not a rollback.</strong> Keep the exact UUID and complete request after a timeout,
+          interrupted response or <code>publication_commit_unknown</code>. Use explicit same-body retry; never automatically make a new UUID.
+          Recovery remains in the authenticated context across route changes, without browser storage. Use <strong>Save exact recovery request</strong>
+          before leaving/reloading/signing out; global contents clear on 401/403. <strong>Finish manual reconciliation</strong> clears browser recovery
+          after independent investigation and does not undo SQL.
+          A receipt or successful local reload is not a fleet acknowledgement. See <a href="ops.html#policy-publication">recovery steps</a>,
+          <a href="policy.html#policy-publication">policy scope</a> and the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">engineering record</a>.</p>
+
         <h2 id="applied-sql-authority">Applied SQL identity on one process (unreleased)</h2>
         <p>Security posture now reports an optional applied overlay identity captured with the engine's policy revision.
           <strong>SQL publication identity on this process</strong> shows lineage, exact decimal generation, publication record,
@@ -159,12 +188,13 @@
           The unchanged <code>policy-v1-</code> prefix cannot identify binding support.</p>
         <p>Preview shows the captured baseline identity and a hypothetical candidate hash, not a future publication record.
           History is still a separate storage observation. Upgrade every HTTP replica/custom integration before relying on the local fence.
-          Published v0.10.0 lacks it. Use <a href="ops.html#sql-policy-authority">rollout and limitations</a>; public Publish/Restore
-          and fleet acknowledgements remain future work.</p>
+          Published v0.10.0 lacks it. Use <a href="ops.html#sql-policy-authority">rollout and limitations</a> and the separate
+          <a href="#policy-publication">conditional publication workflow</a>. Fleet acknowledgements remain future work.</p>
 
         <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
         <p>Open <strong>Platform → Recorded policy changes → Load history</strong>. The page reports durable SQL history,
-          not active runtime policy. Published v0.10.0 lacks it. There is no Review route or Publish/Restore action.
+          not active runtime policy. Published v0.10.0 lacks it. There is no Review route. Restore proposals lead to the separate
+          <a href="#policy-publication">conditional publication workflow</a>, never a write from this history read.
           Read server sample, database lineage, exact decimal storage generation, record ID, content digest and commit time separately.</p>
         <ol>
           <li>Read <strong>Uninitialized</strong>, <strong>Recorded SQL history</strong> or <strong>Drift detected</strong>.
@@ -203,7 +233,8 @@
           requests to 1 MiB and evaluations to five seconds. No browser storage is used.</p>
         <p><strong>Not published, not applied, no execution authority:</strong> preview omits admission, audit persistence,
           credential access, tool execution and fleet rollout. Existing Grants and Mandatory HITL editors still save
-          immediately through independent CRUD. Preview does not gate them. Read-only SQL history is separate; public publication/rollback remain future work.
+          immediately through independent CRUD. Preview does not gate them. Read-only SQL history and the
+          <a href="#policy-publication">conditional publication/rollback workflow</a> remain separate surfaces.
           See the <a href="policy.html#policy-preview">policy boundary</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#policy-preview-unreleased">runbook</a>.</p>
 

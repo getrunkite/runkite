@@ -126,8 +126,69 @@ plan without calling the PDP or re-evaluating tool grants. It proves neither
 fleet synchronization nor actual remote rules/health. B1 alone does not solve
 A-to-B-to-A reuse. Read-only history and the separate
 [applied SQL authority contract](#sql-policy-authority-generation-unreleased)
-do not add public publication or safe restore. See the
+alone do not add mutation controls. Use the separate [conditional publication and rollback workflow](#conditional-policy-publication-and-rollback-unreleased). See the
 [design and deferred ledger contract](internal/embedded-approval-policy-binding.md).
+
+## Conditional policy publication and rollback (unreleased)
+
+Use source builds containing [RFE #125](https://github.com/getrunkite/runkite/issues/125)
+and the B2 ledger/B3 applied-generation prerequisites. Published v0.10.0 lacks
+this surface. Upgrade every enforcing HTTP replica and custom store/engine
+integration first, keep all writers cooperative, enable strict permissions and
+use a verified explicit Admin credential. The new GET/POST require that identity
+even on older open/legacy-compatible deployments. This is not fleet acknowledgement.
+
+Before a change, retain a bounded reviewed candidate/cases and use **Policy
+publication → Load source**. The source read must show matching process and SQL
+preconditions; it never initializes or reloads policy. A stale source requires
+normal synchronization and a fresh manual read, not fabricated head values.
+Observed drift requires investigation and the existing reviewed internal recovery
+procedure. Public restore is not an acknowledgement of unknown-origin row edits.
+
+Evaluate the complete canonical candidate and cases. If **Normalize draft** is
+needed, re-evaluate after it clears the result/operation. Check exact identity
+bytes, full overlay removal, shared configuration baseline and any unresolved
+remote assumptions. Enter an auditable reason and explicitly confirm publication.
+Record the returned operation/publication IDs and generation. Compare the separate
+local-application observation with each serving replica's posture and sampled
+check/apply times. Pause sensitive traffic or remove stale replicas when required
+by the deployment's availability/security tradeoff; a receipt is not a fleet fence.
+
+**Unknown response or commit.** A timeout, interrupted connection or 503
+`publication_commit_unknown` may follow a committed transaction. Keep the exact
+operation ID and whole request. Use explicit same-body retry under the same
+verified actor; do not generate another UUID, alter the candidate or replace
+conditions automatically. An identical replay can return the original receipt
+even after later writes. A mismatch conflicts. Check the receipt and recorded
+history, without assuming that a failed HTTP call rolled SQL back. The UI keeps
+request recovery in its authenticated context across route changes, without
+browser storage. Use **Save exact recovery request** before leaving, reloading
+or signing out. After 401/403, global request/source contents are cleared, so
+manual recovery requires the retained body plus renewed authorized access.
+**Finish manual reconciliation** only clears that browser state after independent
+investigation; it does not cancel or undo SQL. Never put
+secrets in reasons or fixture data intended for shared evidence.
+
+**Committed, local application pending.** A receipt remains committed when reload
+fails. Restore SQL access and let normal synchronization recover. Do not repeat
+the publication as a new operation merely to trigger refresh. A successful reload
+may apply a newer head; `newer_applied` is a separate observation, not proof that
+the original receipt is still the current SQL head. Previously returned decisions
+and already sent external requests remain outside revocation by this change.
+
+**Content rollback.** Open a historical detail with complete supported After
+content and prepare its restore proposal. Compare it against the current source,
+evaluate, confirm and publish as a fresh generation. Preserve source-record
+provenance. Metadata-only, unavailable, cross-lineage or invalid legacy archives
+are not restorable and must not be truncated or converted to empty arrays.
+Older approvals/cache identities must stay invalid. This endpoint does not restore
+configuration files, actual PDP rules, a database backup, run state or external
+business effects. Full database restore/restart still needs its separate reviewed
+lineage and review-invalidation procedure.
+
+See [Admin workflow](admin.md#conditional-policy-publication-and-rollback-unreleased),
+[API contract](api.md#conditional-policy-publication-unreleased) and
+[engineering decisions](internal/policy-publication-and-rollback.md).
 
 ## Policy preview (unreleased)
 

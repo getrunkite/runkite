@@ -439,6 +439,116 @@ def _check_policy_preview_contract(spec: dict) -> list[str]:
     return problems
 
 
+
+def _check_policy_publication_contract(spec: dict) -> list[str]:
+    """Keep conditional writes, exact retry and local observations distinct."""
+    source = (REPO_ROOT / "internal/api/policy_publication.go").read_text()
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    for model, name in (
+        ("policyPublicationExpected", "PolicyPublicationExpected"),
+        ("policyPublicationSourceResponse", "PolicyPublicationSource"),
+        ("policyPublicationRequest", "PolicyPublicationRequest"),
+        ("policyPublicationReceipt", "PolicyPublicationReceipt"),
+        ("policyPublicationApplication", "PolicyPublicationApplication"),
+        ("policyPublicationResponse", "PolicyPublicationResponse"),
+        ("policyPublicationError", "PolicyPublicationError"),
+    ):
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        if not match:
+            problems.append(f"cannot find Go publication projection {model}")
+            continue
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1))
+        expected = {tag.split(",", 1)[0] for tag in tags}
+        required = {tag.split(",", 1)[0] for tag in tags if "omitempty" not in tag.split(",")[1:]}
+        schema = schemas.get(name, {})
+        fields, documented_required = _schema_shape(spec, schema)
+        if fields != expected or documented_required != required:
+            problems.append(f"{name} fields or required fields differ from Go publication projection")
+        if schema.get("type") != "object" or schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must reject undeclared publication payloads")
+    for name in ("PolicyPublicationSource", "PolicyPublicationResponse"):
+        props = schemas.get(name, {}).get("properties", {})
+        if props.get("authorizes_execution", {}).get("const") is not False:
+            problems.append(f"{name} must not grant execution or fleet authority")
+        if props.get("source", {}).get("const") != "conditional_sql_policy_publication" or props.get("schema_version", {}).get("const") != 1:
+            problems.append(f"{name} must identify its supported conditional publication source")
+    expected = schemas.get("PolicyPublicationExpected", {}).get("properties", {})
+    if expected.get("head") != {"anyOf": [{"$ref": "#/components/schemas/OverlayAuthorityHead"}, {"type": "null"}]}:
+        problems.append("publication precondition must retain a required nullable positive-generation typed head")
+    if expected.get("rows_fingerprint") != {"type": "string", "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"}:
+        problems.append("publication precondition must retain its exact timestamp-bearing rows fingerprint")
+    request = schemas.get("PolicyPublicationRequest", {}).get("properties", {})
+    if request.get("schema_version", {}).get("const") != 1:
+        problems.append("publication request must retain schema version 1")
+    nested = [{"$ref": "#/components/schemas/PolicyPreviewRequest"}, {"type": "object", "properties": {"candidate": {"$ref": "#/components/schemas/PolicyPublicationOverlaySet"}}}]
+    if request.get("preview", {}).get("allOf") != nested:
+        problems.append("publication must bind the complete typed preview and bounded full candidate")
+    for name in ("PolicyPublicationGrant", "PolicyPublicationHITL"):
+        props = schemas.get(name, {}).get("properties", {})
+        for field in ("id", "tenant_id", "agent_id", "connector"):
+            if props.get(field, {}).get("type") != "string" or props.get(field, {}).get("maxLength") != 255:
+                problems.append(f"{name}.{field} must keep SQL-compatible publication identity bounds")
+    candidate = schemas.get("PolicyPublicationOverlaySet", {})
+    for field, row in (("grants", "PolicyPublicationGrant"), ("mandatory_hitl", "PolicyPublicationHITL")):
+        expected_rows = {"type": "array", "items": {"$ref": "#/components/schemas/" + row}, "maxItems": 256}
+        if candidate.get("properties", {}).get(field) != expected_rows or field not in candidate.get("required", []):
+            problems.append("publication candidate must require both complete non-null bounded row collections")
+    for name in ("PolicyPublicationRequest", "PolicyPublicationReceipt"):
+        operation = schemas.get(name, {}).get("properties", {}).get("operation_id", {})
+        if operation.get("type") != "string" or operation.get("format") != "uuid" or operation.get("not") != {"const": "00000000-0000-0000-0000-000000000000"} or operation.get("pattern") != "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$":
+            problems.append(f"{name} must keep canonical nonzero operation UUIDs for exact retry")
+    for name in ("PolicyPublicationRequest", "PolicyPublicationSource", "PolicyPublicationReceipt"):
+        restore = schemas.get(name, {}).get("properties", {}).get("restore_from_publication_id", {})
+        variants = restore.get("anyOf", [])
+        if len(variants) != 2 or variants[1] != {"type": "null"} or variants[0].get("format") != "uuid" or variants[0].get("not") != {"const": "00000000-0000-0000-0000-000000000000"}:
+            problems.append(f"{name} must retain its required nullable canonical restore identity")
+    receipt = schemas.get("PolicyPublicationReceipt", {}).get("properties", {})
+    if receipt.get("head") != {"$ref": "#/components/schemas/OverlayAuthorityHead"} or receipt.get("replayed") != {"type": "boolean"}:
+        problems.append("publication receipt must retain original durable identity and replay observation")
+    application = schemas.get("PolicyPublicationApplication", {}).get("properties", {})
+    if application.get("state", {}).get("enum") != ["receipt_applied", "newer_applied", "pending", "unavailable"]:
+        problems.append("publication application must distinguish matching receipt, newer state and pending/unavailable observations")
+    if application.get("overlay_authority") != {"anyOf": [{"$ref": "#/components/schemas/OverlayAuthority"}, {"type": "null"}]} or application.get("policy_revision") != {"anyOf": [{"type": "string", "pattern": "^policy-v1-[0-9a-f]{64}$"}, {"type": "null"}]}:
+        problems.append("publication application must retain separately nullable typed local authority and revision")
+    props = schemas.get("PolicyPublicationResponse", {}).get("properties", {})
+    if props.get("receipt") != {"$ref": "#/components/schemas/PolicyPublicationReceipt"} or props.get("local_application") != {"$ref": "#/components/schemas/PolicyPublicationApplication"}:
+        problems.append("publication response must separate durable receipt from sampled local application")
+    expected_codes = {"publication_admin_required", "publication_content_type", "publication_too_large", "publication_invalid",
+                      "publication_restore_unavailable", "publication_source_changed", "publication_source_unavailable", "publication_conflict",
+                      "publication_drift", "publication_restore_changed", "publication_operation_conflict", "publication_unsupported",
+                      "publication_unavailable", "publication_commit_unknown"}
+    if set(schemas.get("PolicyPublicationError", {}).get("properties", {}).get("code", {}).get("enum", [])) != expected_codes:
+        problems.append("publication errors must retain supported fixed recovery codes including commit-unknown")
+    path = spec.get("paths", {}).get("/admin-api/policy-publication", {})
+    if set(path) & {"get", "post", "put", "patch", "delete", "head", "options", "trace"} != {"get", "post"}:
+        problems.append("publication must expose only the Admin GET source and conditional POST")
+    for method, response_name in (("get", "PolicyPublicationSource"), ("post", "PolicyPublicationResponse")):
+        operation = path.get(method, {})
+        response = operation.get("responses", {}).get("200", {})
+        if response.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref") != "#/components/schemas/" + response_name:
+            problems.append(f"publication {method.upper()} must return its typed projection")
+        if response.get("headers", {}).get("Cache-Control", {}).get("schema", {}).get("const") != "no-store":
+            problems.append(f"publication {method.upper()} must document no-store")
+        if operation.get("x-runkite-access") != {"explicit_admin": True, "verified_identity": True}:
+            problems.append(f"publication {method.upper()} must require verified explicit Admin independently of legacy mode")
+        forbidden = operation.get("responses", {}).get("403", {}).get("content", {}).get("application/json", {}).get("schema", {})
+        if forbidden != {"anyOf": [{"$ref": "#/components/schemas/PolicyPublicationError"}, {"$ref": "#/components/schemas/ErrorResponse"}]}:
+            problems.append(f"publication {method.upper()} must cover handler and middleware authorization errors")
+        security = operation.get("security", [])
+        allowed = {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth", "AdminCSRF"}
+        if not security or any(not (set(alternative) & {"BearerAuth", "ApiKeyAuth", "AdminSessionAuth"}) or set(alternative) - allowed for alternative in security):
+            problems.append(f"publication {method.upper()} must retain Admin authentication")
+        if method == "post" and any("AdminSessionAuth" in alternative and "AdminCSRF" not in alternative for alternative in security):
+            problems.append("publication POST must require CSRF together with the Admin cookie")
+    post = path.get("post", {})
+    if post.get("requestBody", {}).get("required") is not True or post.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema") != {"$ref": "#/components/schemas/PolicyPublicationRequest"}:
+        problems.append("publication POST must document its strict typed JSON request")
+    for other in spec.get("paths", {}):
+        if other != "/admin-api/policy-publication" and other.endswith("/policy-publication"):
+            problems.append("publication must not acquire a public or tenant Review analogue")
+    return problems
+
 def _check_policy_history_contract(spec: dict) -> list[str]:
     """Keep recorded storage history typed, read-only and separate from authority."""
     source = (REPO_ROOT / "internal/api/policy_history.go").read_text()
@@ -671,9 +781,12 @@ def main() -> None:
     integrity.extend(_check_overlay_authority_contract(admin))
     integrity.extend(_check_policy_preview_contract(admin))
     integrity.extend(_check_policy_history_contract(admin))
+    integrity.extend(_check_policy_publication_contract(admin))
     for name, spec in (("public", public), ("internal", internal)):
         if any(path.endswith("/policy-preview") for path in spec.get("paths", {})):
             integrity.append(f"preview must not be exposed through the {name} API surface")
+        if any(path.endswith("/policy-publication") for path in spec.get("paths", {})):
+            integrity.append(f"publication must not be exposed through the {name} API surface")
     integrity.extend(_check_security_completion_contract(admin))
 
     if missing or integrity:

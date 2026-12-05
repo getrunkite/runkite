@@ -2058,6 +2058,10 @@
                 "type": "null"
               }
             ]
+          },
+          "restore_from_publication_id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -2331,6 +2335,419 @@
         "properties": {
           "code": {
             "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "PolicyPublicationGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "agent_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "tools": {
+            "$ref": "#/components/schemas/PolicyPreviewToolFilter"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "agent_id",
+          "connector"
+        ]
+      },
+      "PolicyPublicationHITL": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "tenant_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "agent_id": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "connector": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Exact identity bytes; publication does not trim or repair legacy values."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "connector"
+        ]
+      },
+      "PolicyPublicationOverlaySet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPublicationGrant"
+            },
+            "maxItems": 256
+          },
+          "mandatory_hitl": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPublicationHITL"
+            },
+            "maxItems": 256
+          }
+        },
+        "required": [
+          "grants",
+          "mandatory_hitl"
+        ],
+        "description": "Full canonical SQL pair. Sort rows by exact UTF-8 tenant_id then id, omit empty grant tool filters and retain exact identity/tool bytes. Noncanonical input rejects instead of being silently rewritten; re-evaluate after explicit normalization."
+      },
+      "PolicyPublicationExpected": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverlayAuthorityHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows_fingerprint": {
+            "type": "string",
+            "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"
+          }
+        },
+        "required": [
+          "head",
+          "rows_fingerprint"
+        ]
+      },
+      "PolicyPublicationSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "conditional_sql_policy_publication"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "expected": {
+            "$ref": "#/components/schemas/PolicyPublicationExpected"
+          },
+          "preview_source": {
+            "$ref": "#/components/schemas/PolicyPreviewSource"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/PolicyPublicationOverlaySet"
+          },
+          "restore_from_publication_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "instance_id",
+          "sampled_at",
+          "authorizes_execution",
+          "expected",
+          "preview_source",
+          "candidate",
+          "restore_from_publication_id"
+        ]
+      },
+      "PolicyPublicationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "expected": {
+            "$ref": "#/components/schemas/PolicyPublicationExpected"
+          },
+          "preview": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PolicyPreviewRequest"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "candidate": {
+                    "$ref": "#/components/schemas/PolicyPublicationOverlaySet"
+                  }
+                }
+              }
+            ],
+            "description": "Exact submitted detached preview request, including candidate and declared cases. The server re-evaluates it without live providers before a fresh CAS. One MiB limit covers the entire outer request."
+          },
+          "restore_from_publication_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schema_version",
+          "operation_id",
+          "reason",
+          "expected",
+          "preview",
+          "restore_from_publication_id"
+        ]
+      },
+      "PolicyPublicationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "head": {
+            "$ref": "#/components/schemas/OverlayAuthorityHead"
+          },
+          "operation_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "restore_from_publication_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "not": {
+                  "const": "00000000-0000-0000-0000-000000000000"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "head",
+          "operation_id",
+          "replayed",
+          "restore_from_publication_id"
+        ]
+      },
+      "PolicyPublicationApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "receipt_applied",
+              "newer_applied",
+              "pending",
+              "unavailable"
+            ],
+            "description": "One process's current sampled application relative to the original receipt. A successful reload may observe a newer head; no fleet acknowledgement is implied."
+          },
+          "policy_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^policy-v1-[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overlay_authority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverlayAuthority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "policy_revision",
+          "overlay_authority"
+        ]
+      },
+      "PolicyPublicationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "conditional_sql_policy_publication"
+          },
+          "instance_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sampled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorizes_execution": {
+            "type": "boolean",
+            "const": false
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/PolicyPublicationReceipt"
+          },
+          "local_application": {
+            "$ref": "#/components/schemas/PolicyPublicationApplication"
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "instance_id",
+          "sampled_at",
+          "authorizes_execution",
+          "receipt",
+          "local_application"
+        ]
+      },
+      "PolicyPublicationError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "publication_admin_required",
+              "publication_content_type",
+              "publication_too_large",
+              "publication_invalid",
+              "publication_restore_unavailable",
+              "publication_source_changed",
+              "publication_source_unavailable",
+              "publication_conflict",
+              "publication_drift",
+              "publication_restore_changed",
+              "publication_operation_conflict",
+              "publication_unsupported",
+              "publication_unavailable",
+              "publication_commit_unknown"
+            ]
           },
           "message": {
             "type": "string"
@@ -4159,6 +4576,281 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PolicyHistoryError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin-api/policy-publication": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": []
+          }
+        ],
+        "x-runkite-access": {
+          "explicit_admin": true,
+          "verified_identity": true
+        },
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Observe a conditional SQL policy publication source",
+        "operationId": "admin_policy_publication_source",
+        "description": "Authenticated explicit Admin read of coherent SQL preconditions and a matching process-local preview source. Optional restore source loads complete historical After content as a candidate only. GET never initializes history, publishes, restores, repairs SQL or reloads the engine. Source JSON is bounded to two MiB. Observations are not future readiness or fleet authority.",
+        "parameters": [
+          {
+            "name": "restore_from_publication_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical nonzero recorded publication UUID whose available After snapshot is proposed. Metadata-only, invalid or cross-lineage content is refused, never truncated."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Observed conditional source, not publication authority",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationSource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PolicyPublicationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source stale, drifted or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query, unavailable restore archive or candidate outside supported bounds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Unsupported SQL publication store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Read unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "AdminSessionAuth": [],
+            "AdminCSRF": []
+          }
+        ],
+        "x-runkite-access": {
+          "explicit_admin": true,
+          "verified_identity": true
+        },
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Conditionally publish or restore a complete SQL overlay pair",
+        "operationId": "admin_policy_publication",
+        "description": "Unreleased RFE #125. Requires authenticated explicit Admin even in legacy/open deployments and normal session CSRF. No query string is accepted. Strict one-MiB unique-key version-1 JSON carries operation UUID, reason, exact observed head/rows, complete preview and required nullable restore origin. Replay-only same-input/caller lookup precedes current-source checks, without writing on a miss. A fresh operation re-evaluates detached preview and uses SQL CAS; restore validates matching complete archived After content and creates a new generation. Receipt is distinct from current local application and grants no execution or fleet authority. On unknown commit outcome retain the exact operation and body; retry only that same intent, never automatically create a new UUID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyPublicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original durable receipt and separately sampled local application",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Runkite-Policy-Reload": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "checked",
+                    "pending"
+                  ]
+                },
+                "description": "checked means a latest-snapshot reload succeeded, not that the original receipt is current or fleet-applied. Read local_application separately."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Verified explicit Admin or CSRF denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PolicyPublicationError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source/precondition changed, row drift, restore mismatch or operation reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Entire request exceeds one MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "application/json required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request or unrestorable snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Unsupported SQL publication store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Interrupted, unavailable or commit unknown; preserve exact operation/body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPublicationError"
                 }
               }
             }

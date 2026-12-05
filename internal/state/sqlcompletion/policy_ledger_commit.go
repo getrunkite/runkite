@@ -45,14 +45,15 @@ func validLedgerPrecondition(expected state.PolicyLedgerPrecondition) bool {
 	return models.ValidPolicyPublicationID(expected.ExpectedLineageID) && models.ValidPolicyPublicationID(expected.ExpectedPublicationID) && expected.ExpectedGeneration >= 1
 }
 
-func ledgerRequestDigest(kind string, expected state.PolicyLedgerPrecondition, operationID, reason string, actor models.PolicyPublicationActor, candidate *models.PolicyOverlayContent) (string, error) {
+func ledgerRequestDigest(kind string, expected state.PolicyLedgerPrecondition, operationID, reason string, actor models.PolicyPublicationActor, candidate *models.PolicyOverlayContent, binding *models.PolicyPublicationBinding) (string, error) {
 	value := struct {
 		Kind                string
 		Expected            state.PolicyLedgerPrecondition
 		OperationID, Reason string
 		Actor               models.PolicyPublicationActor
 		Candidate           *models.PolicyOverlayContent
-	}{kind, expected, operationID, reason, actor, candidate}
+		PublicationBinding  *models.PolicyPublicationBinding `json:",omitempty"`
+	}{kind, expected, operationID, reason, actor, candidate, binding}
 	raw, err := json.Marshal(value)
 	if err != nil || len(raw) > models.MaxPolicyCommitBytes {
 		return "", state.ErrPolicyLedgerInvalid
@@ -61,23 +62,89 @@ func ledgerRequestDigest(kind string, expected state.PolicyLedgerPrecondition, o
 	return hex.EncodeToString(sum[:]), nil
 }
 
-func (d Driver) CommitPolicyOverlaySet(ctx context.Context, request state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
+type preparedPolicyCommit struct {
+	candidate models.PolicyOverlayContent
+	actor     models.PolicyPublicationActor
+	digest    string
+	binding   *models.PolicyPublicationBinding
+}
+
+// Keep commit and replay-only lookup on one validation/digest path. A lookup
+// must never weaken intent or caller matching just because no write is needed.
+func preparePolicyCommit(ctx context.Context, request state.PolicyCommitRequest) (*preparedPolicyCommit, error) {
 	if err := policyLedgerAccess(ctx); err != nil {
 		return nil, err
 	}
-	if !models.ValidPolicyPublicationID(request.OperationID) || !validLedgerPrecondition(request.PolicyLedgerPrecondition) || !ledgerReason(request.Reason) || models.ValidatePolicyOverlayContent(request.Candidate) != nil {
+	binding := clonePublicationBinding(request.PublicationBinding)
+	if !models.ValidPolicyPublicationID(request.OperationID) || !validLedgerPrecondition(request.PolicyLedgerPrecondition) || !ledgerReason(request.Reason) || models.ValidatePolicyOverlayContent(request.Candidate) != nil || !validPublicationBinding(binding) {
 		return nil, state.ErrPolicyLedgerInvalid
 	}
 	actor, err := ledgerActor(ctx)
 	if err != nil {
 		return nil, err
 	}
+	if binding != nil && (!actor.Verified || actor.Source != "verified_principal") {
+		return nil, state.ErrPolicyLedgerInvalid
+	}
 	candidate := models.CanonicalPolicyOverlayContent(request.Candidate)
-	digest, err := ledgerRequestDigest("commit", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, actor, &candidate)
+	digest, err := ledgerRequestDigest("commit", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, actor, &candidate, binding)
 	if err != nil {
 		return nil, err
 	}
-	return d.commitLedgerOperation(ctx, "commit", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, digest, actor, &candidate)
+	return &preparedPolicyCommit{candidate: candidate, actor: actor, digest: digest, binding: binding}, nil
+}
+
+func (d Driver) CommitPolicyOverlaySet(ctx context.Context, request state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
+	prepared, err := preparePolicyCommit(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	return d.commitLedgerOperation(ctx, "commit", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, prepared.digest, prepared.actor, &prepared.candidate, prepared.binding)
+}
+
+// FindPolicyCommitReceipt reads only the immutable operation record. Absence is
+// not a reservation and authorizes no later commit. A caller must still check
+// its current source before using the conditional writer for a fresh operation.
+func (d Driver) FindPolicyCommitReceipt(ctx context.Context, request state.PolicyCommitRequest) (*models.PolicyCommitReceipt, error) {
+	prepared, err := preparePolicyCommit(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	tx, err := d.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(context.Background()) }()
+	prior, err := d.readPolicyPublication(ctx, tx, "operation_id", request.OperationID)
+	if err != nil {
+		return nil, err
+	}
+	if prior != nil && prior.RequestDigest != prepared.digest {
+		return nil, ledgerConflict("operation identifier was already used for different input or caller")
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	if prior == nil {
+		return nil, nil
+	}
+	return &models.PolicyCommitReceipt{Head: prior.Head, Replayed: true}, nil
+}
+
+func validPublicationBinding(binding *models.PolicyPublicationBinding) bool {
+	return binding == nil || (ledgerBoundDigest(binding.SourceDigest, "preview-source-v1-") && ledgerBoundDigest(binding.PolicyRevision, "policy-v1-") && ledgerBoundDigest(binding.IntentDigest, "policy-publication-intent-v1-") && (binding.RestorePublicationID == "" || models.ValidPolicyPublicationID(binding.RestorePublicationID)))
+}
+
+func ledgerBoundDigest(value, prefix string) bool {
+	return strings.HasPrefix(value, prefix) && len(value) == len(prefix)+64 && strings.Trim(value[len(prefix):], "0123456789abcdef") == ""
+}
+
+func clonePublicationBinding(binding *models.PolicyPublicationBinding) *models.PolicyPublicationBinding {
+	if binding == nil {
+		return nil
+	}
+	copy := *binding
+	return &copy
 }
 
 func (d Driver) ReconcilePolicyOverlaySet(ctx context.Context, request state.PolicyReconcileRequest) (*models.PolicyCommitReceipt, error) {
@@ -91,14 +158,14 @@ func (d Driver) ReconcilePolicyOverlaySet(ctx context.Context, request state.Pol
 	if err != nil {
 		return nil, err
 	}
-	digest, err := ledgerRequestDigest("reconcile", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, actor, nil)
+	digest, err := ledgerRequestDigest("reconcile", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, actor, nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	return d.commitLedgerOperation(ctx, "reconcile", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, digest, actor, nil)
+	return d.commitLedgerOperation(ctx, "reconcile", request.PolicyLedgerPrecondition, request.OperationID, request.Reason, digest, actor, nil, nil)
 }
 
-func (d Driver) commitLedgerOperation(ctx context.Context, kind string, expected state.PolicyLedgerPrecondition, operationID, reason, digest string, actor models.PolicyPublicationActor, candidate *models.PolicyOverlayContent) (*models.PolicyCommitReceipt, error) {
+func (d Driver) commitLedgerOperation(ctx context.Context, kind string, expected state.PolicyLedgerPrecondition, operationID, reason, digest string, actor models.PolicyPublicationActor, candidate *models.PolicyOverlayContent, binding *models.PolicyPublicationBinding) (*models.PolicyCommitReceipt, error) {
 	tx, err := d.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -152,7 +219,7 @@ func (d Driver) commitLedgerOperation(ctx context.Context, kind string, expected
 	if err != nil {
 		return nil, err
 	}
-	publication, err := d.appendPolicyPublication(ctx, tx, head, before, after, kind, operationID, reason, digest, actor, now)
+	publication, err := d.appendPolicyPublication(ctx, tx, head, before, after, kind, operationID, reason, digest, actor, binding, now)
 	if err != nil {
 		return nil, err
 	}
@@ -213,7 +280,7 @@ func ledgerBootstrapDigest(head models.PolicyPublicationHead) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 
-func (d Driver) appendPolicyPublication(ctx context.Context, tx Tx, parent *models.PolicyPublicationHead, before, after *models.PolicyOverlaySnapshot, kind, operationID, reason, digest string, actor models.PolicyPublicationActor, now time.Time) (*models.PolicyPublication, error) {
+func (d Driver) appendPolicyPublication(ctx context.Context, tx Tx, parent *models.PolicyPublicationHead, before, after *models.PolicyOverlaySnapshot, kind, operationID, reason, digest string, actor models.PolicyPublicationActor, binding *models.PolicyPublicationBinding, now time.Time) (*models.PolicyPublication, error) {
 	if parent == nil || parent.Generation == math.MaxInt64 {
 		return nil, ledgerConflict("policy generation cannot advance")
 	}
@@ -231,7 +298,7 @@ func (d Driver) appendPolicyPublication(ctx context.Context, tx Tx, parent *mode
 	}
 	publication := &models.PolicyPublication{PolicyPublicationSummary: models.PolicyPublicationSummary{
 		Head:                models.PolicyPublicationHead{LineageID: parent.LineageID, Generation: parent.Generation + 1, PublicationID: id.String(), ContentDigest: afterArchive.ContentDigest, RowsFingerprint: afterArchive.RowsFingerprint, CommittedAt: now},
-		ParentPublicationID: parent.PublicationID, OperationID: operationID, RequestDigest: digest, Kind: kind, Actor: actor, Reason: reason,
+		ParentPublicationID: parent.PublicationID, OperationID: operationID, RequestDigest: digest, Kind: kind, Actor: actor, Reason: reason, PublicationBinding: clonePublicationBinding(binding),
 	}, Before: beforeArchive, After: afterArchive}
 	ledgerArchivePair(publication)
 	if err := d.insertPolicyPublication(ctx, tx, publication); err != nil {

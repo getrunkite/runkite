@@ -49,6 +49,9 @@ func validLedgerHead(head models.PolicyPublicationHead) bool {
 }
 
 func validLedgerSummary(summary models.PolicyPublicationSummary) bool {
+	if !validPublicationBinding(summary.PublicationBinding) || (summary.PublicationBinding != nil && (summary.Kind != "commit" || !summary.Actor.Verified || summary.Actor.Source != "verified_principal")) {
+		return false
+	}
 	if !validLedgerHead(summary.Head) || !models.ValidPolicyPublicationID(summary.OperationID) || len(summary.RequestDigest) != 64 || strings.Trim(summary.RequestDigest, "0123456789abcdef") != "" || !ledgerReason(summary.Reason) {
 		return false
 	}

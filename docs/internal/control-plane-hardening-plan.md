@@ -5,10 +5,11 @@ CPH-03 merged in PR #116 as `557657ef`, after all 18 hosted checks passed.
 CPH-04A merged through PR #118 as `78ee6c4a`, after all 18 checks passed:
 detached preview only. CPH-04B1 merged through PR #120 as `e80a2809` after all
 18 checks passed. CPH-04B2 merged through PR #122 as `7a7f8f6b` after all
-18 checks passed. CPH-04B3 implements applied SQL authority binding under
-[RFE #123](https://github.com/getrunkite/runkite/issues/123). Bounded local
-qualification passed; hosted CI and merge remain pending.
-Public publication/restore and
+18 checks passed. CPH-04B3 merged through PR #124 as `ad78e032` after all
+18 checks passed, under [RFE #123](https://github.com/getrunkite/runkite/issues/123).
+CPH-04B4 implements conditional publication and content rollback under
+[RFE #125](https://github.com/getrunkite/runkite/issues/125), with bounded local
+qualification passed. Hosted B4 CI, merge and runtime release remain pending.
 CPH-05 through CPH-08 remain proposals.
 Runtime release remains deferred.
 Updated 5 December 2026.
@@ -39,8 +40,9 @@ CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
 CPH-02 and CPH-03 have their own bounded qualification and merged source.
 CPH-04A is a preview-only implementation with bounded local qualification.
 The merged CPH-04B2 foundation adds internal conditional storage and recorded history;
-CPH-04B3 applied authority has bounded local qualification; public publication/restore and
-CPH-05 through CPH-08 remain proposals. Earlier results do not qualify
+CPH-04B3 applied authority merged through PR #124. CPH-04B4 conditional
+publication/rollback has bounded local qualification; hosted B4 CI/merge and
+release remain pending. CPH-05 through CPH-08 remain proposals. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -105,10 +107,12 @@ these new features as completion of either RFE.
    [RFE #121](https://github.com/getrunkite/runkite/issues/121), merged through
    [PR #122](https://github.com/getrunkite/runkite/pull/122) as `7a7f8f6b`, all 18
    checks passed. CPH-04B3 applied SQL authority binding is under
-   [RFE #123](https://github.com/getrunkite/runkite/issues/123), with bounded local
-   qualification in the [record](policy-authority-generation.md). Hosted CI and merge
-   remain pending. Public publication/
-   restore remains future.
+   [RFE #123](https://github.com/getrunkite/runkite/issues/123), merged through
+   [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032` after all
+   18 checks passed. CPH-04B4 conditional publication/content rollback is under
+   [RFE #125](https://github.com/getrunkite/runkite/issues/125), with bounded local
+   qualification passed in its [record](policy-publication-and-rollback.md). Hosted
+   B4 CI, merge and runtime release remain pending.
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
 7. **CPH-07: join existing records into an operation investigation view.**
@@ -312,6 +316,20 @@ veto stale authority after observer callbacks. The
 config/PDP/partial-fleet/full-restore limitations. Posture/preview report only the
 captured applied tuple, while history remains a storage observation. No new
 public Publish/Restore control is included.
+
+**Current CPH-04B4** ([RFE #125](https://github.com/getrunkite/runkite/issues/125)):
+observe coherent SQL preconditions and matching local preview; require verified
+explicit Admin access; reconcile exact same-intent operations before freshness
+checks without writing on a miss; and CAS-publish the complete canonical pair.
+Restore verifies an available recorded After snapshot and advances generation,
+with structured source-record provenance. Receipt and current local application
+remain separate. Unknown outcomes retain exact operation/body for explicit retry;
+drift and unavailable archives are never silently repaired. Engineering/support,
+API and Admin UI changes are tracked in the
+[implementation record](policy-publication-and-rollback.md), with bounded local
+Go/race, real SQL-consuming API, Admin/browser and schema/site checks passed.
+Hosted B4 CI and merge remain pending. This adds no fleet acknowledgement,
+config/PDP publication or release.
 
 Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
 Runkite's existing [policy revision][rk-revision] and [offline fixtures][rk-policy-test].

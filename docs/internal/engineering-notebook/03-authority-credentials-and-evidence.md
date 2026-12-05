@@ -423,7 +423,9 @@ immediate SQL overlay writers a shared head/history transaction and adds an
 internal conditional replacement primitive. Its Admin page reads recorded
 commits without a Publish/Restore button. A storage generation can identify a
 durable commit while a process still enforces earlier content; generation is
-not yet part of runtime authority. That B3 boundary remains unfinished.
+not part of B2 runtime authority. The subsequent B3 binding merged through
+[PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032`, after all
+18 checks passed; its runtime release remains pending.
 
 Bootstrap records what exists, not who created it. Reconciliation acknowledges
 observed content, not its cause. Old binaries and direct SQL do not join the
@@ -457,3 +459,31 @@ Recall why preview candidate identity is hypothetical under a captured baseline,
 why historical SQL reads do not attest active application, and why config/PDP ABA,
 a partitioned old replica or a full database restore/restart still require
 separate controls. Public Publish/Restore remains a later authority boundary.
+
+## Publish conditionally, recover the operation, then observe application (unreleased)
+
+The [CPH-04B4 record](../policy-publication-and-rollback.md), tracked as
+[RFE #125](https://github.com/getrunkite/runkite/issues/125), joins three distinct
+questions: what evaluator was compared, which SQL head/rows a writer may replace,
+and which immutable operation result survives a lost response. A source digest
+is not a SQL lock; a storage receipt is not proof of local/fleet application.
+
+The surprising ordering is deliberate. Reconcile an identical already-committed
+operation before asking whether its old preview is still current, since its own
+commit changed that source. But the replay lookup must be read-only: using the
+ordinary commit path to look for a receipt can write on a miss before validating
+the process source. The complete public intent and verified actor bind replay.
+A different body or actor cannot reuse an operation UUID.
+
+Rollback restores complete recorded After content through the same CAS path as a
+new generation. It does not restore the earlier authority identity or approvals.
+Metadata-only history is not empty policy, and current drift still blocks.
+Publication normalizes no hidden representation: canonical row order/empty filter
+handling must be explicit before a fresh preview, because even apparently equal
+effects can report different rule provenance after reordering.
+
+Recall: why can an old receipt be reconciled after a later policy applies? Why
+must `receipt_applied`, `newer_applied` and pending reload remain separate? What
+exact request material is needed after an uncertain POST, and what is lost when
+a memory-only UI clears global data after access loss? B4 bounded local qualification is recorded separately from the merged B3
+results; hosted B4 CI, merge and runtime release remain pending.
