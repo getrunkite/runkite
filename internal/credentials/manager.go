@@ -12,19 +12,20 @@ import (
 const operationTimeout = 15 * time.Second
 
 type Manager struct {
-	store     Store
-	keys      *Keyring
-	active    map[string]Binding
-	revisions map[string]Binding
-	check     ActiveChecker
-	now       func() time.Time
+	store                    Store
+	keys                     *Keyring
+	active                   map[string]Binding
+	revisions                map[string]Binding
+	healthProviderReferences map[string]healthProviderReference
+	check                    ActiveChecker
+	now                      func() time.Time
 }
 
 func NewManager(store Store, keys *Keyring, bindings []Binding, check ActiveChecker) (*Manager, error) {
 	if store == nil || keys == nil || check == nil || len(bindings) == 0 {
 		return nil, ErrUnavailable
 	}
-	m := &Manager{store: store, keys: keys, active: map[string]Binding{}, revisions: map[string]Binding{}, check: check, now: func() time.Time { return time.Now().UTC() }}
+	m := &Manager{store: store, keys: keys, active: map[string]Binding{}, revisions: map[string]Binding{}, healthProviderReferences: map[string]healthProviderReference{}, check: check, now: func() time.Time { return time.Now().UTC() }}
 	for _, b := range bindings {
 		if b.ID == "" || b.Revision == "" || b.ConsumerID == "" || b.Provider == nil || b.MaxTTL < time.Second || b.MaxTTL > 24*time.Hour || b.RenewIncrement < time.Second || b.RenewIncrement > b.MaxTTL {
 			return nil, ErrUnavailable
@@ -33,6 +34,7 @@ func NewManager(store Store, keys *Keyring, bindings []Binding, check ActiveChec
 			return nil, ErrUnavailable
 		}
 		m.revisions[b.Revision] = b
+		m.healthProviderReferences[b.Revision] = captureHealthProviderReference(b)
 		if !b.Retired {
 			if _, ok := m.active[b.ID]; ok {
 				return nil, ErrUnavailable
@@ -64,9 +66,15 @@ func (m *Manager) ReferenceFor(o Owner, bindingID string) (string, error) {
 }
 
 func (m *Manager) Get(ctx context.Context, tenant, id string) (*Record, error) {
+	if tenant == "" || id == "" {
+		return nil, ErrUnavailable
+	}
 	r, err := m.store.Get(ctx, tenant, id)
 	if err != nil {
 		return nil, err
+	}
+	if r == nil || r.Owner.TenantID != tenant || r.ID != id {
+		return nil, ErrUnavailable
 	}
 	r = clone(r)
 	r.ProtectedHandle = ""
@@ -83,7 +91,7 @@ func (m *Manager) Search(ctx context.Context, tenant string, limit int) ([]*Reco
 	}
 	result := make([]*Record, 0, len(rows))
 	for _, r := range rows {
-		if r.Owner.TenantID != tenant {
+		if r == nil || r.Owner.TenantID != tenant {
 			return nil, ErrUnavailable
 		}
 		r = clone(r)

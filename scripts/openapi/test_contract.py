@@ -5,7 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
-from check import _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
+from check import _check_credential_health_contract, _check_policy_publication_contract, _check_overlay_authority_contract, _check_policy_history_contract, _check_policy_preview_contract, _check_connector_action_contract, _check_model_contract, _check_review_contract, _check_run_manifest_contract, _check_security_completion_contract, _check_security_posture_contract
 
 
 class PolicyPublicationContractTests(unittest.TestCase):
@@ -468,6 +468,39 @@ class ReviewContractTests(unittest.TestCase):
         problems = _check_review_contract(self.spec)
         self.assertTrue(any("default-open" in p for p in problems))
         self.assertTrue(any("separate cookie" in p for p in problems))
+
+
+class CredentialHealthContractTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((Path(__file__).resolve().parents[2] / "spec/openapi-admin.json").read_text())
+
+    def test_safe_transient_evidence_matches_source(self):
+        self.assertEqual(_check_credential_health_contract(self.spec), [])
+
+    def test_health_cannot_claim_live_access_or_verification_time(self):
+        access = self.spec["components"]["schemas"]["CredentialAccessVerificationEvidence"]["properties"]
+        access["state"] = {"type": "string", "enum": ["verified", "unverified"]}
+        access["checked_at"] = {"type": "string", "format": "date-time"}
+        problems = _check_credential_health_contract(self.spec)
+        self.assertTrue(any("remain unverified" in p for p in problems))
+        self.assertTrue(any("cannot invent verification timestamps" in p for p in problems))
+
+    def test_safe_record_and_projection_cannot_expose_provider_configuration(self):
+        schemas = self.spec["components"]["schemas"]
+        schemas["CredentialLeaseView"]["properties"]["protected_handle"] = {"type": "string"}
+        schemas["CredentialProviderReferenceEvidence"]["properties"]["token_file"] = {"type": "string"}
+        schemas["CredentialHealthEvidence"]["additionalProperties"] = True
+        problems = _check_credential_health_contract(self.spec)
+        self.assertTrue(any("only safe record fields" in p for p in problems))
+        self.assertTrue(any("fields differ from Go health" in p for p in problems))
+        self.assertTrue(any("exclude undeclared" in p for p in problems))
+
+    def test_both_surfaces_must_return_scoped_typed_views(self):
+        self.spec["paths"]["/review-api/credential-leases"]["get"]["responses"]["200"]["content"]["application/json"]["schema"] = {"type": "array", "items": {"type": "object"}}
+        self.spec["components"]["schemas"]["CredentialHealthEvidence"]["properties"]["scope"] = {"type": "string", "const": "fleet"}
+        problems = _check_credential_health_contract(self.spec)
+        self.assertTrue(any("bounded typed" in p for p in problems))
+        self.assertTrue(any("serving-replica scope" in p for p in problems))
 
 
 class SecurityCompletionContractTests(unittest.TestCase):

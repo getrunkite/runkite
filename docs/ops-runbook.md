@@ -1239,6 +1239,37 @@ OAuth endpoint errors retain status and recognized standard OAuth codes, but omi
 
 See [design and regression coverage](internal/action-authority-hardening.md), [A2A upgrade guidance](a2a.md#upgrade-and-troubleshooting), and [required audit configuration](configuration.md#required-policy-audit).
 
+## Registered database lease evidence (unreleased)
+
+CPH-06A / [RFE #129](https://github.com/getrunkite/runkite/issues/129) adds
+metadata-only interpretation to existing Admin/Review lease reads. It adds no
+provider probe, new issuance route, migration or automatic cleanup mutation.
+
+1. Select the exact retained tenant/lease in Admin, or use the verified-tenant
+   Review workspace. Refresh observes the responding replica only.
+2. Compare recorded binding/revision with its local registration observation.
+   Current registration does not prove a token, owner or database login is valid.
+   A superseded/retired/missing binding needs configuration investigation; do not
+   send an old cleanup handle to whichever newer binding has the same name.
+3. Read recorded TTL separately from stored state. An elapsed or unknown expiry
+   is not confirmation that a provider revoked the credential.
+4. Interpret cleanup by the exact lifecycle state and reason. Local intent,
+   an unconfirmed outcome and synchronous provider confirmation are different.
+   `issuance_commit_unconfirmed` must not be called a revocation attempt merely
+   because its enclosing state is `revocation_unknown`.
+5. Keep access unverified unless a separately documented exact scoped check
+   exists. This slice records none. Existing explicit Admin renewal/revocation
+   remain externally effectful operations with server checks, not page refresh.
+
+`updated_at` and `version` can advance during bounded scan rotation or failed
+reconciliation; they are not last-provider-check time or secret generation.
+`use_started_at` is invocation intent. Missing local files/configuration or a
+redacted handle does not establish revocation. Retain old keys and revisions,
+use provider audit/database evidence for unresolved effects and do not issue
+another credential simply to make the page look healthy.
+Read [the support guide](../site/support/credential-health.html) and
+[engineering record](internal/credential-health-evidence.md).
+
 ## Security completion upgrade
 
 Read the [qualification record](internal/security-completion-qualification.md)

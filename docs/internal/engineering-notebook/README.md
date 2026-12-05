@@ -218,3 +218,10 @@ with frozen trusted recovery intent, duplicate-attempt prevention and explicit
 unknown outcomes. It distinguishes an adapter receipt from delivered terminal
 proof and explains the availability cost of refusing uncertain execution.
 All four actual installed/packed Python/TypeScript SQLite and Postgres/Redis profiles passed, alongside bounded Go/SQL/race and Admin/browser checks. Hosted CPH-05 CI, merge and runtime release remain pending.
+
+
+The unreleased [registered database lease evidence record](../credential-health-evidence.md)
+([RFE #129](https://github.com/getrunkite/runkite/issues/129), CPH-06A) continues
+chapter 3 with registration, row/CAS clocks, TTL and revocation interpretation.
+It explains why access remains unverified and why page reads must not contact a
+provider. Qualification is separate and pending; scoped probes remain later work.

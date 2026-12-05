@@ -13,8 +13,12 @@ qualification passed. It merged through [PR #126](https://github.com/getrunkite/
 as `64fccb15` after all 18 checks passed; all nine observed post-merge workflows,
 including CI and Pages, succeeded. CPH-05 has bounded local runtime, SQL/race,
 four consuming-worker profiles and Admin/browser qualification under
-[RFE #127](https://github.com/getrunkite/runkite/issues/127); hosted CPH-05 CI and
-merge remain pending. CPH-06 through CPH-08 remain proposals.
+[RFE #127](https://github.com/getrunkite/runkite/issues/127), merged through
+[PR #128](https://github.com/getrunkite/runkite/pull/128) as `0d930c0b` after all
+20 checks passed on `91c696c`. CPH-06A adds metadata-only credential evidence
+under [RFE #129](https://github.com/getrunkite/runkite/issues/129), with bounded
+local qualification passed. Its hosted CI and merge remain pending.
+Provider-specific verification and CPH-07/CPH-08 remain later work.
 Runtime release remains deferred.
 Updated 5 December 2026.
 
@@ -48,8 +52,10 @@ CPH-04B3 applied authority merged through PR #124. CPH-04B4 conditional
 publication/rollback merged through PR #126 after all 18 checks passed, with
 post-merge workflows successful. CPH-05 has separate bounded local runtime,
 SQL/race, four actual consuming-worker profiles and Admin/browser qualification;
-hosted CPH-05 CI, merge and release remain pending. CPH-06 through CPH-08 remain
-proposals. Earlier results do not qualify
+hosted CPH-05 CI passed all 20 checks and PR #128 merged as `0d930c0b`.
+CPH-06A metadata-only credential evidence has separate local qualification;
+its hosted CI/merge, provider-specific verification and CPH-07/CPH-08 remain
+pending. Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -125,9 +131,12 @@ these new features as completion of either RFE.
    frozen reclaim/reconcile modes and explicit unknown outcomes have bounded
    local runtime, SQL/race, four actual consuming-worker profiles and Admin/browser
    qualification under [RFE #127](https://github.com/getrunkite/runkite/issues/127).
-   Hosted CI, merge and runtime release remain pending; see the
-   [record](crash-recovery-policy.md).
+   PR #128 merged as `0d930c0b` after all 20 hosted checks passed; runtime
+   release remains pending. See the [record](crash-recovery-policy.md).
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
+   CPH-06A metadata-only evidence is under [RFE #129](https://github.com/getrunkite/runkite/issues/129),
+   with [bounded local qualification](credential-health-evidence.md#qualification-and-remaining-gates)
+   passed. Hosted CI/merge and provider-specific scoped probes remain pending.
 7. **CPH-07: join existing records into an operation investigation view.**
 8. **CPH-08: provide bounded, scoped evidence downloads.**
 
@@ -387,7 +396,8 @@ merged as `64fccb15` after all 18 checks passed. This feature's qualification is
 separate. Bounded local Go/SQL/race, all four actual installed/packed worker
 profiles and Admin/browser checks passed in the
 [engineering record](crash-recovery-policy.md#local-qualification-5-december-2026).
-Hosted CPH-05 CI, merge and runtime release remain pending.
+PR #128 merged as `0d930c0b` after all 20 hosted checks passed on `91c696c`.
+Runtime release remains pending.
 
 Langflow's [worker-loss handling][lf-recovery] supplied the design comparison,
 not copied code. Generation fencing protects stored results, not an ordinary SDK
@@ -417,6 +427,18 @@ effect, process-kill or fleet acknowledgement is added. Other backends/transport
 real providers, extended outages and backup restore remain separately qualified.
 
 ## CPH-06 Separate credential lifecycle from verified health
+
+**First slice, CPH-06A:** [RFE #129](https://github.com/getrunkite/runkite/issues/129)
+adds an additive metadata-only interpretation of registered database lease rows:
+serving-replica registration, recorded TTL, exact revocation evidence and access
+that remains uniformly unverified. Row update/CAS clocks are not provider-check
+or secret-generation clocks. Admin and own-tenant Review GETs must make no
+provider call, owner check, secret-file read, decryption or lifecycle write.
+The [engineering record](credential-health-evidence.md) tracks design tradeoffs,
+regressions, bounded local qualification and pending hosted CI/merge.
+Provider-specific harmless scoped probes
+remain a separate later slice; the wider acceptance proposal below is not
+implemented by this metadata view.
 
 Priority: operator safety, after CPH-02 and CPH-03.
 
@@ -541,17 +563,16 @@ foundation-neutral project roadmap.
 
 ## Next implementation handoff
 
-CPH-01 through CPH-04 are merged through PR #126, with the recorded local and
-hosted results above. CPH-05 has separate bounded local runtime, SQL/race,
-four consuming-worker profiles and Admin/browser qualification. Complete its
-hosted CI and review/merge before treating the source as integrated. Runtime
-release remains deferred.
+CPH-01 through CPH-05 are merged through PR #128, with the recorded local and
+hosted results above. CPH-06A adds metadata-only lease evidence with separate
+local Go/race, UI/browser and API/static qualification under RFE #129. Complete
+its hosted CI and review/merge before treating it as integrated. Runtime release
+remains deferred.
 
-The next feature is CPH-06: separate credential configuration, lifecycle and
-verified access without confusing a saved reference or recent observation with
-working current credentials. CPH-07 investigation and CPH-08 scoped evidence
-remain later work. Keep each boundary, regression evidence, operator/UI guidance
-and release availability distinct.
+CPH-06 provider-specific scoped verification remains later work. Define a safe
+explicit operation before adding a probe. CPH-07 investigation and CPH-08 scoped
+evidence remain later work. Keep each boundary, regression evidence,
+operator/UI guidance and release availability distinct.
 
 ## Source anchors
 

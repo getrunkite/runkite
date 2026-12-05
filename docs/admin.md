@@ -515,6 +515,15 @@ current-owner renewal or exact-lease revocation, subject to server checks. Unkno
 states are not treated as confirmed cleanup. Review has an own-tenant read-only
 lease workspace; it grants no lifecycle mutation authority.
 
+Unreleased CPH-06A adds a metadata evidence view for these registered database
+leases only. It separates serving-replica registration, recorded TTL and exact
+lifecycle/revocation evidence from access verification, which remains unverified.
+Refresh reads metadata and makes no provider operation or lifecycle write.
+A recent row update/CAS version is not a credential check; use-start is invocation
+intent. Missing or malformed evidence stays unavailable. The [lease evidence
+guide](../site/support/credential-health.html) explains current versus historical
+bindings, token rotation, unknown cleanup and the unchanged explicit Admin controls.
+
 Admin Evidence deliveries lists existing event exports by explicit tenant, sink
 and state. Offset paging is bounded and can shift during updates. A dead-letter
 retry queues the same delivery ID for its configured sink; it never executes or

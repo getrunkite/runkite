@@ -18,6 +18,13 @@ func (s *Server) SetCredentialManager(m *credentials.Manager) { s.credentialMana
 
 type operatorCredentialRenewKey struct{}
 
+// credentialLeaseView adds transient, serving-replica evidence to the safe
+// durable record. It is never written back to the lifecycle store.
+type credentialLeaseView struct {
+	*credentials.Record
+	Health credentials.HealthEvidence `json:"health"`
+}
+
 // CheckCredentialOwner checks the durable action and current assignment. No
 // owner, provider path or raw lease handle is accepted from an HTTP body.
 func (s *Server) CheckCredentialOwner(ctx context.Context, o credentials.Owner, bindingID string) error {
@@ -126,12 +133,17 @@ func (s *Server) credentialList(w http.ResponseWriter, r *http.Request, review b
 	if !ok {
 		return
 	}
-	rows, err := s.credentialManager.Search(ctx, t, 100)
+	manager := s.credentialManager
+	rows, err := manager.Search(ctx, t, 100)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "credential metadata unavailable")
 		return
 	}
-	writeJSON(w, http.StatusOK, rows)
+	views := make([]credentialLeaseView, 0, len(rows))
+	for _, row := range rows {
+		views = append(views, credentialLeaseView{Record: row, Health: manager.Health(row)})
+	}
+	writeJSON(w, http.StatusOK, views)
 }
 
 func (s *Server) credentialDetail(w http.ResponseWriter, r *http.Request, review bool) {
@@ -139,7 +151,8 @@ func (s *Server) credentialDetail(w http.ResponseWriter, r *http.Request, review
 	if !ok {
 		return
 	}
-	row, err := s.credentialManager.Get(ctx, t, r.PathValue("id"))
+	manager := s.credentialManager
+	row, err := manager.Get(ctx, t, r.PathValue("id"))
 	if err != nil {
 		status := http.StatusServiceUnavailable
 		if errors.Is(err, credentials.ErrNotFound) {
@@ -148,7 +161,7 @@ func (s *Server) credentialDetail(w http.ResponseWriter, r *http.Request, review
 		writeError(w, status, "credential lease metadata unavailable")
 		return
 	}
-	writeJSON(w, http.StatusOK, row)
+	writeJSON(w, http.StatusOK, credentialLeaseView{Record: row, Health: manager.Health(row)})
 }
 
 func (s *Server) handleAdminCredentialLeases(w http.ResponseWriter, r *http.Request) {

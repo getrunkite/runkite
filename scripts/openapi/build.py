@@ -2754,6 +2754,61 @@ def _write_spec(spec: dict, path: Path) -> int:
     return _count_ops(spec)
 
 
+def _add_credential_health(spec: dict) -> None:
+    """Transient, metadata-only lease reads are separate from durable records."""
+    schemas = spec["components"]["schemas"]
+
+    def obj(properties, description):
+        return {"type": "object", "additionalProperties": False,
+                "required": list(properties), "properties": properties,
+                "description": description}
+
+    def states(values):
+        return {"type": "string", "enum": values.split()}
+
+    nullable_revision = {"type": ["string", "null"], "minLength": 1, "maxLength": 128}
+    schemas["CredentialBindingRegistrationEvidence"] = obj({
+        "state": states("current superseded retired_only unregistered inconsistent"),
+        "recorded_revision_registered": {"type": "boolean"},
+        "active_revision": nullable_revision,
+    }, "Registration on this serving replica only. Matching configuration does not prove credentials work or fleet convergence. A missing or retired binding does not prove revocation.")
+    schemas["CredentialProviderReferenceEvidence"] = obj({
+        "kind": states("vault_database unreported"), "revision": nullable_revision,
+    }, "Opaque reference for the exact locally registered historical binding. Never a provider URL, namespace, mount, role, credential path or token-file reference. Custom providers remain unreported.")
+    schemas["CredentialRecordedTTLEvidence"] = obj({
+        "state": states("not_established within_recorded_ttl elapsed"),
+    }, "Comparison with the recorded expiry, not a live provider lookup. Elapsed TTL neither changes lifecycle state nor confirms revocation.")
+    schemas["CredentialRevocationEvidence"] = obj({
+        "state": states("not_requested cleanup_requested intent_recorded unconfirmed provider_confirmed_revoked provider_confirmed_absent not_issued unknown"),
+    }, "Evidence from the exact recorded lifecycle state and reason pair. Saved intent is not proof a provider request was sent; confirmed absent and confirmed revoke remain distinct historical outcomes.")
+    schemas["CredentialAccessVerificationEvidence"] = obj({
+        "state": {"type": "string", "const": "unverified"},
+        "reason_code": {"type": "string", "const": "no_scoped_check_recorded"},
+        "checked_at": {"type": "null"}, "valid_until": {"type": "null"},
+    }, "No exact downstream target, credential generation, grant and permissions were verified by this metadata read. No supported access probe is implemented in this slice.")
+    schemas["CredentialHealthEvidence"] = obj({
+        "schema_version": {"type": "integer", "const": 1},
+        "evaluated_at": {"type": "string", "format": "date-time"},
+        "scope": {"type": "string", "const": "serving_replica"},
+        "binding_registration": _ref("CredentialBindingRegistrationEvidence"),
+        "provider_reference": _ref("CredentialProviderReferenceEvidence"),
+        "recorded_ttl": _ref("CredentialRecordedTTLEvidence"),
+        "revocation": _ref("CredentialRevocationEvidence"),
+        "access_verification": _ref("CredentialAccessVerificationEvidence"),
+    }, "Versioned transient projection for registered database lease metadata. Evaluated at is page projection time, not provider-check time. Reads call no credential providers or authority checker and mutate no lease records. KV, OAuth, IdP, Admin/runner and model-provider credentials are outside this view.")
+    view = copy.deepcopy(schemas["CredentialLease"])
+    view["properties"]["health"] = _ref("CredentialHealthEvidence")
+    view["required"].append("health")
+    view["description"] = "Safe durable lifecycle metadata plus transient serving-replica evidence. Metadata updated_at and version are store/CAS observations, not provider verification time or credential generation. use_started_at records consumer invocation intent, not successful access."
+    schemas["CredentialLeaseView"] = view
+    for prefix in ("/admin-api", "/review-api"):
+        for suffix, many in (("", True), ("/{id}", False)):
+            op = spec["paths"][prefix + "/credential-leases" + suffix]["get"]
+            shape = {"type": "array", "maxItems": 100, "items": _ref("CredentialLeaseView")} if many else _ref("CredentialLeaseView")
+            op["responses"]["200"]["content"]["application/json"]["schema"] = shape
+            op["description"] = op.get("description", "") + " Metadata-only read. Does not issue, renew, revoke or look up a provider lease, read provider token files, test downstream access or mutate lifecycle records. Access verification remains unverified."
+
+
 def _add_security_completion(spec: dict) -> None:
     """Approval authority and metadata lifecycle contracts available from v0.7.0."""
     schemas = spec["components"]["schemas"]
@@ -3196,6 +3251,7 @@ def main() -> None:
     _add_identity_and_usage(admin)
     _add_identity_and_usage(internal, internal=True)
     _add_assignment_binding(internal)
+    _add_credential_health(admin)
 
     n_pub = _write_spec(public, SPEC_DIR / "openapi.json")
     n_admin = _write_spec(admin, SPEC_DIR / "openapi-admin.json")

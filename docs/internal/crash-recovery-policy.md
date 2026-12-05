@@ -3,8 +3,9 @@
 Tracks [RFE #127](https://github.com/getrunkite/runkite/issues/127), CPH-05 in the
 [control-plane hardening plan](control-plane-hardening-plan.md). This is a
 source contract and learning record. Bounded local runtime, real packaged-worker,
-SQL/race and Admin/browser qualification passed as recorded below. Hosted CPH-05
-CI, review/merge and runtime release remain pending. Released
+SQL/race and Admin/browser qualification passed as recorded below. All 20 hosted
+checks passed on `91c696c`; [PR #128](https://github.com/getrunkite/runkite/pull/128)
+merged as `0d930c0b` using the personal account. Runtime release remains pending. Released
 v0.10.0 artifacts retain their original recovery behavior. The predecessor
 [PR #126](https://github.com/getrunkite/runkite/pull/126) merged as `64fccb15`
 after all 18 checks passed; that does not qualify this separate change.
@@ -333,7 +334,9 @@ succeeded, including [CI](https://github.com/getrunkite/runkite/actions/runs/474
 and [Pages](https://github.com/getrunkite/runkite/actions/runs/47490685095). Those
 hosted results qualify the predecessor, not this new source.
 
-Hosted CPH-05 CI, PR review/merge and runtime release remain pending. No live
+Hosted CPH-05 CI passed all 20 checks, including the full test suite and race
+regressions, on `91c696c`. PR #128 merged as `0d930c0b`; runtime release remains
+pending. No live
 provider, credential/IdP, production fleet, real OpenShell, extended outage,
 backup restoration, other transport/backend or multi-replica soak is established
 by these checks. Neither process termination nor exactly-once external effects
