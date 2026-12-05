@@ -7,19 +7,35 @@ import (
 	"github.com/getrunkite/runkite/internal/auth"
 	"github.com/getrunkite/runkite/internal/config"
 	"github.com/getrunkite/runkite/internal/execution"
+	"github.com/getrunkite/runkite/internal/models"
 )
 
 // loadExecutionPools treats all discovered pool definitions as operator-owned
 // startup configuration. Conflicting replicas/config files must not broaden it.
 func loadExecutionPools(path string) (*execution.Catalog, error) {
 	definitions := map[string]execution.Pool{}
+	recoveryModes := map[string]string{}
 	var configs []*config.LangGraphConfig
-	for _, file := range config.FindLangGraphJSON(path) {
+	paths := config.FindLangGraphJSON(path)
+	if path != "" && len(paths) == 0 {
+		return nil, fmt.Errorf("explicit agent configuration is missing, unreadable or empty")
+	}
+	for _, file := range paths {
 		cfg, err := config.LoadLangGraphJSON(file)
 		if err != nil {
 			return nil, fmt.Errorf("execution pool configuration: %w", err)
 		}
 		configs = append(configs, cfg)
+		for id := range cfg.Graphs {
+			mode := cfg.CrashRecovery[id]
+			if mode == "" {
+				mode = models.CrashRecoveryReclaim
+			}
+			if previous, exists := recoveryModes[id]; exists && previous != mode {
+				return nil, fmt.Errorf("conflicting crash recovery configuration for graph %q", id)
+			}
+			recoveryModes[id] = mode
+		}
 		for name, pool := range cfg.ExecutionPools {
 			if old, ok := definitions[name]; ok && !reflect.DeepEqual(old, pool) {
 				return nil, fmt.Errorf("conflicting execution pool definition %q", name)

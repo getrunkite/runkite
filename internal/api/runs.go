@@ -330,15 +330,16 @@ func (s *Server) createRunCtxTracked(ctx context.Context, threadID string, req *
 	// needs a real, registered agent to dispatch against.
 	agentForRun, agentErr := s.store.GetAgent(ctx, req.AgentID)
 	if agentErr != nil {
-		var notFound *state.ErrNotFound
-		if errors.As(agentErr, &notFound) {
-			return nil, nil, agentErr
-		}
-		// A non-not-found error here (DB down, etc.) is a real
-		// infrastructure failure, not proof the agent doesn't exist --
-		// don't reject the run on that basis, let the rest of this
-		// function's own error handling surface the real problem if it
-		// recurs.
+		// Admission cannot capture trusted recovery policy from a failed read.
+		// Returning the storage error preserves availability uncertainty instead
+		// of silently selecting the weaker compatibility default.
+		return nil, nil, agentErr
+	}
+	if agentForRun == nil {
+		return nil, nil, fmt.Errorf("registered agent unavailable")
+	}
+	if _, err := agentCrashRecovery(agentForRun); err != nil {
+		return nil, nil, err
 	}
 
 	// Reject unauthorized pool routing before creating a thread, run, cache
@@ -618,7 +619,7 @@ func (s *Server) createRunCtxTracked(ctx context.Context, threadID string, req *
 		}
 	}
 
-	manifest := buildRunManifest(runManifestInput{
+	manifest, manifestErr := buildRunManifest(runManifestInput{
 		capturedAt:       now,
 		tenantID:         tenant.FromContext(ctx),
 		agentID:          req.AgentID,
@@ -631,10 +632,14 @@ func (s *Server) createRunCtxTracked(ctx context.Context, threadID string, req *
 		parentRunID:      req.ParentRunID,
 		depth:            depth,
 	})
+	if manifestErr != nil {
+		return nil, nil, manifestErr
+	}
 	// Dispatch fences are server-owned even when clients supply run metadata.
 	delete(run.Metadata, state.AttemptGenerationKey)
 	delete(run.Metadata, state.CompletionGenerationKey)
 	delete(run.Metadata, state.WorkloadOwnerKey)
+	delete(run.Metadata, state.CrashRecoveryKey)
 	run.Metadata["run_manifest"] = runManifestToMetadata(manifest)
 	if sim {
 		run.Metadata["simulation"] = true
@@ -955,6 +960,9 @@ func (s *Server) tryServeCachedRunTracked(ctx context.Context, runID, threadID s
 			return nil, false, nil
 		}
 	}
+	if _, err := agentCrashRecovery(agent); err != nil {
+		return nil, false, err
+	}
 	ttlSeconds := cacheTTLSeconds(agent.Metadata)
 	if ttlSeconds <= 0 {
 		return nil, false, nil
@@ -983,7 +991,7 @@ func (s *Server) tryServeCachedRunTracked(ctx context.Context, runID, threadID s
 	// after this point in the normal flow -- can never be skipped), so
 	// there is no delegation state to thread through here in the first
 	// place.
-	manifest := buildRunManifest(runManifestInput{
+	manifest, manifestErr := buildRunManifest(runManifestInput{
 		capturedAt:       now,
 		tenantID:         tenant.FromContext(ctx),
 		agentID:          req.AgentID,
@@ -994,6 +1002,9 @@ func (s *Server) tryServeCachedRunTracked(ctx context.Context, runID, threadID s
 		identityVerified: auth.HasVerifiedIdentity(auth.FromContext(ctx)),
 		provenance:       provenanceFromAuth(ctx),
 	})
+	if manifestErr != nil {
+		return nil, false, manifestErr
+	}
 	metadata := map[string]interface{}{
 		"cache_hit":    true,
 		"run_manifest": runManifestToMetadata(manifest),

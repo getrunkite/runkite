@@ -2,6 +2,35 @@
 
 > Deep dive moved from the root README. For a 60-second overview see the [root README](../README.md).
 
+## Per-agent crash recovery (unreleased)
+
+Use `"crash_recovery": {"invoice": "reconcile", "search": "reclaim"}` alongside
+`graphs`, with exact graph IDs. Only these two values are accepted; invalid
+configuration fails loading, including invalid discovered bootstrap files.
+Bootstrap records the trusted agent policy, and admission freezes a normalized
+`metadata.run_manifest.crash_recovery`. Absent configuration and legacy manifests
+keep `reclaim`. Run callers cannot weaken it through metadata.
+
+`reclaim` preserves bounded automatic retry and existing native receipt recovery.
+`reconcile` recovers matching terminal delivery first, then refuses another
+executable attempt when prior dispatch may have executed. The durable run becomes
+`error` with `_runkite_crash_recovery.outcome: "unknown"` and
+`disposition: "reconciliation_required"`. It does not automatically inspect an
+adapter-only receipt. Choose this availability tradeoff for non-repeatable work;
+it does not add downstream idempotency. Global reclaim age/ceiling and stricter
+isolated-launch rules remain separate. Changes apply to future admissions.
+Deploy matching planes/runners together before enabling this unreleased field.
+Read [operations](ops-runbook.md#per-agent-crash-recovery-unreleased) and the
+[design record](internal/crash-recovery-policy.md).
+
+File bootstrap registers the default tenant only. A named tenant's existing
+trusted provisioning process must set `metadata.crash_recovery` on that tenant's
+exact agent row. This feature adds no HTTP configuration editor/API and does not
+automatically apply a file map to every tenant. In Admin, inspect the current row
+with its tenant, then verify the admitted run's frozen manifest for that same
+tenant. Qualification's Go seed helper is a test fixture, not a public setup
+command or a published client SDK.
+
 ### langgraph.json
 
 ```json

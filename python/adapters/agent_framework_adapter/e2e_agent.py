@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import time
 from typing import Any
 
 from agent_framework import (
@@ -44,6 +45,11 @@ def build_agent(context: AgentFrameworkRunContext, *, mode: str = "normal") -> A
     def record_effect(text: str) -> dict[str, str]:
         """Record one test-only local effect and return its text."""
         record(context, "tool", text=text)
+        if mode == "reconcile" and text == "hold-after-external-effect":
+            # The ledger is outside the worker lifetime. Never return to the SDK,
+            # so no native turn receipt or terminal event can be committed.
+            while True:
+                time.sleep(0.02)
         return {"recorded": text}
 
     class ScriptedClient(FunctionInvocationLayer[Any], ChatMiddlewareLayer[Any], BaseChatClient[Any]):
@@ -150,6 +156,10 @@ def build_agent(context: AgentFrameworkRunContext, *, mode: str = "normal") -> A
 
 def agent(context: AgentFrameworkRunContext) -> Agent:
     return build_agent(context)
+
+
+def reconcile_agent(context: AgentFrameworkRunContext) -> Agent:
+    return build_agent(context, mode="reconcile")
 
 
 def slow_agent(context: AgentFrameworkRunContext) -> Agent:

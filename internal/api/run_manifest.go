@@ -26,7 +26,11 @@ type runManifestInput struct {
 	depth            int
 }
 
-func buildRunManifest(in runManifestInput) models.RunManifest {
+func buildRunManifest(in runManifestInput) (models.RunManifest, error) {
+	recovery, err := agentCrashRecovery(in.agent)
+	if err != nil {
+		return models.RunManifest{}, err
+	}
 	runnerKind := "python-langgraph"
 	var connectorNeeds []string
 	var allowedTools *[]string
@@ -62,13 +66,14 @@ func buildRunManifest(in runManifestInput) models.RunManifest {
 		RequestedAlias:   in.requestedAlias,
 		AgentVersion:     agentVersion,
 		RunnerKind:       runnerKind,
+		CrashRecovery:    recovery,
 		ConnectorNeeds:   connectorNeeds,
 		AllowedTools:     allowedTools,
 		PolicyFailClosed: in.policyFailClosed,
 		Principal:        principal,
 		ParentRunID:      in.parentRunID,
 		Depth:            in.depth,
-	}
+	}, nil
 }
 
 func provenanceFromAuth(ctx context.Context) *models.IdentityProvenance {

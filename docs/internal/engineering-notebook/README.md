@@ -185,8 +185,10 @@ as `e80a2809` after all 18 checks passed. The
 [PR #122](https://github.com/getrunkite/runkite/pull/122) as `7a7f8f6b` after all
 18 checks passed. [B3 applied authority](../policy-authority-generation.md) under
 [RFE #123](https://github.com/getrunkite/runkite/issues/123) adds the local runtime
-binding, with qualification pending. Public publication/restore and later
-proposal IDs describe planned changes, not shipped features. Runtime release stays deferred.
+binding, merged through PR #124 after all 18 checks passed. The subsequent
+publication/restore work merged through PR #126 after all 18 checks passed, with
+its post-merge workflows successful. CPH-05 now has separate bounded local
+qualification; later proposal IDs remain planned work. Runtime release stays deferred.
 
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering
@@ -205,5 +207,14 @@ The unreleased [conditional publication and rollback record](../policy-publicati
 chapter with source/CAS separation, replay-before-freshness recovery, immutable
 restore provenance and receipt-versus-application truth. It is separate from B3,
 merged through [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032`
-after all 18 checks passed. B4 bounded local qualification passed; hosted B4 CI,
-merge and runtime release remain pending.
+after all 18 checks passed. B4 bounded local qualification passed, then merged
+through [PR #126](https://github.com/getrunkite/runkite/pull/126) as `64fccb15` after
+all 18 checks passed. All nine observed post-merge workflows succeeded. Runtime
+release remains pending.
+
+The unreleased [per-agent crash recovery record](../crash-recovery-policy.md)
+([RFE #127](https://github.com/getrunkite/runkite/issues/127)) continues chapter 2
+with frozen trusted recovery intent, duplicate-attempt prevention and explicit
+unknown outcomes. It distinguishes an adapter receipt from delivered terminal
+proof and explains the availability cost of refusing uncertain execution.
+All four actual installed/packed Python/TypeScript SQLite and Postgres/Redis profiles passed, alongside bounded Go/SQL/race and Admin/browser checks. Hosted CPH-05 CI, merge and runtime release remain pending.

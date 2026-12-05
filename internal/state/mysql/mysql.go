@@ -1752,7 +1752,11 @@ func scanRun(row rowScanner) (*models.Run, error) {
 	r.ParentRunID = nullStringToPtr(parentRunID)
 	r.RootRunID = nullStringToPtr(rootRunID)
 	if metaBytes != nil {
-		json.Unmarshal(metaBytes, &r.Metadata)
+		metadata, err := state.DecodeRunMetadata(metaBytes)
+		if err != nil {
+			return nil, err
+		}
+		r.Metadata = metadata
 	}
 	if inputBytes != nil {
 		r.Input = json.RawMessage(inputBytes)

@@ -1710,7 +1710,11 @@ func (s *SQLiteStore) GetRun(ctx context.Context, runID string) (*models.Run, er
 	r.ParentRunID = nullStringToPtr(parentRunIDStr)
 	r.RootRunID = nullStringToPtr(rootRunIDStr)
 	if metaStr.Valid {
-		json.Unmarshal([]byte(metaStr.String), &r.Metadata)
+		metadata, err := state.DecodeRunMetadata([]byte(metaStr.String))
+		if err != nil {
+			return nil, err
+		}
+		r.Metadata = metadata
 	}
 	if inputStr.Valid {
 		r.Input = json.RawMessage(inputStr.String)
@@ -1769,7 +1773,11 @@ func (s *SQLiteStore) ListActiveRunsCreatedBefore(ctx context.Context, before ti
 		r.ParentRunID = nullStringToPtr(parentRunIDStr)
 		r.RootRunID = nullStringToPtr(rootRunIDStr)
 		if metaStr.Valid {
-			json.Unmarshal([]byte(metaStr.String), &r.Metadata)
+			metadata, err := state.DecodeRunMetadata([]byte(metaStr.String))
+			if err != nil {
+				return nil, err
+			}
+			r.Metadata = metadata
 		}
 		if inputStr.Valid {
 			r.Input = json.RawMessage(inputStr.String)
@@ -2243,7 +2251,11 @@ func (s *SQLiteStore) SearchRuns(ctx context.Context, req *models.RunSearchReque
 		r.ParentRunID = nullStringToPtr(parentRunIDStr)
 		r.RootRunID = nullStringToPtr(rootRunIDStr)
 		if metaStr.Valid {
-			json.Unmarshal([]byte(metaStr.String), &r.Metadata)
+			metadata, err := state.DecodeRunMetadata([]byte(metaStr.String))
+			if err != nil {
+				return nil, err
+			}
+			r.Metadata = metadata
 		}
 		if inputStr.Valid {
 			r.Input = json.RawMessage(inputStr.String)

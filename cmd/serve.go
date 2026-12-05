@@ -275,7 +275,10 @@ func startServer(opts serverOpts) {
 	go pollQueueDepth(ctx, queue)
 
 	// Bootstrap agents and connectors from langgraph.json files
-	bootstrapAgents(store, opts.configPath)
+	if err := bootstrapAgents(store, opts.configPath); err != nil {
+		slog.Error("failed to bootstrap trusted agent configuration", "error", err)
+		os.Exit(1)
+	}
 
 	// HTTP API server
 	apiServer := api.NewServer(store, queue, broker, cancelBus)
@@ -1177,40 +1180,42 @@ func initTransport(ctx context.Context, rdb *goredis.Client) (transport.JobQueue
 	return inprocess.NewQueue(), inprocess.NewBroker(), inprocess.NewCancelBus()
 }
 
-func bootstrapAgents(store state.Store, configPath string) {
+func bootstrapAgents(store state.Store, configPath string) error {
 	paths := config.FindLangGraphJSON(configPath)
 	if len(paths) == 0 {
+		if configPath != "" {
+			return fmt.Errorf("explicit agent configuration is missing, unreadable or empty")
+		}
 		slog.Info("no langgraph.json found, skipping agent bootstrap")
-		return
+		return nil
 	}
 
 	ctx := context.Background()
 	pools, poolErr := loadExecutionPools(configPath)
 	if poolErr != nil {
-		slog.Error("invalid execution pool configuration", "error", poolErr)
-		return
+		return fmt.Errorf("invalid agent configuration: %w", poolErr)
 	}
 	for _, path := range paths {
 		cfg, err := config.LoadLangGraphJSON(path)
 		if err != nil {
-			slog.Warn("skipping config", "path", path, "error", err)
-			continue
+			return fmt.Errorf("load trusted agent configuration: %w", err)
 		}
 		entries, err := cfg.ParseGraphEntries()
 		if err != nil {
-			slog.Warn("skipping config", "path", path, "error", err)
-			continue
+			return fmt.Errorf("parse trusted agent configuration: %w", err)
 		}
 		for _, entry := range entries {
 			kind := cfg.RunnerKind
 			if cfg.ExecutionPool != "" {
 				kind, err = pools.Select(cfg.ExecutionPool, cfg.RunnerKind, []string{entry.GraphID})
 				if err != nil {
-					slog.Error("execution pool refuses graph", "graph_id", entry.GraphID)
-					continue
+					return fmt.Errorf("execution pool refuses graph %q: %w", entry.GraphID, err)
 				}
 			}
 			metadata := map[string]interface{}{"source": path, "symbol": entry.Symbol, "runner_kind": kind}
+			if mode, present := cfg.CrashRecovery[entry.GraphID]; present {
+				metadata["crash_recovery"] = mode
+			}
 			if cfg.ExecutionPool != "" {
 				metadata["execution_pool"] = cfg.ExecutionPool
 				metadata["framework_kind"] = cfg.RunnerKind
@@ -1230,8 +1235,7 @@ func bootstrapAgents(store state.Store, configPath string) {
 			previous, lookupErr := store.GetAgent(ctx, entry.GraphID)
 			var notFound *state.ErrNotFound
 			if lookupErr != nil && !errors.As(lookupErr, &notFound) {
-				slog.Error("failed to read agent capabilities, skipping registration", "graph_id", entry.GraphID, "error", lookupErr)
-				continue
+				return fmt.Errorf("read registered agent %q: %w", entry.GraphID, lookupErr)
 			}
 			if previous != nil {
 				previousCapabilities = previous.Capabilities
@@ -1244,8 +1248,7 @@ func bootstrapAgents(store state.Store, configPath string) {
 				Capabilities: configuredAgentCapabilities(previousCapabilities, cfg.RunnerKind, cfg.ExecutionPool),
 			}
 			if err := store.UpsertAgent(ctx, agent); err != nil {
-				slog.Error("failed to register agent", "graph_id", entry.GraphID, "error", err)
-				continue
+				return fmt.Errorf("register trusted agent %q: %w", entry.GraphID, err)
 			}
 			schema := &models.AgentSchema{
 				AgentID:      entry.GraphID,
@@ -1258,6 +1261,7 @@ func bootstrapAgents(store state.Store, configPath string) {
 			slog.Info("registered agent", "graph_id", entry.GraphID, "source", path)
 		}
 	}
+	return nil
 }
 
 func bootstrapConnectors(configPath string) *connector.Registry {

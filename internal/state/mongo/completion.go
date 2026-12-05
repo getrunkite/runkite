@@ -28,6 +28,9 @@ func (s *Store) BeginRunAttempt(ctx context.Context, id, incarnation string, gen
 		if state.TerminalRunStatus(run.Status) || state.MetadataGeneration(run.Metadata, state.AttemptGenerationKey) > generation {
 			return nil
 		}
+		if err := state.CheckRunAttemptRecovery(run.Metadata, generation); err != nil {
+			return err
+		}
 		if run.Metadata == nil {
 			run.Metadata = map[string]interface{}{}
 		}
@@ -71,7 +74,9 @@ func (s *Store) completeRunInTransaction(ctx context.Context, c *state.RunComple
 			run.Metadata = map[string]interface{}{}
 		}
 		run.Metadata[state.CompletionGenerationKey] = c.Generation
-		if c.Values != nil && !c.CancelCurrentAttempt {
+		c = state.WithoutRecoveryValues(c)
+		state.RecordRunRecovery(run.Metadata, c, time.Now().UTC())
+		if c.Values != nil && !c.CancelCurrentAttempt && !c.RecoveryRequired {
 			thread, err := s.GetThread(ctx, run.ThreadID)
 			if err != nil {
 				return err

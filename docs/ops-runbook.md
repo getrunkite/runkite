@@ -1094,6 +1094,45 @@ Details: [Deployment](deployment.md) · [Helm README](../deploy/helm/runkite/REA
 
 `serve` refuses to boot without durable store + shared transport + runner tokens + client auth + `RUNNER_TENANTS_*` for each tokenized kind (use `default` for single-tenant) unless `RUNKITE_ALLOW_INSECURE_SERVE=1`. `runkite dev` stays open for local work.
 
+## Per-agent crash recovery (unreleased)
+
+Before enabling `"crash_recovery": {"invoice": "reconcile"}`, upgrade every
+participating control-plane replica and Python/TypeScript runner using matching
+builds. Review/drain existing work as appropriate. Existing admitted manifests
+keep their recorded policy; a legacy missing field retains `reclaim`. Invalid
+configuration values fail loading. Verify the admitted manifest, rather than
+assuming a file edit changed an existing run.
+File bootstrap covers the default tenant only. Named-tenant policy must be set on
+the exact trusted agent row through the deployment's existing provisioning
+process. No new HTTP editor/API or automatic cross-tenant propagation is added.
+Inspect Admin's tenant-specific agent row and the resulting admitted manifest.
+
+`reclaim` retains the global age/ceiling and native receipt recovery rules below.
+`reconcile` first recovers an eligible delivered terminal. If dispatch may already
+have executed without such a terminal, no further executable attempt is admitted.
+The durable status is `error`, with reserved metadata containing
+`mode: "reconcile"`, `disposition: "reconciliation_required"`, `outcome: "unknown"`,
+an exact decimal-string `attempt_generation`, `observed_at` and
+`reason: "prior_dispatch_may_have_executed"`. This is a recovery disposition,
+not evidence that a downstream action failed or succeeded.
+
+1. Inspect the stored run or `/wait`, its frozen manifest, original record and
+   attempt evidence. Raw stream fragments are not final authority.
+2. Inspect the downstream operation and retained native receipts using that
+   system's supported procedures. An adapter-only receipt is deliberately not
+   promoted automatically under `reconcile`.
+3. Record whether the effect occurred and any repair/compensation needed. Retain
+   known usage and the unknown-outcome record for investigation.
+4. Create an explicit new run only after deciding another execution is
+   appropriate. There is no manual resume/force-retry API in this feature.
+
+Do not delete the old run, erase launch intents or rewrite manifests/receipts to
+force execution. Storage/broker/finalization failure must leave work recoverable;
+a missing acknowledgement does not prove no effect occurred. Reclaim mode cannot
+weaken isolated uncertain-launch refusal. Neither mode supplies exactly-once
+effects, immediate process termination or a fleet acknowledgement. See the
+[design and qualification boundary](internal/crash-recovery-policy.md).
+
 ## 2. Reclaim (crash-loop ceiling)
 
 When a runner dies mid-job, the control plane reclaims the lease and may re-enqueue. Generation fencing already exists on Redis, NATS, and Kafka.

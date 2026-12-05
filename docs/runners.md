@@ -116,13 +116,37 @@ managed AI SDK backend described below ships in `runkite-runner` from `v0.5.8`
 | Dynamic graph loading | `importlib` | `tsx` (esbuild-based, no build step for agent code) |
 | Custom routes (in-runner) | any ASGI app via `uvicorn` | any `(req, res) => void` handler -- covers plain `node:http` and Express directly; Koa needs `app.callback()` exported instead of `app` itself |
 
-A run is routed to whichever runner declared the target agent: `langgraph.json`'s top-level `runner_kind` is stashed into that agent's metadata at bootstrap, and `createRun` reads it back to set `RunAssignment.runner_kind` -- not hardcoded, so a single control plane can serve a Python runner and a TypeScript runner side by side, each only ever receiving jobs for the agents its own config declared. Falls back to `python-langgraph` when an agent predates this field or its lookup fails, so every existing deployment keeps working unchanged.
+A run is routed to whichever runner declared the target agent: `langgraph.json`'s top-level `runner_kind` is stashed into that agent's metadata at bootstrap, and `createRun` reads it back to set `RunAssignment.runner_kind` -- not hardcoded, so a single control plane can serve a Python runner and a TypeScript runner side by side, each only ever receiving jobs for the agents its own config declared. An existing agent without this field retains `python-langgraph`. Current source refuses admission when the registered agent lookup fails: missing trusted recovery policy cannot be replaced with a weaker default.
 
 v0.10.0 also publishes an advisory configured-profile
 descriptor in `Agent.Capabilities`. Agent Detail and Try Agent distinguish
 checkpoint-dependent LangGraph features, managed successful-turn HTTP state
 and unknown profiles. This is not live runner discovery or an authorization
 grant. See [descriptor fields and boundaries](internal/agent-capabilities.md).
+
+### Per-agent crash recovery (unreleased)
+
+The plane freezes the operator's `crash_recovery` selection in the admitted run
+manifest. `reclaim` is the compatible default, including legacy manifests without
+the field. It allows existing bounded recovery, not exactly-once external effects.
+`reconcile` allows recovery of an eligible terminal already delivered to the
+plane, but an uncertain prior dispatch must not reach another executable worker
+attempt. Duplicate same-generation delivery is guarded too.
+
+A reconciliation result is a durable `error` with reserved run metadata
+`_runkite_crash_recovery` describing `reconciliation_required` and `outcome:
+"unknown"`. This does not mean the external tool failed or did nothing. Known
+usage is preserved, and uncertain business values do not become thread values.
+An adapter-local receipt alone does not authorize a replacement worker under
+`reconcile`; ordinary committed-receipt replay remains a `reclaim` behavior.
+The isolated worker's stricter uncertain-launch guard applies under both modes.
+
+These rules apply to matching Python and TypeScript runner builds and the plane.
+Coordinate the upgrade for every participating plane/runner. The new mode does
+not kill an old process or undo an external action. There is no manual resume
+endpoint: investigate and intentionally start new work only when appropriate.
+See the [operator procedure](ops-runbook.md#per-agent-crash-recovery-unreleased)
+and [engineering contract](internal/crash-recovery-policy.md).
 
 ### Dispatch generations and completion delivery
 

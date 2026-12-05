@@ -308,3 +308,15 @@ not test Redis data loss, snapshot recovery or a replacement Redis instance.
 Neither case proves a cloud failover, a 30-minute or multi-day soak, managed UI
 reconnect across replicas, live-provider accounting or exactly-once external
 effects. Reports from earlier source images retain their separate scope.
+
+
+## Per-agent recovery is a separate qualification (unreleased)
+
+[CPH-05 / RFE #127](crash-recovery-policy.md) adds frozen per-agent reclaim versus
+reconciliation policy. Earlier process-loss success and native receipt replay do
+not prove refusal of ordinary SDK work after an external effect and before receipt
+commit. The new consuming-worker qualification must kill actual installed Python
+and npm-packed TypeScript workers in that earlier window, inspect the external
+counter and durable unknown disposition, and run SQLite/in-process and
+Postgres/Redis separately. The four final consuming profiles passed, with exact artifacts and limits in the linked record. Other
+transports, providers, extended outages and backup restore are separate claims.

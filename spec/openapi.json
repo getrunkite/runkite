@@ -4102,6 +4102,9 @@
                 "properties": {
                   "run_manifest": {
                     "$ref": "#/components/schemas/RunManifest"
+                  },
+                  "_runkite_crash_recovery": {
+                    "$ref": "#/components/schemas/RunCrashRecoveryDisposition"
                   }
                 },
                 "additionalProperties": true,
@@ -5300,6 +5303,14 @@
           "runner_kind": {
             "type": "string"
           },
+          "crash_recovery": {
+            "type": "string",
+            "enum": [
+              "reclaim",
+              "reconcile"
+            ],
+            "description": "Trusted recovery mode frozen at admission. New admissions normalize omission to reclaim; a missing field on a legacy manifest retains reclaim. Reconcile first recovers matching delivered terminal proof, otherwise refuses another uncertain executable dispatch. Neither mode proves external-effect idempotency."
+          },
           "connector_needs": {
             "type": "array",
             "items": {
@@ -5444,6 +5455,53 @@
           }
         },
         "description": "Registered exchange intent. Does not establish that an exchange or downstream operation ran, or that the configured actor possessed a key."
+      },
+      "RunCrashRecoveryDisposition": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Server-owned recovery disposition committed atomically with an error terminal. Unknown does not establish whether an external effect occurred. Known stored usage is retained; unfinished business values are not promoted. This is not a client authority override or a resume handle.",
+        "required": [
+          "schema_version",
+          "mode",
+          "disposition",
+          "outcome",
+          "attempt_generation",
+          "observed_at",
+          "reason"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1
+          },
+          "mode": {
+            "type": "string",
+            "const": "reconcile"
+          },
+          "disposition": {
+            "type": "string",
+            "const": "reconciliation_required"
+          },
+          "outcome": {
+            "type": "string",
+            "const": "unknown"
+          },
+          "attempt_generation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+            "description": "Exact recorded dispatch generation, zero through MaxInt64, without JSON-number rounding or leading zeros."
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "const": "prior_dispatch_may_have_executed"
+          }
+        }
       }
     },
     "responses": {

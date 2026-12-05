@@ -43,6 +43,9 @@ func seed() error {
 		}
 		for graphID := range cfg.Graphs {
 			metadata := map[string]interface{}{"runner_kind": cfg.RunnerKind}
+			if mode, ok := cfg.CrashRecovery[graphID]; ok {
+				metadata["crash_recovery"] = mode
+			}
 			if tools, ok := cfg.AllowedTools[graphID]; ok {
 				metadata["allowed_tools"] = tools
 				metadata["allowed_tools_set"] = true

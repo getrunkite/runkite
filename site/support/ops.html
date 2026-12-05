@@ -61,6 +61,7 @@
           <a  href="hitl-ops.html">HITL ops</a>
           <a  href="policy.html">PDP / Cedar</a>
           <a  href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
           <a  href="kill.html">Kill &amp; break-glass</a>
           <a  href="security.html">Security</a>
           <a  href="multi-tenant.html">Multi-tenant keys</a>
@@ -177,6 +178,9 @@
         <p>Stop submissions and cron dispatch, drain queued/inflight assignments and every writer, and verify database, queue and receipt backups. Apply <code>runkite db upgrade</code> with the new plane: Postgres/SQLite migration 23 or MySQL migration 24 adds original-record binding to usage events and holds. Startup also migrates. SQLite rebuilds the usage-events table; MySQL DDL commits implicitly. Keep writers stopped on failure and complete the upgrade before traffic resumes. Downgrade is refused; restore a reviewed backup and reconcile accounting if rollback is required.</p>
         <p>Deploy matching planes, runners and custom stores together. Required worker capability 1 has no missing-proof fallback. Custom stores need the original-record usage/hold and terminal-hook capabilities used by their deployment. Legacy unbound accounting, bare hook claims and same-ID receipts stay intact. A collision can leave accounting or hook finalization unconfirmed even when the result is terminal. Reconcile operation, usage, reservation and delivery evidence explicitly; use fresh operation IDs for intentional new work. Do not bulk-delete or guess identities to bypass the refusal. See the <a href="runner-auth.html#assignment-identity">runner contract</a>, <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade">complete operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md#original-record-finalization-unreleased">finalization design</a>. Older artifacts retain their released contract. Follow the coordinated upgrade for v0.10.0.</p>
 
+        <h2 id="per-agent-crash-recovery">Per-agent crash recovery (unreleased)</h2>
+        <p>Configure exact graph IDs with <code>"crash_recovery": {"invoice": "reconcile"}</code>. Upgrade matching plane and runner builds together. The admitted manifest freezes the policy, and a legacy missing field retains <code>reclaim</code>. Invalid values fail configuration loading. <code>reconcile</code> recovers delivered terminals first, then records <code>reconciliation_required</code> with an explicitly <code>unknown</code> outcome instead of admitting another executable attempt after uncertain dispatch. It deliberately does not inspect an adapter-only receipt.</p>
+        <p>Inspect the stored run and downstream operation, retain evidence and intentionally create a new run only when appropriate. There is no force-resume API. An <code>error</code> does not mean no external effect occurred. Known usage is retained; uncertain business values are not promoted. Read the <a href="run-recovery.html">complete recovery guide</a>. The compatible reclaim mechanics below remain the default and do not establish external-effect idempotency.</p>
         <h2>What happens when a runner crashes mid-job</h2>
         <p>
           Every dispatched job has a live heartbeat, the runner pings the plane roughly

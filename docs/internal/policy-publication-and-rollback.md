@@ -3,8 +3,11 @@
 Status: unreleased CPH-04B4 implementation with bounded local qualification, 5 December 2026.
 Tracking: [RFE #125](https://github.com/getrunkite/runkite/issues/125) in the
 [control plane hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
-Bounded local qualification passed. Hosted B4 CI, PR merge and runtime release
-remain pending. This is not a claim about published v0.10.0 artifacts or a deployed fleet.
+Bounded local qualification passed. [PR #126](https://github.com/getrunkite/runkite/pull/126)
+merged as `64fccb15` after all 18 checks passed. All nine observed post-merge
+workflows succeeded, including [CI](https://github.com/getrunkite/runkite/actions/runs/47490685034)
+and [Pages](https://github.com/getrunkite/runkite/actions/runs/47490685095).
+Runtime release remains pending. This is not a claim about published v0.10.0 artifacts or a deployed fleet.
 
 The prerequisite applied-generation work merged through
 [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032`, after all
@@ -333,9 +336,10 @@ They do not establish fleet acknowledgement or instantaneous revocation, mutate
 configuration or actual PDP rules, qualify live providers/credentials or a real
 IdP, or cover extended outages, full database backup restoration and production
 soak. Previously returned application allows and already dispatched effects keep
-their separate boundaries. Hosted B4 CI, PR review/merge and release remain
-separate pending gates. Earlier B3/main workflow passes do not qualify B4, and
-these local passes do not qualify later source or assets.
+their separate boundaries. B4 merged through PR #126 after all 18 checks passed,
+with all nine observed post-merge workflows successful. Runtime release remains
+pending. Earlier B3 results do not qualify B4, and these B4 local/hosted passes do
+not qualify later source or assets.
 
 ## Questions for later recall
 

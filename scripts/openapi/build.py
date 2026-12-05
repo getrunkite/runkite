@@ -402,6 +402,10 @@ def _run_manifest_schemas() -> dict:
                 "requested_alias": {"type": "string"},
                 "agent_version": {"type": "integer"},
                 "runner_kind": {"type": "string"},
+                "crash_recovery": {
+                    "type": "string", "enum": ["reclaim", "reconcile"],
+                    "description": "Trusted recovery mode frozen at admission. New admissions normalize omission to reclaim; a missing field on a legacy manifest retains reclaim. Reconcile first recovers matching delivered terminal proof, otherwise refuses another uncertain executable dispatch. Neither mode proves external-effect idempotency.",
+                },
                 "connector_needs": {"type": "array", "items": {"type": "string"}},
                 "allowed_tools": {"type": "array", "items": {"type": "string"}},
                 "policy_fail_closed": {"type": "boolean"},
@@ -410,13 +414,31 @@ def _run_manifest_schemas() -> dict:
                 "depth": {"type": "integer"},
             },
         },
+        "RunCrashRecoveryDisposition": {
+            "type": "object", "additionalProperties": False,
+            "description": "Server-owned recovery disposition committed atomically with an error terminal. Unknown does not establish whether an external effect occurred. Known stored usage is retained; unfinished business values are not promoted. This is not a client authority override or a resume handle.",
+            "required": ["schema_version", "mode", "disposition", "outcome", "attempt_generation", "observed_at", "reason"],
+            "properties": {
+                "schema_version": {"type": "integer", "const": 1},
+                "mode": {"type": "string", "const": "reconcile"},
+                "disposition": {"type": "string", "const": "reconciliation_required"},
+                "outcome": {"type": "string", "const": "unknown"},
+                "attempt_generation": {
+                    "type": "string", "minLength": 1, "maxLength": 19,
+                    "pattern": "^(?:0|" + _positive_int64_pattern()[4:-2] + ")$",
+                    "description": "Exact recorded dispatch generation, zero through MaxInt64, without JSON-number rounding or leading zeros.",
+                },
+                "observed_at": {"type": "string", "format": "date-time"},
+                "reason": {"type": "string", "const": "prior_dispatch_may_have_executed"},
+            },
+        },
     }
 
 
 def _run_metadata_schema() -> dict:
     return {
         "type": "object",
-        "properties": {"run_manifest": _ref("RunManifest")},
+        "properties": {"run_manifest": _ref("RunManifest"), "_runkite_crash_recovery": _ref("RunCrashRecoveryDisposition")},
         "additionalProperties": True,
         "description": "Run metadata, including the server's frozen dispatch manifest when available. Other metadata keys remain application-defined.",
     }

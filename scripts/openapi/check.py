@@ -173,6 +173,33 @@ def _check_run_manifest_contract(spec: dict, run_model: str = "Run") -> list[str
     principal = schemas.get("RunManifest", {}).get("properties", {}).get("principal", {})
     if principal.get("$ref") != "#/components/schemas/RunManifestPrincipal":
         problems.append("RunManifest principal must use the typed principal contract")
+    mode = schemas.get("RunManifest", {}).get("properties", {}).get("crash_recovery", {})
+    if mode.get("type") != "string" or mode.get("enum") != ["reclaim", "reconcile"]:
+        problems.append("RunManifest crash recovery modes must remain exact reclaim/reconcile strings")
+    if "crash_recovery" in schemas.get("RunManifest", {}).get("required", []):
+        problems.append("RunManifest crash recovery must remain optional for legacy records")
+    recovery = schemas.get("RunCrashRecoveryDisposition", {})
+    expected_recovery = {"schema_version", "mode", "disposition", "outcome", "attempt_generation", "observed_at", "reason"}
+    fields, required = _schema_shape(spec, recovery)
+    if fields != expected_recovery or required != expected_recovery or recovery.get("additionalProperties") is not False:
+        problems.append("run recovery disposition must retain its complete strict evidence shape")
+    props = recovery.get("properties", {})
+    for name, value in (("schema_version", 1), ("mode", "reconcile"), ("disposition", "reconciliation_required"),
+                        ("outcome", "unknown"), ("reason", "prior_dispatch_may_have_executed")):
+        if props.get(name, {}).get("const") != value or props.get(name, {}).get("type") != ("integer" if name == "schema_version" else "string"):
+            problems.append(f"run recovery disposition {name} must retain its exact evidence value")
+    generation = props.get("attempt_generation", {})
+    pattern = generation.get("pattern", "")
+    try:
+        exact = (isinstance(pattern, str) and pattern.startswith("^") and pattern.endswith("$")
+                 and all(re.fullmatch(pattern, v) for v in ("0", "1", "9007199254740993", "9223372036854775807"))
+                 and all(not re.fullmatch(pattern, v) for v in ("", "-1", "+1", "01", "1.0", "1e3", " 1", "1 ", "١", "9223372036854775808", "10000000000000000000")))
+    except re.error:
+        exact = False
+    if generation.get("type") != "string" or generation.get("minLength") != 1 or generation.get("maxLength") != 19 or not exact:
+        problems.append("run recovery generation must retain exact nonnegative int64 decimal strings")
+    if props.get("observed_at") != {"type": "string", "format": "date-time"}:
+        problems.append("run recovery observation must retain its timestamp")
 
     def response_metadata(schema: dict, seen: frozenset[str] = frozenset()) -> list[dict]:
         result = [schema["properties"]["metadata"]] if "metadata" in schema.get("properties", {}) else []
@@ -186,6 +213,8 @@ def _check_run_manifest_contract(spec: dict, run_model: str = "Run") -> list[str
     metadata = response_metadata(schemas.get(run_model, {}))
     if not any(item.get("properties", {}).get("run_manifest", {}).get("$ref") == "#/components/schemas/RunManifest" for item in metadata):
         problems.append(f"{run_model} response metadata must expose the typed RunManifest")
+    if not any(item.get("properties", {}).get("_runkite_crash_recovery", {}).get("$ref") == "#/components/schemas/RunCrashRecoveryDisposition" for item in metadata):
+        problems.append(f"{run_model} response metadata must expose the typed recovery disposition")
     return problems
 
 

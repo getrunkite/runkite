@@ -61,6 +61,7 @@
           <a  href="hitl-ops.html">HITL ops</a>
           <a  href="policy.html">PDP / Cedar</a>
           <a  href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
           <a  href="kill.html">Kill &amp; break-glass</a>
           <a  href="security.html">Security</a>
           <a  href="multi-tenant.html">Multi-tenant keys</a>
@@ -86,6 +87,8 @@
 
         <h1>Limitations</h1>
         <p class="lede">Supported is an honesty bar, not a marketing ceiling.</p>
+        <h2 id="crash-recovery">Per-agent recovery (unreleased)</h2>
+        <p><a href="run-recovery.html">Crash recovery selection</a> can refuse another executable attempt after uncertain dispatch. It can also require investigation when a worker never actually began. A native receipt without delivered terminal proof is not automatically recovered under <code>reconcile</code>. Missing legacy mode retains <code>reclaim</code>; stricter isolated guards apply under both modes. Matching plane/runner rollout is required. This is not downstream idempotency, process termination, every-backend qualification or a new runtime release. Bounded local Go/SQL/race, four actual consuming-worker profiles and Admin/browser checks passed; read the engineering record for their exact scope. Hosted CPH-05 CI, merge and runtime release remain pending.</p>
         <h2>Supported profile</h2>
         <p><code>POSTGRES_DSN</code> + <code>REDIS_URL</code> + auth + runner tokens + TLS.</p>
         <h2 id="current-source-limits">v0.10.0 limits</h2>

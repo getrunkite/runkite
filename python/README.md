@@ -1,5 +1,22 @@
 # runkite-runner
 
+
+## Per-agent crash recovery (unreleased)
+
+The matching plane captures operator configuration such as
+`"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
+The default `reclaim` preserves existing bounded recovery. `reconcile` first
+recovers a matching terminal delivered to the plane; otherwise a possibly
+executed dispatch becomes an explicit unknown-outcome `error` before another
+executable attempt is admitted. An adapter-only receipt is not automatically
+recovered in this conservative mode. Existing isolated-launch restrictions
+remain stricter under both modes. Run callers cannot override the policy.
+
+Use matching plane and runner builds, investigate retained evidence and explicitly
+create new work only when appropriate. This adds no force-resume API, downstream
+idempotency or process-kill guarantee. See the [recovery guide](https://getrunkite.com/support/run-recovery.html)
+and [engineering contract](https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md).
+
 **Python runner for [Runkite](https://github.com/getrunkite/runkite)**, a self-hosted
 [Agent Protocol](https://github.com/langchain-ai/agent-protocol) control plane.
 

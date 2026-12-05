@@ -10,6 +10,9 @@ import { adminRunPath, adminRunViewPaths, adminThreadPath } from "../lib/adminPa
 import { eventPreview } from "../lib/eventPreview";
 import { identityEvidenceRows } from "../lib/identityEvidence";
 import { finalAnswerPreview } from "../lib/finalAnswerPreview";
+import { runCrashRecoveryForRoute } from "../lib/crashRecovery";
+import { readRunManifest } from "../lib/runManifest";
+import { RunCrashRecoveryCard } from "../components/crash-recovery";
 import { connectorActionRunReferenceMatches, connectorActionsHref } from "../lib/connectorActions";
 import type { AdminRun, RunManifest } from "../api/types";
 import { DocsLink, ErrorState, formatTimestamp, isSimulationRun, PageHeader, StatusBadge, supportPage } from "../components/common";
@@ -50,18 +53,6 @@ const EVENT_COLORS: Record<string, string> = {
   error: "text-destructive",
   interrupted: "text-warning",
 };
-
-// run_manifest rides inside the generic metadata bag (no dedicated API
-// field), so this is a best-effort read: older runs predating the
-// feature, or a malformed value, just render nothing rather than crash
-// the page.
-function readRunManifest(metadata: Record<string, unknown> | undefined): RunManifest | undefined {
-  const raw = metadata?.run_manifest;
-  if (!raw || typeof raw !== "object") return undefined;
-  const m = raw as Partial<RunManifest>;
-  if (typeof m.schema_version !== "number" || typeof m.agent_id !== "string") return undefined;
-  return m as RunManifest;
-}
 
 export function RunDetail() {
   const { runId } = useParams<{ runId: string }>();
@@ -151,6 +142,7 @@ export function RunDetail() {
   </div>;
 
   const manifest = readRunManifest(run.data.metadata);
+  const recovery = runCrashRecoveryForRoute(run.data, runId ?? "", expectedTenant, expectedIncarnation);
   const answerPreview = finalAnswerPreview(run.data.status, run.data.output);
   const isTerminal = TERMINAL_STATUSES.has(run.data.status);
   const childRuns = children.data ?? [];
@@ -209,6 +201,8 @@ export function RunDetail() {
           </>
         }
       />
+
+      {recovery && <RunCrashRecoveryCard view={recovery} />}
 
       {hasReference && <Card className="mb-4">
         <CardHeader><CardTitle>Retained run snapshot</CardTitle></CardHeader>

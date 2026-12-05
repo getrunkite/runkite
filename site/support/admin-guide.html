@@ -64,6 +64,7 @@
           <a href="hitl-ops.html">HITL ops</a>
           <a href="policy.html">PDP / Cedar</a>
           <a href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
           <a href="kill.html">Kill &amp; break-glass</a>
           <a href="security.html">Security</a>
           <a href="multi-tenant.html">Multi-tenant keys</a>
@@ -421,6 +422,7 @@
             dispatch, so it stays accurate even if you change config afterward. See
             <a href="run-manifest.html">Run manifest</a> for the full field reference.
           </li>
+          <li><strong>Unreleased crash recovery:</strong> Agent Detail reports current recovery configuration. Run Detail's <strong>Crash recovery</strong> card separately shows the admitted frozen mode and any retained reconciliation disposition. An unknown/malformed value stays unknown; absence of a disposition does not prove no effect occurred. A <strong>Reconciliation required</strong> run remains <code>error</code> with an explicitly unknown external outcome. Inspect the downstream operation before intentionally creating new work. This adds no resume or force-retry button. Read <a href="run-recovery.html">the recovery guide</a>.</li>
           <li>
             A <strong>Cancel</strong> action is available on any non-terminal run, from any
             tenant, useful when something is stuck or looping and you don't want to wait for

@@ -55,6 +55,7 @@
           <a  href="hitl-ops.html">HITL ops</a>
           <a  href="policy.html">PDP / Cedar</a>
           <a class="active" href="run-manifest.html" aria-current="page">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
           <a  href="kill.html">Kill &amp; break-glass</a>
           <a  href="security.html">Security</a>
           <a  href="multi-tenant.html">Multi-tenant keys</a>
@@ -112,6 +113,7 @@
   "agent_id": "sales-bot",
   "agent_version": 3,
   "runner_kind": "python-langgraph",
+  "crash_recovery": "reclaim",
   "connector_needs": ["salesforce"],
   "allowed_tools": ["lookup_account"],
   "policy_fail_closed": true,
@@ -127,6 +129,8 @@
           <li><strong><code>principal.verified_identity</code> (v0.7.0):</strong> true only when the server captured an explicit authenticated primary identity. Current requester-exclusion approvals require this marker on the durable managed principal. A legacy identity string or fallback display name is insufficient; clients cannot set the marker as authority.</li>
         </ul>
 
+        <h2 id="crash-recovery">Crash recovery (unreleased)</h2>
+        <p>New admissions record <code>crash_recovery</code>: <code>reclaim</code> preserves compatible bounded recovery, while <code>reconcile</code> retains an explicit unknown outcome if prior dispatch may have executed without a matching delivered terminal. A legacy missing field means reclaim. The operator chooses the policy; run metadata cannot weaken it. See <a href="run-recovery.html">configuration, receipt boundaries and reconciliation</a>.</p>
         <h2>In the product</h2>
         <figure class="shot">
           <div class="cap">Admin → Runs → a run: the Run manifest card, with raw JSON one click away</div>

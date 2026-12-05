@@ -611,3 +611,16 @@ full database restore guarantee follows. See [Admin workflow](admin.md#condition
 [API](api.md#conditional-policy-publication-unreleased),
 [runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased)
 and [engineering record](internal/policy-publication-and-rollback.md).
+
+
+### Per-agent crash recovery (unreleased)
+
+The trusted agent's `crash_recovery` policy is normalized and frozen in the run
+manifest at admission. `reclaim` preserves compatible bounded automatic recovery;
+`reconcile` first recovers a matching delivered terminal, then retains an explicit
+unknown-outcome error rather than another executable attempt after uncertain
+dispatch. Run metadata cannot weaken this policy or forge its reserved recovery
+disposition. A native adapter receipt alone does not authorize recovery under
+`reconcile`. Stricter isolated launch guards remain under both modes. See
+[engineering rationale](internal/crash-recovery-policy.md) and
+[operator procedure](ops-runbook.md#per-agent-crash-recovery-unreleased).

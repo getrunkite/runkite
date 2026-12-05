@@ -1872,7 +1872,11 @@ func (s *Store) GetRun(ctx context.Context, runID string) (*models.Run, error) {
 		return nil, err
 	}
 	if metaBytes != nil {
-		json.Unmarshal(metaBytes, &r.Metadata)
+		metadata, err := state.DecodeRunMetadata(metaBytes)
+		if err != nil {
+			return nil, err
+		}
+		r.Metadata = metadata
 	}
 	if inputBytes != nil {
 		r.Input = json.RawMessage(inputBytes)
@@ -1928,7 +1932,11 @@ func (s *Store) ListActiveRunsCreatedBefore(ctx context.Context, before time.Tim
 			return nil, err
 		}
 		if metaBytes != nil {
-			json.Unmarshal(metaBytes, &r.Metadata)
+			metadata, err := state.DecodeRunMetadata(metaBytes)
+			if err != nil {
+				return nil, err
+			}
+			r.Metadata = metadata
 		}
 		if inputBytes != nil {
 			r.Input = json.RawMessage(inputBytes)
@@ -2388,7 +2396,11 @@ func (s *Store) SearchRuns(ctx context.Context, req *models.RunSearchRequest) ([
 			return nil, err
 		}
 		if metaBytes != nil {
-			json.Unmarshal(metaBytes, &r.Metadata)
+			metadata, err := state.DecodeRunMetadata(metaBytes)
+			if err != nil {
+				return nil, err
+			}
+			r.Metadata = metadata
 		}
 		if inputBytes != nil {
 			r.Input = json.RawMessage(inputBytes)

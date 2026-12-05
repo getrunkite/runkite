@@ -61,6 +61,7 @@
           <a  href="hitl-ops.html">HITL ops</a>
           <a  href="policy.html">PDP / Cedar</a>
           <a  href="run-manifest.html">Run manifest</a>
+          <a href="run-recovery.html">Crash recovery</a>
           <a  href="kill.html">Kill &amp; break-glass</a>
           <a  href="security.html">Security</a>
           <a  href="multi-tenant.html">Multi-tenant keys</a>
@@ -86,6 +87,7 @@
 
         <h1>Checkpoints</h1>
         <p class="lede">The plane stores <a href="./decisions/why-opaque-checkpoints.html">opaque blobs</a>. Frameworks own the bytes; Runkite owns durability and tenancy keys.</p>
+        <p>The unreleased <a href="run-recovery.html">per-agent recovery policy</a> distinguishes a native receipt from a terminal delivered to the plane. <code>reconcile</code> does not invoke a replacement adapter merely to inspect its receipt; compatible <code>reclaim</code> preserves native receipt replay. Neither mode supplies downstream idempotency.</p>
         <h2>Modes</h2>
         <ul>
           <li><strong>Direct Postgres</strong>: LangGraph AsyncPostgresSaver against your DSN. v0.6.0 access is limited to the default tenant with thread IDs without <code>:</code>; named tenants require HTTP proxy mode.</li>

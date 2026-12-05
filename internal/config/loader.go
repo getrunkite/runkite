@@ -48,6 +48,9 @@ type LangGraphConfig struct {
 	// an empty list = deny all in-graph tools. This is plane governance for
 	// framework-native tools; it does not replace connector PolicyGrants.
 	AllowedTools map[string][]string `json:"allowed_tools,omitempty"`
+	// CrashRecovery is trusted per-graph recovery configuration. Omission keeps
+	// compatible reclaim behavior; reconcile refuses another uncertain dispatch.
+	CrashRecovery CrashRecoveryConfig `json:"crash_recovery,omitempty"`
 	// RateLimit is control-plane-wide, like Auth -- read from the first
 	// discovered langgraph.json only (see initRateLimiter in cmd/serve.go),
 	// same convention as Auth.
@@ -814,12 +817,20 @@ func LoadLangGraphJSON(path string) (*LangGraphConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if err := validateCrashRecoverySection(data); err != nil {
+		return nil, err
+	}
 	var cfg LangGraphConfig
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return nil, fmt.Errorf("parse langgraph.json: %w", err)
 	}
 	if len(cfg.Graphs) == 0 {
 		return nil, fmt.Errorf("langgraph.json: no graphs defined")
+	}
+	for id := range cfg.CrashRecovery {
+		if _, exists := cfg.Graphs[id]; !exists {
+			return nil, fmt.Errorf("crash_recovery references undefined graph %q", id)
+		}
 	}
 	if cfg.Policy != nil && cfg.Policy.AuditRequired && cfg.Policy.Audit != nil && !*cfg.Policy.Audit {
 		return nil, fmt.Errorf("langgraph.json: policy.audit_required requires policy.audit enabled")

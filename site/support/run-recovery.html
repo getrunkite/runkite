@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crash recovery · Runkite Docs</title>
+    <meta name="description" content="Choose whether uncertain dispatched work may execute again, with explicit unknown outcomes and operator reconciliation." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./support.css?v=20261108-final" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">docs</p>
+        <nav>
+          <div class="nav-group">Start</div>
+          <a  href="./">Overview</a>
+          <a  href="try.html">Try it</a>
+          <a  href="admin-login.html">Admin login</a>
+          <a href="admin-guide.html">Admin UI guide</a>
+          <a  href="credentials.html">Credentials map</a>
+          <a  href="why.html">Why a plane</a>
+          <a  href="scenario.html">Scenario</a>
+          <div class="nav-group">Build</div>
+          <a  href="install.html">Install</a>
+          <a  href="production.html">Production day-0</a>
+          <a  href="first-agent.html">First agent</a>
+          <a  href="agents.html">Agents (Py / JS)</a>
+          <a  href="migrate-agents.html">Migrate agents</a>
+          <a  href="frameworks.html">Framework matrix</a>
+          <a href="sdk-integration.html">SDK integrations</a>
+          <a  href="checkpoints.html">Checkpoints</a>
+          <a  href="connectors.html">Connectors</a>
+          <a  href="registry.html">Registry</a>
+          <div class="nav-group">Operate</div>
+          <a  href="runs.html">Runs &amp; threads</a>
+          <a  href="cron.html">Cron</a>
+          <a  href="webhooks.html">Webhooks</a>
+          <a  href="ops.html">Ops</a>
+          <a  href="runner-auth.html">Runner auth</a>
+          <a  href="secrets.html">Secrets</a>
+          <div class="nav-group">Govern</div>
+          <a  href="grants.html">Grants &amp; HITL</a>
+          <a href="connector-actions.html">Connector actions</a>
+          <a href="tenant-review.html">Tenant review</a>
+          <a href="security-completion.html">Security operations (v0.7.0)</a>
+          <a href="security-identity.html">Identity and usage (v0.8.0)</a>
+          <a  href="sim.html">Fixture replay</a>
+          <a  href="hitl-ops.html">HITL ops</a>
+          <a  href="policy.html">PDP / Cedar</a>
+          <a href="run-manifest.html">Run manifest</a>
+          <a class="active" aria-current="page" href="run-recovery.html">Crash recovery</a>
+          <a  href="kill.html">Kill &amp; break-glass</a>
+          <a  href="security.html">Security</a>
+          <a  href="multi-tenant.html">Multi-tenant keys</a>
+          <a  href="finops.html">Spend (FinOps)</a>
+          <div class="nav-group">Connect</div>
+          <a href="integrations.html">Integrations</a>
+          <a  href="a2a.html">A2A coordination</a>
+          <a  href="protocol.html">Protocols</a>
+          <div class="nav-group">Deep</div>
+          <a  href="feature-map.html">Feature map</a>
+          <a  href="chapters/">Chapters</a>
+          <a  href="blog/">Blog</a>
+          <a  href="decisions/">Decisions</a>
+          <a href="./engineering.html">Engineering</a>
+          <a  href="limitations.html">Limitations</a>
+        </nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar">
+          <a href="../">← Product</a>
+          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+        </div>
+
+        <p class="kicker">Operate · Unreleased</p>
+        <h1>Choose recovery for the work.</h1>
+        <p class="lede">A read can often run again. A payment, email or deployment may need investigation first. Per-agent crash recovery records that choice before the run starts.</p>
+        <p class="note">This is an unreleased source feature under <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. Hosted CPH-05 CI, merge and runtime release remain pending. Published v0.10.0 packages retain their previous behavior.</p>
+
+        <h2 id="configure">Configure the exact graph</h2>
+        <pre class="mono-block">{
+  "graphs": { "invoice": "./agent.py:agent", "search": "./search.py:agent" },
+  "crash_recovery": { "invoice": "reconcile", "search": "reclaim" }
+}</pre>
+        <p>The operator file supplies trusted agent metadata. Admission freezes the selected mode in <code>metadata.run_manifest.crash_recovery</code>. Run callers cannot weaken it through metadata. Omitted configuration and legacy manifests retain <code>reclaim</code>. Invalid values fail configuration loading, including discovered bootstrap files. Editing the agent changes future admissions, not existing runs.</p>
+
+        <p>File bootstrap registers the default tenant only. For a named tenant, the deployment's existing trusted provisioning process must set <code>metadata.crash_recovery</code> on the exact tenant/agent row. There is no new HTTP editor/API or automatic all-tenant propagation. Inspect that tenant's agent in Admin and verify the admitted manifest. The Go seed used by qualification is not a public setup command.</p>
+
+        <div class="guide-grid">
+          <section><h2><code>reclaim</code></h2><p>The compatible default. Existing bounded automatic reclaim and native committed-receipt recovery continue. Global age and attempt ceilings remain separate. This does not prove the external action is safe to repeat.</p></section>
+          <section><h2><code>reconcile</code></h2><p>The plane first recovers a matching terminal outcome already delivered to it. Without that proof, an earlier dispatch may have executed. Another executable attempt is refused and the durable run records an unknown outcome for investigation.</p></section>
+        </div>
+
+        <h2 id="inspect">Read the disposition, not just the status</h2>
+        <p>Admin Run Detail separates the frozen mode from a recorded recovery disposition. A reconciliation-required run has status <code>error</code> and reserved run metadata:</p>
+        <pre class="mono-block">"_runkite_crash_recovery": {
+  "schema_version": 1,
+  "mode": "reconcile",
+  "disposition": "reconciliation_required",
+  "outcome": "unknown",
+  "attempt_generation": "1",
+  "observed_at": "2026-12-05T10:00:00Z",
+  "reason": "prior_dispatch_may_have_executed"
+}</pre>
+        <p><code>attempt_generation</code> is an exact decimal string. The timestamp describes the observation. Neither field proves when or whether a downstream action occurred. Known stored usage remains available, while uncertain business values do not become thread values.</p>
+
+        <h2 id="reconcile">Investigate before creating new work</h2>
+        <ol>
+          <li>Read the stored run or <code>/wait</code>, frozen manifest and retained attempt evidence. Stream fragments are advisory.</li>
+          <li>Check the downstream operation and native receipts. A payment may have succeeded even when this run says <code>error</code>.</li>
+          <li>Record the outcome and any compensation. Retain the original record and receipts.</li>
+          <li>Create an explicit new run only when another execution is appropriate. This feature has no manual resume or force-retry endpoint.</li>
+        </ol>
+        <p>Do not delete rows, erase launch intents or rewrite receipts to force a retry. A storage, broker or finalization failure must retain recovery work until durable completion succeeds.</p>
+
+        <h2 id="boundary">Conservative by design</h2>
+        <p>An attempt can be recorded before native execution actually starts. Uncertain delivery is still uncertain. Duplicate delivery of the same generation is guarded as well as newer-generation reclaim.</p>
+        <p>A native adapter receipt that never became a terminal delivered to the plane is deliberately insufficient under <code>reconcile</code>. The plane does not invoke a replacement adapter to inspect it. Existing native receipt replay remains available under <code>reclaim</code>. The isolated worker's stricter uncertain-launch refusal applies under both modes.</p>
+        <p>Upgrade every participating plane and runner using matching builds before enabling this field. This does not kill an old process, undo an external effect, guarantee exactly-once delivery or establish a fleet-wide acknowledgement. Downstream idempotency remains valuable under either mode.</p>
+
+        <p class="note">Read <a href="run-manifest.html">Run manifest</a>, <a href="ops.html#per-agent-crash-recovery">operations</a>, <a href="checkpoints.html">native state</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md">engineering decisions and qualification</a>.</p>
+      </main>
+    </div>
+      <script src="./docs.js?v=20261108-final" defer></script>
+  </body>
+</html>
