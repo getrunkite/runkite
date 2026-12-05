@@ -13,7 +13,7 @@ export interface AdminSecurityPosture {
   sampled_at: string;
   caller?: { authenticated?: boolean; strict_permissions?: boolean; management_access?: string; can_manage_governance?: boolean };
   backend?: { overlay_snapshots?: boolean; decision_audit?: boolean; protected_actions?: boolean; action_deliveries?: boolean };
-  policy?: { configured?: boolean; state?: string; reason_code?: string; source?: string; revision?: string };
+  policy?: { configured?: boolean; state?: string; reason_code?: string; source?: string; revision?: string; overlay_authority?: OverlayAuthoritySnapshot };
   overlays?: {
     supported?: boolean; state?: string; reason_code?: string; source?: string; freshness_window_seconds?: number;
     applied_fingerprint?: string; applied_policy_revision?: string; last_attempt_started_at?: string; last_attempt_completed_at?: string;
@@ -38,6 +38,7 @@ export interface AdminPolicyPreviewSource {
   preview_only: true; authorizes_execution: false;
   source_digest: string; policy_revision: string; overlay_digest: string;
   overlays: PreviewOverlays; remote_policy: boolean; remote_policy_revision: string;
+  overlay_authority?: OverlayAuthoritySnapshot;
 }
 export interface PreviewOutcome {
   status: "determinate" | "indeterminate"; effect?: "allow" | "deny" | "pending";
@@ -50,7 +51,9 @@ export interface AdminPolicyPreviewResult {
     schema_version: 1; preview_only: true; applied: false; authorizes_execution: false;
     evaluation_scope: "active_policy_evaluator"; omitted_live_gates: string[];
     source_digest: string; baseline_policy_revision: string; candidate_policy_revision: string;
+    candidate_revision_scope?: "hypothetical_from_baseline";
     baseline_overlay_digest: string; candidate_overlay_digest: string;
+    baseline_overlay_authority?: OverlayAuthoritySnapshot;
     diff: { grants: PreviewRowDiff; mandatory_hitl: PreviewRowDiff };
     cases: { id: string; baseline: PreviewOutcome; candidate: PreviewOutcome }[];
   };
@@ -567,3 +570,8 @@ export interface AdminPolicyHistoryDetail {
   runtime_authority_bound: false; authorizes_execution: false;
   entry: PolicyHistoryMeta; before: PolicyHistoryPair | null; after: PolicyHistoryPair | null;
 }
+
+
+export type OverlayAuthoritySnapshot =
+  | { mode: "content_only"; head: null }
+  | { mode: "sql_publication"; head: PolicyHistoryHead };

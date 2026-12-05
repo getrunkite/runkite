@@ -190,6 +190,7 @@ func TestSecurityPostureUnavailableDisabledUnsupportedAndRevisionMismatch(t *tes
 	if err := server.ReloadPolicyOverlays(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	beforeExternalEdit := engine.Revision()
 	engine.ReplaceOverlays([]policy.Grant{{TenantID: "a", AgentID: "worker", Connector: "files"}})
 	if mismatch := postureSample(server, clock).Overlay; mismatch.Status != "unknown" || mismatch.ReasonCode != "overlay_revision_unobserved" {
 		t.Fatalf("external effective revision change was paired with stale metadata: %+v", mismatch)
@@ -197,8 +198,10 @@ func TestSecurityPostureUnavailableDisabledUnsupportedAndRevisionMismatch(t *tes
 	if err := server.ReloadPolicyOverlays(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if mismatch := postureSample(server, clock).Overlay; mismatch.Status != "unknown" {
-		t.Fatalf("unchanged store read fabricated a matching application: %+v", mismatch)
+	// A legacy setter invalidates the raw snapshot marker. The checked reload
+	// must restore the stored pair even when its row fingerprint is unchanged.
+	if repaired := postureSample(server, clock).Overlay; repaired.Status != "recent" || repaired.Observation.Outcome != "applied" || repaired.Observation.AppliedPolicyRevision != beforeExternalEdit || engine.Revision() != beforeExternalEdit {
+		t.Fatalf("checked reload did not repair the externally edited engine: %+v", repaired)
 	}
 	server.SetPolicyEngine(policy.New(policy.Config{ForceEnable: true}))
 	if replacement := postureSample(server, clock).Overlay; replacement.Status != "unknown" || replacement.Observation.AppliedFingerprint != "" {

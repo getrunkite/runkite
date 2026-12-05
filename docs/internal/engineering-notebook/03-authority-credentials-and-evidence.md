@@ -435,3 +435,25 @@ Recall why the canonical content digest excludes row timestamps while the old
 polling fingerprint includes them. Explain why a lost commit acknowledgement
 needs the same operation ID, why replaying an old receipt must not reinstall old
 content, and why a decimal generation must not become a rounded JS number.
+
+
+## An epoch belongs inside the authority hash (unreleased)
+
+The [CPH-04B3 record](../policy-authority-generation.md) under
+[RFE #123](https://github.com/getrunkite/runkite/issues/123) closes the local SQL
+A-to-B-to-A hole left by content-only revision identity. Applied lineage,
+generation, publication ID and content/row fingerprints now contribute to the
+existing `policy-v1` digest. Its format stays fixed for storage/client
+compatibility; a prefix cannot prove which semantics a replica runs.
+
+Rejecting a regressing snapshot does not replace a last-good engine with global
+deny. Its older local enforcement and identity can remain active while SQL checks
+are stale. Report those facts separately. The last audit/export callback can
+also span a policy change; the final decision veto must follow it, even though
+the observer may already have recorded the older captured evaluation. An audit
+allow therefore need not mean the returned result allowed or a tool executed.
+
+Recall why preview candidate identity is hypothetical under a captured baseline,
+why historical SQL reads do not attest active application, and why config/PDP ABA,
+a partitioned old replica or a full database restore/restart still require
+separate controls. Public Publish/Restore remains a later authority boundary.

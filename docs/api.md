@@ -327,6 +327,39 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
+### Applied SQL policy identity (unreleased)
+
+Source builds containing [RFE #123](https://github.com/getrunkite/runkite/issues/123)
+add optional `policy.overlay_authority` to the Admin Security posture projection,
+`overlay_authority` to preview source, and `baseline_overlay_authority` to preview
+results. Current enabled servers report `{mode, head}`: `content_only` requires
+null head; `sql_publication` includes the same six-field head shape used by
+recorded history, with positive exact decimal generation. The applied tuple and
+policy revision are captured under one engine lock. GET performs no new SQL
+read, repair or provider probe. Disabled posture can omit the field; older
+missing fields mean not reported, not a fabricated content-only state.
+
+The existing `policy-v1-` revision format remains unchanged, with durable SQL
+authority now inside the hash when bound. An absent ledger remains content-only
+until a real participating mutation creates it. Once bound, invalid, nil,
+regressing, equal-conflicting, cross-lineage or head/content-drifted replacement
+snapshots are rejected while last-good local enforcement remains active. SQL
+check/apply freshness is separate. This is not instantaneous fleet revocation.
+
+New preview reports declare required current-server
+`candidate_revision_scope: "hypothetical_from_baseline"`. Baseline authority must
+match the captured source exactly. The candidate revision is hypothetical and
+mints no future publication identity. Readers can support older responses with
+both authority fields and scope absent; unknown scope or one-sided authority
+must not be silently promoted. Preview still applies/publishes nothing.
+
+History GETs retain `runtime_authority_bound: false` and
+`authorizes_execution: false`: they project storage, not the responding process.
+No public Publish/Restore mutation or Review global API is introduced. See
+[operator semantics](admin.md#applied-sql-policy-identity-unreleased) and the
+[engineering/limits record](internal/policy-authority-generation.md).
+Published v0.10.0 APIs remain unchanged.
+
 ### Recorded policy changes (unreleased)
 
 `GET /admin-api/policy-history?limit=25&cursor=...` and

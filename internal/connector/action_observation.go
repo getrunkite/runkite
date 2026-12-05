@@ -34,15 +34,24 @@ type MCPActionObservation struct {
 // MCPActionTrace is request-local evidence plumbing, not a downstream execution
 // receipt. The callback must commit authorization and intent before returning.
 type MCPActionTrace struct {
-	mu       sync.Mutex
-	before   func(context.Context) error
-	ob       MCPActionObservation
-	failed   bool
-	starting bool
+	mu           sync.Mutex
+	before       func(context.Context) error
+	ob           MCPActionObservation
+	failed       bool
+	starting     bool
+	dispatchOnly bool
 }
 
 func NewMCPActionTrace(before func(context.Context) error) *MCPActionTrace {
 	return &MCPActionTrace{before: before, ob: MCPActionObservation{ReasonCode: "connector_preparation_failed"}}
+}
+
+// NewMCPDispatchGuardTrace checks the same final handoff without introducing
+// response validation into callers that previously forwarded legacy responses.
+func NewMCPDispatchGuardTrace(before func(context.Context) error) *MCPActionTrace {
+	trace := NewMCPActionTrace(before)
+	trace.dispatchOnly = true
+	return trace
 }
 
 type mcpActionTraceKey struct{}
@@ -134,6 +143,9 @@ func (t *MCPActionTrace) observe(body []byte, requestID json.RawMessage, sdk boo
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.dispatchOnly {
+		return nil
+	}
 	if !t.ob.DispatchStarted {
 		return nil
 	}

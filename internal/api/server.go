@@ -1012,6 +1012,7 @@ func (s *Server) handleProxyMCPRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	registry := s.connectors
+	engine := s.activePolicyEngine()
 	targetRevision := ""
 	toolRevision := ""
 	policyRevision := ""
@@ -1030,13 +1031,14 @@ func (s *Server) handleProxyMCPRequest(w http.ResponseWriter, r *http.Request) {
 		}
 		r = r.WithContext(bound)
 	}
-	if method == "tools/call" && s.policy.ActionEvidenceEnabled() {
+	if method == "tools/call" && engine.ActionEvidenceEnabled() {
 		s.handleRecordedConnectorAction(w, r, registry, name, userCtx, rpc, targetRevision, toolRevision)
 		return
 	}
 	// Approval bypasses another pending result, never a current explicit deny.
 	if method == "tools/call" {
 		in := s.policyInput(r.Context(), policy.StageToolCall, name, tool)
+		in.PolicyRevision = engine.Revision()
 		in.TargetRevision = targetRevision
 		in.ToolRevision = toolRevision
 		policyRevision = in.PolicyRevision
@@ -1093,14 +1095,19 @@ func (s *Server) handleProxyMCPRequest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
-	if method == "tools/call" && s.policy.Enabled() {
+	if method == "tools/call" {
 		revision := policyRevision
-		ctx = connector.WithMCPActionTrace(ctx, connector.NewMCPActionTrace(func(context.Context) error {
-			if revision == "" || revision != s.policy.Revision() {
+		guard := func(context.Context) error {
+			if s.activePolicyEngine() != engine || (engine.Enabled() && (revision == "" || revision != engine.Revision())) {
 				return connector.ErrMCPDispatchBlocked
 			}
 			return nil
-		}))
+		}
+		trace := connector.NewMCPDispatchGuardTrace(guard)
+		if engine.Enabled() {
+			trace = connector.NewMCPActionTrace(guard)
+		}
+		ctx = connector.WithMCPActionTrace(ctx, trace)
 	}
 	result, err := registry.ProxyMCPRequest(ctx, name, userCtx, body)
 	if err != nil {

@@ -85,6 +85,10 @@
         </div>
 
         <h1>Security</h1>
+        <p class="note"><strong>Unreleased SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
+          policy authority after local application. It does not establish latest fleet state, actual PDP rules, safe full-database restore
+          or config-only ABA protection. <a href="admin-guide.html#applied-sql-authority">Process observations</a> remain separate
+          from recorded history and check freshness. Published v0.10.0 does not include it.</p>
         <p class="note"><strong>Unreleased app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
           their decision policy revision and rejects active polling under changed or unavailable local policy. Existing
           unbound reviews require a new decision/review after coordinated replica upgrade. The app still owns continuation,

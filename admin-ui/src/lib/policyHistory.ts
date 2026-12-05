@@ -6,15 +6,15 @@ const kinds = ["bootstrap", "grant_upsert", "grant_delete", "hitl_upsert", "hitl
 function object(value: unknown): Record<string, unknown> | null { return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null; }
 function exactKeys(value: Record<string, unknown>, keys: string[]): boolean { return Object.keys(value).every((key) => keys.includes(key)); }
 function nullableText(value: unknown): value is string | null { return value === null || typeof value === "string"; }
-function uuid(value: unknown): value is string { return typeof value === "string" && UUID.test(value); }
+function uuid(value: unknown): value is string { return typeof value === "string" && value !== "00000000-0000-0000-0000-000000000000" && UUID.test(value); }
 export function policyHistoryGeneration(value: unknown): value is string { return typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= 9223372036854775807n; }
-function head(value: unknown): value is PolicyHistoryHead {
+export function validPolicyHistoryHead(value: unknown): value is PolicyHistoryHead {
   const h = object(value);
   return h !== null && exactKeys(h, ["lineage_id", "generation", "publication_id", "content_digest", "rows_fingerprint", "committed_at"]) && uuid(h.lineage_id) && policyHistoryGeneration(h.generation) && uuid(h.publication_id) && typeof h.content_digest === "string" && /^policy-content-v1-[0-9a-f]{64}$/.test(h.content_digest) && typeof h.rows_fingerprint === "string" && /^g:(0|[0-9a-f]{64})\|m:(0|[0-9a-f]{64})$/.test(h.rows_fingerprint) && postureTime(h.committed_at) !== null;
 }
 function meta(value: unknown): value is PolicyHistoryMeta {
   const m = object(value), actor = object(m?.actor);
-  return m !== null && exactKeys(m, ["head", "parent_publication_id", "kind", "actor", "reason", "operation_id", "snapshot_state", "snapshot_reason"]) && head(m.head) && (m.parent_publication_id === null || uuid(m.parent_publication_id)) && typeof m.kind === "string" && kinds.includes(m.kind) && actor !== null && exactKeys(actor, ["identity", "provenance", "auth_mode"]) && nullableText(actor.identity) && typeof actor.provenance === "string" && ["unknown", "authenticated", "internal"].includes(actor.provenance) && nullableText(actor.auth_mode) && nullableText(m.reason) && (m.operation_id === null || uuid(m.operation_id)) && (m.snapshot_state === "available" || m.snapshot_state === "metadata_only") && nullableText(m.snapshot_reason) && (m.snapshot_state !== "metadata_only" || m.snapshot_reason === "size_limit" || m.snapshot_reason === "recording_limit");
+  return m !== null && exactKeys(m, ["head", "parent_publication_id", "kind", "actor", "reason", "operation_id", "snapshot_state", "snapshot_reason"]) && validPolicyHistoryHead(m.head) && (m.parent_publication_id === null || uuid(m.parent_publication_id)) && typeof m.kind === "string" && kinds.includes(m.kind) && actor !== null && exactKeys(actor, ["identity", "provenance", "auth_mode"]) && nullableText(actor.identity) && typeof actor.provenance === "string" && ["unknown", "authenticated", "internal"].includes(actor.provenance) && nullableText(actor.auth_mode) && nullableText(m.reason) && (m.operation_id === null || uuid(m.operation_id)) && (m.snapshot_state === "available" || m.snapshot_state === "metadata_only") && nullableText(m.snapshot_reason) && (m.snapshot_state !== "metadata_only" || m.snapshot_reason === "size_limit" || m.snapshot_reason === "recording_limit");
 }
 function envelope(value: Record<string, unknown>): boolean {
   return value.schema_version === 1 && value.source === "durable_sql_overlay_history" && postureTime(value.sampled_at) !== null && value.runtime_authority_bound === false && value.authorizes_execution === false;
@@ -43,7 +43,7 @@ export function parsePolicyHistoryPage(value: unknown): AdminPolicyHistoryPage |
   if (response.state === "uninitialized") {
     return response.head === null && page.upper_generation === null && page.entries.length === 0 && page.next_cursor === null ? response as unknown as AdminPolicyHistoryPage : null;
   }
-  if ((response.state !== "recorded" && response.state !== "drift") || !head(response.head) || !policyHistoryGeneration(page.upper_generation) || BigInt(page.upper_generation) > BigInt(response.head.generation)) return null;
+  if ((response.state !== "recorded" && response.state !== "drift") || !validPolicyHistoryHead(response.head) || !policyHistoryGeneration(page.upper_generation) || BigInt(page.upper_generation) > BigInt(response.head.generation)) return null;
   let previous: bigint | null = null;
   const seen = new Set<string>();
   for (const entry of page.entries) {

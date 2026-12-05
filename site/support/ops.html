@@ -96,6 +96,24 @@
           The operations below apply to your own self-hosted control plane.
         </p>
 
+        <h2 id="sql-policy-authority">SQL policy authority upgrade (unreleased)</h2>
+        <p>RFE #123 adds no switch or migration beyond the B2 ledger. Upgrade every HTTP replica and custom store/engine
+          integration using the qualified source build. Old replicas can still enforce earlier content-only authority;
+          the unchanged <code>policy-v1-</code> prefix is not proof of support. Published v0.10.0 lacks this fence.</p>
+        <ol>
+          <li>Inspect <a href="admin-guide.html#applied-sql-authority">the applied tuple in Security posture</a>. Missing metadata is
+            Not reported. Content-only/null head is legacy/uninitialized, not empty policy; reads do not bootstrap it.</li>
+          <li>Compare process identity and check/apply/commit/sample times. Rejected snapshots retain last-good local enforcement.
+            <code>overlay_authority_conflict</code>, <code>overlay_authority_required</code> or <code>overlay_snapshot_invalid</code>
+            requires investigation of lineage, generation/content and writers. No GET repairs it or changes all execution to deny.</li>
+          <li>After newer SQL authority applies, old approvals can mismatch even if policy content returns to A. Obtain a fresh
+            decision/review, preserve app-owned idempotency and reconcile effects already attempted. Do not backfill guessed authority.</li>
+        </ol>
+        <p>An observer may record an older captured evaluation before a final policy-change veto returns deny; an audit allow
+          is not proof of returned permission or effect. Config/PDP-label ABA, stale replicas and full database restore/restart
+          remain outside this local SQL guarantee. Restore requires reviewed traffic/writer/lineage/review procedures, not a live rollback button.
+          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">design record</a>.</p>
+
         <h2 id="policy-history-foundation">Policy history foundation upgrade (unreleased)</h2>
         <p>Current source adds <code>policy_overlay_ledger</code> migration 24 on Postgres/SQLite and 25 on MySQL.
           Published v0.10.0 lacks this foundation. Stop writers, take a verified backup and apply the matching qualified
@@ -109,7 +127,7 @@
           never apply an old receipt's content as the latest policy. Database downgrade/backup restore needs reviewed maintenance,
           not edited schema stamps or an older lineage. See the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">transaction and qualification record</a>.
-          Public publication/restore, fresh runtime generation and fleet acknowledgements remain future work.</p>
+          Applied generation has a separate process-scoped contract; public publication/restore and fleet acknowledgements remain future work.</p>
 
         <h2 id="app-owned-approval-policy-binding">App-owned approval revision upgrade (unreleased)</h2>
         <p>CPH-04B1 is a control-plane source correction, absent from published v0.10.0. Upgrade every HTTP replica
@@ -128,7 +146,8 @@
         <p>Polling checks current local revision and plan without a live PDP call. It is not a fleet or external-execution
           fence. See <a href="sdk-integration.html#approval-policy-binding">application continuation guidance</a> and the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">engineering record</a>.
-          Durable publication/history/restore and fresh A-to-B-to-A authority remain future work.</p>
+          B1 alone does not solve A-to-B-to-A reuse. See the separate <a href="#sql-policy-authority">applied SQL authority contract</a>;
+          public publication/restore and fleet acknowledgement remain future work.</p>
 
         <h2 id="assignment-identity-upgrade">Assignment identity and finalization upgrade (v0.10.0)</h2>
         <p>Stop submissions and cron dispatch, drain queued/inflight assignments and every writer, and verify database, queue and receipt backups. Apply <code>runkite db upgrade</code> with the new plane: Postgres/SQLite migration 23 or MySQL migration 24 adds original-record binding to usage events and holds. Startup also migrates. SQLite rebuilds the usage-events table; MySQL DDL commits implicitly. Keep writers stopped on failure and complete the upgrade before traffic resumes. Downgrade is refused; restore a reviewed backup and reconcile accounting if rollback is required.</p>

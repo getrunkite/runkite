@@ -232,6 +232,69 @@ def _check_connector_action_contract(spec: dict) -> list[str]:
     return problems
 
 
+def _check_overlay_authority_contract(spec: dict) -> list[str]:
+    """Keep local runtime binding typed, closed and exact across consumers."""
+    source = (REPO_ROOT / "internal/policy/overlay_authority.go").read_text()
+    schemas = spec.get("components", {}).get("schemas", {})
+    problems = []
+    for model, name in (("OverlayAuthoritySnapshot", "OverlayAuthority"),
+                        ("OverlayAuthorityHead", "OverlayAuthorityHead")):
+        match = re.search(r"^type " + model + r" struct \{\n(.*?)^\}", source, re.M | re.S)
+        if not match:
+            problems.append(f"cannot find Go authority projection {model}")
+            continue
+        tags = re.findall(r'`json:"([^"`]+)"', match.group(1))
+        expected = {tag.split(",", 1)[0] for tag in tags}
+        required = {tag.split(",", 1)[0] for tag in tags if "omitempty" not in tag.split(",")[1:]}
+        schema = schemas.get(name, {})
+        fields, documented_required = _schema_shape(spec, schema)
+        if fields != expected or documented_required != required:
+            problems.append(f"{name} fields or required fields differ from Go authority projection")
+        if schema.get("type") != "object" or schema.get("additionalProperties") is not False:
+            problems.append(f"{name} must exclude undeclared authority payloads")
+    authority = schemas.get("OverlayAuthority", {})
+    properties = authority.get("properties", {})
+    if properties.get("mode") != {"type": "string", "enum": ["content_only", "sql_publication"]}:
+        problems.append("overlay authority must retain only known content-only and SQL publication modes")
+    head_ref = {"$ref": "#/components/schemas/OverlayAuthorityHead"}
+    if properties.get("head") != {"anyOf": [head_ref, {"type": "null"}]}:
+        problems.append("overlay authority must retain its required nullable typed head")
+    variants = [
+        {"properties": {"mode": {"const": "content_only"}, "head": {"type": "null"}}},
+        {"properties": {"mode": {"const": "sql_publication"}, "head": head_ref}},
+    ]
+    if authority.get("oneOf") != variants:
+        problems.append("overlay authority mode must distinguish null content-only head from complete SQL publication head")
+    head = schemas.get("OverlayAuthorityHead", {}).get("properties", {})
+    for name in ("lineage_id", "publication_id"):
+        identifier = head.get(name, {})
+        if identifier.get("type") != "string" or identifier.get("format") != "uuid" or identifier.get("pattern") != "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" or identifier.get("not") != {"const": "00000000-0000-0000-0000-000000000000"}:
+            problems.append(f"overlay authority {name} must retain canonical nonzero UUID identity")
+    generation = head.get("generation", {})
+    pattern = generation.get("pattern", "")
+    valid = ("1", "2", "9", "10", "99", "100", "9007199254740992", "9007199254740993", "1000000000000000000", "9223372036854775806", "9223372036854775807")
+    invalid = ("", "0", "-1", "+1", "01", "1.0", "1e3", " 1", "1 ", "١", "9223372036854775808", "9999999999999999999", "10000000000000000000")
+    try:
+        exact_range = isinstance(pattern, str) and pattern.startswith("^") and pattern.endswith("$") and all(re.fullmatch(pattern, value) for value in valid) and all(not re.fullmatch(pattern, value) for value in invalid)
+    except re.error:
+        exact_range = False
+    if generation.get("type") != "string" or generation.get("minLength") != 1 or generation.get("maxLength") != 19 or not exact_range:
+        problems.append("overlay authority generation must retain exact positive decimal strings through MaxInt64")
+    if head.get("content_digest", {}).get("pattern") != "^policy-content-v1-[0-9a-f]{64}$" or head.get("content_digest", {}).get("type") != "string":
+        problems.append("overlay authority content digest must retain its exact policy-content-v1 binding")
+    if head.get("rows_fingerprint", {}).get("type") != "string" or head.get("rows_fingerprint", {}).get("pattern") != "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$":
+        problems.append("overlay authority rows fingerprint must retain exact hashes and a literal separator")
+    if head.get("committed_at") != {"type": "string", "format": "date-time"}:
+        problems.append("overlay authority must retain its typed SQL commit timestamp")
+    for name, field in (("SecurityPosturePolicy", "overlay_authority"),
+                        ("PolicyPreviewSource", "overlay_authority"),
+                        ("PolicyPreviewReport", "baseline_overlay_authority")):
+        parent = schemas.get(name, {})
+        if parent.get("properties", {}).get(field) != {"$ref": "#/components/schemas/OverlayAuthority"} or field in parent.get("required", []):
+            problems.append(f"{name}.{field} must remain optional typed local overlay authority")
+    return problems
+
+
 def _check_security_posture_contract(spec: dict) -> list[str]:
     """Keep the global read-only report bounded and its missing evidence optional."""
     source = (REPO_ROOT / "internal/api/security_posture.go").read_text()
@@ -316,6 +379,8 @@ def _check_policy_preview_contract(spec: dict) -> list[str]:
             if properties.get(flag, {}).get("const") is not expected:
                 problems.append(f"{name} must remain non-authorizing: {flag}")
     report = schemas.get("PolicyPreviewReport", {}).get("properties", {})
+    if report.get("candidate_revision_scope", {}).get("type") != "string" or report.get("candidate_revision_scope", {}).get("const") != "hypothetical_from_baseline":
+        problems.append("preview candidate revision must remain explicitly hypothetical from its baseline")
     if report.get("applied", {}).get("const") is not False:
         problems.append("preview must never claim applied publication")
     if report.get("evaluation_scope", {}).get("const") != "active_policy_evaluator":
@@ -603,6 +668,7 @@ def main() -> None:
     integrity.extend(_check_connector_action_contract(admin))
     integrity.extend(_check_review_contract(admin))
     integrity.extend(_check_security_posture_contract(admin))
+    integrity.extend(_check_overlay_authority_contract(admin))
     integrity.extend(_check_policy_preview_contract(admin))
     integrity.extend(_check_policy_history_contract(admin))
     for name, spec in (("public", public), ("internal", internal)):

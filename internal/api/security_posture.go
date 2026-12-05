@@ -43,11 +43,12 @@ type securityPostureBackend struct {
 }
 
 type securityPosturePolicy struct {
-	Configured bool   `json:"configured"`
-	State      string `json:"state"`
-	ReasonCode string `json:"reason_code"`
-	Source     string `json:"source"`
-	Revision   string `json:"revision,omitempty"`
+	Configured       bool                             `json:"configured"`
+	State            string                           `json:"state"`
+	ReasonCode       string                           `json:"reason_code"`
+	Source           string                           `json:"source"`
+	Revision         string                           `json:"revision,omitempty"`
+	OverlayAuthority *policy.OverlayAuthoritySnapshot `json:"overlay_authority,omitempty"`
 }
 
 type securityPostureOverlays struct {
@@ -171,6 +172,8 @@ func (s *Server) securityPostureAt(now time.Time, caller *auth.AuthResult) secur
 		Qualification:  securityPostureUnknown{State: "unknown", ReasonCode: "no_live_qualification_feed"},
 	}
 	if engine.Enabled {
+		authority := engine.OverlayAuthority
+		response.Policy.OverlayAuthority = &authority
 		response.Policy.State, response.Policy.ReasonCode = "unknown", "invalid_policy_revision"
 		if models.ValidPolicyRevision(engine.Revision) {
 			response.Policy.State, response.Policy.ReasonCode, response.Policy.Revision = "active", "active_local_engine", engine.Revision

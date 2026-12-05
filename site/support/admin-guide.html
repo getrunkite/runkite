@@ -149,6 +149,19 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
+        <h2 id="applied-sql-authority">Applied SQL identity on one process (unreleased)</h2>
+        <p>Security posture now reports an optional applied overlay identity captured with the engine's policy revision.
+          <strong>SQL publication identity on this process</strong> shows lineage, exact decimal generation, publication record,
+          content digest/fingerprint and recorded commit time. This is neither the latest SQL head nor proof of a fresh check or fleet application.</p>
+        <p>Read successful-check start/completion, last apply, commit and sample times separately. A failed refresh can retain older
+          local enforcement. Missing metadata means <strong>Not reported</strong>; explicit <strong>Content-only identity</strong>
+          means no durable publication tuple is attached, which can be legitimate for an uninitialized ledger. Unknown shapes remain unknown.
+          The unchanged <code>policy-v1-</code> prefix cannot identify binding support.</p>
+        <p>Preview shows the captured baseline identity and a hypothetical candidate hash, not a future publication record.
+          History is still a separate storage observation. Upgrade every HTTP replica/custom integration before relying on the local fence.
+          Published v0.10.0 lacks it. Use <a href="ops.html#sql-policy-authority">rollout and limitations</a>; public Publish/Restore
+          and fleet acknowledgements remain future work.</p>
+
         <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
         <p>Open <strong>Platform → Recorded policy changes → Load history</strong>. The page reports durable SQL history,
           not active runtime policy. Published v0.10.0 lacks it. There is no Review route or Publish/Restore action.
@@ -168,7 +181,7 @@
         <p>Use <a href="#security-posture">Security posture</a> for separate local observations. Existing Grants/HITL forms
           still save immediately through participating ledger transactions. Upgrade all writers; old binaries/direct SQL
           are not fenced. See <a href="ops.html#policy-history-foundation">upgrade and drift investigation</a>.
-          B2 generation is not yet bound into approvals, caches or dispatch.</p>
+          This history read alone does not establish which authority any process applied; see the separate applied-identity report.</p>
 
         <h2 id="policy-preview">Policy preview (unreleased)</h2>
         <p>Open <strong>Platform → Policy preview</strong> on a source build containing
@@ -190,7 +203,7 @@
           requests to 1 MiB and evaluations to five seconds. No browser storage is used.</p>
         <p><strong>Not published, not applied, no execution authority:</strong> preview omits admission, audit persistence,
           credential access, tool execution and fleet rollout. Existing Grants and Mandatory HITL editors still save
-          immediately through independent CRUD. Preview does not gate them. Publication/history/rollback remain future work.
+          immediately through independent CRUD. Preview does not gate them. Read-only SQL history is separate; public publication/rollback remain future work.
           See the <a href="policy.html#policy-preview">policy boundary</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#policy-preview-unreleased">runbook</a>.</p>
 

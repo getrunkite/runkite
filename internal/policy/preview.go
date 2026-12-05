@@ -53,10 +53,13 @@ func (source *PreviewSource) Preview(ctx context.Context, request *PreviewReques
 		EvaluationScope:  "active_policy_evaluator",
 		OmittedLiveGates: []string{"admission", "audit_persistence", "credentials", "tool_execution", "fleet_rollout"},
 		SourceDigest:     bundle.sourceDigest, BaselinePolicyRevision: bundle.policyRevision,
+		CandidateRevisionScope:  "hypothetical_from_baseline",
 		CandidatePolicyRevision: candidate.Revision(), BaselineOverlayDigest: bundle.overlayDigest,
 		CandidateOverlayDigest: candidateDigest, Diff: previewOverlayDiff(bundle.Overlays, request.Candidate),
 		Cases: make([]PreviewCaseResult, 0, len(request.Cases)),
 	}
+	baselineAuthority := authoritySnapshot(bundle.Authority)
+	report.BaselineOverlayAuthority = &baselineAuthority
 	for _, c := range request.Cases {
 		if err := ctx.Err(); err != nil {
 			return nil, err

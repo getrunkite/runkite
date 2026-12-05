@@ -57,13 +57,34 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
+## Applied SQL authority generation (unreleased)
+
+CPH-04B3 under RFE #123 adds the applied durable SQL tuple to the existing policy
+hash, so after local application SQL content A-to-B-to-A cannot revive the
+original revision. This reaches existing approval/cache/action/dispatch identity
+consumers while retaining the `policy-v1-` wire format. The prefix is not an
+attestation. An uninitialized ledger remains explicit content-only compatibility
+until a real mutation; after binding, malformed/regressing/conflicting or
+head/content-drifted snapshots cannot replace last-good local enforcement.
+
+Stale replicas can still enforce their earlier applied state. Generation is not
+instant fleet revocation, proof of actual PDP rules, config-file ABA protection
+or safe full-database backup restore/restart. No public Publish/Restore control
+is added. Audit/export callbacks can precede a final changed-revision veto;
+recorded evaluation is not proof of returned permission or effect. See
+[Admin observations](admin.md#applied-sql-policy-identity-unreleased),
+[rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and
+[design/limits](internal/policy-authority-generation.md). Published v0.10.0
+retains the earlier path.
+
 ## Durable overlay history boundary (unreleased)
 
 CPH-04B2 under RFE #121 adds an internal conditional SQL replacement and ledger
 shared by every immediate grant/HITL writer, plus Admin-only GET history. A
 lineage/generation/record ID describes a durable commit, not active policy or
-execution authority. B2 does not yet bind that generation into approval, cache,
-action or dispatch authority. Content-derived A-to-B-to-A reuse remains open.
+execution authority. B2 alone did not bind generation into runtime consumers;
+[applied SQL binding](#applied-sql-authority-generation-unreleased) now addresses
+that local SQL guarantee separately.
 
 Head and both overlays load consistently; reads never initialize/repair the
 ledger or probe providers. Bootstrap/reconcile provenance cannot reconstruct

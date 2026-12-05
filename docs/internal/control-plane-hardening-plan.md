@@ -4,9 +4,11 @@ Status: CPH-01 merged in PR #112. CPH-02 merged in PR #114 as `0b8ae600`.
 CPH-03 merged in PR #116 as `557657ef`, after all 18 hosted checks passed.
 CPH-04A merged through PR #118 as `78ee6c4a`, after all 18 checks passed:
 detached preview only. CPH-04B1 merged through PR #120 as `e80a2809` after all
-18 checks passed. CPH-04B2 implements durable head/history under
-[RFE #121](https://github.com/getrunkite/runkite/issues/121), locally qualified on the documented scope; hosted CI and release remain pending.
-Fresh authority generation across all consumers (B3), public publication/restore and
+18 checks passed. CPH-04B2 merged through PR #122 as `7a7f8f6b` after all
+18 checks passed. CPH-04B3 implements applied SQL authority binding under
+[RFE #123](https://github.com/getrunkite/runkite/issues/123). Bounded local
+qualification passed; hosted CI and merge remain pending.
+Public publication/restore and
 CPH-05 through CPH-08 remain proposals.
 Runtime release remains deferred.
 Updated 5 December 2026.
@@ -35,10 +37,10 @@ The original review proposed the failure scenarios and acceptance tests below.
 CPH-01 now has deterministic red/green and bounded SQL-replica evidence in its
 [implementation record](policy-overlay-synchronization.md#qualification-and-remaining-release-gates).
 CPH-02 and CPH-03 have their own bounded qualification and merged source.
-CPH-04A is a preview-only implementation with bounded local qualification;
-The CPH-04B2 candidate adds internal conditional storage and recorded history;
-public publication/restore, runtime authority binding and CPH-05 through CPH-08
-remain proposals. Earlier results do not qualify
+CPH-04A is a preview-only implementation with bounded local qualification.
+The merged CPH-04B2 foundation adds internal conditional storage and recorded history;
+CPH-04B3 applied authority has bounded local qualification; public publication/restore and
+CPH-05 through CPH-08 remain proposals. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
 
@@ -100,9 +102,13 @@ these new features as completion of either RFE.
    CPH-04B1 merged through [PR #120](https://github.com/getrunkite/runkite/pull/120)
    as `e80a2809`, with all 18 checks passed. CPH-04B2 implements the internal
    conditional SQL head/history foundation and read-only Admin history under
-   [RFE #121](https://github.com/getrunkite/runkite/issues/121), with local qualification
-   in the [record](policy-history-foundation.md); hosted CI and release pending. Fresh runtime generation
-   and public publication/restore remain future.
+   [RFE #121](https://github.com/getrunkite/runkite/issues/121), merged through
+   [PR #122](https://github.com/getrunkite/runkite/pull/122) as `7a7f8f6b`, all 18
+   checks passed. CPH-04B3 applied SQL authority binding is under
+   [RFE #123](https://github.com/getrunkite/runkite/issues/123), with bounded local
+   qualification in the [record](policy-authority-generation.md). Hosted CI and merge
+   remain pending. Public publication/
+   restore remains future.
 5. **CPH-05: make automatic execution after worker loss an agent policy.**
 6. **CPH-06: distinguish credential configuration, lifecycle and verified health.**
 7. **CPH-07: join existing records into an operation investigation view.**
@@ -280,10 +286,10 @@ policy revision that produced pending, including persistence, deduplication,
 review and active polling. Bounded local qualification passed in the
 [implementation and ledger design](embedded-approval-policy-binding.md).
 This closes a current-revision consumer gap before adding a new writer. It does
-not solve content-derived A-to-B-to-A reuse. B2 must add atomic durable head/CAS,
-all-writer history and lost-acknowledgement reconciliation; B3 must carry a fresh
-generation through every approval/cache/action/dispatch consumer before any
-public Publish/Restore control. Old replicas and untracked SQL writes cannot be
+not solve content-derived A-to-B-to-A reuse. The subsequent B2 foundation adds
+atomic durable head/CAS, all-writer history and lost-acknowledgement reconciliation.
+B3 implements fresh generation across approval/cache/action/dispatch
+consumers before any public Publish/Restore control. Old replicas and untracked SQL writes cannot be
 silently treated as protocol participants. Keep legacy defaults until activation
 and coordinated rollout are designed and qualified.
 
@@ -294,8 +300,18 @@ Admin-only read history. Local qualification passed on the scope in the
 [engineering record](policy-history-foundation.md). Drift blocks participating
 writes until explicit internal acknowledgement, not live runtime decisions.
 Old binaries/direct SQL remain outside cooperative fencing. The UI exposes no
-Publish/Restore mutation, and storage generation is not runtime authority until
-B3 updates every approval/cache/action/dispatch consumer.
+Publish/Restore mutation. B2 storage records alone do not establish runtime
+authority; the following B3 slice adds a separate applied-process binding.
+
+**Current CPH-04B3** ([RFE #123](https://github.com/getrunkite/runkite/issues/123)):
+apply SQL content and durable authority together; bind the tuple into existing
+`policy-v1` hashes used by approvals, caches, actions and dispatch; refuse
+regression/conflict/drift without discarding last-good local enforcement; and
+veto stale authority after observer callbacks. The
+[record](policy-authority-generation.md) captures bounded local qualification and the
+config/PDP/partial-fleet/full-restore limitations. Posture/preview report only the
+captured applied tuple, while history remains a storage observation. No new
+public Publish/Restore control is included.
 
 Adapt Langflow's [expected-revision publication and rollback][lf-bundle] around
 Runkite's existing [policy revision][rk-revision] and [offline fixtures][rk-policy-test].

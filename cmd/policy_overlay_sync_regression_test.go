@@ -91,6 +91,7 @@ type controlledPolicySnapshotStore struct {
 	loads            int
 	failFirst        bool
 	returnNil        bool
+	headless         bool
 	sawSystemContext bool
 }
 
@@ -103,7 +104,11 @@ func (s *controlledPolicySnapshotStore) LoadPolicyOverlaySnapshot(ctx context.Co
 	if s.returnNil {
 		return nil, nil
 	}
-	return s.SQLiteStore.LoadPolicyOverlaySnapshot(ctx)
+	snapshot, err := s.SQLiteStore.LoadPolicyOverlaySnapshot(ctx)
+	if snapshot != nil && s.headless {
+		snapshot.Head = nil
+	}
+	return snapshot, err
 }
 
 func newPolicySnapshotStore(t *testing.T) *sqlitestore.SQLiteStore {
@@ -227,10 +232,13 @@ func TestRunPolicyOverlayPoll_CancelledContextDoesNotLoad(t *testing.T) {
 	}
 }
 
-func TestSyncPolicyOverlaysIfChanged_RepairsLateOlderApplication(t *testing.T) {
+func TestSyncPolicyOverlaysIfChanged_RepairsHeadlessLegacyLateApplication(t *testing.T) {
 	ctx := context.Background()
 	base := newPolicySnapshotStore(t)
-	server, engine := newPolicySnapshotServer(base)
+	// Keep the content-only compatibility scenario separate from the checked
+	// SQL-head path, which now refuses a late older publication.
+	legacy := &controlledPolicySnapshotStore{SQLiteStore: base, headless: true}
+	server, engine := newPolicySnapshotServer(legacy)
 	older, err := base.LoadPolicyOverlaySnapshot(tenant.SystemContext(ctx))
 	if err != nil {
 		t.Fatal(err)

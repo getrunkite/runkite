@@ -191,6 +191,19 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
+### Applied SQL authority generation (unreleased)
+
+RFE #123 adds no switch or SQL migration beyond B2. A nil ledger head remains
+content-only until the first real participating mutation. A valid applied head
+binds lineage/generation/publication/content metadata into `policy-v1`; once
+bound, unversioned/regressing/conflicting or drifted replacements are rejected.
+Failed refresh retains last-good enforcement and does not imply global deny.
+Upgrade every HTTP replica/custom integration together. Configuration-only/PDP
+label ABA and database restore/restart are not covered by this SQL guarantee.
+See [rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and
+[process metadata](admin.md#applied-sql-policy-identity-unreleased). Published
+v0.10.0 does not include it.
+
 ### Durable policy history foundation (unreleased)
 
 RFE #121 introduces SQL ledger migration 24 (Postgres/SQLite) or 25 (MySQL), with
@@ -199,8 +212,8 @@ grant/HITL upsert/delete paths participate in head/history transactions. Stop
 and upgrade every writer before relying on recorded coverage. Read-only history
 never initializes or repairs it. Old binaries/direct SQL remain outside the
 cooperative protocol; observed drift blocks participating writes, not current
-runtime execution. Generation is storage metadata until later B3 authority
-binding. Published v0.10.0 remains unchanged. See
+runtime execution. The history response is storage metadata;
+[applied binding](#applied-sql-authority-generation-unreleased) is a separate local observation. Published v0.10.0 remains unchanged. See
 [upgrade guidance](ops-runbook.md#policy-history-foundation-unreleased).
 
 ### App-owned approval revision fence (unreleased)

@@ -117,11 +117,14 @@ type Exporter interface {
 // Engine chains static grants then optional webhook. First deny wins.
 // When Enabled() is false, callers must skip Decide (V1 open).
 type Engine struct {
-	mu       sync.RWMutex
-	baseline []Grant // immutable deployment defaults from langgraph.json
-	overlays []Grant // durable Admin/DB grants; win on same key
-	static   *Static
-	webhook  *Webhook
+	mu                         sync.RWMutex
+	baseline                   []Grant // immutable deployment defaults from langgraph.json
+	overlays                   []Grant // durable Admin/DB grants; win on same key
+	overlayAuthority           *overlayAuthority
+	overlaySnapshotApplied     bool
+	overlaySnapshotFingerprint string
+	static                     *Static
+	webhook                    *Webhook
 	// mandatoryHITL* — config baseline + SQL overlays; merged into mandatoryHITL.
 	mandatoryHITLBaseline []MandatoryHITLRule
 	mandatoryHITLOverlays []MandatoryHITLRule
@@ -235,14 +238,19 @@ func (e *Engine) SetExporter(exp Exporter) {
 
 // ReplaceOverlays swaps durable DB grants and rebuilds the static layer.
 // Overlay rows win over baseline on (tenant_id, agent_id, connector).
-func (e *Engine) ReplaceOverlays(overlays []Grant) {
+func (e *Engine) ReplaceOverlays(overlays []Grant) error {
 	if e == nil {
-		return
+		return nil
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.overlayAuthority != nil {
+		return ErrOverlayAuthorityRequired
+	}
 	e.applyOverlaysLocked(overlays)
+	e.clearOverlaySnapshotLocked()
 	e.cache.clear()
+	return nil
 }
 
 func (e *Engine) applyOverlaysLocked(overlays []Grant) {
@@ -258,35 +266,50 @@ func (e *Engine) applyOverlaysLocked(overlays []Grant) {
 // ReplacePolicyOverlays applies one already-loaded grant and mandatory-HITL
 // snapshot. Decisions see a complete old or new snapshot, never a partial pair.
 // Baselines remain intact; empty overlays restore their configured authority.
-func (e *Engine) ReplacePolicyOverlays(grants []Grant, mandatory []MandatoryHITLRule) {
-	e.ReplacePolicyOverlaysWithRevision(grants, mandatory)
+func (e *Engine) ReplacePolicyOverlays(grants []Grant, mandatory []MandatoryHITLRule) error {
+	_, err := e.replaceUnversionedPolicyOverlays(grants, mandatory)
+	return err
 }
 
 // ReplacePolicyOverlaysWithRevision also captures the resulting effective
 // revision under the same lock, for process-local application observations.
 func (e *Engine) ReplacePolicyOverlaysWithRevision(grants []Grant, mandatory []MandatoryHITLRule) string {
+	revision, _ := e.replaceUnversionedPolicyOverlays(grants, mandatory)
+	return revision
+}
+
+func (e *Engine) replaceUnversionedPolicyOverlays(grants []Grant, mandatory []MandatoryHITLRule) (string, error) {
 	if e == nil {
-		return ""
+		return "", nil
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.overlayAuthority != nil {
+		return "", ErrOverlayAuthorityRequired
+	}
 	e.applyOverlaysLocked(grants)
 	e.applyMandatoryHITLOverlaysLocked(mandatory)
+	e.clearOverlaySnapshotLocked()
 	e.cache.clear()
-	return e.revisionLocked()
+	return e.revisionLocked(), nil
 }
 
 // ReplaceMandatoryHITL swaps durable SQL mandatory-HITL overlays and
 // rebuilds the active rule list. Overlay rows win over baseline on
 // (tenant_id, agent_id, connector).
-func (e *Engine) ReplaceMandatoryHITL(overlays []MandatoryHITLRule) {
+func (e *Engine) ReplaceMandatoryHITL(overlays []MandatoryHITLRule) error {
 	if e == nil {
-		return
+		return nil
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.overlayAuthority != nil {
+		return ErrOverlayAuthorityRequired
+	}
 	e.applyMandatoryHITLOverlaysLocked(overlays)
+	e.clearOverlaySnapshotLocked()
 	e.cache.clear()
+	return nil
 }
 
 func (e *Engine) applyMandatoryHITLOverlaysLocked(overlays []MandatoryHITLRule) {
@@ -409,11 +432,25 @@ func (e *Engine) Decide(ctx context.Context, in PolicyInput) PolicyDecision {
 			dec.ReasonCode = ReasonPolicyAuditFailed
 		}
 	}
-	// Report the final decision, including a required-audit failure. The
-	// decision cache contains only policy results, never persistence failures.
-	recordPolicySpanEvent(ctx, in, dec)
+	// Auditor/exporter callbacks may block across a publication. Keep the
+	// captured identity, but never return its stale allow or pending authority.
+	dec = e.vetoChangedPolicyRevision(dec, revision)
 	if e.exporter != nil {
 		e.exporter.ExportPolicyDecision(ctx, in, dec)
+	}
+	dec = e.vetoChangedPolicyRevision(dec, revision)
+	// The decision cache contains only policy results, never persistence
+	// failures. Record the actual returned effect after every callback.
+	recordPolicySpanEvent(ctx, in, dec)
+	return dec
+}
+
+func (e *Engine) vetoChangedPolicyRevision(dec PolicyDecision, captured string) PolicyDecision {
+	if captured == "" || captured != e.Revision() {
+		dec.Effect = EffectDeny
+		dec.Reason = "policy configuration changed or is invalid"
+		dec.ReasonCode = "policy_revision_changed"
+		dec.RuleID = ""
 	}
 	return dec
 }

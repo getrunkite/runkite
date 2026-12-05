@@ -2,8 +2,8 @@
 
 Status: unreleased CPH-04B2 implementation record, 5 December 2026.
 Tracking: [RFE #121](https://github.com/getrunkite/runkite/issues/121) in the [hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
-Local qualification passed on the scope below; hosted CI, merge and release
-remain separate. Published v0.10.0 artifacts do not contain this ledger
+Local qualification passed on the scope below. [PR #122](https://github.com/getrunkite/runkite/pull/122)
+merged as `7a7f8f6b` after all 18 checks passed. Runtime release remains separate. Published v0.10.0 artifacts do not contain this ledger
 or Admin page. The preceding app-owned review correction merged through
 [PR #120](https://github.com/getrunkite/runkite/pull/120) as `e80a2809`, after all
 18 checks passed. A rerun resolved its artifact-finalization failure; no mTLS
@@ -173,6 +173,13 @@ in its own requirements file, consumed by CI with `pip check`. Framework
 telemetry and the real HTTP assertion remain enabled. The runner's optional
 runtime dependency range is unchanged. This does not turn the earlier post-
 merge main run green or establish hosted qualification of the follow-up.
+
+**Subsequent B3 source work:** [RFE #123](https://github.com/getrunkite/runkite/issues/123)
+now implements applied SQL authority binding, with qualification pending in its
+[own record](policy-authority-generation.md). The B2 scope/results here remain
+historical: storage generation was not runtime authority in this slice. History
+GET flags remain storage-scoped. Public Publish/Restore and fleet acknowledgement
+are still future work.
 
 ## What must precede public publication and restore
 

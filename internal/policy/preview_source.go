@@ -24,6 +24,7 @@ type previewBundle struct {
 	ActionEvidence        bool
 	Approval              ApprovalRequirements
 	Webhook               *previewWebhookContract
+	Authority             *overlayAuthority `json:",omitempty"`
 	webhookURL            string
 	sourceDigest          string
 	policyRevision        string
@@ -62,6 +63,8 @@ func (e *Engine) CapturePreviewSource() (*PreviewSource, error) {
 		OverlayDigest: bundle.overlayDigest, Overlays: clonePreviewOverlays(bundle.Overlays),
 		RemotePolicy: bundle.Webhook != nil, bundle: bundle,
 	}
+	authority := authoritySnapshot(bundle.Authority)
+	result.OverlayAuthority = &authority
 	if bundle.Webhook != nil {
 		result.RemotePolicyRevision = bundle.Webhook.Revision
 	}
@@ -91,6 +94,7 @@ func (e *Engine) capturePreviewBundleLocked() (*previewBundle, error) {
 		Overlays:              clonePreviewOverlays(PreviewOverlaySet{e.overlays, e.mandatoryHITLOverlays}),
 		DefaultEffect:         e.defaultEffect, FailClosed: e.failClosed, AuditRequired: e.auditRequired,
 		ActionEvidence: e.actionEvidence, Approval: e.approvalRequirements,
+		Authority: cloneOverlayAuthority(e.overlayAuthority),
 	}
 	ids := map[string]bool{}
 	for _, predicate := range e.predicates {
@@ -131,6 +135,7 @@ func (bundle *previewBundle) detached(overlays PreviewOverlaySet) *Engine {
 		baseline: bundle.BaselineGrants, mandatoryHITLBaseline: bundle.BaselineMandatoryHITL,
 		predicates: bundle.Predicates, defaultEffect: bundle.DefaultEffect, failClosed: bundle.FailClosed,
 		auditRequired: bundle.AuditRequired, actionEvidence: bundle.ActionEvidence, approvalRequirements: bundle.Approval,
+		overlayAuthority: cloneOverlayAuthority(bundle.Authority),
 	}
 	if bundle.Webhook != nil {
 		// Preserve remote presence in local default/no-grant semantics and in

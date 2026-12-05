@@ -48,6 +48,53 @@ def _connector_destination_schema() -> dict:
     }
 
 
+def _positive_int64_pattern() -> str:
+    """Exact decimal range without leading zeros or lookaround extensions."""
+    maximum = "9223372036854775807"
+    alternatives = [r"[1-9][0-9]{0,17}"]
+    for index, character in enumerate(maximum):
+        minimum, upper = (1 if index == 0 else 0), int(character) - 1
+        if upper < minimum:
+            continue
+        digit = str(minimum) if minimum == upper else f"[{minimum}-{upper}]"
+        remaining = len(maximum) - index - 1
+        suffix = f"[0-9]{{{remaining}}}" if remaining else ""
+        alternatives.append(maximum[:index] + digit + suffix)
+    alternatives.append(maximum)
+    return "^(?:" + "|".join(alternatives) + ")$"
+
+
+def _overlay_authority_schemas() -> dict:
+    def obj(properties):
+        return {"type": "object", "additionalProperties": False,
+                "properties": properties, "required": list(properties)}
+
+    identifier = {"type": "string", "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                  "not": {"const": "00000000-0000-0000-0000-000000000000"}}
+    return {
+        "OverlayAuthorityHead": obj({
+            "lineage_id": identifier,
+            "generation": {"type": "string", "minLength": 1, "maxLength": 19,
+                           "pattern": _positive_int64_pattern(),
+                           "description": "Exact positive decimal SQL publication generation, at most 9223372036854775807. This is the binding observed by this HTTP process, not a fleet or current-SQL observation."},
+            "publication_id": identifier,
+            "content_digest": {"type": "string", "pattern": "^policy-content-v1-[0-9a-f]{64}$"},
+            "rows_fingerprint": {"type": "string", "pattern": "^g:(0|[0-9a-f]{64})\\|m:(0|[0-9a-f]{64})$"},
+            "committed_at": {"type": "string", "format": "date-time"},
+        }),
+        "OverlayAuthority": {
+            **obj({"mode": {"type": "string", "enum": ["content_only", "sql_publication"]},
+                   "head": {"anyOf": [_ref("OverlayAuthorityHead"), {"type": "null"}]}}),
+            "description": "Active local engine binding. Content-only policy has no durable publication binding. SQL publication mode identifies the exact checked rows applied in this HTTP process. Neither mode attests fleet convergence or grants execution authority.",
+            "oneOf": [
+                {"properties": {"mode": {"const": "content_only"}, "head": {"type": "null"}}},
+                {"properties": {"mode": {"const": "sql_publication"}, "head": _ref("OverlayAuthorityHead")}},
+            ],
+        },
+    }
+
+
 def _security_posture_schemas() -> dict:
     def obj(properties, optional=()):
         return {"type": "object", "additionalProperties": False, "properties": properties,
@@ -80,7 +127,8 @@ def _security_posture_schemas() -> dict:
             "configured": flag,
             "state": {"type": "string", "enum": ["active", "disabled", "unknown"]},
             "reason_code": text, "source": {"type": "string", "const": "local_policy_engine"}, "revision": revision,
-        }, ("revision",)),
+            "overlay_authority": _ref("OverlayAuthority"),
+        }, ("revision", "overlay_authority")),
         "SecurityPostureOverlays": obj({
             "supported": flag,
             "state": {"type": "string", "enum": ["recent", "stale", "unavailable", "unknown", "disabled", "unsupported"]},
@@ -146,7 +194,8 @@ def _policy_preview_schemas() -> dict:
             "preview_only": {"type": "boolean", "const": True}, "authorizes_execution": {"type": "boolean", "const": False},
             "source_digest": source_id, "policy_revision": policy_id, "overlay_digest": overlay_id,
             "overlays": _ref("PolicyPreviewOverlaySet"), "remote_policy": {"type": "boolean"}, "remote_policy_revision": text,
-        }),
+            "overlay_authority": _ref("OverlayAuthority"),
+        }, ("overlay_authority",)),
         "PolicyPreviewRequest": obj({
             "schema_version": {"type": "integer", "const": 1},
             "expected_source_digest": source_id, "expected_policy_revision": policy_id,
@@ -175,9 +224,12 @@ def _policy_preview_schemas() -> dict:
             "evaluation_scope": {"type": "string", "const": "active_policy_evaluator"},
             "omitted_live_gates": {"type": "array", "const": ["admission", "audit_persistence", "credentials", "tool_execution", "fleet_rollout"], "items": {"type": "string"}},
             "source_digest": source_id, "baseline_policy_revision": policy_id, "candidate_policy_revision": policy_id,
+            "baseline_overlay_authority": _ref("OverlayAuthority"),
+            "candidate_revision_scope": {"type": "string", "const": "hypothetical_from_baseline",
+                                         "description": "The candidate revision is evaluated with the captured baseline descriptor. It predicts no future committed publication ID or generation."},
             "baseline_overlay_digest": overlay_id, "candidate_overlay_digest": overlay_id,
             "diff": _ref("PolicyPreviewDiff"), "cases": rows("PolicyPreviewCaseResult"),
-        }),
+        }, ("baseline_overlay_authority",)),
         "PolicyPreviewDiff": obj({"grants": _ref("PolicyPreviewRowDiff"), "mandatory_hitl": _ref("PolicyPreviewRowDiff")}),
         "PolicyPreviewRowDiff": obj({"added": ids, "removed": ids, "changed": ids}),
         "PolicyPreviewCaseResult": obj({"id": identity, "baseline": _ref("PolicyPreviewOutcome"), "candidate": _ref("PolicyPreviewOutcome")}),
@@ -1543,6 +1595,7 @@ def _build_admin_spec() -> dict:
                     "title": "RedeliverWebhookResponse",
                 },
                 "ErrorResponse": {"type": "object", "properties": {"message": {"type": "string"}}, "title": "ErrorResponse"},
+                **_overlay_authority_schemas(),
                 **_security_posture_schemas(),
                 **_policy_preview_schemas(),
                 **_policy_history_schemas(),

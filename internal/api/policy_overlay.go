@@ -8,6 +8,7 @@ import (
 	"net/http"
 
 	"github.com/getrunkite/runkite/internal/models"
+	"github.com/getrunkite/runkite/internal/policy"
 	"github.com/getrunkite/runkite/internal/state"
 	"github.com/getrunkite/runkite/internal/tenant"
 )
@@ -22,14 +23,16 @@ func (s *Server) ApplyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapsh
 		s.finishOverlayObservation(next, "disabled", "policy_disabled")
 		return nil
 	}
-	revision, err := s.applyPolicyOverlaySnapshot(snapshot)
+	revision, changed, err := s.applyPolicyOverlaySnapshot(snapshot)
 	if err != nil {
-		s.finishOverlayObservation(next, "failed", "overlay_apply_failed")
+		s.finishOverlayObservation(next, "failed", overlayApplyReason(err))
 		return err
 	}
-	appliedAt := s.policyPostureTime()
-	next.observeClock(appliedAt)
-	next.observation.LastAppliedAt = overlayTimePointer(appliedAt)
+	if changed {
+		appliedAt := s.policyPostureTime()
+		next.observeClock(appliedAt)
+		next.observation.LastAppliedAt = overlayTimePointer(appliedAt)
+	}
 	next.observation.AppliedFingerprint = s.policyOverlayID
 	next.observation.AppliedPolicyRevision = revision
 	// An externally supplied snapshot proves application, not a successful
@@ -41,16 +44,29 @@ func (s *Server) ApplyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapsh
 }
 
 // Caller holds policyOverlayMu, including while advancing the applied identity.
-func (s *Server) applyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapshot) (string, error) {
+func (s *Server) applyPolicyOverlaySnapshot(snapshot *models.PolicyOverlaySnapshot) (string, bool, error) {
 	if !s.policy.Enabled() {
-		return "", nil
+		return "", false, nil
 	}
-	if snapshot == nil {
-		return "", errors.New("policy overlay snapshot is nil")
+	revision, changed, err := s.policy.ApplyPolicyOverlaySnapshot(snapshot)
+	if err != nil {
+		return "", false, err
 	}
-	revision := s.policy.ReplacePolicyOverlaysWithRevision(modelGrantsToPolicy(snapshot.Grants), modelMandatoryHITLToPolicy(snapshot.MandatoryHITLRules))
 	s.policyOverlayID = models.PolicyOverlaySnapshotFingerprint(snapshot)
-	return revision, nil
+	return revision, changed, nil
+}
+
+func overlayApplyReason(err error) string {
+	switch {
+	case errors.Is(err, policy.ErrOverlayAuthorityConflict):
+		return "overlay_authority_conflict"
+	case errors.Is(err, policy.ErrOverlayAuthorityRequired):
+		return "overlay_authority_required"
+	case errors.Is(err, policy.ErrOverlaySnapshotInvalid):
+		return "overlay_snapshot_invalid"
+	default:
+		return "overlay_apply_failed"
+	}
 }
 
 // RefreshPolicyOverlays serializes the complete read and publication with Admin
@@ -83,18 +99,24 @@ func (s *Server) RefreshPolicyOverlays(ctx context.Context) (fingerprint string,
 		s.finishOverlayObservation(next, "failed", "overlay_snapshot_invalid")
 		return "", false, errors.New("cannot fingerprint policy overlay snapshot")
 	}
-	if fingerprint == s.policyOverlayID {
+	revision, changed, err := s.applyPolicyOverlaySnapshot(snapshot)
+	if err != nil {
+		s.finishOverlayObservation(next, "failed", overlayApplyReason(err))
+		return "", false, err
+	}
+
+	// A checked engine may already hold the startup snapshot. Record the
+	// confirmed identity without inventing a new local application time.
+	if !changed {
+		next.observation.AppliedFingerprint = fingerprint
+		next.observation.AppliedPolicyRevision = revision
 		s.finishOverlayObservation(next, "unchanged", "")
 		return fingerprint, false, nil
-	}
-	revision, err := s.applyPolicyOverlaySnapshot(snapshot)
-	if err != nil {
-		s.finishOverlayObservation(next, "failed", "overlay_apply_failed")
-		return "", false, err
 	}
 	appliedAt := s.policyPostureTime()
 	next.observeClock(appliedAt)
 	next.observation.LastAppliedAt = overlayTimePointer(appliedAt)
+
 	next.observation.AppliedFingerprint = fingerprint
 	next.observation.AppliedPolicyRevision = revision
 	s.finishOverlayObservation(next, "applied", "")
