@@ -2,6 +2,15 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
+**v0.11.0 is an unpublished candidate.** The
+[candidate record](internal/release-candidate-v0110.md) tracks final-source,
+artifact, hosted and publishing-readiness qualification. Bounded local gates
+passed at repaired source `7f1aa740`; hosted and publishing-readiness acceptance
+remain open. Operators should read
+the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrade).
+Previously passing hardening slices keep their measured scope; they do not
+establish candidate publication. The verified release remains v0.10.0.
+
 Start with the **[v0.10.0 integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Runtime features require matching v0.10.0 artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 
 | Doc | Topic |

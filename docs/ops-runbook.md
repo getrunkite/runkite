@@ -2,6 +2,59 @@
 
 The **Supported** production profile uses **Postgres + Redis**, client auth and runner tokens. The linked guides explain the architecture and individual controls.
 
+<a id="v0110-policy-authority-upgrade"></a>
+
+## v0.11.0 policy authority upgrade (unpublished candidate)
+
+The [candidate qualification record](internal/release-candidate-v0110.md) tracks
+final-source testing and artifacts. v0.11.0 is not yet a verified published
+release. Existing source-slice, installed-consumer and native Chrome results keep
+their exact historical versions; they do not qualify new candidate bytes or your
+deployment. The published v0.10.0 instructions below remain the current release
+path until publication is verified.
+
+Before a qualified candidate deployment:
+
+1. Read the [complete upgrade sequence](internal/release-candidate-v0110.md#upgrade-sequence).
+   Pause submissions, cron, affected MCP callers and app-owned continuations;
+   drain workers and stop every SQL/queue writer. Retain restorable database,
+   queue and native-receipt backups. Earlier starting releases retain their
+   identity/accounting prerequisites.
+2. Apply the matching candidate's `runkite db upgrade` while writers remain
+   stopped. The policy history ledger requires Postgres/SQLite migration 24 or
+   MySQL migration 25. Upgrade all HTTP replicas and cooperating policy writers,
+   runners and custom integrations before relying on the new fences. An old
+   writer or direct SQL is outside their cooperative contract.
+3. Use strict permissions and explicit verified Admin authority. Inspect
+   **Security posture** on each serving process, including applied SQL identity
+   and check/apply times. Read **Recorded policy changes** separately from local
+   application. Preview declared cases before conditional publication; retain
+   the exact request and durable receipt after an uncertain response. Neither
+   preview nor one replica's receipt proves fleet application.
+4. Preserve earlier decisions as history. Obtain fresh policy-bound review when
+   authority changes. App-owned tools retain their own continuation, expiry,
+   idempotency and target-side reconciliation. Review destination profiles before
+   enabling connector guards, and distinguish registered credential evidence
+   from an explicit provider probe and actual service access.
+5. Choose per-agent `reclaim` or `reconcile` deliberately for future runs. Use
+   [operation investigation](../site/support/operation-investigation.html) to
+   inspect original approval/attempt/outcome records before retrying uncertain
+   work. A [scoped evidence file](../site/support/evidence-export.html) preserves
+   bounded observations; collection completeness is not complete history or
+   business success. Deployment qualification remains Unknown without separate
+   deployment evidence.
+6. Resume traffic only after rollout and required reconciliation are checked.
+   Pin matching qualified plane/runner tags or immutable digests explicitly;
+   mutable `latest` is not candidate identity. Policy content rollback publishes
+   a new generation. It does not downgrade software/schema or undo effects.
+   Software rollback requires a reviewed backup/restore and stopped writers.
+
+Do not promote these source features to published availability because the
+website, Pages or Cloudflare deployment passes. Static pages and embedded Admin
+ship through different artifacts. Final candidate, publishing-authority and
+actual-publication gates remain separately tracked in the
+[qualification checklist](internal/release-candidate-v0110.md#qualification-gates).
+
 **v0.10.0 deployment:** use matching plane and runner artifacts. The chart's
 `image.tag` and `runner.image.tag` default to mutable `latest`; explicitly set
 both to `0.10.0` for this upgrade, or select matching images built from the same

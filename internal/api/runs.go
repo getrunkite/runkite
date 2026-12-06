@@ -1719,7 +1719,9 @@ func (s *Server) waitForRunResult(ctx context.Context, run *models.Run, assignme
 	}
 
 	// Subscribe BEFORE enqueuing
-	eventCh, err := s.broker.Subscribe(ctx, run.RunID, state.RunIdentity(run))
+	observationCtx, cancelObservation := context.WithCancel(ctx)
+	defer cancelObservation()
+	eventCh, err := s.broker.Subscribe(observationCtx, run.RunID, state.RunIdentity(run))
 	if err != nil {
 		s.rollbackCreatedRun(ctx, run)
 		return nil, fmt.Errorf("failed to subscribe: %w", err)
@@ -1730,7 +1732,13 @@ func (s *Server) waitForRunResult(ctx context.Context, run *models.Run, assignme
 		return nil, fmt.Errorf("failed to enqueue: %w", err)
 	}
 
-	// Wait for terminal event
+	// SQL completion precedes retryable finalization. A cancelled producer may
+	// commit the result without closing the broker, so signals alone cannot
+	// establish liveness. Use the same original-record fence as existing-run
+	// observation, with a slower initial-wait fallback (four reads per second).
+	// Terminal broker events remain the fast path.
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
 	var terminalStatus string
 	var terminalGeneration int64
 waitingForRun:
@@ -1738,6 +1746,14 @@ waitingForRun:
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
+		case <-ticker.C:
+			latest, err := s.getObservedRun(ctx, run)
+			if err != nil {
+				return nil, err
+			}
+			if isTerminalStatus(latest.Status) {
+				break waitingForRun
+			}
 		case event, open := <-eventCh:
 			if !open {
 				break waitingForRun

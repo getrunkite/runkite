@@ -4,6 +4,18 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+### Planned 0.11.0 candidate (unpublished)
+
+This candidate is being qualified. Publication remains pending. The entries
+below describe source changes since v0.10.0; package contents, checkout examples
+and provider qualifications retain their documented boundaries. Published
+v0.10.0 artifacts retain their original contents. Qualification is tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146).
+
+- Let initial blocking wait, MCP and A2A callers observe the original run's durable terminal result if producer finalization loses its broker signal. Preserve unknown outcomes and physical-record fencing without redispatch, and cancel each initial waiter's owned subscription when observation ends. Add deterministic lost-finalization, replacement and caller-cancellation regressions. The 250ms fallback adds periodic state reads; deployment load qualification remains separate.
+
+- Refresh the TypeScript echo example's direct Zod requirement to `^4.6.6`, locked at upstream-patched 4.6.7, for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). The stock TypeScript runner image includes this separate example closure and needs a fresh qualified build. Record the clean audit and native graph checks in the [dependency refresh notes](docs/internal/dependency-security-refresh-dec2026.md#typescript-echo-image-closure-december-6).
+
 - Qualify the actual CPH-08 saved file under [RFE #144](https://github.com/getrunkite/runkite/issues/144): native Chrome 158.0.8127.37 arm64 on macOS 26.7.1 saved the checked fixture collection, and independent filesystem validation matched all 5,456 bytes to the authenticated capture while retained records stayed unchanged. Add a maintainer-only defensive checker, offline regression guards, operator download guidance and [engineering evidence](docs/internal/browser-evidence-save-qualification.md). Preserve earlier unobserved in-app Save attempts. This is a bounded browser/source pass, not an automated CI browser run, deployment attestation or runtime release.
 
 - Track the installed-consumer control plane milestone under [RFE #142](https://github.com/getrunkite/runkite/issues/142): exercise the same policy transition contract through managed Python and TypeScript workers and a native LFX specialist caller on owned Postgres/Redis state. Record packaging, authority, fixture credential rotation and uncertain recovery boundaries in the [engineering record](docs/internal/control-plane-milestone-qualification.md), support guide and Admin qualification help. Bounded local artifact-fresh qualification passed all three consumers and five cases on PostgreSQL 17.12/Redis 7.4.11, with exact source/package hashes, unchanged installed inputs and owned cleanup validated. The uploaded hosted milestone receipt also passed on PR #143 head `6edcd6d`, with the startup repair and unexplained prior timeout retained in the engineering record. [PR #143](https://github.com/getrunkite/runkite/pull/143) merged as `20cb7949` after all 19 checks passed, including the unchanged Full CI rerun. Runtime release remains pending. No deployment attestation is implied.

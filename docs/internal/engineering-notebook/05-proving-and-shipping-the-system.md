@@ -7,6 +7,75 @@ design as of v0.10.0. It is an engineering account, not a current deployment
 checklist. Follow [Releasing](../../releasing.md) and the
 [operator runbook](../../ops-runbook.md) when performing those operations.
 
+## Unpublished v0.11.0 candidate: qualify the bytes that will ship
+
+The [v0.11.0 candidate record](../release-candidate-v0110.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), begins final
+qualification after the eight CPH source slices. Their individual results and
+the connected worker/browser proofs answer concrete questions. They are not
+automatically results for packages rebuilt with a new version or different
+embedded assets. Even a version-only change alters distribution metadata and
+the binary's reported identity. Freeze the final source, build the distributions,
+then retain their hashes and actual installed/runtime checks.
+
+The consequence is a separate candidate checklist, rather than rewriting a
+historical success with a later commit. The Chrome proof stays bound to its
+tested `e31a13ba` inputs and the explicit later file-input comparison. The hosted
+milestone stays bound to `6edcd6d` and its retained artifact. If the next build's
+relevant inputs change, compare them and rerun affected gates before making a
+new claim. A documentation merge, embedded UI build and static-site deployment
+also have different consumers; only some alter an installed control plane.
+
+Two rollback questions must stay separate in release discussions. Conditional
+policy rollback publishes old content with new authority, preserving the change
+history. Rolling software back across the new SQL ledger requires an operator
+maintenance/backup/reconciliation plan. Restoring an older approval's apparent
+validity is not a safe substitute for either operation.
+
+Finally, a candidate pass is not publication. Saved publishing configuration does
+not prove a fresh upload, and an upload acknowledgement does not prove which
+public bytes a user installs. Keep the v0.10.0 npm authentication failure as
+history, record the next release's actual path, and promote the website's release
+labels only after public artifacts pass verification. Until then v0.11.0 remains
+unpublished and the candidate gates remain pending where no new receipt exists.
+
+### Candidate finding: durable completion and notification are separate
+
+The first 0.11.0 candidate built valid archives and images, yet its native
+Langflow milestone exposed a waiting bug. SQL could commit a terminal
+reconciliation-required/unknown result before a cancelled producer context
+interrupted usage-hold finalization and broker close. The initial waiter depended
+on that signal; existing reference retries already polled durable state. A
+committed result and delivery of its notification are different events.
+
+The repair keeps the broker's immediate path and adds a 250 ms durable
+fallback fenced to the original physical run, with an owned subscription context
+cancelled when the waiter returns. Polling an arbitrary current row with the same
+public ID would introduce a different identity bug. Repeating finalization or
+the external effect would cross a different authority boundary. An observed
+unknown result must remain an error requiring reconciliation, even when it can
+now be returned promptly.
+
+This trades additional bounded-frequency reads for recovery when the signal is
+lost. It does not establish a bound on database query cost or production load.
+The candidate record preserves the first failure separately. Repaired source
+`7f1aa740` passed sixteen targeted Linux arm64 SQLite/in-process race tests and all
+fifteen installed-consumer milestone cases, with fresh archives and images
+rebuilt from that source. Retained package-input/member equivalence is recorded
+explicitly rather than calling different wheel containers identical. Hosted CI
+and publishing readiness remain live gates.
+
+Cleanup claims also need their own boundary: the waiter cancels its owned
+subscription context, and Redis honors it. The current in-process broker retains
+its subscription until broker close. A passing caller-cancellation guard does
+not independently establish resource removal in every backend.
+
+The candidate's source scan supplies another useful distinction: the normal
+symbol-level gate exited zero while reporting a module-only advisory, with no
+package/function trace. Record both facts. A gate's success, its reported
+findings and separately checked import/reachability evidence answer different
+questions; none permits a blanket vulnerability-free claim.
+
 ## Unreleased follow-up: qualify the chain after its slices
 
 The eight CPH slices have separate bounded evidence and merged source.

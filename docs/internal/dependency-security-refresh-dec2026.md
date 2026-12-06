@@ -113,6 +113,41 @@ container scans, full service qualification and the eventual release remain
 separate evidence. Inspect the current PR checks rather than treating this
 dated local record as proof that a later revision passed.
 
+<a id="typescript-echo-image-closure-december-6"></a>
+
+## TypeScript echo image closure, December 6
+
+The v0.11.0 candidate audit under [RFE #146](https://github.com/getrunkite/runkite/issues/146)
+found one high Zod advisory in `examples/echo_agent_ts`. Its direct lockfile
+resolution was 4.4.3. The primary [GHSA-mrhx-c7xc-m3w5 advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
+identifies versions below 4.6.6 as affected by excessive validation-issue
+allocation and names 4.6.6 as the first patched version. The manifest and root
+lock entry now require `^4.6.6`; npm resolved and verified 4.6.7. Other locked
+package versions remain unchanged, including LangGraph 1.4.8. npm also refreshed
+peer-dependency ownership metadata in the lockfile.
+
+`Dockerfile.runner-ts` installs this example's separate production closure.
+Updating the runner package's own lockfile alone would leave this copied input
+unchanged. Audit each installed example closure and rebuild the candidate image
+after repair. This package finding does not establish a reachable production
+exploit or an observed production incident. No audit exception is renewed.
+
+Local Node 26.11.0/npm 10.9.2 verification passed a fresh `npm ci --ignore-scripts`,
+an audit at `--audit-level=low` with zero findings, two actual native echo cases
+and two per-request factory graph cases. Those graph checks used the installed
+example dependencies, with tracing disabled and no model provider. Evidence is
+retained in `outputs/runkite-release-v0110-20261206/packages/logs/` as
+`echo-zod-native-smoke.json` and
+`npm-audit-echo-typescript-example-after-zod-repair-low.json`.
+Candidate image build, runtime and vulnerability checks remain separate gates.
+
+The separate `Runtime dependency audit` workflow now checks the committed
+lockfiles for both npm packages and the echo, managed AI SDK, governance AI SDK
+and promptfoo examples. It does not install or re-resolve dependencies before
+auditing. A missing registry report blocks this qualification, and the existing
+audit policy still rejects high or critical findings. These reports supplement
+the image scans; neither report substitutes for the other.
+
 ## Operator and release consequences
 
 No schema or Runner Protocol change is introduced by this refresh. Keep the
