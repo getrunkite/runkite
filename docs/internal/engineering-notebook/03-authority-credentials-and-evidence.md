@@ -52,8 +52,11 @@ prefix changes against its unsigned terminal, not a malicious rewrite or an
 external business effect. Ask which records supplied a fact, which bytes arrived
 and which authority permits sharing the file. These are three separate proofs.
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
-hosted checks passed. Actual browser filesystem-save completion was not observed;
-release remains pending. This is not v0.10.0 behavior.
+hosted checks passed. The earlier in-app browser pass did not observe actual
+filesystem completion. The later [RFE #144 native Chrome follow-up](../browser-evidence-save-qualification.md)
+proved a saved local file matched the authenticated capture. This closes that
+specific boundary for its named browser/source, not every download environment.
+Release remains pending. This is not v0.10.0 behavior.
 
 ## Unreleased follow-up: test authority at its consumer
 
@@ -70,7 +73,8 @@ authority. An upstream effect followed by an unknown worker outcome stays
 unknown, even if the fixture can independently count the effect. The surrounding
 Langflow workflow and app-owned tools retain their own execution responsibility.
 The bounded local artifact-fresh run passed all three consumers and five cases;
-hosted qualification and runtime release remain pending. SIGKILL plus an explicit
+the uploaded hosted receipt also passed on head `6edcd6d`. PR #143 merged as
+`20cb7949` after all 19 checks passed. Runtime release remains pending. SIGKILL plus an explicit
 trusted-queue Nack tested replacement recovery, not autonomous lease-reaper timing.
 This does not qualify a live deployment.
 

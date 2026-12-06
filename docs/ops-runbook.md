@@ -1562,8 +1562,9 @@ SHA-256 is an integrity check, not independent attestation. Keep the existing
 outbox's at-least-once retry/deduplication and retention procedures separate;
 a pull download never claims, retries or acknowledges deliveries.
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
-hosted checks passed. Actual browser filesystem-save completion remains an
-unverified pre-release check. Runtime release remains pending. See the
+hosted checks passed. Separate [native Chrome filesystem verification](internal/browser-evidence-save-qualification.md)
+passed under RFE #144 on the named local fixture; it does not qualify every
+browser or deployment. Runtime release remains pending. See the
 [operator guide](../site/support/evidence-export.html),
 [API contract](api.md#scoped-evidence-export-unreleased) and
 [engineering lesson](internal/scoped-evidence-export.md).
@@ -1572,7 +1573,8 @@ unverified pre-release check. Runtime release remains pending. See the
 
 RFE #142's [installed-consumer milestone](internal/control-plane-milestone-qualification.md)
 passed its bounded local artifact-fresh run across all three consumers and five
-cases. Hosted qualification and runtime release remain pending. It uses owned
+cases. Its uploaded hosted receipt also passed on head `6edcd6d`. PR #143 merged
+as `20cb7949` after all 19 checks passed; runtime release remains pending. It uses owned
 Postgres/Redis state and installed Python,
 TypeScript and native LFX consumers for denied connector, changed policy, stale
 approval, rotated fixture credential and uncertain worker outcome cases. It is

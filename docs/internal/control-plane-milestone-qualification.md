@@ -1,18 +1,20 @@
 # Control plane milestone qualification
 
-Status: bounded local installed-consumer qualification passed under
+Status: bounded local and uploaded hosted installed-consumer qualification passed under
 [RFE #142](https://github.com/getrunkite/runkite/issues/142). This record
 joins the eight [control plane hardening slices](control-plane-hardening-plan.md)
-at their consuming-client boundary. Hosted qualification, review/merge and runtime
-release remain pending. This is not release qualification or a claim that
+at their consuming-client boundary. [PR #143](https://github.com/getrunkite/runkite/pull/143)
+merged as `20cb7949` after all 19 checks passed on head `6edcd6d`. Runtime release
+remains pending. This is not release qualification or a claim that
 published v0.10.0 artifacts contain the unreleased work.
 
 CPH-08 [PR #141](https://github.com/getrunkite/runkite/pull/141) merged as
 `5c56189d` on 5 December 2026 after all 19 checks passed on `cad61bf`. Its bounded
 Go/race, API, UI/browser and static results remain the evidence for that slice.
-Actual completion of a browser Save to a local file was not observed and remains
-a separate pre-release check. This milestone does not turn that missing
-observation into a passing result.
+That earlier in-app browser pass did not observe filesystem-save completion.
+A separate [native Chrome follow-up](browser-evidence-save-qualification.md) under
+RFE #144 later saved the actual local file and independently matched server bytes.
+That proof belongs to its named browser/source fixture, not this worker milestone.
 
 ## The missing counterexample is between working components
 
@@ -157,14 +159,86 @@ containers, then invokes `go test -v ./test/e2e/milestone -run
 '^TestControlPlaneMilestone$' -count=1 -timeout=8m`. It must validate the receipt,
 unchanged inputs and cleanup before reporting success. Directly running that Go
 test without its explicit fixture configuration skips the consuming contract.
-The new Ubuntu 24.04 workflow runs this supervisor with fresh artifacts and
-retains the sanitized receipts. Its hosted result remains pending.
+The Ubuntu 24.04 workflow runs this supervisor with fresh artifacts and retains
+the sanitized receipts. Its later verified hosted result is recorded below.
 
 Ten supervisor regression tests and six native LFX guard tests also passed.
 Scoped Go lint reported zero issues. The Admin help-only change passed all 283
 UI tests, lint with zero errors and 16 inherited warnings, and TypeScript/Vite
 build. The resulting embedded JavaScript is `index-rDE5jmh5.js`. Those UI checks
-do not supply the still-missing CPH-08 filesystem-save observation.
+do not supply filesystem proof. The later
+[CPH-08 native Chrome Save qualification](browser-evidence-save-qualification.md)
+under RFE #144 records that separate actual-file observation.
+
+## Uploaded hosted qualification and startup repair
+
+The [hosted milestone job](https://github.com/getrunkite/runkite/actions/runs/47557214984/job/145790089348)
+passed on PR #143 head `6edcd6d27bdb9aa66b22228584e1d12843722b29`.
+GitHub tested synthetic merge commit
+`f8ec26bccba09781f58babd46b1db6fb7b3c52fb`, not a completed main-branch merge.
+The uploaded artifact `15948293071` was downloaded and independently checked,
+rather than inferring the result from the job's green status.
+
+Its strict receipt passed all three consumers and five cases. Each retained four
+effects, one assignment, six connector actions, a positive generation and unknown
+recovery. Owned-container cleanup had no failures. The test completed in 17.84
+seconds (Go package 17.854 seconds): Python 5.56, TypeScript 1.99 and native LFX
+10.29 seconds. The hosted environment used Go 1.26.11 linux/amd64, CGO disabled,
+Python 3.12.16, Node 26.13.1, PostgreSQL 17.12 and Redis 7.4.12. Native LangGraph,
+AI SDK, LFX and MCP remained 1.2.25, 7.0.155, 1.13.2 and 1.30.0 respectively.
+
+The hosted source snapshot SHA-256 was
+`4753a5e5206828c0fc5c60d8e4eb4b52329818ca7f847b88a3685fa156bdae06`.
+The wheel SHA-256 was
+`e28b434b5b2e55537bd717c5cf89c87b1da9d9924b57954ac61b3665ac977588`,
+with 35 runtime files verified. The npm tarball SHA-256 was
+`d7590d1237dd90fb631b2c32bbe79204657bcb0d8f17b8e6c9fd1f08c40c58cf`,
+with 59 runtime files verified. Both source-built packages retained version
+0.10.0. The uploaded receipt SHA-256 was
+`4d9dce6ed623d3269af089383925e463a32cde33bd6cbac618c80625d8ccde31`.
+Evidence and independent checks are in
+`outputs/runkite-milestone-20261205/pr143-hosted-6edcd6d`.
+
+The first hosted failure occurred at PostgreSQL version acquisition, before
+consumer packaging or execution. A held-bootstrap reproduction showed the old
+Unix-socket readiness probe could succeed while the final TCP SQL listener still
+refused connections for five seconds. The original failing command's stderr was
+not retained, so that exact historical mechanism remains an inference from the
+reproduced bug. Commit `02e001a` replaced readiness/version acquisition with a
+bounded actual TCP `SELECT version()` on the milestone database. Twelve
+supervisor regression tests passed, including two startup regressions. A fresh
+local three-consumer run then passed with cleanup complete; its source snapshot
+was `f5e0014b0d6565c2d1943ab98f4b7c3ad507d9aa81a97e4fe16d92b4917f4719`.
+
+The next hosted run on `02e001a` passed TCP startup and package checks, then hit
+the unchanged eight-minute Go-command timeout without a consumer receipt. The
+Go output was not uploaded, so compilation versus runtime cause remains
+unresolved. Diagnostic commit `6edcd6d` retained the controlled Go log and
+structured command/elapsed information. It did not increase deadlines, add a
+test retry, prewarm the build or weaken a gate. The next hosted attempt passed
+in two minutes fifteen seconds overall. Preserve both failures and this narrower
+success; a later pass does not explain an unobserved earlier timeout.
+
+The milestone job is verified. The separate Full CI API-package run on `6edcd6d`
+subsequently reached Go's default ten-minute package deadline. Log review found
+687 completed root-level passes, with reported durations summing to 599.57
+seconds; the next `TestWebSocket_RunCancel` had about 0.196 seconds before the
+global deadline. No earlier assertion failure was observed. These timings do not
+establish a product cause. One same-commit rerun with the unchanged test set and
+deadlines passed: [Full CI attempt 2](https://github.com/getrunkite/runkite/pull/143/checks),
+job `145913395644`,
+ran from `2026-12-06T02:02:24Z` to `2026-12-06T02:35:33Z`, and aggregate `test`
+job `145922680228` passed. A fresh download of that successful log confirmed the
+main API package passed in 467.414 seconds, with later API smoke runs of 6.534,
+1.484 and 1.084 seconds and zero `--- FAIL` markers. Test sets and deadlines were
+unchanged; no security gate was relaxed. The original timeout's throughput cause remains
+unresolved. The browser Save result remains a separate qualification, not an
+explanation of this CI failure.
+
+All 19 checks passed on exact head
+`6edcd6d27bdb9aa66b22228584e1d12843722b29`. PR #143 merged as
+`20cb79493ad1aa1313174aef230ad2caabb39e1b` at `2026-12-06T06:01:53Z` through
+personal account `sharanharsoor`. Runtime release remains separate.
 
 ## Failed attempts and lessons
 
@@ -184,10 +258,12 @@ failed logs and run the complete artifact-fresh supervisor again after repairs.
 
 ## Remaining gates and scope limits
 
-Hosted qualification at the final pushed source, review/merge and runtime
-release remain pending. The earlier development three-consumer pass is not
+Uploaded hosted milestone qualification passed on the exact source above;
+PR #143 merged as `20cb7949` after all 19 checks passed. Runtime release remains
+pending. The earlier development three-consumer pass is not
 substituted for the strict artifact-fresh result above. CPH-08 filesystem-save
-completion remains a separate unverified pre-release check.
+completion passed separately under RFE #144 in the named native Chrome fixture;
+other browsers and environments retain their own qualification boundaries.
 
 The supervisor selects Go 1.26.11 with `GOTOOLCHAIN=local` and `CGO_ENABLED=0`.
 This native consuming profile does not run the race detector. Separate real

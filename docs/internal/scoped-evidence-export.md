@@ -342,8 +342,29 @@ The maintainer evidence root is `outputs/runkite-cph08-20261205`, with UI proof 
 `outputs/runkite-evidence-export-ui-20261205` and documentation/schema proof in
 `outputs/runkite-cph08-docs-20261205`. CPH-08 merged through PR #141 as `5c56189d` after all 19 hosted checks passed.
 [Cross-feature milestone qualification](control-plane-milestone-qualification.md)
-passed its bounded local artifact-fresh run under RFE #142; its hosted result and
-runtime release remain separate gates. Mobile visual
-layout, production deployment/providers, actual filesystem-save completion,
+passed its bounded local artifact-fresh run under RFE #142, and its uploaded
+hosted receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after
+all 19 checks passed. Runtime release remains separate. A later [native Chrome follow-up](browser-evidence-save-qualification.md)
+under RFE #144 independently verified the actual saved file against server bytes.
+Mobile visual layout, other browsers, production deployment/providers,
 signed attestation, complete audit history, multi-batch cursors and tenant
 Review export are not qualified here.
+
+## Native Chrome filesystem follow-up, RFE #144
+
+The later [browser Save qualification](browser-evidence-save-qualification.md)
+closes the earlier missing filesystem observation for one exact environment:
+Chrome 158.0.8127.37 arm64 on macOS 26.7.1, build 25G241. Native controls showed
+the checked 5,456-byte collection and Chrome's completed download. A separate
+checker read the actual new file, matched it byte for byte to the authenticated
+server capture, verified all eight records/four events and checked the final
+fixture's unchanged records, one effect and zero investigation mutations.
+
+That collection had `collection_complete: true` and `history_complete: false`.
+Its full-file SHA-256 was
+`3a70082775b5c578abbd7b2c00a041d092e4b7e83d48b96b8a4c594ca204739b`.
+The follow-up records its separate source/asset snapshot, prefix digest, native
+observations, ownership and limits. Admin logout was not observed; Review logout
+and final fixture disposal were observed separately. This pass does not rewrite
+the earlier in-app attempts as successful or qualify other browsers. Runtime
+release remains pending.

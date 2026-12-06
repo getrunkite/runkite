@@ -386,6 +386,6 @@ provider receipts and push-delivery state are explicitly omitted. The app keeps
 its exact operation, continuation, execution deadline and target-side receipts.
 The terminal byte digest does not authorize or attest that work.
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
-hosted checks passed. Actual browser filesystem-save completion remains
-unverified; runtime release remains pending. See the
+hosted checks passed. Separate [native Chrome filesystem verification](internal/browser-evidence-save-qualification.md)
+passed under RFE #144 on the named synthetic fixture. Runtime release remains pending. See the
 [operator export guide](../site/support/evidence-export.html).

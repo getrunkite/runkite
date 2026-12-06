@@ -84,7 +84,7 @@
         <p class="kicker">Govern</p>
         <h1>Evidence export</h1>
         <p class="lede">Prepare one bounded, redacted investigation file and check what arrived before saving it.</p>
-        <p class="note"><strong>Availability:</strong> CPH-08 is unreleased source work under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a>. Bounded local qualification passed. <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged as <code>5c56189d</code> after all 19 hosted checks passed. Actual browser filesystem-save completion remains unverified, and runtime release remains pending. Published v0.10.0 does not include this export or the investigation view. Start with <a href="operation-investigation.html">Operation investigation</a>.</p>
+        <p class="note"><strong>Availability:</strong> CPH-08 is unreleased source work under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a>. Bounded local qualification passed. <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged as <code>5c56189d</code> after all 19 hosted checks passed. A separate native Chrome 158/macOS 26 qualification saved the actual file and independently matched its bytes under <a href="https://github.com/getrunkite/runkite/issues/144">RFE #144</a>; runtime release remains pending. Published v0.10.0 does not include this export or the investigation view. Start with <a href="operation-investigation.html">Operation investigation</a>.</p>
 
         <h2 id="prepare">Prepare, inspect, then save</h2>
         <ol class="steps">
@@ -96,6 +96,17 @@
         <p>Preparation performs a metadata read. It does not approve, execute, retry, check a provider or contact a collector. Tenant Review has no export in this first slice. Saved copies persist after sign-out or permission removal; server session expiry does not recall a file.</p>
 
         <p>Browser byte verification requires a secure context, such as HTTPS or loopback localhost. The UI does not enable preparation or Save when that check is unavailable. A server response by itself does not bypass validation.</p>
+
+        <h2 id="browser-save-qualification">Confirm the actual download</h2>
+        <p>Prepare and the enabled Save button establish that the browser accepted the collection bytes. After Save,
+          check your browser's download history and the actual new file. Chrome can add a collision suffix such as
+          <code>runkite-evidence (1).ndjson</code>; use the new download rather than an earlier file with the base name.
+          A displayed download status is separate from verifying the saved file's contents.</p>
+        <p>A bounded maintainer check passed in Chrome 158.0.8127.37 arm64 on macOS 26.7.1, build 25G241.
+          The actual 5,456-byte file matched the authenticated server capture, with eight records and four events.
+          That is one browser/source fixture, not a general browser compatibility or deployment attestation.
+          Read the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/browser-evidence-save-qualification.md">RFE #144 engineering evidence and limits</a>.
+          Its repository checker is fixed to synthetic maintainer data and is not an operator tool for production exports.</p>
 
         <h2 id="complete">Collection complete does not mean history complete</h2>
         <p>The NDJSON file begins with a manifest and investigation metadata, carries typed source/event records, and must end with exactly one terminal completeness record. The terminal states counts, limitations, collection completeness and the SHA-256 of the exact preceding bytes. <code>history_complete</code> remains false.</p>

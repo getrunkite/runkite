@@ -1,0 +1,52 @@
+name: Browser evidence validation guards
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/browser-evidence-validation.yml
+      - scripts/validate-browser-evidence-save.py
+      - scripts/test_browser_evidence_save.py
+      - internal/evidenceexport/**
+      - internal/api/operation_investigation_browser_test.go
+      - internal/api/evidence_export_browser_test.go
+      - internal/api/evidence_export.go
+      - admin-ui/src/api/evidence-export.ts
+      - admin-ui/src/lib/evidenceExport.ts
+      - admin-ui/src/lib/evidenceExportJSON.ts
+      - admin-ui/src/components/evidence-export.tsx
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/browser-evidence-validation.yml
+      - scripts/validate-browser-evidence-save.py
+      - scripts/test_browser_evidence_save.py
+      - internal/evidenceexport/**
+      - internal/api/operation_investigation_browser_test.go
+      - internal/api/evidence_export_browser_test.go
+      - internal/api/evidence_export.go
+      - admin-ui/src/api/evidence-export.ts
+      - admin-ui/src/lib/evidenceExport.ts
+      - admin-ui/src/lib/evidenceExportJSON.ts
+      - admin-ui/src/components/evidence-export.tsx
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  saved-file-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Check offline saved-file validation safeguards
+        # These generated synthetic files test the checker. This job does not
+        # operate Chrome or qualify a real browser's Save-to-filesystem path.
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s scripts -p test_browser_evidence_save.py -v

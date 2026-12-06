@@ -19,14 +19,22 @@ retained four observed effects, one assignment and six original-attempt action
 rows, including an unknown final action. SIGKILL plus an explicit trusted-queue
 Nack drove replacement recovery. Autonomous lease-reaper timing was not tested.
 Package creation and earlier green suites would not establish these observations.
-Hosted qualification and runtime release remain pending.
+The uploaded hosted receipt also passed on PR #143 head `6edcd6d`. The record
+preserves a reproduced startup race, its bounded TCP SQL readiness repair and an
+unexplained earlier Go timeout. No timeout or security gate was loosened.
+PR #143 merged as `20cb7949` after all 19 checks passed, including the unchanged
+Full CI rerun. Runtime release remains pending.
 
 Record the exact artifact and executable-source hashes even while a source-built
 package retains version 0.10.0. Preserve failures and cleanup receipts. This
 maintainer qualification neither establishes independent assessment under RFE
-#52 nor changes deployed Security posture from Unknown. CPH-08 also retains a
-separate pre-release browser check: Save was clicked, but an actual saved local
-file was not observed. A test at a different boundary cannot fill that gap.
+#52 nor changes deployed Security posture from Unknown. CPH-08 needed a separate
+file-boundary observation: its first in-app browser pass clicked Save but could
+not observe a saved file. The later [RFE #144 native Chrome qualification](../browser-evidence-save-qualification.md)
+observed the completed download and independently matched the actual file to the
+authenticated server capture. Keep the browser interaction, filesystem bytes and
+unchanged fixture evidence separate. Unit tests or a worker milestone could not
+substitute for that observation.
 
 ## Begin with the claim, then choose the test
 
