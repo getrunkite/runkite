@@ -7,6 +7,38 @@ design as of v0.10.0. It is an engineering account, not a current deployment
 checklist. Follow [Releasing](../../releasing.md) and the
 [operator runbook](../../ops-runbook.md) when performing those operations.
 
+## Unpublished v0.11.0 candidate: qualify the bytes that will ship
+
+The [v0.11.0 candidate record](../release-candidate-v0110.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), begins final
+qualification after the eight CPH source slices. Their individual results and
+the connected worker/browser proofs answer concrete questions. They are not
+automatically results for packages rebuilt with a new version or different
+embedded assets. Even a version-only change alters distribution metadata and
+the binary's reported identity. Freeze the final source, build the distributions,
+then retain their hashes and actual installed/runtime checks.
+
+The consequence is a separate candidate checklist, rather than rewriting a
+historical success with a later commit. The Chrome proof stays bound to its
+tested `e31a13ba` inputs and the explicit later file-input comparison. The hosted
+milestone stays bound to `6edcd6d` and its retained artifact. If the next build's
+relevant inputs change, compare them and rerun affected gates before making a
+new claim. A documentation merge, embedded UI build and static-site deployment
+also have different consumers; only some alter an installed control plane.
+
+Two rollback questions must stay separate in release discussions. Conditional
+policy rollback publishes old content with new authority, preserving the change
+history. Rolling software back across the new SQL ledger requires an operator
+maintenance/backup/reconciliation plan. Restoring an older approval's apparent
+validity is not a safe substitute for either operation.
+
+Finally, a candidate pass is not publication. Saved publishing configuration does
+not prove a fresh upload, and an upload acknowledgement does not prove which
+public bytes a user installs. Keep the v0.10.0 npm authentication failure as
+history, record the next release's actual path, and promote the website's release
+labels only after public artifacts pass verification. Until then v0.11.0 remains
+unpublished and the candidate gates remain pending where no new receipt exists.
+
 ## Unreleased follow-up: qualify the chain after its slices
 
 The eight CPH slices have separate bounded evidence and merged source.

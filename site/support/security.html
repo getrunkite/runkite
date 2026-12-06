@@ -86,6 +86,10 @@
         </div>
 
         <h1>Security</h1>
+        <p class="note"><strong>v0.11.0 candidate, unpublished:</strong> the source hardening features below are undergoing final release qualification.
+          Follow the <a href="ops.html#v0110-candidate-upgrade">coordinated candidate upgrade path</a> and
+          <a href="engineering.html#v0110-candidate">qualification record</a>. A maintainer pass does not change deployment qualification from Unknown;
+          published v0.10.0 does not gain new controls through a website update.</p>
         <p class="note"><strong>Unreleased SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
           policy authority after local application. It does not establish latest fleet state, actual PDP rules, safe full-database restore
           or config-only ABA protection. <a href="admin-guide.html#applied-sql-authority">Process observations</a> remain separate

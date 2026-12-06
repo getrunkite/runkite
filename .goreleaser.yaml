@@ -101,6 +101,36 @@ release:
     and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.10.0/docs/ops-runbook.md#assignment-identity-upgrade).
 
     {{ end }}
+    {{ if eq .Version "0.11.0" }}
+    ## Coordinated upgrade required
+
+    v0.11.0 adds the SQL policy head/history ledger and changes local policy
+    authority checks. Stop affected governed traffic and app-owned continuations,
+    stop every policy/database writer, and verify restorable backups before
+    applying Postgres/SQLite migration 24 or MySQL migration 25 with the matching
+    `runkite db upgrade`. Deploy matching plane and runner builds, and upgrade
+    every enforcing HTTP replica and custom store/evaluator integration before
+    restoring traffic or relying on the new controls. Use strict permissions
+    and verified Admin access for policy publication and recorded history.
+
+    Preserve legacy approval and audit records. Obtain fresh decisions/review
+    when their recorded policy authority is missing or no longer matches;
+    already returned app-owned authority and external effects require explicit
+    reconciliation. New SQL generations prevent local A-to-B-to-A authority
+    reuse, but do not acknowledge fleet-wide application or protect a complete
+    database restore from reusing its old lineage.
+
+    Review each agent's crash-recovery policy before new admissions. `reclaim`
+    keeps the existing bounded retry behavior; opt-in `reconcile` preserves an
+    unknown outcome after uncertain dispatched work instead of executing it
+    again. Reconcile the external operation before an intentional new run.
+    Automatic SQL downgrade is refused. Binary rollback requires a reviewed
+    backup restore and reconciliation of policy writers and uncertain effects.
+
+    Follow the [complete upgrade sequence](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/internal/release-candidate-v0110.md#upgrade-sequence)
+    and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/ops-runbook.md).
+
+    {{ end }}
     ## Downloads
 
     | Platform | Archive |

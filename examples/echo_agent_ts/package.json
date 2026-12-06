@@ -4,6 +4,6 @@
   "type": "module",
   "dependencies": {
     "@langchain/langgraph": "^1.4.8",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   }
 }

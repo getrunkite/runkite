@@ -97,6 +97,21 @@
           The operations below apply to your own self-hosted control plane.
         </p>
 
+        <h2 id="v0110-candidate-upgrade">v0.11.0 upgrade path (unpublished candidate)</h2>
+        <p>Final release qualification is in progress. v0.10.0 remains the verified published release; candidate version metadata does not make
+          new packages available. Read the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-candidate-v0110.md#upgrade-sequence">complete candidate upgrade sequence</a>
+          before planning a source/candidate deployment.</p>
+        <ol>
+          <li>Pause submissions, cron, affected MCP callers and app-owned continuations. Drain assignments, stop every writer and retain restorable database, queue and receipt backups.</li>
+          <li>With writers stopped, use the matching qualified candidate for <code>runkite db upgrade</code>. The policy ledger requires Postgres/SQLite migration 24 or MySQL migration 25; earlier identity/accounting prerequisites remain.</li>
+          <li>Upgrade all HTTP replicas, cooperating writers, matching runners and custom integrations. Use strict permissions and verified Admin authority. Old writers and direct SQL do not obey new cooperative fences.</li>
+          <li>Inspect each process's posture and recorded policy history separately. Preview before conditional publication, preserve exact requests/receipts, and obtain fresh review when policy authority changes.</li>
+          <li>Choose per-agent recovery intentionally, inspect credential evidence separately from real access, and reconcile unknown outcomes before retry. Use investigation and bounded evidence files to preserve observations.</li>
+          <li>Resume only after rollout/reconciliation checks. Pin matching qualified tags or digests. Policy content rollback creates a new generation; software/schema rollback needs a separate stopped-writer backup/restore plan.</li>
+        </ol>
+        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#v0110-policy-authority-upgrade">operator runbook</a>
+          and <a href="engineering.html#v0110-candidate">candidate gates</a> retain the exact scope. A static website deployment does not update installed binaries or their embedded Admin.</p>
+
         <p class="note"><strong>Unreleased:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
         <h2 id="policy-publication">Conditional publication and rollback recovery (unreleased)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> requires B2 history and B3 applied authority,
