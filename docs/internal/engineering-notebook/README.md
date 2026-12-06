@@ -64,10 +64,22 @@ runtime account.
 The unreleased [scoped evidence export record](../scoped-evidence-export.md)
 adds the next file-boundary lesson: authenticated source reads, received bytes,
 collection completeness and full history are separate claims. Its first slice
-is Admin-only with bounded local qualification passed; hosted CI, review/merge
-and runtime release remain pending. The
+is Admin-only with bounded local qualification passed.
+[PR #141](https://github.com/getrunkite/runkite/pull/141) merged as `5c56189d` after
+all 19 hosted checks passed. Actual browser filesystem-save completion was not
+observed and remains a separate pre-release check. Runtime release remains
+pending. The
 [operator guide](../../../site/support/evidence-export.html) covers preparation,
 partial collections and safe handling of saved metadata.
+
+The unreleased [installed-consumer milestone record](../control-plane-milestone-qualification.md)
+under [RFE #142](https://github.com/getrunkite/runkite/issues/142) now joins Python,
+TypeScript and native LFX against the same policy transition contract on
+Postgres/Redis. Its bounded local artifact-fresh run passed all three consumers
+and five cases on 6 December 2026. Exact versions, hashes, failed attempts and
+trusted-queue recovery limits are recorded there. Hosted qualification and runtime
+release remain pending. This maintainer result does not change deployed Security
+posture from Unknown.
 
 ## The connected reading path
 
@@ -234,7 +246,10 @@ The unreleased [per-agent crash recovery record](../crash-recovery-policy.md)
 with frozen trusted recovery intent, duplicate-attempt prevention and explicit
 unknown outcomes. It distinguishes an adapter receipt from delivered terminal
 proof and explains the availability cost of refusing uncertain execution.
-All four actual installed/packed Python/TypeScript SQLite and Postgres/Redis profiles passed, alongside bounded Go/SQL/race and Admin/browser checks. Hosted CPH-05 CI, merge and runtime release remain pending.
+All four actual installed/packed Python/TypeScript SQLite and Postgres/Redis
+profiles passed, alongside bounded Go/SQL/race and Admin/browser checks. PR #128
+merged as `0d930c0b` after all 20 checks passed on `91c696c`. Runtime release
+remains pending.
 
 
 The unreleased [registered database lease evidence record](../credential-health-evidence.md)

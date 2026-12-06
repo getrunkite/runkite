@@ -51,8 +51,28 @@ online tenant Review is not silently granted offline export. SHA-256 detects
 prefix changes against its unsigned terminal, not a malicious rewrite or an
 external business effect. Ask which records supplied a fact, which bytes arrived
 and which authority permits sharing the file. These are three separate proofs.
-Bounded local qualification passed; hosted CI, review/merge and release remain
-pending. This is not v0.10.0 behavior.
+Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
+hosted checks passed. Actual browser filesystem-save completion was not observed;
+release remains pending. This is not v0.10.0 behavior.
+
+## Unreleased follow-up: test authority at its consumer
+
+[The milestone qualification](../control-plane-milestone-qualification.md),
+RFE #142, puts policy changes, stale approval, fixture credential rotation and
+uncertain recovery through installed Python and TypeScript workers, plus a native
+LFX specialist caller. The important boundary is where the actual worker supplies
+its assigned run identity to the connector helper. A test supervisor making an
+equivalent HTTP request would not establish that the installed consumer does so.
+
+Separate three observations: the SQL change committed, this serving process
+applied it, and the next consumer call was denied or forwarded under that
+authority. An upstream effect followed by an unknown worker outcome stays
+unknown, even if the fixture can independently count the effect. The surrounding
+Langflow workflow and app-owned tools retain their own execution responsibility.
+The bounded local artifact-fresh run passed all three consumers and five cases;
+hosted qualification and runtime release remain pending. SIGKILL plus an explicit
+trusted-queue Nack tested replacement recovery, not autonomous lease-reaper timing.
+This does not qualify a live deployment.
 
 ## Identity has several jobs
 
@@ -543,8 +563,10 @@ effects can report different rule provenance after reordering.
 Recall: why can an old receipt be reconciled after a later policy applies? Why
 must `receipt_applied`, `newer_applied` and pending reload remain separate? What
 exact request material is needed after an uncertain POST, and what is lost when
-a memory-only UI clears global data after access loss? B4 bounded local qualification is recorded separately from the merged B3
-results; hosted B4 CI, merge and runtime release remain pending.
+a memory-only UI clears global data after access loss? B4 bounded local
+qualification is recorded separately from the merged B3 results. PR #126 merged
+as `64fccb15` after all 18 checks passed. All nine observed post-merge workflows
+also succeeded. Runtime release remains pending.
 
 ## Why provider inspection does not turn a lease green
 

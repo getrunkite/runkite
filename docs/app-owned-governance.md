@@ -385,5 +385,7 @@ the application's own tool code. General audit, credential, conversation,
 provider receipts and push-delivery state are explicitly omitted. The app keeps
 its exact operation, continuation, execution deadline and target-side receipts.
 The terminal byte digest does not authorize or attest that work.
-Bounded local qualification passed; hosted CI, review/merge and runtime release remain pending. See the
+Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
+hosted checks passed. Actual browser filesystem-save completion remains
+unverified; runtime release remains pending. See the
 [operator export guide](../site/support/evidence-export.html).

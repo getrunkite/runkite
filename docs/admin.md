@@ -595,7 +595,24 @@ endpoint. Saved files outlive server sessions, so select recipients and storage
 carefully. The format excludes arguments, conversations, free-text reasons,
 credentials and provider diagnostics; identifiers and timestamps can still be
 sensitive. No provider, approval, dispatch, outbox retry or execution is performed.
-Bounded local qualification passed. Hosted CI, review/merge and runtime release remain pending. Published v0.10.0 has no export.
+Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
+hosted checks passed. Actual completion of a browser Save to the filesystem was
+not observed and remains a pre-release check. Runtime release remains pending.
+Published v0.10.0 has no export.
 See [Evidence export](../site/support/evidence-export.html), the
 [API contract](api.md#scoped-evidence-export-unreleased) and
 [engineering record](internal/scoped-evidence-export.md).
+
+### Read qualification without inferring deployment health (unreleased)
+
+The Security posture Qualification card links to the
+[cross-feature qualification guide](../site/support/security.html#milestone-qualification).
+RFE #142 exercises installed Python and TypeScript workers plus a native LFX
+specialist caller against one Postgres/Redis policy contract. The bounded local
+artifact-fresh run passed all three consumers and five cases; hosted qualification
+and runtime release remain pending. This is a maintainer fixture, not a new runtime
+health probe or permission. **Recorded deployment qualification** stays Unknown.
+Use the [engineering record](internal/control-plane-milestone-qualification.md)
+for exact source, artifact versions, executed cases and remaining checks. Do not
+infer your own worker, provider, fleet rollout or published availability from an
+earlier fixture result.

@@ -1561,7 +1561,33 @@ Saved copies persist after permissions or sessions expire. The unsigned file's
 SHA-256 is an integrity check, not independent attestation. Keep the existing
 outbox's at-least-once retry/deduplication and retention procedures separate;
 a pull download never claims, retries or acknowledges deliveries.
-Bounded local qualification passed; hosted CI, review/merge and runtime release remain pending. See the
+Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
+hosted checks passed. Actual browser filesystem-save completion remains an
+unverified pre-release check. Runtime release remains pending. See the
 [operator guide](../site/support/evidence-export.html),
 [API contract](api.md#scoped-evidence-export-unreleased) and
 [engineering lesson](internal/scoped-evidence-export.md).
+
+### Keep milestone evidence separate from deployment qualification
+
+RFE #142's [installed-consumer milestone](internal/control-plane-milestone-qualification.md)
+passed its bounded local artifact-fresh run across all three consumers and five
+cases. Hosted qualification and runtime release remain pending. It uses owned
+Postgres/Redis state and installed Python,
+TypeScript and native LFX consumers for denied connector, changed policy, stale
+approval, rotated fixture credential and uncertain worker outcome cases. It is
+a disposable maintainer test that deliberately changes policy and kills workers.
+Do not point it at a live deployment or reuse production credentials.
+Its loopback HTTP/gRPC paths use API-key and runner-token authentication, while
+owned PostgreSQL trust authentication and unauthenticated Redis use loopback
+ephemeral ports. Matching the Supported backend pair does not qualify production
+TLS, database authentication, RLS or network posture.
+
+Before relying on a source build, read the exact artifact/source hashes,
+environment and completed cases in its receipt. A package still stamped 0.10.0
+may have been built from unreleased source and differ from registry 0.10.0.
+Per-process **Recorded deployment qualification** stays Unknown; this fixture
+does not attest to another installation, external provider, multi-replica rollout
+or independent assessment. Preserve a target-side correlation for unknown
+operations and reconcile before any retry. The surrounding Langflow workflow
+and app-owned continuation retain their existing responsibility.
