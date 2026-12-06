@@ -43,11 +43,11 @@ pending. CPH-08 scoped evidence merged through
 [RFE #140](https://github.com/getrunkite/runkite/issues/140). Cross-feature
 [installed-consumer milestone qualification](control-plane-milestone-qualification.md)
 passed its bounded local artifact-fresh run under
-[RFE #142](https://github.com/getrunkite/runkite/issues/142). Hosted qualification
-and runtime release remain pending;
-other provider checks retain their separate contracts.
+[RFE #142](https://github.com/getrunkite/runkite/issues/142). Its uploaded hosted
+receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all
+19 checks passed; runtime release remains pending. Other provider checks retain their separate contracts.
 Runtime release remains deferred.
-Updated 5 December 2026.
+Updated 6 December 2026.
 
 Strengthen Runkite's shared authority and operations boundary across existing
 frameworks. Start by making policy synchronization reliable, then make
@@ -92,7 +92,9 @@ merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remai
 pending. CPH-08 is implemented as an Admin-only bounded first-slice evidence export,
 with bounded local qualification passed. PR #141 merged as `5c56189d` after all
 19 hosted checks passed. The cross-feature milestone passed its bounded local
-artifact-fresh run; hosted qualification remains pending.
+artifact-fresh run, and its uploaded hosted receipt passed on head `6edcd6d`.
+PR #143 merged as `20cb7949` after all 19 checks passed; runtime release remains
+pending.
 Runtime release remains deferred. Earlier results do not qualify
 the later slices. No production access, live credential
 checks or comparative security benchmark was performed.
@@ -193,8 +195,10 @@ these new features as completion of either RFE.
    terminal completeness record. See the [engineering record](scoped-evidence-export.md).
    Bounded local qualification passed. PR #141 merged as `5c56189d` after all
    19 hosted checks passed. Cross-feature milestone local qualification passed
-   under RFE #142; hosted qualification, actual browser filesystem-save completion
-   and runtime release remain separate pending gates.
+   under RFE #142. Native Chrome filesystem-save verification passed separately
+   under [RFE #144](browser-evidence-save-qualification.md). The uploaded hosted
+   milestone receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949`
+   after all 19 checks passed; runtime release remains pending.
 
 CPH-01 is the first correctness patch and does not depend on the feature work.
 CPH-02 precedes any network-based credential check. CPH-03 supplies status for
@@ -606,8 +610,10 @@ under another tenant or filter. Every request is one newly authorized batch.
 The broader acceptance baseline below remains explicit for later multi-batch
 extensions; no full-history or snapshot guarantee is introduced. Bounded local
 qualification of the first slice passed. PR #141 merged as `5c56189d` after all
-19 hosted checks passed. Actual filesystem-save completion was not observed and
-remains a pre-release check. Runtime release is separate.
+19 hosted checks passed. Its earlier in-app browser pass did not observe actual
+filesystem-save completion. The separate [RFE #144 Chrome qualification](browser-evidence-save-qualification.md)
+later saved the actual file and independently matched its bytes. Runtime release
+is separate.
 
 Priority: after CPH-07's authorized query contract.
 
@@ -656,8 +662,9 @@ Keep planned, source-only, experimental and published labels distinct.
 
 The [cross-feature milestone record](control-plane-milestone-qualification.md)
 records a bounded local artifact-fresh pass under RFE #142 across all three
-consumers and five cases on Postgres/Redis. Hosted qualification and runtime
-release remain pending. This result is separate from the individually merged
+consumers and five cases on Postgres/Redis. Its uploaded hosted receipt also
+passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all 19 checks
+passed; runtime release remains pending. This result is separate from the individually merged
 slices and does not establish a production deployment qualification.
 At milestone qualification, exercise one managed Python agent, one managed
 TypeScript agent and the Langflow MCP specialist caller against the same policy
@@ -696,8 +703,9 @@ under [RFE #140](https://github.com/getrunkite/runkite/issues/140) uses the
 investigation's authorized query contract for one Admin-only bounded collection;
 bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
 hosted checks passed. The [installed-consumer milestone](control-plane-milestone-qualification.md)
-passed its bounded local artifact-fresh run under RFE #142, with hosted
-qualification and release still pending. Future reviewer/multi-batch
+passed its bounded local artifact-fresh run under RFE #142. Its uploaded hosted
+receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all
+19 checks passed; runtime release remains pending. Future reviewer/multi-batch
 exports require their own explicit contracts. No full-history claim is made. Keep each boundary,
 regression evidence, operator/UI guidance and release availability distinct.
 

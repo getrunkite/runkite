@@ -66,9 +66,10 @@ adds the next file-boundary lesson: authenticated source reads, received bytes,
 collection completeness and full history are separate claims. Its first slice
 is Admin-only with bounded local qualification passed.
 [PR #141](https://github.com/getrunkite/runkite/pull/141) merged as `5c56189d` after
-all 19 hosted checks passed. Actual browser filesystem-save completion was not
-observed and remains a separate pre-release check. Runtime release remains
-pending. The
+all 19 hosted checks passed. Its earlier in-app browser pass did not observe
+filesystem completion. The separate [native Chrome follow-up](../browser-evidence-save-qualification.md)
+under RFE #144 later saved the actual file and independently matched server bytes.
+Runtime release remains pending. The
 [operator guide](../../../site/support/evidence-export.html) covers preparation,
 partial collections and safe handling of saved metadata.
 
@@ -77,8 +78,9 @@ under [RFE #142](https://github.com/getrunkite/runkite/issues/142) now joins Pyt
 TypeScript and native LFX against the same policy transition contract on
 Postgres/Redis. Its bounded local artifact-fresh run passed all three consumers
 and five cases on 6 December 2026. Exact versions, hashes, failed attempts and
-trusted-queue recovery limits are recorded there. Hosted qualification and runtime
-release remain pending. This maintainer result does not change deployed Security
+trusted-queue recovery limits are recorded there. Its uploaded hosted receipt also
+passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all 19 checks
+passed; runtime release remains pending. This maintainer result does not change deployed Security
 posture from Unknown.
 
 ## The connected reading path

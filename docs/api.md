@@ -693,8 +693,10 @@ continuation. The next-step owner is advisory. See the
 CPH-08 under [RFE #140](https://github.com/getrunkite/runkite/issues/140)
 adds Admin-only, metadata-only NDJSON evidence collection for one exact
 investigation. Bounded local qualification passed. PR #141 merged as `5c56189d`
-after all 19 hosted checks passed. Actual browser filesystem-save completion
-remains unverified, and runtime release remains pending. Published v0.10.0 has no export. It is separate from usage CSV, trace export and the durable
+after all 19 hosted checks passed. A separate
+[native Chrome Save qualification](internal/browser-evidence-save-qualification.md)
+passed under RFE #144, including actual file/server-byte equality. Runtime release
+remains pending. Published v0.10.0 has no export. It is separate from usage CSV, trace export and the durable
 action-event push outbox.
 
 ```text
