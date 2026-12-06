@@ -9,7 +9,9 @@ producer finalization prevents the broker's terminal signal. The initial MCP
 waiter, also shared by blocking wait/A2A paths, could remain waiting despite that
 stored result. The candidate repair adds original-record-fenced durable polling
 at 250 ms and cancels its owned subscription on return; the normal broker path
-remains immediate. Repair qualification is pending in the
+remains immediate. Repaired source `7f1aa740` passed sixteen targeted local Linux
+arm64 SQLite/in-process race tests and the fifteen-case installed-consumer
+milestone. Hosted qualification remains pending in the
 [candidate record](internal/release-candidate-v0110.md#first-candidate-observations-and-blocking-failure).
 
 This changes observation, not execution or accounting authority. Unknown remains
@@ -17,7 +19,10 @@ an error requiring reconciliation. No effect is repeated, no retained work is
 acknowledged and interrupted finalization is not retried by the waiter. Keep the
 same saved operation ID/reference under the existing recovery contract; do not
 create new work merely because the original call has not returned. Published
-v0.10.0 does not contain this candidate repair.
+v0.10.0 does not contain this candidate repair. The waiter cancels its owned
+subscription context; Redis honors it, while the current in-process broker keeps
+the subscription until broker close. This does not claim backend-wide resource
+removal or unchanged polling cost.
 
 <a id="scoped-specialist-access-unreleased-source-checkout-only"></a>
 

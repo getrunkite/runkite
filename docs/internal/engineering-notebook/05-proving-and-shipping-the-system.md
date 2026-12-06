@@ -48,7 +48,7 @@ interrupted usage-hold finalization and broker close. The initial waiter depende
 on that signal; existing reference retries already polled durable state. A
 committed result and delivery of its notification are different events.
 
-The proposed repair keeps the broker's immediate path and adds a 250 ms durable
+The repair keeps the broker's immediate path and adds a 250 ms durable
 fallback fenced to the original physical run, with an owned subscription context
 cancelled when the waiter returns. Polling an arbitrary current row with the same
 public ID would introduce a different identity bug. Repeating finalization or
@@ -58,9 +58,23 @@ now be returned promptly.
 
 This trades additional bounded-frequency reads for recovery when the signal is
 lost. It does not establish a bound on database query cost or production load.
-The candidate record preserves the first failure, and the repair still needs
-deterministic failure/replacement/cancellation, race and native-consumer evidence
-at its actual final source. Component artifact passes do not override that gate.
+The candidate record preserves the first failure separately. Repaired source
+`7f1aa740` passed sixteen targeted Linux arm64 SQLite/in-process race tests and all
+fifteen installed-consumer milestone cases, with fresh archives and images
+rebuilt from that source. Retained package-input/member equivalence is recorded
+explicitly rather than calling different wheel containers identical. Hosted CI
+and publishing readiness remain live gates.
+
+Cleanup claims also need their own boundary: the waiter cancels its owned
+subscription context, and Redis honors it. The current in-process broker retains
+its subscription until broker close. A passing caller-cancellation guard does
+not independently establish resource removal in every backend.
+
+The candidate's source scan supplies another useful distinction: the normal
+symbol-level gate exited zero while reporting a module-only advisory, with no
+package/function trace. Record both facts. A gate's success, its reported
+findings and separately checked import/reachability evidence answer different
+questions; none permits a blanket vulnerability-free claim.
 
 ## Unreleased follow-up: qualify the chain after its slices
 

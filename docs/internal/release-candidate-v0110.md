@@ -1,16 +1,16 @@
 # v0.11.0 candidate qualification
 
-Status: unpublished candidate preparation and final qualification in progress
+Status: bounded local qualification of the repaired unpublished candidate passed.
+Hosted acceptance and publishing readiness are separate promotion requirements
 under [RFE #146](https://github.com/getrunkite/runkite/issues/146).
 No v0.11.0 tag, registry upload or published-image verification is established
 by this record. The currently verified release remains v0.10.0. Candidate
 version metadata and a source merge are separate from release availability.
 
-The qualification branch starts at `37db47755cdd1193e7e2124665d806b1ee7cca1e`.
-That starting identity is not the final candidate commit: coordinated version
-metadata, release instructions and this record are being prepared together.
-Record the final commit/tree and executable-input hashes before attaching new
-artifact results. Do not relabel an older build as that later source.
+The branch started at `37db47755cdd1193e7e2124665d806b1ee7cca1e`. Its first
+clean candidate and repaired candidate have separate source identities and
+results below. Later documentation commits do not change the recorded artifact
+origin. Compare the relevant inputs explicitly before carrying a result forward.
 
 ## What this candidate brings together
 
@@ -92,8 +92,8 @@ The first full candidate milestone did not pass. Its native Langflow initial MCP
 call could remain waiting after SQL committed a terminal unknown outcome but
 the producer context cancelled during finalization before broker close. Server
 cleanup then waited on that call. The prior source-slice successes did not expose
-this timing boundary. Whole-candidate qualification remains blocked pending the
-repair and new final-source receipts.
+this timing boundary. That failed first candidate is retained as history; the
+repaired source has separate local results below. It was not relabeled as a pass.
 
 The narrow repair adds an original-record-fenced durable fallback to the initial
 waiter shared by MCP, blocking wait and A2A. It polls at 250 ms while retaining
@@ -102,8 +102,95 @@ return. Existing reference-retry polling stays at 25 ms. This adds up to roughly
 four periodic reads per second per active initial waiter, plus normal reads;
 no load benchmark or unchanged-query-cost claim is made. It does not retry
 finalization, acknowledge retained work, repeat an effect or turn unknown into
-success. Deterministic red/green, replacement-row and cancellation guards,
-race checks and native consuming qualification are pending at this checkpoint.
+success. The initial checkpoint awaited deterministic, race and native-consuming
+proof. The final local results now qualify the narrower scopes below.
+
+## Repaired local candidate qualification
+
+The clean repaired source was `7f1aa74042f832ce162bbd5ec7b8a69987a4e747`, tree
+`0d986936f0e9057552dc9bd2803eb7051309071f`, version 0.11.0. Evidence is retained
+under `outputs/runkite-release-v0110-final-20261206/`. Later documentation commits
+must not silently relabel these built artifacts as a different source.
+
+- Four fresh snapshot archives passed static/member/legal/embedded-asset audits
+  and actual version execution from this source. The native macOS arm64,
+  Rosetta macOS amd64 and local Docker Linux arm64/amd64-emulation boundaries
+  remain explicit. These are private candidate archives, not tagged downloads.
+- All six local image variants were rebuilt, passed offline runtime/identity and
+  legal checks, and passed Trivy 0.72.0's normal fixable HIGH/CRITICAL policy with
+  `--ignore-unfixed`. The database was updated `2026-12-06T01:12:45Z`. Local image
+  and scan receipts do not establish a published index or all-severity safety.
+- Sixteen targeted Go 1.26.11 Linux arm64 race tests passed with CGO enabled, using
+  real SQLite and the in-process broker, with owned container cleanup confirmed.
+  This covers the three new waiter guards and thirteen neighboring MCP/retry
+  tests, with 9.113 seconds of test execution and 63.79 seconds including compile/run.
+  The earlier native Darwin focused ten-test run is a separate non-race result.
+  It is not a full API race run, Redis teardown test or hosted amd64 result.
+- The fresh installed-consumer milestone passed all fifteen cases: five each
+  through Python, TypeScript and native LFX. The main test took 18.79 seconds
+  (Go package 19.997 seconds): Python 7.03, TypeScript 2.94 and LFX 8.82 seconds.
+  Each retained four effects, one assignment, six original-attempt actions and
+  unknown recovery. No replacement dispatch or repeated effect was observed;
+  the supervisor confirmed owned backend cleanup.
+- That milestone used Go 1.26.11 darwin/arm64 with CGO disabled, Python 3.12.15/
+  LangGraph 1.2.25, Node 26.11.0/AI SDK 7.0.155, LFX 1.13.2/MCP 1.30.0 and
+  owned PostgreSQL 17.12/Redis 7.4.11. Its 1,196-input source digest was
+  `3de792e9021b09a22cbec3ea58fa47e5a1481c3c06affd8f36ec1923000736d3`;
+  the receipt digest was
+  `1d152b9fcf261950fbd5cb58094445b2cb0aa4707e89927a1d90d8ae549aca35`.
+  This remains the loopback fixture profile, not production TLS/database
+  authentication, a multi-replica soak or autonomous lease-reaper timing.
+- The normal Go source-symbol vulnerability gate exited zero using govulncheck
+  1.10.0 and Go 1.26.11, with `vuln.go.dev` database last modified
+  `2026-12-04T21:12:45Z`. It reported one module-only advisory, `GO-2026-5932`
+  in `golang.org/x/crypto` v0.58.0, without a package/function trace. Separate
+  `go list -deps ./cmd/` checks for all four Darwin/Linux arm64/amd64 release
+  targets found no affected OpenPGP packages. Their dependency lists/hashes and
+  the official advisory reference are retained in `source-audit/receipt.json`.
+  This is not a zero-findings, custom-build or all-dependencies-safe claim. No exemption or gate change
+  was used. The six npm audits, Zod repair and no-active-exception policy retain
+  their exact input evidence from the initial clean candidate.
+
+The four retained package projects have unchanged inputs between `e32c0b8e` and
+the repaired source. `retained-package-input-equivalence.json` records the shared
+input digest `6845e0da70ff0caa0fa05c01d12c4526cd11bd448b7694cc74a6007698b8bccd`.
+Their existing archive, three Python governance and twenty native AI SDK
+governance contracts therefore remain tied to those unchanged package inputs.
+No publishing credential was used by those builds.
+
+The retained npm runner tarball exactly matched the fresh installed milestone
+tarball, SHA-256
+`376d0b7cc3c3ead282e32173f5fd20f4c3dc53069d8838f3e70f37c347b051e4`.
+Direct mTLS tests consumed that retained tarball with the repaired plane on
+Node 22.19.0 and 26.11.0. The retained Python wheel's container SHA-256,
+`bb202d6008ad2be1488a06af01cde3afb87b2fa8222b673fdba364162c582ae0`,
+differed from the fresh consumed wheel's
+`db70a788ff5f3d82b2de166ff227a1e81d456e66b45f19c306b91b136f47501e`.
+All sixty members, including metadata and legal bytes, matched independently.
+This is member-content equivalence, not an identical wheel-container claim.
+
+Subscription cleanup is deliberately narrower than backend-wide removal. The
+waiter cancels its owned subscription context on return. Redis honors that
+context; the current in-process broker retains its subscription until broker
+close. The tests do not prove every backend resource was independently removed.
+The 250 ms fallback adds reads; no load benchmark, unchanged-cost claim or hard
+end-to-end response SLA has been established.
+
+[PR #147](https://github.com/getrunkite/runkite/pull/147) tracks final hosted
+acceptance of this candidate. PR #145's earlier API-package aggregate ten-minute
+budget failure had no observed earlier assertion failure; its unchanged rerun
+must be assessed through the [live checks](https://github.com/getrunkite/runkite/pull/145/checks),
+not a stale documentation snapshot. Local results do not establish final hosted
+approval. Required current-head checks, review and each destination's publishing
+authority remain live promotion gates. No tag or publication is authorized or
+established by this record.
+
+The final machine summary,
+`outputs/runkite-release-v0110-final-20261206/qualification-summary.json`,
+validates the source-bound receipt hashes and counts. It records
+`local_gates_passed_pending_hosted_and_publishing`, not a published release.
+Any later documentation-only commit needs an explicit comparison of the
+relevant runtime/artifact inputs before carrying these results forward.
 
 ## Upgrade sequence
 
@@ -162,18 +249,19 @@ to make an earlier approval usable again. See the
 
 ## Qualification gates
 
-The gates below are pending until final-source receipts are attached. An earlier
-green PR, a built image or saved configuration is not a substitute for the named
-test or its result.
+Checked items below refer only to the named local candidate and retained package
+input equivalence above. Unchecked broader runtime/UI, hosted and publishing
+conditions remain open. An earlier green PR, a built image or saved configuration
+is not a substitute for a gate's actual result.
 
-- [ ] Final source: record the clean commit/tree, actual version metadata and
+- [x] Recorded local candidate source: record the clean commit/tree, actual version metadata and
   executable/embedded-asset hashes. Pass the coordinated version/tag checks,
   release-helper regressions and actual GoReleaser configuration validation.
 - [ ] Runtime and schema: run the required Go/API/command and race suites,
   affected SQL backend/migration tests, policy authority/publication regressions
   and recovery/evidence checks on the final inputs. Record exact versions,
   authentication, topology, platforms, skips and duration limits.
-- [ ] Installed consumers: build fresh 0.11.0 Python and npm distributions,
+- [x] Installed consumers: build fresh 0.11.0 Python and npm distributions,
   verify their installed bytes outside the checkout and exercise the relevant
   native worker/helper contracts. Record which SDK profiles and backend pairs
   actually ran. Preserve the Langflow/app-owned execution boundary.
@@ -181,15 +269,15 @@ test or its result.
   embedded assets. Check the affected operator views, static handbook and local
   links. Keep actual-browser evidence separate from parser/unit tests, source
   comparisons and platform compatibility claims.
-- [ ] Versioned archives: build all four Darwin/Linux arm64/amd64 archives from
+- [x] Versioned archives: build all four Darwin/Linux arm64/amd64 archives from
   the candidate source. Inspect regular members, architecture, licenses/notices,
   checksums, exact README/OpenAPI bytes and embedded Admin membership. Execute
   each archive's version probe with native versus emulated execution explicit.
-- [ ] Versioned packages/images: validate both npm packages, both Python
+- [x] Versioned packages/images: validate both npm packages, both Python
   wheel/sdist pairs and all three image repositories on Linux arm64/amd64.
   Verify versions, runtime/CLI contracts, legal content and immutable digests.
   Keep build success, runtime smoke checks and vulnerability scans separate.
-- [ ] Security gates: run current package/image/source checks under their normal
+- [x] Local security gates: run current package/image/source checks under their normal
   policies. Do not renew the expired v0.10.0 Admin advisory exception or weaken
   a gate to obtain a candidate pass. Record residual findings and scan scope.
 - [ ] Hosted qualification: pass required CI and relevant qualification workflows
@@ -202,10 +290,10 @@ test or its result.
   its own observed result.
 
 Maintainer evidence will be retained under
-`outputs/runkite-release-v0110-20261206/`. The final commit/tree, source/artifact
-hashes, completed gate receipts, exact runtime versions and remaining
-qualification limits have not yet been filled in. Attach those observations
-before changing a checkbox; do not infer them from this checklist.
+`outputs/runkite-release-v0110-20261206/`. The local source/tree, component and installed-consumer receipts and their
+exact limits are recorded above. Broader hosted and publishing-readiness results
+remain open. Attach actual observations before changing another checkbox; do
+not infer them from this checklist.
 
 ## Publication remains separate
 

@@ -724,7 +724,9 @@ tracked under [RFE #146](https://github.com/getrunkite/runkite/issues/146):
 freeze its final source, qualify version-stamped packages/archives/images and
 embedded UI, check the coordinated SQL/writer upgrade, pass hosted gates and
 inspect publishing readiness. Candidate checkboxes remain pending until their
-actual receipts exist. Do not relabel the source-built 0.10.0 milestone artifacts
+actual receipts exist. The repaired 0.11.0 source `7f1aa740` passed the bounded
+local candidate gates; current-head hosted and publishing-readiness acceptance
+remain open. Do not relabel the source-built 0.10.0 milestone artifacts
 as 0.11.0 or move historical browser/hosted evidence to a new commit implicitly.
 Actual release authorization/publication and the corresponding README/site
 availability promotion remain separate steps. See the

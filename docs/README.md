@@ -4,7 +4,9 @@ Focused guides extracted from the root README. Start with the [root README](../R
 
 **v0.11.0 is an unpublished candidate.** The
 [candidate record](internal/release-candidate-v0110.md) tracks final-source,
-artifact, hosted and publishing-readiness qualification. Operators should read
+artifact, hosted and publishing-readiness qualification. Bounded local gates
+passed at repaired source `7f1aa740`; hosted and publishing-readiness acceptance
+remain open. Operators should read
 the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrade).
 Previously passing hardening slices keep their measured scope; they do not
 establish candidate publication. The verified release remains v0.10.0.
