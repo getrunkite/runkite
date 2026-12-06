@@ -6,6 +6,8 @@ on:
       - "typescript/**/package*.json"
       - "examples/**/package*.json"
       - "scripts/npm_audit_policy.py"
+      - "scripts/npm_runtime_audit.py"
+      - "scripts/test_npm_runtime_audit.py"
       - ".github/workflows/runtime-dependency-audit.yml"
   push:
     branches: [main]
@@ -13,6 +15,8 @@ on:
       - "typescript/**/package*.json"
       - "examples/**/package*.json"
       - "scripts/npm_audit_policy.py"
+      - "scripts/npm_runtime_audit.py"
+      - "scripts/test_npm_runtime_audit.py"
       - ".github/workflows/runtime-dependency-audit.yml"
 
 permissions:
@@ -42,6 +46,8 @@ jobs:
           python-version: "3.12"
       - name: Install the release npm client
         run: npm install --global --ignore-scripts npm@12.2.2
+      - name: Test the strict runtime audit gate
+        run: python3 -m unittest discover -s scripts -p test_npm_runtime_audit.py -v
       - name: Audit the committed lockfile without installing dependencies
         working-directory: ${{ matrix.package }}
         shell: bash
@@ -50,19 +56,8 @@ jobs:
           npm audit --package-lock-only --ignore-scripts --json --audit-level=high > "$RUNNER_TEMP/npm-audit.json"
           audit_status=$?
           set -e
-          # A registry outage is an incomplete qualification, not a clean audit.
-          python3 - "$RUNNER_TEMP/npm-audit.json" <<'PY'
-          import json
-          import sys
-          with open(sys.argv[1], encoding="utf-8") as report:
-              data = json.load(report)
-          if (data.get("error") or data.get("auditReportVersion") != 2
-                  or not isinstance(data.get("vulnerabilities"), dict)
-                  or not isinstance(data.get("metadata", {}).get("vulnerabilities"), dict)):
-              raise SystemExit("Public registry audit did not return a complete report")
-          print(json.dumps(data["metadata"]["vulnerabilities"], sort_keys=True))
-          PY
-          python3 ../../scripts/npm_audit_policy.py "$RUNNER_TEMP/npm-audit.json" "$audit_status"
+          # Every failed command or incomplete report blocks this no-exception gate.
+          python3 ../../scripts/npm_runtime_audit.py "$RUNNER_TEMP/npm-audit.json" "$audit_status"
       - name: Retain the public dependency report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

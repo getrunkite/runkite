@@ -2,6 +2,23 @@
 
 > Deep dive moved from the root README. For a 60-second overview see the [root README](../README.md).
 
+## Initial terminal observation (v0.11.0 candidate, unpublished)
+
+Final qualification found that SQL can commit a terminal run while cancelled
+producer finalization prevents the broker's terminal signal. The initial MCP
+waiter, also shared by blocking wait/A2A paths, could remain waiting despite that
+stored result. The candidate repair adds original-record-fenced durable polling
+at 250 ms and cancels its owned subscription on return; the normal broker path
+remains immediate. Repair qualification is pending in the
+[candidate record](internal/release-candidate-v0110.md#first-candidate-observations-and-blocking-failure).
+
+This changes observation, not execution or accounting authority. Unknown remains
+an error requiring reconciliation. No effect is repeated, no retained work is
+acknowledged and interrupted finalization is not retried by the waiter. Keep the
+same saved operation ID/reference under the existing recovery contract; do not
+create new work merely because the original call has not returned. Published
+v0.10.0 does not contain this candidate repair.
+
 <a id="scoped-specialist-access-unreleased-source-checkout-only"></a>
 
 ## Scoped specialist access (v0.10.0)

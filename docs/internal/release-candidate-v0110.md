@@ -55,6 +55,56 @@ credentials or database access. Independent security assessment under RFE #52,
 sustained production soak and comparative security rankings remain outside this
 maintainer qualification.
 
+## First candidate observations and blocking failure
+
+The initial clean candidate was `e32c0b8e247bcdc395b64538b2982ee554bd7c81`, tree
+`462c9f8e746a156a94b67133c5b6719f6fb856dc`, version 0.11.0. Its component
+results below are genuine passes at that source, not a qualified-candidate claim
+or proof for a later repair build:
+
+- All four local snapshot archives passed static inspection and actual binary
+  version execution. macOS arm64 was native, macOS amd64 used installed Rosetta,
+  and Linux probes used owned Docker execution bases with amd64 emulation on the
+  arm64 engine. A version probe does not establish application or HA behavior.
+- All three local candidate images on Linux arm64 and amd64 built and passed
+  their offline identity, legal-content and runtime contracts. Those are local
+  images, not published indexes or managed-dispatch/provider qualification.
+- Trivy 0.72.0 scanned all six actual local image archives using its database
+  updated `2026-12-06T01:12:45Z`. The normal fixable HIGH/CRITICAL policy with
+  `--ignore-unfixed` passed. This is not an all-severity or zero-vulnerability
+  claim.
+- Fresh package builds and their archive/installed contracts passed: four Python
+  runner artifact tests, three Python governance artifact tests, twenty native
+  AI SDK governance tests and the Node 22 runner mTLS contract. Exact artifacts,
+  versions and package-input hashes remain in the retained receipts.
+- The six runtime/example npm lockfile audits passed without exceptions after
+  the TypeScript echo example's Zod floor/resolution repair. Registry availability
+  is required for these audits. The expired historical Admin exception is not
+  active or reused. Fresh source vulnerability checking also passed within its
+  recorded scope.
+
+Receipts are under `outputs/runkite-release-v0110-20261206/`: `go-artifacts`,
+`images-{arm64,amd64}/{build,runtime,scan}`, `packages` and `source-audit`.
+Earlier archive-audit attempts remain separate from the final passing static
+audit. No publishing credentials were used by the package build/audit checks.
+
+The first full candidate milestone did not pass. Its native Langflow initial MCP
+call could remain waiting after SQL committed a terminal unknown outcome but
+the producer context cancelled during finalization before broker close. Server
+cleanup then waited on that call. The prior source-slice successes did not expose
+this timing boundary. Whole-candidate qualification remains blocked pending the
+repair and new final-source receipts.
+
+The narrow repair adds an original-record-fenced durable fallback to the initial
+waiter shared by MCP, blocking wait and A2A. It polls at 250 ms while retaining
+the immediate broker fast path, and owns/cancels its subscription context on
+return. Existing reference-retry polling stays at 25 ms. This adds up to roughly
+four periodic reads per second per active initial waiter, plus normal reads;
+no load benchmark or unchanged-query-cost claim is made. It does not retry
+finalization, acknowledge retained work, repeat an effect or turn unknown into
+success. Deterministic red/green, replacement-row and cancellation guards,
+race checks and native consuming qualification are pending at this checkpoint.
+
 ## Upgrade sequence
 
 This is the candidate upgrade plan from v0.10.0. Do not install an unpublished

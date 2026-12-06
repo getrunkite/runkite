@@ -39,6 +39,29 @@ history, record the next release's actual path, and promote the website's releas
 labels only after public artifacts pass verification. Until then v0.11.0 remains
 unpublished and the candidate gates remain pending where no new receipt exists.
 
+### Candidate finding: durable completion and notification are separate
+
+The first 0.11.0 candidate built valid archives and images, yet its native
+Langflow milestone exposed a waiting bug. SQL could commit a terminal
+reconciliation-required/unknown result before a cancelled producer context
+interrupted usage-hold finalization and broker close. The initial waiter depended
+on that signal; existing reference retries already polled durable state. A
+committed result and delivery of its notification are different events.
+
+The proposed repair keeps the broker's immediate path and adds a 250 ms durable
+fallback fenced to the original physical run, with an owned subscription context
+cancelled when the waiter returns. Polling an arbitrary current row with the same
+public ID would introduce a different identity bug. Repeating finalization or
+the external effect would cross a different authority boundary. An observed
+unknown result must remain an error requiring reconciliation, even when it can
+now be returned promptly.
+
+This trades additional bounded-frequency reads for recovery when the signal is
+lost. It does not establish a bound on database query cost or production load.
+The candidate record preserves the first failure, and the repair still needs
+deterministic failure/replacement/cancellation, race and native-consumer evidence
+at its actual final source. Component artifact passes do not override that gate.
+
 ## Unreleased follow-up: qualify the chain after its slices
 
 The eight CPH slices have separate bounded evidence and merged source.
