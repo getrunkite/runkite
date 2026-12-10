@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Website availability · Runkite Docs</title>
+    <meta name="description" content="Runkite website recovery, verified v0.10.0 download scope and remaining GitHub dependencies." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./support.css?v=20261108-final" />
+    <link rel="canonical" href="https://getrunkite.com/support/website-availability.html" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">docs</p>
+        <nav aria-label="Page navigation"><a href="../downloads/">Download v0.10.0</a>
+          <a href="install.html">Installation guide</a>
+          <a href="./">Documentation</a>
+          <a href="try.html">Demo guide</a>
+          <a href="feature-map.html">Feature and release scope</a></nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar"><a href="../">Product</a><a href="./">Documentation</a><a href="../downloads/">Downloads</a></div>
+        <h1>Website availability</h1>
+        <p class="lede">Documentation and verified v0.10.0 downloads are hosted with this website. Public access to the GitHub project is under review.</p>
+        <p>Last reviewed: December 10, 2026. We have an active GitHub support appeal. The restriction's cause and resolution date have not been confirmed. This page records that review state and is updated separately from GitHub.</p>
+        <h2 id="available">Website and download scope</h2>
+        <ul>
+          <li>The product pages, documentation, engineering pages and recorded Admin previews are static website content.</li>
+          <li>The <a href="../downloads/">download catalog</a> hosts the four original v0.10.0 Linux and macOS control-plane archives, their checksum file and three released OpenAPI documents.</li>
+          <li>Sizes and SHA256 digests were matched to original release metadata before the recovery upload. Verify the archive you receive before extracting or running it.</li>
+        </ul>
+        <h2 id="github-dependencies">Resources that remain separate</h2>
+        <p>The GitHub repository, issues, pull requests, GitHub Releases pages, source checkout instructions, Helm chart, runnable source examples and GHCR images remain dependent on GitHub access. Publishing this website does not restore those resources or establish whether a particular image pull succeeds.</p>
+        <p>npm and PyPI runner and governance packages are separate registry channels. They have not been copied into this mirror. A reachable package page or a website deployment is not proof of a successful fresh installation. Use matching versions and validate your own environment through the <a href="install.html#packages">installation map</a>.</p>
+        <h2 id="release-boundary">Release and runtime boundary</h2>
+        <p><strong>v0.10.0 remains the verified published release.</strong> The v0.11.0 release candidate is held while GitHub review and final qualification remain pending. Documentation marked unreleased describes source work and does not make those controls available in v0.10.0.</p>
+        <p>The public website does not run your control plane, agents, database or queue. It does not upgrade an installed binary or its embedded Admin. The <a href="../admin/">shared Admin availability page</a> remains separate from the recorded previews and your own <a href="production.html">self-hosted deployment</a>.</p>
+      </main>
+    </div>
+  </body>
+</html>

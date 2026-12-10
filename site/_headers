@@ -1,0 +1,35 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/downloads/v0.10.0/checksums.txt
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/openapi-admin.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/openapi-internal.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/openapi.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/runkite_0.10.0_Darwin_arm64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.10.0_Darwin_arm64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/runkite_0.10.0_Darwin_x86_64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.10.0_Darwin_x86_64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/runkite_0.10.0_Linux_arm64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.10.0_Linux_arm64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.10.0/runkite_0.10.0_Linux_x86_64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.10.0_Linux_x86_64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable

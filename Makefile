@@ -24,13 +24,17 @@ vet:
 
 # --- Tests ---
 
-.PHONY: check-doc-links
-check-doc-links:
+.PHONY: prepare-site-downloads check-doc-links
+prepare-site-downloads:
+	python3 scripts/prepare-release-mirror.py --fetch
+
+check-doc-links: prepare-site-downloads
 	python3 scripts/check-doc-links.py
 
 .PHONY: test-site
 test-site: check-doc-links
 	python3 -m unittest discover -s scripts -p test_wait_pages_artifact.py
+	python3 -m unittest discover -s scripts -p test_release_mirror.py
 	node --test tests/site_docs_test.cjs tests/site_execution_flow_test.cjs tests/site_admin_status_test.cjs tests/site_walkthrough_test.cjs tests/site_product_tour_test.cjs
 
 .PHONY: test-trinity-specialist

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download v0.10.0 · Runkite</title>
+    <meta name="description" content="Verified Runkite v0.10.0 control-plane downloads for Linux and macOS, SHA256 checksums and released OpenAPI specifications." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../support/support.css?v=20261108-final" />
+    <link rel="canonical" href="https://getrunkite.com/downloads/" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#main-content">Skip to content</a>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="../">run<span>kite</span></a>
+        <p class="brand-sub">downloads</p>
+        <nav aria-label="Page navigation"><div class="nav-group">v0.10.0</div>
+          <a href="#binaries">Control-plane binaries</a>
+          <a href="#verify">Verify your download</a>
+          <a href="#openapi">OpenAPI specifications</a>
+          <div class="nav-group">Continue</div>
+          <a href="../support/install.html">Installation guide</a>
+          <a href="../support/production.html">Production setup</a>
+          <a href="../support/website-availability.html">Website availability</a>
+          <a href="../support/">Documentation</a></nav>
+      </aside>
+      <main class="main" id="main-content" tabindex="-1">
+        <div class="topbar"><a href="../">Product</a><a href="../support/">Documentation</a><a href="../support/website-availability.html">Availability</a></div>
+        <h1>Download Runkite v0.10.0</h1>
+        <p class="lede">The control plane, ready for your infrastructure. These archives contain the Go API server and embedded Admin UI. You do not need Go to run a prebuilt binary.</p>
+        <p class="note"><strong>Published release: v0.10.0.</strong> The files below are exact copies of the released assets. Their sizes and SHA256 digests were matched against GitHub release metadata during recovery on December 10, 2026. The v0.11.0 candidate remains unpublished. A website update does not add new features to these binaries.</p>
+        <p>Public GitHub repository access is under review. These files are hosted with this website, independently of GitHub Releases. The mirror covers the four control-plane archives, their original checksum file and three OpenAPI documents. See <a href="../support/website-availability.html">what remains dependent on GitHub</a>.</p>
+        <h2 id="binaries">Choose your operating system and processor</h2>
+        <p>Choose <code>arm64</code> for Apple silicon or Linux ARM64, and <code>x86_64</code> for Intel or AMD 64-bit processors. There is no native Windows binary in this release. Match your runner and control-plane versions.</p>
+        <article class="card" aria-labelledby="mac-arm64">
+          <h2 id="mac-arm64">macOS · Apple silicon</h2>
+          <p><a href="./v0.10.0/runkite_0.10.0_Darwin_arm64.tar.gz" download="runkite_0.10.0_Darwin_arm64.tar.gz">Download macOS arm64</a> · 15,536,966 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">b3408ce1a4786700650a7d6454eb84f3174d347c059788234adf77af62095ad0</code></p>
+        </article>
+        <article class="card" aria-labelledby="mac-x86-64">
+          <h2 id="mac-x86-64">macOS · Intel</h2>
+          <p><a href="./v0.10.0/runkite_0.10.0_Darwin_x86_64.tar.gz" download="runkite_0.10.0_Darwin_x86_64.tar.gz">Download macOS x86_64</a> · 16,677,558 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">79b48c8add76a62d51f9b103301d9d5e39fc0c48644c578cd0253b48bfc069cb</code></p>
+        </article>
+        <article class="card" aria-labelledby="linux-arm64">
+          <h2 id="linux-arm64">Linux · ARM64</h2>
+          <p><a href="./v0.10.0/runkite_0.10.0_Linux_arm64.tar.gz" download="runkite_0.10.0_Linux_arm64.tar.gz">Download Linux arm64</a> · 14,845,798 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">ca0a68c6a6184ea0413313962342abbd81b94b508c1c65c7fdc1f093246ac1a0</code></p>
+        </article>
+        <article class="card" aria-labelledby="linux-x86-64">
+          <h2 id="linux-x86-64">Linux · Intel / AMD 64-bit</h2>
+          <p><a href="./v0.10.0/runkite_0.10.0_Linux_x86_64.tar.gz" download="runkite_0.10.0_Linux_x86_64.tar.gz">Download Linux x86_64</a> · 16,319,040 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">e3d74c17c75a92e53fed0e7c102283ff161d44f3c2456efc74bd87aa1d26dea7</code></p>
+        </article>
+        <h2 id="verify">Verify before extracting or running</h2>
+        <ol class="steps">
+          <li>Download the archive for your platform and the original <a href="./v0.10.0/checksums.txt" download="checksums.txt">checksums.txt</a>.</li>
+          <li>Calculate the archive's SHA256. On macOS, use <code>shasum -a 256 filename.tar.gz</code>. On Linux, use <code>sha256sum filename.tar.gz</code>. Replace the filename with the archive you downloaded.</li>
+          <li>Compare the complete digest with the matching filename in <code>checksums.txt</code> and above. If it differs, stop and discard that download.</li>
+          <li>After a match, extract the archive in a dedicated directory and follow the <a href="../support/install.html">installation guide</a>. Configure your own agents and a matching runner. Production deployments need the <a href="../support/production.html">documented authentication and operational controls</a>.</li>
+        </ol>
+        <p>The <a href="./v0.10.0/manifest.json">mirror manifest</a> records original release asset IDs, sizes, digests and the release source commit. It is a provenance summary, not a new signature or attestation. The original <a href="https://github.com/getrunkite/runkite/releases/tag/v0.10.0">GitHub release record</a> may be unavailable during the review.</p>
+        <p class="note"><strong>Upgrading an existing deployment?</strong> Follow the <a href="../support/ops.html#assignment-identity-upgrade">coordinated v0.10.0 upgrade</a>, including stopped writers, restorable backups and matching component versions. Replacing only a binary is insufficient.</p>
+        <h2 id="openapi">Released OpenAPI specifications</h2>
+        <ul>
+          <li><a href="./v0.10.0/openapi.json">Public API · openapi.json</a></li>
+          <li><a href="./v0.10.0/openapi-admin.json">Admin API · openapi-admin.json</a></li>
+          <li><a href="./v0.10.0/openapi-internal.json">Internal API · openapi-internal.json</a></li>
+        </ul>
+        <p>These are the documents attached to v0.10.0. They do not expose a hosted API or authorize access to a control plane.</p>
+        <h2 id="other-components">Runners, helpers and source assets</h2>
+        <p>Python and Node.js runners and governance helpers are separate packages. Use the <a href="../support/install.html#packages">component installation map</a> to choose them. npm and PyPI links remain separate registry channels; this download mirror does not verify a fresh registry installation. GHCR images, Helm charts, source examples and source builds still require their respective GitHub resources.</p>
+      </main>
+    </div>
+  </body>
+</html>
