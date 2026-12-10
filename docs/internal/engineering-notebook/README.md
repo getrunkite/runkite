@@ -269,3 +269,10 @@ provider operations require their own evidence.
   isolated provider execution, local race/browser and hosted amd64 race results,
   private evidence ownership, pinned images/TLS, actual protocol shapes, separate
   inspection permissions and explicit database-access limits.
+
+## Publication resilience follow-up
+
+[Public availability needs its own recovery boundary](06-publication-resilience.md)
+records the December 10, 2026 website recovery work, exact v0.10.0 download
+identity, staging checks and DNS rollback boundary. This operational note does
+not publish v0.11.0 or resolve the GitHub moderation review.

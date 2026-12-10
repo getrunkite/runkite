@@ -1,9 +1,9 @@
-# Runkite landing (GitHub Pages)
+# Runkite public website
 
-Product site source. `.github/workflows/pages.yml` publishes this folder as a
-GitHub Pages artifact. Once the custom domain and DNS are configured, the same
-deployment serves https://getrunkite.com/; the project URL
-https://getrunkite.github.io/runkite/ redirects to the canonical domain.
+Product site source. Cloudflare Workers Static Assets serves
+https://getrunkite.com/ and https://www.getrunkite.com/ using a manually prepared
+upload. Source pushes do not automatically publish to Cloudflare. The manually
+dispatched Pages workflow is a separate publication path.
 Visuals live in `assets/`.
 
 **Website:** https://getrunkite.com/
@@ -17,6 +17,8 @@ Visuals live in `assets/`.
 - [`/support/`](./support/). Docs handbook (catalog + feature guides + chapters + decisions)
 - [`/support/integrations.html`](./support/integrations.html), ecosystem use cases, setup paths and tested scope
 - [`/support/sdk-integration.html`](./support/sdk-integration.html), execution ownership and SDK integration paths
+- [`/downloads/`](./downloads/), original v0.10.0 downloads and checksums
+- [`/support/website-availability.html`](./support/website-availability.html), recovery scope and GitHub dependencies
 - [`/design/`](./design/), engineering notes hub (fencing, subscribe-before-enqueue, createRunCtx, poison pill)
 - [`/admin/`](https://getrunkite.com/admin/), retained public Admin availability route
 
@@ -26,16 +28,22 @@ landing. Keep those stubs as redirects, not alternate copies of the product page
 
 ## Source and release labels
 
-The Pages workflow uploads this directory as static HTML whenever `site/**`
-changes reach `main`. Editing Markdown in `docs/` does not regenerate this
-handbook. Keep the public HTML and its linked Markdown references aligned.
+Editing Markdown in `docs/` does not regenerate this handbook. Keep public
+HTML and linked Markdown aligned. A merge still needs a separate Cloudflare
+publication before it appears in production.
 
-There is no second static-site deployment to a separate web server. Configure
-the canonical custom domain in the repository's Pages settings and DNS, then
-verify its HTTPS response after the Pages workflow completes. The publishing
-source is GitHub Actions, so a source-tree `CNAME` file is not required and is
-ignored by Pages. See [the hosting runbook](../docs/site-hosting.md) and the
-[GitHub domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+Run `make test-site` before packaging an upload. It prepares missing original
+v0.10.0 files against `downloads/v0.10.0/manifest.json` before checking links.
+CI and manual Pages use the same gate. For offline use, prepare files with
+`scripts/prepare-release-mirror.py --assets-dir /path/to/originals` first.
+Track the manifest, not generated archives or schema copies. Never rebuild or
+replace bytes at an immutable download URL.
+
+The Cloudflare Worker retains existing DNS records and uses exact apex and
+`www` routes. Its workers.dev hostname shares production assets and is not
+isolated staging. Read [the hosting overview](../docs/site-hosting.md) and
+[the recovery runbook](../deployment/README.md) before publishing or changing
+routing. Automatic GitHub-to-Cloudflare synchronization is not configured.
 
 The public demo backend is currently offline. Keep Admin links and `/admin/`
 available as a small static status page with local setup guidance. Availability
@@ -205,7 +213,7 @@ link to their integration contracts.
 
 For a presentation change, check the homepage at 320, 390, 768 and 1440 pixel
 widths, keyboard focus and Play/Pause behavior. Verify local links, SVG/JPEG
-dimensions and all images before allowing the existing Pages workflow to publish.
+dimensions and all images before any public website deployment.
 Also inspect the entire page from hero to footer at wide and narrow widths,
 including each flow view and the operations section. Check text reflow at 200%
 browser zoom, not only page width: compare text and card bounds, look for clipped

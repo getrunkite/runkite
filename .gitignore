@@ -83,3 +83,13 @@ examples/gemini/**/node_modules/
 
 # Local screenshot scratch
 .tmp-admin-shots/
+
+# Generated original v0.10.0 website downloads. Keep manifest.json tracked.
+/site/downloads/v0.10.0/runkite_0.10.0_Darwin_arm64.tar.gz
+/site/downloads/v0.10.0/runkite_0.10.0_Darwin_x86_64.tar.gz
+/site/downloads/v0.10.0/runkite_0.10.0_Linux_arm64.tar.gz
+/site/downloads/v0.10.0/runkite_0.10.0_Linux_x86_64.tar.gz
+/site/downloads/v0.10.0/checksums.txt
+/site/downloads/v0.10.0/openapi.json
+/site/downloads/v0.10.0/openapi-admin.json
+/site/downloads/v0.10.0/openapi-internal.json

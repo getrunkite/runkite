@@ -164,6 +164,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test release mirror integrity gates
+        run: python3 -m unittest discover -s scripts -p test_release_mirror.py
+
+      - name: Prepare verified website downloads
+        timeout-minutes: 5
+        run: python3 scripts/prepare-release-mirror.py --fetch
+
       - name: Check public documentation links
         run: python3 scripts/check-doc-links.py
 
