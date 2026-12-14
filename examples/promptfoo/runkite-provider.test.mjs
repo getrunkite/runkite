@@ -29,6 +29,33 @@ async function fixture(t, options = {}) {
   return { root, directory, provider, calls, setValues(value) { values = value; } };
 }
 
+// Deadline tests control only the total timer. Request timers stay native.
+// Keep these static mocks scoped to serial tests in this process.
+function controlledTotalDeadline(t, milliseconds) {
+  const controller = new AbortController();
+  const nativeTimeout = AbortSignal.timeout.bind(AbortSignal);
+  let requests = 0;
+  t.mock.method(AbortSignal, 'timeout', (delay) => {
+    if (delay !== milliseconds) return nativeTimeout(delay);
+    requests++;
+    return controller.signal;
+  });
+  return {
+    expire() { controller.abort(new DOMException('Fixture total deadline', 'TimeoutError')); },
+    get requests() { return requests; },
+  };
+}
+
+async function within(promise, milliseconds, label) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), milliseconds); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
 test('public managed create, get and wait preserve prompt and durable private binding', async (t) => {
   const f = await fixture(t, { reference: REF });
   const prompt = 'raw prompt\nwith whitespace  ';
@@ -196,16 +223,46 @@ test('explicit JSON mode returns full values and only consistent measured usage'
   assert.equal((await f.provider.callApi('input')).tokenUsage, undefined);
 });
 
-test('total deadline bounds a fetch that ignores AbortSignal without a second create', async (t) => {
-  const f = await fixture(t, { config: { timeoutMs: 60, requestTimeoutMs: 20 }, respond: () => new Promise(() => {}) });
-  const started = performance.now();
-  // Keep the event loop alive while testing native AbortSignal.timeout timers.
-  const keepAlive = setInterval(() => {}, 100);
-  t.after(() => clearInterval(keepAlive));
-  const result = await f.provider.callApi('input');
+test('total deadline bounds a fetch that ignores AbortSignal without a second create', { timeout: 7000 }, async (t) => {
+  const deadline = controlledTotalDeadline(t, 60);
+  let fetchStarted;
+  const ready = new Promise((resolve) => { fetchStarted = resolve; });
+  const f = await fixture(t, { config: { timeoutMs: 60, requestTimeoutMs: 20 }, respond: ({ call }) => {
+    fetchStarted(call.signal);
+    return new Promise(() => {});
+  } });
+  const invocation = f.provider.callApi('input');
+  try {
+    const requestSignal = await within(ready, 5000, 'fetch stage was not reached after receipt persistence');
+    assert.equal(requestSignal.aborted, false, 'request expiry must not satisfy this total-deadline test');
+    deadline.expire();
+    assert.equal(requestSignal.aborted, true, 'total expiry must reach the active request');
+    const result = await within(invocation, 500, 'total expiry did not bound the stalled fetch');
+    assert.match(result.error, /unknown/);
+    assert.equal(result.metadata.runkite.state, 'unknown');
+    assert.equal(result.metadata.creation_attempted, true);
+    assert.equal(deadline.requests, 1);
+    assert.equal(f.calls.filter((c) => c.method === 'POST').length, 1);
+  } finally {
+    deadline.expire();
+    await within(invocation, 500, 'fixture invocation did not drain').catch(() => {});
+  }
+});
+
+test('expired total deadline never dispatches an already durable intent', async (t) => {
+  const f = await fixture(t);
+  const intent = {
+    version: 1, endpoint: f.provider.baseUrl, profile: f.provider.profile, agent_id: f.provider.agentId,
+    run_id: 'pfoo-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', thread_id: 'pfoo-fixture-thread',
+    input_sha256: 'a'.repeat(64),
+  };
+  const receipt = await saveIntent(f.directory, intent);
+  const expired = AbortSignal.abort(new DOMException('Fixture total deadline', 'TimeoutError'));
+  const result = await within(f.provider.execute(intent, receipt, expired, { messages: [{ role: 'user', content: 'input' }] }), 500, 'expired execution did not settle');
   assert.match(result.error, /unknown/);
-  assert.ok(performance.now() - started < 500);
-  assert.equal(f.calls.filter((c) => c.method === 'POST').length, 1);
+  assert.equal(result.metadata.creation_attempted, false);
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(await loadIntent(receipt), intent);
 });
 
 test('caller abort detaches observation, creates no cancellation request and allows read-only recovery', async (t) => {
@@ -230,15 +287,36 @@ test('oversized or malformed response fails closed without replay', async (t) =>
   }
 });
 
-test('response body stalls are bounded by the total observation deadline', async (t) => {
-  const f = await fixture(t, { config: { timeoutMs: 60, requestTimeoutMs: 20 }, respond: ({ call, run, json }) => call.method === 'POST' ? json(run) : new Response(new ReadableStream({ start() {} })) });
-  const keepAlive = setInterval(() => {}, 100);
-  t.after(() => clearInterval(keepAlive));
-  const started = performance.now();
-  const result = await f.provider.callApi('input');
-  assert.match(result.error, /unknown/);
-  assert.ok(performance.now() - started < 500);
-  assert.equal(f.calls.filter((c) => c.method === 'POST').length, 1);
+test('response body stalls are bounded by the total observation deadline', { timeout: 7000 }, async (t) => {
+  const deadline = controlledTotalDeadline(t, 60);
+  let bodyReadStarted;
+  const ready = new Promise((resolve) => { bodyReadStarted = resolve; });
+  let bodyCancelled = false;
+  const f = await fixture(t, { config: { timeoutMs: 60, requestTimeoutMs: 20 }, respond: ({ call, run, json }) => {
+    if (call.method === 'POST') return json(run);
+    // No eager prefetch: pull proves that boundedJSON actually requested data.
+    return new Response(new ReadableStream({
+      pull() { bodyReadStarted(call.signal); return new Promise(() => {}); },
+      cancel() { bodyCancelled = true; },
+    }, { highWaterMark: 0 }));
+  } });
+  const invocation = f.provider.callApi('input');
+  try {
+    const requestSignal = await within(ready, 5000, 'body-read stage was not reached after receipt persistence');
+    assert.equal(requestSignal.aborted, false, 'request expiry must not satisfy this total-deadline test');
+    deadline.expire();
+    assert.equal(requestSignal.aborted, true, 'total expiry must reach the active request');
+    const result = await within(invocation, 500, 'total expiry did not bound the stalled body');
+    assert.match(result.error, /unknown/);
+    assert.equal(result.metadata.runkite.state, 'unknown');
+    assert.equal(result.metadata.creation_attempted, true);
+    assert.equal(deadline.requests, 1);
+    assert.equal(bodyCancelled, true);
+    assert.equal(f.calls.filter((c) => c.method === 'POST').length, 1);
+  } finally {
+    deadline.expire();
+    await within(invocation, 500, 'fixture invocation did not drain').catch(() => {});
+  }
 });
 
 test('unsafe or symlinked receipts fail before dispatch and never overwrite intent', async (t) => {

@@ -4,6 +4,8 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Make the promptfoo deadline regression tests reach their actual stalled fetch/body-read phase before controlled expiry, preserving the production deadline and no-replay behavior. Add an expired-intent dispatch guard regression. Record the reproduced slow-I/O failure and qualification limits under [RFE #146](https://github.com/getrunkite/runkite/issues/146) in the [engineering follow-up](docs/internal/promptfoo-deadline-qualification-20261214.md).
+
 - Refresh the Go build floor and paired production/Vault compiler images to Go
   1.26.12, and select `golang.org/x/net` v0.64.0 with its required module updates
   for the December 8 upstream HTTP security fixes. Refresh the checkout-only
