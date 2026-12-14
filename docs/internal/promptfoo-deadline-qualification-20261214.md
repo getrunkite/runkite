@@ -87,6 +87,8 @@ This test repair does not attest production deployment, live model behavior or
 arbitrary promptfoo strategies. Private diagnostic logs are retained under
 `outputs/runkite-go-security-20261214/`.
 
+The [API fixture follow-up](api-fixture-qualification-20261214.md) records the repeated hosted package-budget failure, measured setup repair and client-transport race found during the broader local qualification. No timeout, assertion or race gate is relaxed.
+
 ## Lessons to revisit
 
 A matching source tree does not promise a repeatable wall-clock test result.

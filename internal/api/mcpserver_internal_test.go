@@ -201,12 +201,13 @@ func TestMCPSDKSessionTimeout_ClosesBeforeHijackWindowReopens(t *testing.T) {
 	defer srv.CloseClientConnections()
 
 	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "1.0.0"}, nil)
-	httpClient := &http.Client{Transport: &headerRoundTripperInternal{header: "X-Test-Caller", value: "tenant-a"}}
+	httpClient := &http.Client{Transport: &headerRoundTripperInternal{base: srv.Client().Transport, header: "X-Test-Caller", value: "tenant-a"}}
 	transport := &mcp.StreamableClientTransport{Endpoint: srv.URL, HTTPClient: httpClient}
 	session, err := client.Connect(context.Background(), transport, nil)
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
+	defer session.Close()
 	sessionID := session.ID()
 	if sessionID == "" {
 		t.Fatal("expected a non-empty session ID")
@@ -246,7 +247,7 @@ func TestMCPSDKSessionTimeout_ClosesBeforeHijackWindowReopens(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	req.Header.Set(mcpSessionIDHeader, sessionID)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := srv.Client().Do(req)
 	if err != nil {
 		t.Fatalf("post-expiry request: %v", err)
 	}
@@ -257,10 +258,11 @@ func TestMCPSDKSessionTimeout_ClosesBeforeHijackWindowReopens(t *testing.T) {
 }
 
 type headerRoundTripperInternal struct {
+	base          http.RoundTripper
 	header, value string
 }
 
 func (h *headerRoundTripperInternal) RoundTrip(req *http.Request) (*http.Response, error) {
 	req.Header.Set(h.header, h.value)
-	return http.DefaultTransport.RoundTrip(req)
+	return h.base.RoundTrip(req)
 }

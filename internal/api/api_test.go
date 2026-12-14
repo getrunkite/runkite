@@ -38,14 +38,7 @@ type testEnv struct {
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 
-	store, err := sqlitestore.New("")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := store.Init(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { store.Close() })
+	store := newAPISQLiteFixture(t).store
 
 	queue := inprocess.NewQueue()
 	broker := inprocess.NewBroker()
