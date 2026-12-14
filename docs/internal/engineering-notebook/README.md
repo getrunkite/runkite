@@ -1,5 +1,14 @@
 # Runkite engineering notebook
 
+## December 14 security requalification follow-up
+
+The [Go security refresh](../go-security-refresh-20261214.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), explains why an
+unchanged source candidate failed against newly published advisories, why both
+compiler and module inputs must be updated, and why old artifact qualification
+cannot be transferred to rebuilt binaries. It preserves historical results and
+separates local checks, hosted acceptance and actual release availability.
+
 ## Why keep this notebook
 
 The useful thing to remember about a system is often the reason a tempting

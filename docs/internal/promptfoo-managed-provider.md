@@ -156,3 +156,35 @@ integration. Hosted CI must qualify the committed repair separately. The
 December 3 results remain evidence for the earlier graph.
 
 Use the committed lockfile with `npm ci`; do not use `npm audit fix --force`, silently downgrade promptfoo or assume unused paths justify shipping known findings. Repeat the audit and native qualification when changing this dependency closure. Promptfoo's broad optional ecosystem remains outside this example's feature claim.
+
+### MongoDB driver audit repair, December 14, 2026
+
+The [first PR #149 managed-provider job](https://github.com/getrunkite/runkite/actions/runs/49280257016/job/151620935611)
+failed its strict audit before provider/native tests. The new finding was
+[GHSA-c5cf-gf4q-92vj](https://github.com/advisories/GHSA-c5cf-gf4q-92vj):
+MongoDB driver OIDC environment/callback confusion can send callback bearer
+tokens to a destination outside the configured allowed hosts. The advisory was
+published upstream November 12 and added to the GitHub Advisory Database
+December 10. The affected range is 6.7.0 through versions below 7.9.0.
+
+The locked optional chain was promptfoo 0.125.1, Natural, Mongoose 9.12.2,
+then driver 7.8.0. A targeted npm 10.9.3 lock refresh selects Mongoose 9.13.4
+within Natural's existing `^9.2.1` range and driver 7.9.1 through `~7.9`,
+with its related dependencies. The manifest, promptfoo pin, overrides and
+`npm audit --audit-level=low` gate are unchanged. This audit does not demonstrate
+a Runkite provider exploit, and the managed-run recipe does not qualify a
+MongoDB/OIDC integration.
+
+Local checks on December 14 used Node 26.11.0, npm 10.9.3 and Go 1.26.12:
+fresh `npm ci`, a separate strict audit with zero findings at every severity,
+all 32 provider tests (including installed loader/scheduler) and API fixture
+vet passed. The native baseline could not execute locally because the fixture's
+deliberate environment allowlist excludes TMPDIR and this session cannot write
+the OS `/tmp` directory. That is an environment failure, not a passing profile.
+Both native profiles remain required in hosted CI on the repaired revision.
+No fixture or gate is weakened for the local sandbox.
+
+See [RFE #146](https://github.com/getrunkite/runkite/issues/146) and the
+[combined dependency requalification record](go-security-refresh-20261214.md)
+for paired compiler fixes, preserved first-revision failures and release limits.
+The dated December 4 evidence above remains evidence for its older graph.
