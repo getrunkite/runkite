@@ -1,10 +1,11 @@
 # v0.11.0 candidate qualification
 
-Status: December 14 source requalification is in progress. The historical
+Status at the December 15 preparation snapshot: release qualification is in
+progress after PR #147 merged. The historical
 December 6 local pass below binds its named source and retained artifacts;
 it does not qualify the newly updated compiler, modules or artifact bytes.
-Hosted acceptance, fresh affected-artifact qualification and publishing
-readiness are separate promotion requirements
+Source acceptance, fresh affected-artifact qualification and actual publication
+remain separate requirements
 under [RFE #146](https://github.com/getrunkite/runkite/issues/146).
 No v0.11.0 tag, registry upload or published-image verification is established
 by this record. The currently verified release remains v0.10.0. Candidate
@@ -15,9 +16,44 @@ clean candidate and repaired candidate have separate source identities and
 results below. Later documentation commits do not change the recorded artifact
 origin. Compare the relevant inputs explicitly before carrying a result forward.
 
+## December 15 release preparation snapshot
+
+Following renewed authorization to proceed with the source merge and release,
+[PR #147](https://github.com/getrunkite/runkite/pull/147) merged as
+[`eafe3c240e9493b798007e8ecf6135352c3aa72a`](https://github.com/getrunkite/runkite/commit/eafe3c240e9493b798007e8ecf6135352c3aa72a)
+after all 27 checks passed on head
+`0566e2aa7c5abd37a7bccebc247be261be713be0`. This authorization superseded the
+earlier instruction to keep the PR draft pending formal GitHub clearance. A
+formal Support clearance decision has not been verified; authorization to
+proceed is not evidence of such a decision. The draft wording and unchecked
+hosted gate in the December 14 pre-push snapshot below retain their historical
+scope.
+
+Those passing checks qualify the named source head. They do not qualify this
+later preparation edit or freshly rebuilt release artifacts. The README is
+included in release archives, so its corrected v0.11.0 upgrade warning is part
+of the inputs that must be frozen and checked before publication.
+
+Remaining preparation gates at this snapshot:
+
+- [ ] Confirm post-merge main verification and freeze the final release source.
+- [ ] Build and qualify fresh Go 1.26.12 archives and affected images. Verify
+  the complete four-archive and six-image-platform release set, with explicit
+  input comparisons before reusing other retained consumer or UI evidence.
+- [ ] Verify each publishing destination's current authority before publishing.
+- [ ] Verify the actual public archives, packages and image variants after
+  publication.
+- [ ] Publish and verify the tested Cloudflare website bundle separately.
+
+The currently verified release remains v0.10.0. This preparation snapshot does
+not establish a v0.11.0 tag, registry upload, published image or website
+deployment. Preserve the original December 6 artifacts and December 14 source
+evidence; do not relabel them as the new release payloads.
+
 ## December 14 source refresh and evidence validity
 
-PR #147 remains draft pending confirmed GitHub clearance. Public repository
+At the December 14 pre-push snapshot, PR #147 remained draft pending confirmed
+GitHub clearance. Public repository
 access and working Actions jobs establish operational recovery, not the cause
 of the restriction or a staff response to support ticket #5106788.
 
