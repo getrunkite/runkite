@@ -1,5 +1,18 @@
 # Runkite engineering notebook
 
+## December 14 security requalification follow-up
+
+The [Go security refresh](../go-security-refresh-20261214.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), explains why an
+unchanged source candidate failed against newly published advisories, why both
+compiler and module inputs must be updated, and why old artifact qualification
+cannot be transferred to rebuilt binaries. It preserves historical results and
+separates local checks, hosted acceptance and actual release availability.
+
+The [promptfoo deadline qualification follow-up](../promptfoo-deadline-qualification-20261214.md) preserves the post-merge timing failures, controlled phase-specific regression repair and the distinction between an unchanged passing retry and a diagnosed defect.
+
+The [API fixture qualification record](../api-fixture-qualification-20261214.md) explains measured schema setup costs, pristine independent file copies, retained cold-memory/migration coverage, CPU-quota-safe concurrency tests and explicit MCP client ownership.
+
 ## Why keep this notebook
 
 The useful thing to remember about a system is often the reason a tempting

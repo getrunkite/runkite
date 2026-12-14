@@ -158,6 +158,44 @@ been uploaded in this source-only follow-up. This is direct evidence that
 source updates and deployment are separate, not a claim of a fully matching
 new deployment. No production upload or DNS change was made for this PR.
 
+## Recovery source requalification on December 14
+
+Public repository access and Actions execution were available again when
+checked on December 14. Support ticket #5106788 was still open without a staff
+reply confirming clearance. Operational recovery does not establish the cause
+of the flag or replace the outstanding appeal. PR #147 remains draft.
+
+The first fresh PR #148 run failed the current dependency gate. Its previously
+qualified source was now affected by newly published Go advisories. The
+[Go security record](../go-security-refresh-20261214.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), records the compiler,
+module and build-image refresh and a separate promptfoo dependency audit repair.
+PR #149 passed all 21 checks and merged as `4b21358a`.
+
+Subsequent main verification exposed deadline fixtures that assumed receipt
+storage would finish before a short timer, and repeated API package timeouts.
+The [deadline record](../promptfoo-deadline-qualification-20261214.md) and
+[API fixture record](../api-fixture-qualification-20261214.md) explain the
+controlled phase barriers, isolated migrated database copies, retained cold
+coverage and explicit MCP client ownership. These repairs preserve production
+behavior, race checks and the 600-second package limit. PR #150 passed all 20
+checks on `6d2e7272`; its hosted API race package passed in 417.574 seconds.
+It merged as `a9cbcd16c0bb6a6cc7c08d264b8a2f5205d795ac`, whose source tree
+matches the tested head. All ten automatic main workflows then passed, including
+[CI run 49327330568](https://github.com/getrunkite/runkite/actions/runs/49327330568).
+
+This recovery branch integrates that qualified main before its own fresh
+acceptance run. Local requalification verified all eight mirror files and
+passed `make test-site`: 79 HTML pages, 4,520 local references, zero broken
+links, 19 Pages tests, 12 release-integrity tests and 52 UI contract tests.
+The December 10 delivery measurements above remain historical;
+neither a source merge nor these CI results upload a new Cloudflare bundle.
+The eight original v0.10.0 mirror assets retain their existing manifest and
+immutable bytes. New compiler inputs apply to future builds and do not repair
+or replace historical downloads. Fresh v0.11.0 archive and image qualification,
+publication and formal GitHub clearance remain separate gates. Only one MR's
+qualification is advanced at a time, including its automatic main verification.
+
 ## Questions to revisit
 
 - Which failures can interrupt development, documentation and installation at

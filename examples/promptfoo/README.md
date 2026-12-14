@@ -79,6 +79,17 @@ qualify the committed repair separately. See the
 [dated repair record](../../docs/internal/promptfoo-managed-provider.md#mongoose-audit-repair-december-4-2026)
 for the advisory links, CI evidence and qualification scope.
 
+## December 14 MongoDB driver audit repair
+
+The current source refreshes the optional Mongoose/MongoDB chain to Mongoose
+9.13.4 and driver 7.9.1 for the OIDC callback advisory. Promptfoo 0.125.1,
+existing overrides and the strict audit gate stay unchanged. Use the repaired
+lockfile and run a fresh `npm ci` with npm 10.9.3. This is an evaluation-example
+dependency update, not a Runkite runtime MongoDB/OIDC integration or a new
+published package. See the [dated engineering record](../../docs/internal/promptfoo-managed-provider.md#mongodb-driver-audit-repair-december-14-2026)
+for observed checks, the local native-fixture limitation and required hosted
+qualification. Earlier dated results describe their respective dependency graphs.
+
 Validation:
 
 ```sh
