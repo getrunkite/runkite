@@ -1,14 +1,7 @@
 name: Pages
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - "scripts/check-doc-links.py"
-      - "scripts/wait_pages_artifact.py"
-      - "scripts/test_wait_pages_artifact.py"
-      - ".github/workflows/pages.yml"
+  # Cloudflare is production. Keep the legacy Pages publisher deliberate.
   workflow_dispatch:
 
 permissions:
@@ -35,6 +28,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Test Pages artifact visibility gate
         run: python3 -m unittest discover -s scripts -p test_wait_pages_artifact.py
+      - name: Test release mirror integrity gates
+        run: python3 -m unittest discover -s scripts -p test_release_mirror.py
+
+      - name: Prepare verified website downloads
+        timeout-minutes: 5
+        run: python3 scripts/prepare-release-mirror.py --fetch
+
       - name: Check public documentation links
         run: python3 scripts/check-doc-links.py
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
