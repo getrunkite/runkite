@@ -26,6 +26,10 @@ required module updates. Rebuild and qualify the plane and its container image;
 installing a newer compiler on the host does not patch an existing binary.
 Use a newly qualified release or source build, preserve matching component and
 upgrade requirements, and do not replace original files at an immutable URL.
+The same follow-up refreshes the checkout-only promptfoo Mongoose/MongoDB
+lockfile chain for its OIDC callback advisory. Use the repaired checkout and
+run a fresh `npm ci` with the example's declared npm client; updating the plane
+binary does not update a separately installed evaluation example.
 
 For the checkout-only promptfoo example, use a revision containing the refreshed
 `examples/promptfoo/package-lock.json` and run `npm ci` with its declared npm

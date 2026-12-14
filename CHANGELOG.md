@@ -6,7 +6,9 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 - Refresh the Go build floor and paired production/Vault compiler images to Go
   1.26.12, and select `golang.org/x/net` v0.64.0 with its required module updates
-  for the December 8 upstream HTTP security fixes. Keep vulnerability checks
+  for the December 8 upstream HTTP security fixes. Refresh the checkout-only
+  promptfoo MongoDB driver chain to Mongoose 9.13.4/MongoDB 7.9.1 for the OIDC
+  callback advisory, preserving the pinned caller and strict audit. Keep vulnerability checks
   blocking. Track requalification under [RFE #146](https://github.com/getrunkite/runkite/issues/146)
   and the [engineering record](docs/internal/go-security-refresh-20261214.md).
   Newly qualified binaries/images are required; published v0.10.0 artifacts

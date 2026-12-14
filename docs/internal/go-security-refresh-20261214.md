@@ -1,4 +1,4 @@
-# Go security requalification, December 14, 2026
+# Dependency security requalification, December 14, 2026
 
 Tracking: [RFE #146](https://github.com/getrunkite/runkite/issues/146).
 Availability: unreleased source. This maintenance change does not replace any
@@ -64,6 +64,29 @@ container build, Vault run or production deployment. Those need execution.
 The Vault server and final production Alpine runtime bases are separate inputs;
 this fix does not change their pins.
 
+## Additional promptfoo audit blocker observed on PR #149
+
+The [first managed-provider job](https://github.com/getrunkite/runkite/actions/runs/49280257016/job/151620935611)
+installed the locked example, then failed `npm audit --audit-level=low` before
+provider tests or native qualification. It reported two moderate findings through
+promptfoo's optional Natural dependency: Mongoose 9.12.2 selected MongoDB driver
+7.8.0. The [OIDC callback advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj)
+was published upstream November 12 and added to the GitHub Advisory Database
+December 10. It affects driver versions from 6.7.0 below 7.9.0.
+
+Refresh the allowed Mongoose resolution to 9.13.4, which selects driver 7.9.1
+through `~7.9`, plus that branch's dependency closure. Natural's existing
+`^9.2.1` constraint allows this update. Keep promptfoo 0.125.1, the manifest,
+existing overrides and strict audit threshold unchanged. This is a checkout
+example lockfile repair, not a Runkite runtime MongoDB/OIDC change or a published
+runner/governance package update. No exploit through the managed provider was
+demonstrated by this audit.
+
+After this failure, the remaining first-revision jobs were deliberately cancelled
+to avoid spending runner time on a commit that needed replacement. Those
+cancellations are not qualification passes. Wait for that run to stop before
+pushing the batched repair, then qualify the corrected MR revision alone.
+
 ## Decisions and operational consequences
 
 Keep the source vulnerability gate blocking. No audit exception, disabled scan,
@@ -114,6 +137,15 @@ The first local scanner invocation could not load packages because its child
 run prepended the exact downloaded compiler's `bin` directory and set
 `GOTOOLCHAIN=local`; recording only the parent `go version` was insufficient.
 The failed invocation is retained separately from the passing scan.
+
+The additional promptfoo lock repair passed a clean install, a separate strict
+audit with zero findings at every severity, all 32 provider/loader/scheduler
+tests and API fixture vet using Node 26.11.0/npm 10.9.3. The native baseline
+failed locally at temporary-directory creation because the fixture deliberately
+excludes TMPDIR from its child environment and this session cannot write the OS
+`/tmp`. Both native profiles remain required in hosted CI; the local failure
+is preserved in the [promptfoo engineering record](promptfoo-managed-provider.md#mongodb-driver-audit-repair-december-14-2026).
+Do not change the fixture or audit gate to accommodate this local sandbox.
 
 Hosted Linux backend/race tests, real TLS Vault execution, image execution/scans
 and broader acceptance remain pending on the focused maintenance PR. Local
