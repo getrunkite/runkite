@@ -1,7 +1,10 @@
 # v0.11.0 candidate qualification
 
-Status: bounded local qualification of the repaired unpublished candidate passed.
-Hosted acceptance and publishing readiness are separate promotion requirements
+Status: December 14 source requalification is in progress. The historical
+December 6 local pass below binds its named source and retained artifacts;
+it does not qualify the newly updated compiler, modules or artifact bytes.
+Hosted acceptance, fresh affected-artifact qualification and publishing
+readiness are separate promotion requirements
 under [RFE #146](https://github.com/getrunkite/runkite/issues/146).
 No v0.11.0 tag, registry upload or published-image verification is established
 by this record. The currently verified release remains v0.10.0. Candidate
@@ -11,6 +14,66 @@ The branch started at `37db47755cdd1193e7e2124665d806b1ee7cca1e`. Its first
 clean candidate and repaired candidate have separate source identities and
 results below. Later documentation commits do not change the recorded artifact
 origin. Compare the relevant inputs explicitly before carrying a result forward.
+
+## December 14 source refresh and evidence validity
+
+PR #147 remains draft pending confirmed GitHub clearance. Public repository
+access and working Actions jobs establish operational recovery, not the cause
+of the restriction or a staff response to support ticket #5106788.
+
+The unchanged December 14 rerun of head
+`969695eb4146e26ce93225936b43449db0cfdfa2` failed against new Go advisories. The
+[security refresh](go-security-refresh-20261214.md), under RFE #146, moved the
+compiler and paired build images to Go 1.26.12 and the module graph to
+`golang.org/x/net` v0.64.0. It also repaired the strict promptfoo dependency
+audit. The [deadline](promptfoo-deadline-qualification-20261214.md) and
+[API fixture](api-fixture-qualification-20261214.md) records preserve subsequent
+timing failures, measured setup costs and an independently reproduced MCP
+test-client race. Production behavior, race flags and the 600-second package
+limit were retained by those fixture repairs.
+
+Integrate qualified main `8401e4dc1f280c611e42ef463d9a66efff7d8f13`, including
+PRs #149, #150 and #148. Both automatic main push workflows passed:
+[CI 49344347205](https://github.com/getrunkite/runkite/actions/runs/49344347205)
+and [Review HA 49344347493](https://github.com/getrunkite/runkite/actions/runs/49344347493).
+Preserve the coordinated 0.11.0 metadata, initial-wait repair, strict runtime
+audit workflow and unpublished availability labels. Resolve the changelog and
+Security-page additions by retaining both the candidate and security notices.
+
+Refresh gates at this pre-push snapshot, separate from the historical checklist
+below. The pushed head's hosted result belongs to its exact
+[PR #147 checks](https://github.com/getrunkite/runkite/pull/147/checks), not its
+predecessor main revision:
+
+- [x] Integrate the qualified main source and retain the candidate contracts.
+- [x] Pass local coordinated-version checks, a source build and the hydrated
+  website gate on these integrated inputs.
+- [ ] Pass fresh current-head hosted acceptance while keeping this PR draft.
+- [ ] Rebuild and qualify the four Go release archives and affected image
+  variants with the new compiler/module inputs. Explicitly compare relevant
+  inputs before reusing any other consumer, UI or artifact evidence. Ordinary
+  PR CI does not produce the complete four-archive/six-image-variant release set.
+- [ ] Confirm GitHub clearance and each publisher's current authority before
+  any later promotion. No tag, upload, image publication or Cloudflare deployment
+  is part of this source refresh.
+
+Local source checks passed on Go 1.26.12 darwin/arm64 with CGO disabled and
+Python 3.12.15: coordinated metadata, seven release-version regressions, all
+three initial-waiter regressions and a source compilation/version probe.
+The smoke binary deliberately reports `uncommitted-integration`; it is not a
+version-stamped release archive or a new retained-candidate artifact. The first
+version-check attempt used an older default Python without `tomllib`; rerunning
+with the supported 3.12 interpreter passed. The hydrated site gate checked
+79 HTML pages and 4,534 local references with zero broken links, plus 19 Pages,
+12 release-integrity and 52 UI contract tests. All eight original mirror files
+were verified before use. No local race or external-provider claim follows
+from these scoped checks.
+
+The December 6 Go 1.26.11 archive/image receipts below remain actual historical
+passes. They must not be relabeled as current Go 1.26.12 artifacts or repaired
+in place. The original eight v0.10.0 mirror files and their tracked manifest
+also remain unchanged. This record does not qualify those binaries against
+the newer advisories or make v0.11.0 publicly available.
 
 ## What this candidate brings together
 
@@ -249,7 +312,8 @@ to make an earlier approval usable again. See the
 
 ## Qualification gates
 
-Checked items below refer only to the named local candidate and retained package
+This is the historical December 6 checklist. Checked items below refer only to
+the named local candidate and retained package
 input equivalence above. Unchecked broader runtime/UI, hosted and publishing
 conditions remain open. An earlier green PR, a built image or saved configuration
 is not a substitute for a gate's actual result.

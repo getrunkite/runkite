@@ -1,0 +1,21 @@
+{
+  "name": "runkite-website",
+  "account_id": "87ab99e7cb8958262c8f45846ca7fda9",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "getrunkite.com/*",
+      "zone_name": "getrunkite.com"
+    },
+    {
+      "pattern": "www.getrunkite.com/*",
+      "zone_name": "getrunkite.com"
+    }
+  ]
+}

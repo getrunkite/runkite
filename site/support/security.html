@@ -90,6 +90,7 @@
           Follow the <a href="ops.html#v0110-candidate-upgrade">coordinated candidate upgrade path</a> and
           <a href="engineering.html#v0110-candidate">qualification record</a>. A maintainer pass does not change deployment qualification from Unknown;
           published v0.10.0 does not gain new controls through a website update.</p>
+        <p class="note"><strong>Unreleased Go security refresh:</strong> current source requires Go 1.26.12 and selects <code>golang.org/x/net</code> v0.64.0 for the December 8 upstream HTTP fixes. Operators need newly built and qualified control-plane binaries or images on every replica. Updating this website or installing a compiler does not patch an existing binary. Published v0.10.0 downloads remain unchanged. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/go-security-refresh-20261214.md">engineering and qualification record</a>, tracked under <a href="https://github.com/getrunkite/runkite/issues/146">RFE #146</a>.</p>
         <p class="note"><strong>Unreleased SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
           policy authority after local application. It does not establish latest fleet state, actual PDP rules, safe full-database restore
           or config-only ABA protection. <a href="admin-guide.html#applied-sql-authority">Process observations</a> remain separate

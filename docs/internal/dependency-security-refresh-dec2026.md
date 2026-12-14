@@ -1,5 +1,10 @@
 # Dependency security refresh, December 2026
 
+Later follow-up: the [December 14 Go security record](go-security-refresh-20261214.md)
+updates the compiler and HTTP module inputs under RFE #146. The Go 1.26.11
+results below remain the dated December 3 observations, not qualification of
+that later source.
+
 Recorded on 3 December 2026 while preparing CNCF Sandbox materials in
 [PR #110](https://github.com/getrunkite/runkite/pull/110), based on `c60f41b2`.
 Availability: unreleased source. This record does not change v0.10.0 artifacts,

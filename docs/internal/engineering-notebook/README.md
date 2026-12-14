@@ -1,5 +1,18 @@
 # Runkite engineering notebook
 
+## December 14 security requalification follow-up
+
+The [Go security refresh](../go-security-refresh-20261214.md), tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), explains why an
+unchanged source candidate failed against newly published advisories, why both
+compiler and module inputs must be updated, and why old artifact qualification
+cannot be transferred to rebuilt binaries. It preserves historical results and
+separates local checks, hosted acceptance and actual release availability.
+
+The [promptfoo deadline qualification follow-up](../promptfoo-deadline-qualification-20261214.md) preserves the post-merge timing failures, controlled phase-specific regression repair and the distinction between an unchanged passing retry and a diagnosed defect.
+
+The [API fixture qualification record](../api-fixture-qualification-20261214.md) explains measured schema setup costs, pristine independent file copies, retained cold-memory/migration coverage, CPU-quota-safe concurrency tests and explicit MCP client ownership.
+
 ## Why keep this notebook
 
 The useful thing to remember about a system is often the reason a tempting
@@ -93,6 +106,11 @@ pass. [Chapter 5](05-proving-and-shipping-the-system.md#unpublished-v0110-candid
 explains why final source, versioned artifacts, actual publication and website
 availability need separate evidence. No pending candidate gate is completed by
 the reading path itself.
+
+The December 14 source refresh keeps PR #147 draft and separates current-head
+CI from the December 6 archive/image receipts. Go 1.26.12 and the changed module
+inputs require new affected-artifact qualification; an old local pass is not
+transferred to the refreshed candidate by a merge or version label.
 
 1. **[Who owns the loop?](01-who-owns-the-loop.md)** Start with the original
    managed LangGraph path. Follow the application-owned SDK case that required
@@ -278,3 +296,10 @@ provider operations require their own evidence.
   isolated provider execution, local race/browser and hosted amd64 race results,
   private evidence ownership, pinned images/TLS, actual protocol shapes, separate
   inspection permissions and explicit database-access limits.
+
+## Publication resilience follow-up
+
+[Public availability needs its own recovery boundary](06-publication-resilience.md)
+records the December 10, 2026 website recovery work, exact v0.10.0 download
+identity, staging checks and DNS rollback boundary. This operational note does
+not publish v0.11.0 or resolve the GitHub moderation review.

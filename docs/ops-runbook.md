@@ -72,6 +72,18 @@ These dependency updates add no database migration or protocol change; the
 existing upgrade requirements for your starting release still apply.
 Published v0.10.0 artifacts retain their original dependencies.
 
+The [December 14 Go follow-up](internal/go-security-refresh-20261214.md), under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146), raises the current
+source build floor to Go 1.26.12 and selects `golang.org/x/net` v0.64.0 with its
+required module updates. Rebuild and qualify the plane and its container image;
+installing a newer compiler on the host does not patch an existing binary.
+Use a newly qualified release or source build, preserve matching component and
+upgrade requirements, and do not replace original files at an immutable URL.
+The same follow-up refreshes the checkout-only promptfoo Mongoose/MongoDB
+lockfile chain for its OIDC callback advisory. Use the repaired checkout and
+run a fresh `npm ci` with the example's declared npm client; updating the plane
+binary does not update a separately installed evaluation example.
+
 For the checkout-only promptfoo example, use a revision containing the refreshed
 `examples/promptfoo/package-lock.json` and run `npm ci` with its declared npm
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
@@ -1309,9 +1321,10 @@ Retention `checkpoints_keep_last` prunes Agent Protocol history **and** opaque p
 
 ## Authority hardening upgrade
 
-Build this source with Go 1.26.11 or a newer fixed toolchain. The module and
-container builder now require 1.26.11 for the net/http header-race fix
-[GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859). Existing binaries and images
+Build this source with Go 1.26.12 or a newer fixed toolchain. The module and
+paired compiler images include the earlier net/http header-race fix
+[GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) and the
+[December 8 HTTP fixes](internal/go-security-refresh-20261214.md). Existing binaries and images
 must be rebuilt; a source or documentation update does not patch a running
 process. This toolchain patch does not require a state migration.
 
