@@ -4,6 +4,14 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the Go build floor and paired production/Vault compiler images to Go
+  1.26.12, and select `golang.org/x/net` v0.64.0 with its required module updates
+  for the December 8 upstream HTTP security fixes. Keep vulnerability checks
+  blocking. Track requalification under [RFE #146](https://github.com/getrunkite/runkite/issues/146)
+  and the [engineering record](docs/internal/go-security-refresh-20261214.md).
+  Newly qualified binaries/images are required; published v0.10.0 artifacts
+  and earlier candidate evidence are unchanged.
+
 - Qualify the actual CPH-08 saved file under [RFE #144](https://github.com/getrunkite/runkite/issues/144): native Chrome 158.0.8127.37 arm64 on macOS 26.7.1 saved the checked fixture collection, and independent filesystem validation matched all 5,456 bytes to the authenticated capture while retained records stayed unchanged. Add a maintainer-only defensive checker, offline regression guards, operator download guidance and [engineering evidence](docs/internal/browser-evidence-save-qualification.md). Preserve earlier unobserved in-app Save attempts. This is a bounded browser/source pass, not an automated CI browser run, deployment attestation or runtime release.
 
 - Track the installed-consumer control plane milestone under [RFE #142](https://github.com/getrunkite/runkite/issues/142): exercise the same policy transition contract through managed Python and TypeScript workers and a native LFX specialist caller on owned Postgres/Redis state. Record packaging, authority, fixture credential rotation and uncertain recovery boundaries in the [engineering record](docs/internal/control-plane-milestone-qualification.md), support guide and Admin qualification help. Bounded local artifact-fresh qualification passed all three consumers and five cases on PostgreSQL 17.12/Redis 7.4.11, with exact source/package hashes, unchanged installed inputs and owned cleanup validated. The uploaded hosted milestone receipt also passed on PR #143 head `6edcd6d`, with the startup repair and unexplained prior timeout retained in the engineering record. [PR #143](https://github.com/getrunkite/runkite/pull/143) merged as `20cb7949` after all 19 checks passed, including the unchanged Full CI rerun. Runtime release remains pending. No deployment attestation is implied.
