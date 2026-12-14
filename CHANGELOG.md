@@ -4,6 +4,18 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+### Planned 0.11.0 candidate (unpublished)
+
+This candidate is being qualified. Publication remains pending. The entries
+below describe source changes since v0.10.0; package contents, checkout examples
+and provider qualifications retain their documented boundaries. Published
+v0.10.0 artifacts retain their original contents. Qualification is tracked under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146).
+
+- Let initial blocking wait, MCP and A2A callers observe the original run's durable terminal result if producer finalization loses its broker signal. Preserve unknown outcomes and physical-record fencing without redispatch, and cancel each initial waiter's owned subscription when observation ends. Add deterministic lost-finalization, replacement and caller-cancellation regressions. The 250ms fallback adds periodic state reads; deployment load qualification remains separate.
+
+- Refresh the TypeScript echo example's direct Zod requirement to `^4.6.6`, locked at upstream-patched 4.6.7, for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5). The stock TypeScript runner image includes this separate example closure and needs a fresh qualified build. Record the clean audit and native graph checks in the [dependency refresh notes](docs/internal/dependency-security-refresh-dec2026.md#typescript-echo-image-closure-december-6).
+
 - Reduce repeated API test setup by copying a pristine, fully migrated SQLite seed into independent private fixtures, retaining cold migration/memory coverage and the original race/time budget. Close MCP test client sessions and use owned transports to remove a reproduced cross-test race. See the [qualification evidence](docs/internal/api-fixture-qualification-20261214.md) under [RFE #146](https://github.com/getrunkite/runkite/issues/146).
 
 - Make the promptfoo deadline regression tests reach their actual stalled fetch/body-read phase before controlled expiry, preserving the production deadline and no-replay behavior. Add an expired-intent dispatch guard regression. Record the reproduced slow-I/O failure and qualification limits under [RFE #146](https://github.com/getrunkite/runkite/issues/146) in the [engineering follow-up](docs/internal/promptfoo-deadline-qualification-20261214.md).

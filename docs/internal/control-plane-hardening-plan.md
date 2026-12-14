@@ -709,6 +709,29 @@ receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all
 exports require their own explicit contracts. No full-history claim is made. Keep each boundary,
 regression evidence, operator/UI guidance and release availability distinct.
 
+## Final release qualification handoff
+
+The eight CPH first-slice features are implemented and merged through PR #141.
+Their narrower extensions, such as Review/multi-batch export, remain separate
+future contracts. RFE #142's connected installed-consumer milestone passed local
+and uploaded hosted qualification and merged through PR #143 after all 19 checks
+passed. RFE #144's actual Chrome/filesystem proof retains its own exact source
+and browser scope. These facts complete the feature sequence without making a
+runtime-publication claim.
+
+The next work is the [unpublished v0.11.0 candidate](release-candidate-v0110.md),
+tracked under [RFE #146](https://github.com/getrunkite/runkite/issues/146):
+freeze its final source, qualify version-stamped packages/archives/images and
+embedded UI, check the coordinated SQL/writer upgrade, pass hosted gates and
+inspect publishing readiness. Candidate checkboxes remain pending until their
+actual receipts exist. The repaired 0.11.0 source `7f1aa740` passed the bounded
+local candidate gates; current-head hosted and publishing-readiness acceptance
+remain open. Do not relabel the source-built 0.10.0 milestone artifacts
+as 0.11.0 or move historical browser/hosted evidence to a new commit implicitly.
+Actual release authorization/publication and the corresponding README/site
+availability promotion remain separate steps. See the
+[operator upgrade path](../ops-runbook.md#v0110-policy-authority-upgrade).
+
 ## Source anchors
 
 [rk-poll]: https://github.com/getrunkite/runkite/blob/8087ace52aa752dfd21c75ab06919752b552daff/cmd/policy_overlay_poll.go#L83

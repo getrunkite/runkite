@@ -9,6 +9,23 @@ Framework compatibility pins such as `ai@7.0.155` are separate tested contracts.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
+## v0.11.0 candidate qualification (unpublished)
+
+The next coordinated candidate is v0.11.0. Its
+[qualification record](internal/release-candidate-v0110.md) separates previously
+merged hardening features from final version-stamped source, installed packages,
+archives/images, hosted gates and publishing readiness. Qualification is in
+progress; a version bump is not a release, and the historical v0.10.0 records
+below retain their original evidence.
+
+The candidate includes the SQL policy history/publication boundary and needs a
+coordinated writer upgrade. Follow its
+[upgrade sequence](internal/release-candidate-v0110.md#upgrade-sequence) and the
+[operator chapter](ops-runbook.md#v0110-policy-authority-upgrade). Do not copy the
+expired v0.10.0 advisory exception into the new gates. Keep website/install
+availability at the verified v0.10.0 release until actual publication is checked.
+Creating/pushing a tag and uploading packages are separate release actions.
+
 <a id="v0100-candidate-unpublished"></a>
 
 ## v0.10.0 release verification
@@ -315,12 +332,14 @@ finds an unresolved dependency issue. A green suite alongside a red audit or red
 summary is incomplete qualification. An advisory exception requires its own
 explicit risk decision; the job split does not grant one.
 
-The exact Admin-only picomatch exception is active after verified full hosted
-qualification at `47534f3` and expires at `2026-11-25T00:00:00Z`. It retains five
-HIGH findings as accepted build-tool risk. Follow the
-[qualification and revocation record](internal/release-candidate-v0100.md#qualified-admin-advisory-exception)
-before release. It cannot waive the current suite, another finding, changed
-inputs, manual qualification or artifact gates, and it must not auto-renew.
+The historical v0.10.0 Admin-only picomatch exception expired at
+`2026-11-25T00:00:00Z`. It accepted five HIGH build-tool findings after hosted
+qualification at `47534f3`; the
+[historical qualification and revocation record](internal/release-candidate-v0100.md#qualified-admin-advisory-exception)
+preserves that decision. No exception is active for the v0.11.0 candidate.
+Run fresh audits on the current inputs under the normal blocking gates. The old
+exception cannot be reused or renewed by this checklist, a passing functional
+suite or an unchanged historical finding.
 
 ## Maintainer checklist (cut a release)
 

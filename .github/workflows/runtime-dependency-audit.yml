@@ -1,0 +1,68 @@
+name: Runtime dependency audit
+
+on:
+  pull_request:
+    paths:
+      - "typescript/**/package*.json"
+      - "examples/**/package*.json"
+      - "scripts/npm_audit_policy.py"
+      - "scripts/npm_runtime_audit.py"
+      - "scripts/test_npm_runtime_audit.py"
+      - ".github/workflows/runtime-dependency-audit.yml"
+  push:
+    branches: [main]
+    paths:
+      - "typescript/**/package*.json"
+      - "examples/**/package*.json"
+      - "scripts/npm_audit_policy.py"
+      - "scripts/npm_runtime_audit.py"
+      - "scripts/test_npm_runtime_audit.py"
+      - ".github/workflows/runtime-dependency-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Locked audit (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - typescript/runkite-runner
+          - typescript/runkite-governance
+          - examples/echo_agent_ts
+          - examples/managed_ai_sdk
+          - examples/governance_ai_sdk
+          - examples/promptfoo
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "26.11.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install the release npm client
+        run: npm install --global --ignore-scripts npm@12.2.2
+      - name: Test the strict runtime audit gate
+        run: python3 -m unittest discover -s scripts -p test_npm_runtime_audit.py -v
+      - name: Audit the committed lockfile without installing dependencies
+        working-directory: ${{ matrix.package }}
+        shell: bash
+        run: |
+          set +e
+          npm audit --package-lock-only --ignore-scripts --json --audit-level=high > "$RUNNER_TEMP/npm-audit.json"
+          audit_status=$?
+          set -e
+          # Every failed command or incomplete report blocks this no-exception gate.
+          python3 ../../scripts/npm_runtime_audit.py "$RUNNER_TEMP/npm-audit.json" "$audit_status"
+      - name: Retain the public dependency report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-audit-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14

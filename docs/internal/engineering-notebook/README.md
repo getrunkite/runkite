@@ -98,6 +98,20 @@ posture from Unknown.
 
 ## The connected reading path
 
+The [v0.11.0 candidate record](../release-candidate-v0110.md) now tracks final
+qualification of the merged hardening work under
+[RFE #146](https://github.com/getrunkite/runkite/issues/146). It is an unpublished candidate,
+separate from the notebook's v0.10.0 edition and each source slice's historical
+pass. [Chapter 5](05-proving-and-shipping-the-system.md#unpublished-v0110-candidate-qualify-the-bytes-that-will-ship)
+explains why final source, versioned artifacts, actual publication and website
+availability need separate evidence. No pending candidate gate is completed by
+the reading path itself.
+
+The December 14 source refresh keeps PR #147 draft and separates current-head
+CI from the December 6 archive/image receipts. Go 1.26.12 and the changed module
+inputs require new affected-artifact qualification; an old local pass is not
+transferred to the refreshed candidate by a merge or version label.
+
 1. **[Who owns the loop?](01-who-owns-the-loop.md)** Start with the original
    managed LangGraph path. Follow the application-owned SDK case that required
    a second decision door, and the separate managed adapters that preserve
