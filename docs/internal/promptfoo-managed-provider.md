@@ -188,3 +188,15 @@ See [RFE #146](https://github.com/getrunkite/runkite/issues/146) and the
 [combined dependency requalification record](go-security-refresh-20261214.md)
 for paired compiler fixes, preserved first-revision failures and release limits.
 The dated December 4 evidence above remains evidence for its older graph.
+
+### Deadline qualification follow-up, December 14, 2026
+
+The [deadline qualification record](promptfoo-deadline-qualification-20261214.md)
+preserves the later main check where a 60 ms budget expired during real receipt
+persistence, before the intended stalled network stage. The focused test repair
+uses explicit phase barriers and controlled total expiry, retains native request
+timers and no-replay assertions, and adds an already-expired intent guard case.
+All 33 provider/loader/scheduler tests passed locally, including the targeted
+cases under injected slow file sync. The provider, receipt implementation,
+production timeouts and security gates are unchanged. Hosted qualification of
+this follow-up remains separate from earlier receipts.

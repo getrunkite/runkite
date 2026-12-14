@@ -147,9 +147,19 @@ excludes TMPDIR from its child environment and this session cannot write the OS
 is preserved in the [promptfoo engineering record](promptfoo-managed-provider.md#mongodb-driver-audit-repair-december-14-2026).
 Do not change the fixture or audit gate to accommodate this local sandbox.
 
-Hosted Linux backend/race tests, real TLS Vault execution, image execution/scans
-and broader acceptance remain pending on the focused maintenance PR. Local
-passes do not qualify the old candidate artifacts or establish a fixed release.
+[PR #149](https://github.com/getrunkite/runkite/pull/149) subsequently passed all
+21 source-head checks and merged as `4b21358a`. The hosted real TLS Vault receipt
+confirmed Go 1.26.12/Linux amd64, race-enabled execution, 14 passing cases and
+clean owned cleanup. Both native promptfoo profiles completed four distinct
+managed runs and four pinned waits with zero model calls. The source tree of the
+Vault-tested synthetic merge matched the qualified MR head exactly.
+The first full-suite timeout, unchanged passing retry and later main-only
+deadline-test failure are preserved in the
+[qualification follow-up](promptfoo-deadline-qualification-20261214.md).
+The unfinished main checks were intentionally cancelled after that known test
+failure. A green PR and matching tree did not establish a repeatable subsequent
+test run. None of these passes qualify old candidate artifacts or establish a
+fixed runtime release.
 Private receipts are retained under `outputs/runkite-go-security-20261214/`.
 
 ## Questions to revisit
