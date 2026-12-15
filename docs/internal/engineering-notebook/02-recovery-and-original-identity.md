@@ -7,7 +7,9 @@ implementation, regression tests and earlier design records. It is a
 retrospective explanation, not a transcript of the founder's private thoughts.
 The reference is the published v0.10.0 contract. Historical release labels come
 from the [changelog](../../../CHANGELOG.md); older observations do not become
-new qualification merely because they are explained here.
+new qualification merely because they are explained here. The explicitly marked
+v0.11.0 additions below extend that foundation; their source and final-artifact
+evidence remain separate.
 
 The early control-plane story was straightforward: accept a run, assign it to
 a runner, stream progress, store the result. Recovery changes the question.
@@ -92,6 +94,16 @@ look for the matching retained terminal event. The regression
 keeps an actual success successful even at the retry ceiling. Missing history
 and a failed replay are different: an unavailable broker cannot be interpreted
 as proof that no successful outcome exists.
+
+The v0.11.0 candidate exposed the observation side of this boundary too: a
+cancelled producer could commit a terminal result before finalization closed
+the broker. The initial waiter now keeps broker notifications as its fast path
+and checks durable state every 250 ms, fenced to the original physical run.
+It observes the committed outcome rather than redispatching work or treating
+a replacement with the same public ID as the original. This adds bounded-frequency
+reads, not a bound on database cost; an unknown outcome remains an error requiring
+reconciliation. The [candidate failure and repair](05-proving-and-shipping-the-system.md#candidate-finding-durable-completion-and-notification-are-separate)
+preserve the qualification and subscription-cleanup limits.
 
 ## Blob concurrency does not establish execution authority
 
@@ -181,7 +193,9 @@ The same distinction explains why an uncertain connector response is not a
 safe automatic replay. Better recovery of Runkite's records does not establish
 exactly-once business effects.
 
-## Choose whether uncertain work may execute again (unreleased)
+<a id="choose-whether-uncertain-work-may-execute-again-unreleased"></a>
+
+## Choose whether uncertain work may execute again (v0.11.0)
 
 [CPH-05 / RFE #127](../crash-recovery-policy.md) adds a trusted per-agent choice:
 compatible `reclaim`, or `reconcile` when a previous dispatch may have performed

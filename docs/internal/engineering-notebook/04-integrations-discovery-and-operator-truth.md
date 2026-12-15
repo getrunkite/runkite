@@ -2,8 +2,10 @@
 
 [Notebook home](README.md) · Previous: [authority and evidence](03-authority-credentials-and-evidence.md) · Next: [proving and shipping](05-proving-and-shipping-the-system.md)
 
-Reading baseline: v0.10.0, source `34f04219`. This chapter connects the current
-implementation to decisions I need to recall when extending it. Explanations
+The foundational reading baseline is v0.10.0, source `34f04219`. The explicitly
+marked v0.11.0 follow-up connects newer investigation/export behavior to the
+same operator boundary. This chapter reconstructs decisions useful when extending
+the implementation. Explanations
 of motivation are design inferences from code and tests, not a reconstruction
 of private founder conversations.
 
@@ -258,6 +260,27 @@ Refresh and without live events, cancellation or child navigation. Those
 surfaces cannot inherit a snapshot's record binding by association. The
 [`TestAdminRetainedRunReadGuardRejectsReplacementPayload`](../../../internal/api/admin_cron_test.go)
 is an answer to that specific risk, not a general stream-fencing claim.
+
+### v0.11.0: read-only advice can still influence execution
+
+An investigation view does not execute a tool, but its advice can encourage
+somebody to repeat one. If the attempts source fails, an approved row might
+conceal a dispatch intent or unknown outcome. CPH-07 therefore suppresses
+managed-caller continuation advice when managed-attempt coverage is incomplete;
+adding a warning beside otherwise actionable advice would not preserve that
+distinction. App-owned continuation keeps its separate caller contract. The
+[projection review findings](../operation-investigation.md#review-findings-honest-advice-needs-the-same-care-as-authority)
+record the actual corrections and their identity/coverage regressions.
+
+The typed, metadata-only projection is also a boundary against accidental
+disclosure: a new storage field does not automatically become a Review field.
+CPH-08 carries the same discipline across the file boundary. Preparing a bounded
+collection validates its terminal record, counts and prefix bytes before Save;
+even a complete collection retains `history_complete: false`. Offline sharing
+requires explicit Admin authority rather than inheriting tenant Review access.
+The [export record](../scoped-evidence-export.md) explains the independent source,
+transport and filesystem observations. These controls ship in v0.11.0; their
+dated fixtures do not attest to a later deployment or downstream business effect.
 
 My maintenance rule is therefore to ask what stronger conclusion a new UI or
 adapter would invite. If the supporting contract is absent, keep the unknown,

@@ -1,6 +1,15 @@
 # Compare an exact proposal without applying it
 
-Status: unreleased CPH-04A implementation record, 4 December 2026.
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies actual public
+artifacts and final checks. Source/fixture observations below retain their named
+versions, dates and limits; they do not attest to your deployment. The later
+[conditional publication workflow](policy-publication-and-rollback.md) is a
+separate mutation boundary. Preview grants no execution or publication authority.
+
+## Historical source qualification, December 4, 2026
+
+Status at that milestone: unreleased CPH-04A implementation record.
 Tracking: [RFE #117](https://github.com/getrunkite/runkite/issues/117) in the
 [hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).
 Bounded local candidate qualification passed. [PR #118](https://github.com/getrunkite/runkite/pull/118)

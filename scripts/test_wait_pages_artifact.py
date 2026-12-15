@@ -70,6 +70,43 @@ class PagesArtifactTests(unittest.TestCase):
         self.wait([{"total_count": 0, "artifacts": []}, self.visible])
         self.assertEqual(self.clock.sleeps, [pages.POLL_SECONDS])
 
+    def test_counter_visible_before_list_is_polled(self):
+        self.wait([{"total_count": 1, "artifacts": []}, self.visible])
+        self.assertEqual(self.clock.sleeps, [pages.POLL_SECONDS])
+        self.assertEqual(len(self.calls), 2)
+
+    def test_valid_list_visible_before_counter_is_polled(self):
+        incomplete = dict(self.visible, total_count=0)
+        self.wait([incomplete, self.visible])
+        self.assertEqual(self.clock.sleeps, [pages.POLL_SECONDS])
+        self.assertEqual(len(self.calls), 2)
+
+    def test_persistent_counter_list_disagreement_times_out(self):
+        for metadata in ({"total_count": 1, "artifacts": []},
+                         dict(self.visible, total_count=0)):
+            self.clock = Clock()
+            with self.subTest(metadata=metadata), self.assertRaisesRegex(pages.ArtifactError, "Timed out"):
+                self.wait(fetch=lambda *_args: metadata)
+            self.assertEqual(self.clock.elapsed, pages.WAIT_SECONDS)
+
+    def test_invalid_partial_record_fails_before_retry(self):
+        for field, value in (("id", 123), ("id", True), ("name", "github-pages"),
+                             ("expired", True), ("expired", None),
+                             ("size_in_bytes", -1), ("size_in_bytes", True)):
+            metadata = copy.deepcopy(self.visible)
+            metadata["total_count"] = 0
+            metadata["artifacts"][0][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(pages.ArtifactError):
+                self.wait([metadata])
+        self.assertEqual(self.clock.sleeps, [])
+
+    def test_ambiguous_partial_metadata_fails_before_retry(self):
+        for count, records in ((2, []), (0, self.visible["artifacts"] * 2),
+                               (1, self.visible["artifacts"] * 2)):
+            with self.subTest(count=count), self.assertRaisesRegex(pages.ArtifactError, "Multiple artifacts"):
+                self.wait([{"total_count": count, "artifacts": records}])
+        self.assertEqual(self.clock.sleeps, [])
+
     def test_zero_sized_metadata_is_polled_until_complete(self):
         incomplete = copy.deepcopy(self.visible)
         incomplete["artifacts"][0]["size_in_bytes"] = 0
@@ -143,10 +180,9 @@ class PagesArtifactTests(unittest.TestCase):
             with self.subTest(field=field, value=value), self.assertRaises(pages.ArtifactError):
                 self.wait([metadata])
 
-    def test_invalid_or_incomplete_metadata_fails_closed(self):
+    def test_invalid_metadata_fails_closed(self):
         for metadata in (None, [], {}, {"total_count": True, "artifacts": []},
                          {"total_count": -1, "artifacts": []},
-                         {"total_count": 1, "artifacts": []},
                          {"total_count": 0, "artifacts": [{}]},
                          {"total_count": 1, "artifacts": [None]}):
             with self.subTest(metadata=metadata), self.assertRaises(pages.ArtifactError):

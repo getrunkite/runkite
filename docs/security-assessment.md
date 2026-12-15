@@ -1,6 +1,6 @@
 # Security assessment and independent reviewer handoff
 
-Status: v0.8.0 reviewer handoff for
+Status on December 15, 2026: v0.11.0 reviewer handoff for
 [RFE #52](https://github.com/getrunkite/runkite/issues/52).
 Independent assessment remains **pending**.
 Maintainer tests, automated scans and a second engineering agent's review do not
@@ -29,9 +29,14 @@ Protected assets include tenant conversations/checkpoints, runner assignments,
 tool authority and approvals, credential lifecycle handles, action evidence,
 usage records and export delivery state.
 
-This review should include both published v0.7.0 and v0.8.0 behavior. Record the
-exact revision and local changes used for
-each result. Do not project a result from one version or backend onto another.
+Start the current-release review from published v0.11.0, commit
+`836f9b51a55a4858e38728fa5fc6388eeec073a8`, rather than an old branch tip.
+The [publication record](internal/release-verification-v0110.md) identifies the
+actual archives, registry files, image variants and their measured environments.
+Record exact source, artifact digests, local changes, backend, runner profile,
+configuration, commands, skips and observation time for each new result.
+Older v0.7.0/v0.8.0 results remain useful regression history, not qualification
+of the later release. Review a proposed fix separately from immutable v0.11.0.
 
 - [RFE #45](https://github.com/getrunkite/runkite/issues/45): installed governance
   helpers and package boundaries. [Distribution design](internal/governance-distribution.md).
@@ -52,14 +57,15 @@ each result. Do not project a result from one version or backend onto another.
   multi-plane, SQL/Redis, TLS and external-worker qualification. Record the
   measured runtime, network implementation, faults and duration.
   That combined fixture already exists and has historical hosted evidence.
-  The current [fixture-hardening follow-up](internal/constrained-execution.md#rfe-47-current-source-qualification-hardening-unreleased)
+  The historical [fixture-hardening follow-up](internal/constrained-execution.md#rfe-47-current-source-qualification-hardening-unreleased)
   adds deliberate child environments, shared structured acceptance and measured
-  routine-cancellation absence before final cleanup. Its candidate needs actual
-  executed evidence; this is not a missing HA subsystem or a self-closed RFE.
+  routine-cancellation absence before final cleanup. Those source changes alone
+  did not establish an executed pass; consult the dated acceptance record below.
   The v0.10.0 checkout [effective-policy fixture](internal/openshell-effective-policy.md)
   adds a separate current/loaded snapshot and pinned-checker comparison around
   real isolated execution. Its local pass does not expand the historical HA
-  result or close this tracking issue.
+  result. [#47's acceptance reconciliation](internal/identity-and-distribution-plan.md#december-15-acceptance-reconciliation)
+  records its closed, bounded historical scope; it is not a production soak.
 - [RFE #52](https://github.com/getrunkite/runkite/issues/52): this reproducible
   handoff and the separate, still-pending external reviewer assessment.
 
@@ -146,6 +152,40 @@ negative tests, rather than claiming instantaneous rollback of all operations.
    an existing registry version with different artifacts. Registry outage,
    authorization failure and explicit missing version must remain distinct.
    No qualification command should publish or require real provider secrets.
+8. **Policy application and destination control.** Fail a SQL overlay reload
+   and confirm the failed revision is not acknowledged as applied. The retained
+   last-good evaluator can remain stale during storage failure; its poll is not
+   an emergency revocation guarantee. Exercise destination allowlists, resolved
+   address checks, redirects and pinned connection behavior with controlled
+   endpoints. Direct ungated tools remain outside connector policy. Start with
+   [synchronization](internal/policy-overlay-synchronization.md) and
+   [destination design](internal/connector-destination-policy.md).
+9. **Policy authority and restoration.** Race writes and previews against
+   explicit publication preconditions; reject stale content, target and
+   authority generations. Restore an older snapshot as a new generation,
+   without reviving old approvals. A committed publication is separate from
+   this process applying it or every replica acknowledging it. See the
+   [hardening plan](internal/control-plane-hardening-plan.md) for the preview,
+   history and conditional publication records and regression suites.
+10. **Conservative operator evidence.** Configured, active, stale, unsupported
+    and unknown controls must remain distinct. A credential metadata GET makes
+    no live access probe. The separate explicit Vault management-token check
+    requires its fixed HTTPS/destination and capability profile, secret-safe
+    failures and dated receipts; it does not verify an issued database login.
+    The [isolated Vault qualifier](internal/vault-live-qualification.md) uses
+    owned disposable infrastructure, not an employer's Vault or credentials.
+11. **Recovery and investigation.** Under `reconcile`, crash after dispatch
+    must hold uncertain work rather than automatically repeating it. Race
+    reconciliation against completion/reclaim. Missing attempt evidence must
+    suppress managed-caller continuation advice, not imply the tool is safe to
+    repeat. Read [recovery](internal/crash-recovery-policy.md) and
+    [operation investigation](internal/operation-investigation.md).
+12. **Scoped export.** Reject cross-tenant or unauthorized reads; exercise
+    source failures, caps, redaction, interrupted streams and missing terminal
+    completeness. A digest validates received bytes, not complete history or
+    business success. Browser saving is a distinct measured operation. See
+    [export](internal/scoped-evidence-export.md) and the separate
+    [browser-save qualification](internal/browser-evidence-save-qualification.md).
 
 Principal entry points are `internal/auth/`, `internal/bridge/`,
 `internal/transport/`, `internal/state/sqlcompletion/`, `internal/api/`,
@@ -222,8 +262,8 @@ real-provider evidence. Current/loaded snapshot equality is not an atomic exec
 fence or continuous enforcement proof. Global/provider composition and
 unsupported comparisons remain refused. Include the synthetic policy/TLS/cleanup
 summaries in the reviewer handoff without raw policies or management secrets.
-RFE #47 and #52 tracking, including independent assessment, remains separate;
-this maintainer qualification does not close either issue.
+The closed historical #47 acceptance and the pending independent #52 review
+remain separate. This maintainer qualification is not an independent review.
 
 ## Manual combined qualification in GitHub Actions
 
@@ -262,9 +302,9 @@ presence, then observe absence through a bounded read-only query
 before the final fixture sweep, without deleting it from the assertion. Keep
 this distinct from wrapper cleanup and from unresolved orphans after uncertain
 launch/parent death. Neither evidence path certifies the host, provider billing,
-production runtime HA or independent assessment. RFE #47 acceptance and the
-separate RFE #52 reviewer assessment remain open until their actual evidence is
-reviewed; maintainer qualification cannot stand in for that external review.
+production runtime HA or independent assessment. #47's bounded historical
+acceptance is now reconciled and closed. The separate #52 reviewer assessment
+remains pending; maintainer qualification cannot stand in for that external review.
 
 Run local qualification against the local Unix Docker socket selected by
 `RUNKITE_TEST_DOCKER_SOCKET` (default `/var/run/docker.sock`). The wrapper pins
@@ -308,6 +348,30 @@ and no inherited publishing credentials. Set `NPM_CONFIG_CACHE` for a prepared
 cache, or `RUNKITE_TEST_WORKLOAD_NPM_OFFLINE=1` to require all dependencies
 already cached. It is opt-in outside the manual gate and does not establish a
 TypeScript multi-replica or live-provider result.
+
+## Reviewer deliverable and remaining gates
+
+The existing automated entrypoint targets identity, delegation, usage and
+distribution. It is not a complete runner for the newer CPH cases above. Use
+the focused records' commands and named regression suites, then retain one
+review manifest binding every executed case to its exact source and environment.
+Do not convert skipped, unsupported or unexecuted cases into passes.
+
+An independent reviewer should deliver their identity and relationship to the
+project, scope, threat assumptions, reproduced commands, redacted evidence,
+findings with severity and reproduction steps, and explicit untested areas.
+Record the source used to verify each remediation separately. Agree on private
+vulnerability handling before sharing sensitive evidence. This handoff does
+not engage an assessor or authorize production tests.
+
+As of this update, actual independent review, production-duration soak and
+real customer-provider/database access remain unverified. The local/hosted
+fixture and public-artifact receipts retain their narrower recorded scopes.
+[#48](https://github.com/getrunkite/runkite/issues/48) and
+[#153](https://github.com/getrunkite/runkite/issues/153) also retain the separate
+next-genuine-release requirement for a fresh runner OIDC upload. The runner's
+current publisher expiry is a confirmed preflight blocker, not proof of every
+historical exchange failure. See the [ordered tracker](internal/maintenance-tracker.md).
 
 ## UI layout qualification with synthetic records
 

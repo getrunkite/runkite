@@ -117,17 +117,17 @@
           Published v0.10.0 does not include the report. It adds no new permission or independent security certification.</p>
 
         <h2 id="milestone-qualification">Cross-feature qualification (v0.11.0)</h2>
-        <p>The eight control plane hardening slices have individual qualification records. The next milestone,
-          <a href="https://github.com/getrunkite/runkite/issues/142">RFE #142</a>, tests their connected boundary:
+        <p>The eight control plane hardening slices have individual qualification records. The cross-feature milestone,
+          <a href="https://github.com/getrunkite/runkite/issues/142">RFE #142</a>, tested their connected boundary:
           installed Python and TypeScript workers and a native LFX specialist caller on an owned Postgres/Redis fixture,
-          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; final-artifact verification is recorded separately for v0.11.0.</p>
+          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; the <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts.</p>
         <p>The local run used Go 1.26.11 on macOS arm64, PostgreSQL 17.12, Redis 7.4.11, Python 3.12.15/LangGraph 1.2.25,
           Node 26.11.0/AI SDK 7.0.155 and native LFX 1.13.2/MCP 1.30.0. The contract covered a denied connector, changed policy,
           stale approval, rotated fixture credential and a worker crash after an observed effect. Each consumer retained four effects,
           one assignment and six action rows. SIGKILL followed by an explicit trusted-queue Nack tested replacement recovery,
           without claiming autonomous lease-reaper timing. An unknown outcome is not business success or permission to retry.
           Langflow keeps responsibility for its surrounding workflow and tools; this only governs the delegated specialist.</p>
-        <p>A source-built package can still report <code>0.10.0</code> while containing unreleased code. Exact artifact hashes,
+        <p>The earlier source qualification used packages that could still report <code>0.10.0</code> while containing then-unreleased code. Exact artifact hashes,
           installed versions, executed cases and limits belong in the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/control-plane-milestone-qualification.md">engineering record</a>.
           A maintainer fixture does not qualify your deployment or change the posture report's Unknown state.
@@ -338,8 +338,8 @@
         <h2 id="security-completion-controls">Revision-bound review and lifecycle (v0.7.0)</h2>
         <p><code>policy.approvals</code> can require one to five distinct authenticated identities and exclude the immutable requester. Partial reviews remain pending. Managed approval binds arguments, incarnation/generation, target, configured policy and optional observed schema. Standalone plan changes need fresh review, without creating a managed run or adding kill/spend controls.</p>
         <p>Durable action export records delivery intent with the action transaction; retries resend metadata under the same delivery ID and never replay tools. Registered Vault database bindings preserve Vault's authentication, policy and revocation authority. Runkite stores metadata and encrypted cleanup handles only. See <a href="security-completion.html">the operation-specific controls and limits</a>.</p>
-        <p class="note"><strong>v0.11.0 conditional SQL policy changes:</strong> source builds with
-          <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> add a separate verified-Admin
+        <p class="note"><strong>v0.11.0 conditional SQL policy changes:</strong>
+          <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> introduced a separate verified-Admin
           <a href="admin-guide.html#policy-publication">publication and content-rollback workflow</a>.
           Immediate Grants/HITL forms keep their existing behavior. A restore advances generation; an unknown POST requires exact-operation recovery,
           and a storage receipt does not prove local or fleet application. Published v0.10.0 lacks this surface.</p>

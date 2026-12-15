@@ -19,9 +19,14 @@ Minimal Kubernetes packaging for a multi-replica Runkite control plane
   Pin `image.tag` / `runner.image.tag` for production. For air-gapped/kind,
   build locally and override `image.repository` / `runner.image.repository`.
 
-## Coordinated source upgrade (Unreleased)
+## Coordinated upgrade
 
-Assignment identity protocol 1 requires matching plane and runner images. Pin
+The current chart source identifies v0.11.0. For an existing installation,
+follow the [v0.11.0 writer stop, backup and migration procedure](../../../docs/ops-runbook.md#v0110-policy-authority-upgrade)
+before replacing all enforcing planes and matching runners. A chart version
+or successful template render alone does not qualify your cluster rollout.
+
+The assignment identity protocol introduced in v0.10.0 requires matching plane and runner images. Pin
 both `image.tag` and `runner.image.tag` to the corresponding source artifacts;
 the chart does not make a published v0.9.0 image understand this contract.
 Do not mix new planes with old workers or assume a rolling mixed-version window
@@ -44,7 +49,8 @@ config:
 This deliberately accepts Kafka's non-atomic Compatible mode. Redis may supply
 event/cancel delivery and reclaim leadership, but it does not provide Kafka with
 cross-replica atomic queue CAS. The chart does not enable this opt-in by default.
-No new chart or package version is published by this source change.
+These configuration requirements do not claim a separately hosted Helm
+repository or automatic cluster upgrade.
 
 ## Supported profile
 

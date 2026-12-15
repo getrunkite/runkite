@@ -2,13 +2,14 @@
 
 ## December 15 independent website delivery
 
-The [website portability decision](../website-portability.md) records separate
-Cloudflare and Pages bundles, original-download hydration, publication source
-authority, mount-safe navigation and acceptance boundaries. An adversarial
-review found that completion order could hide a newer failed CI execution.
-The source guard now checks both execution-start and update order. Local
-checks and actual live delivery remain separate evidence; follow
-[#155](https://github.com/getrunkite/runkite/issues/155) for acceptance.
+The [website portability decision](../website-portability.md) records one
+content source, separate Cloudflare and Pages bundles, original-download
+hydration and qualified-current-main publication authority. The
+[dated rollout in chapter 6](06-publication-resilience.md#independent-pages-and-cloudflare-rollout-december-15)
+connects that design to the completed bounded delivery checks on December 15.
+The retained reports distinguish live browser navigation from the separate
+local no-JavaScript recovery fixture. These static hosts do not run a backend,
+and the result does not qualify a later polling enhancement or future deployment.
 
 ## December 15 publisher lifecycle and maintenance tracking
 
@@ -113,8 +114,11 @@ document.
 
 ## Edition and evidence
 
-Written on November 18, 2026 against the implementation released as v0.10.0.
-Its runtime tag identifies
+The foundational edition was written on November 18, 2026 against the
+implementation released as v0.10.0. Later sections explicitly identify the
+v0.11.0 additions and dated qualification snapshots. Current release availability
+comes from the publication record, not from an old source-stage status.
+The foundational runtime tag identifies
 [`33cf561`](https://github.com/getrunkite/runkite/commit/33cf561355e3b7284e1964de4b7f763d2925233b);
 the existing publication/docs follow-up is
 [`34f0421`](https://github.com/getrunkite/runkite/commit/34f0421923a8372be78745f1b46091640d2f2cb5).
@@ -141,6 +145,24 @@ use [Architecture](../../architecture.md), [Limitations](../../limitations.md),
 [Trust and governance](../../trust-governance.md) and the
 [operations runbook](../../ops-runbook.md). A study chapter should not silently
 override a later supported contract.
+
+## The v0.11.0 thread through the chapters
+
+v0.11.0 tightens the authority carried between working components.
+CPH-01 distinguishes saved SQL policy from policy installed in one process;
+CPH-02 binds the credential-bearing network route; CPH-03 reports the source
+and age of local observations. CPH-04 then separates a nonexecuting comparison,
+app-owned approval binding, a durable SQL history head, applied authority
+generation and conditional publication. A successful earlier layer cannot
+supply the missing proof for a later one.
+
+CPH-05 makes another execution attempt a trusted per-agent choice. CPH-06
+separates lease metadata and a bounded provider inspection from database access.
+CPH-07 joins retained records without creating authority; CPH-08 carries that
+bounded evidence across a file boundary without claiming complete history.
+Chapter 3 connects the policy and credential steps, chapter 2 explains recovery,
+and chapter 4 follows the consequences for operator advice. Chapter 5 separates
+those source contracts from actual v0.11.0 distribution and publication.
 
 The v0.11.0 [operation investigation record](../operation-investigation.md)
 under [RFE #138](https://github.com/getrunkite/runkite/issues/138) extends the
@@ -214,6 +236,10 @@ contains that evidence; an old pass was not transferred by a merge or label.
    artifacts to actual public publication. The question is what evidence allows
    a claim, an upgrade or a recovery operation, rather than what a green badge
    appears to imply.
+6. **[Publication resilience and website portability](06-publication-resilience.md)**
+   Follow the dated Cloudflare recovery into the independent Pages copy. The
+   question is which hosting and build inputs still share a failure boundary,
+   and which observations establish that the intended public bytes arrived.
 
 Use the [decision map and review prompts](decisions-and-review-prompts.md)
 when returning after a break. It provides shorter retrieval paths and a worked
@@ -291,7 +317,9 @@ should include those operational costs. Likewise, discuss admission estimates
 and reported usage without pretending to have a provider's invoice, or a
 bounded fault rehearsal without presenting it as a production capacity result.
 
-## Keep the notebook useful
+<a id="keep-the-notebook-useful"></a>
+
+## Historical CPH source progression and later cross-references
 
 The [control plane hardening plan](../control-plane-hardening-plan.md) records
 the 4 December 2026 source review and subsequent work. CPH-01 merged in
@@ -300,10 +328,10 @@ hosted checks; the [destination-policy record](../connector-destination-policy.m
 tracks CPH-02 under [RFE #113](https://github.com/getrunkite/runkite/issues/113).
 Its bounded candidate qualification is separate; it merged through
 [PR #114](https://github.com/getrunkite/runkite/pull/114) as `0b8ae600`, with runtime
-release pending. The [posture observation record](../effective-security-posture.md)
+release still pending at that source milestone. The [posture observation record](../effective-security-posture.md)
 tracks CPH-03 under [RFE #115](https://github.com/getrunkite/runkite/issues/115);
 it merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
-`557657ef` after all 18 checks passed, with runtime release pending. The record distinguishes the desktop fixture from the final unit/build
+`557657ef` after all 18 checks passed, with runtime release still pending at that source milestone. The record distinguishes the desktop fixture from the final unit/build
 qualification of later display guards. The [policy preview record](../policy-change-preview.md)
 tracks the first CPH-04 phase under [RFE #117](https://github.com/getrunkite/runkite/issues/117):
 frozen raw-layer source identity, exact candidate transport and indeterminate
@@ -320,8 +348,9 @@ as `e80a2809` after all 18 checks passed. The
 [RFE #123](https://github.com/getrunkite/runkite/issues/123) adds the local runtime
 binding, merged through PR #124 after all 18 checks passed. The subsequent
 publication/restore work merged through PR #126 after all 18 checks passed, with
-its post-merge workflows successful. CPH-05 now has separate bounded local
-qualification; later proposal IDs remain planned work. Runtime release stays deferred.
+its post-merge workflows successful. These were source-stage milestones.
+CPH-05 through CPH-08 and final runtime publication have their own later
+records; one slice's passing result does not qualify another.
 
 For the next meaningful change, update the closest chapter's contract and add
 the narrower design record when detail warrants it. Capture the triggering
@@ -335,7 +364,7 @@ retroactively turn a source-only example into a package, a reconstruction into
 a personal memory, or a maintainer test into independent endorsement. Preserve
 existing anchors when changing headings so earlier references keep working.
 
-The unreleased [conditional publication and rollback record](../policy-publication-and-rollback.md)
+The then-unreleased [conditional publication and rollback record](../policy-publication-and-rollback.md)
 ([RFE #125](https://github.com/getrunkite/runkite/issues/125)) continues the authority
 chapter with source/CAS separation, replay-before-freshness recovery, immutable
 restore provenance and receipt-versus-application truth. It is separate from B3,
@@ -343,9 +372,9 @@ merged through [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad7
 after all 18 checks passed. B4 bounded local qualification passed, then merged
 through [PR #126](https://github.com/getrunkite/runkite/pull/126) as `64fccb15` after
 all 18 checks passed. All nine observed post-merge workflows succeeded. Runtime
-release remains pending.
+release was pending at that source milestone.
 
-The unreleased [per-agent crash recovery record](../crash-recovery-policy.md)
+The then-unreleased [per-agent crash recovery record](../crash-recovery-policy.md)
 ([RFE #127](https://github.com/getrunkite/runkite/issues/127)) continues chapter 2
 with frozen trusted recovery intent, duplicate-attempt prevention and explicit
 unknown outcomes. It distinguishes an adapter receipt from delivered terminal
@@ -353,15 +382,15 @@ proof and explains the availability cost of refusing uncertain execution.
 All four actual installed/packed Python/TypeScript SQLite and Postgres/Redis
 profiles passed, alongside bounded Go/SQL/race and Admin/browser checks. PR #128
 merged as `0d930c0b` after all 20 checks passed on `91c696c`. Runtime release
-remains pending.
+was pending at that source milestone.
 
 
-The unreleased [registered database lease evidence record](../credential-health-evidence.md)
+The then-unreleased [registered database lease evidence record](../credential-health-evidence.md)
 ([RFE #129](https://github.com/getrunkite/runkite/issues/129), CPH-06A) continues
 chapter 3 with registration, row/CAS clocks, TTL and revocation interpretation.
 It explains why access remains unverified and why page reads must not contact a
 provider. Bounded local qualification passed, and PR #130 merged as `9797051d`
-after all 18 hosted checks passed. Runtime release remains pending; scoped
+after all 18 hosted checks passed. Runtime release was pending at that source milestone; scoped
 provider operations require their own evidence.
 
 - [Vault provider snapshot decision record](../vault-provider-verification.md):
@@ -376,5 +405,6 @@ provider operations require their own evidence.
 
 [Public availability needs its own recovery boundary](06-publication-resilience.md)
 records the December 10, 2026 website recovery work, exact v0.10.0 download
-identity, staging checks and DNS rollback boundary. This operational note does
-not publish v0.11.0 or resolve the GitHub moderation review.
+identity, staging checks and DNS rollback boundary. Its December 15 follow-up
+explains the separately verified v0.11.0 website and independent Pages rollout.
+The dated recovery account does not diagnose GitHub's moderation decision.

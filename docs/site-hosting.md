@@ -162,8 +162,11 @@ the deployment action find duplicate names. Earlier artifacts are not deleted.
 Before deployment, `scripts/wait_pages_artifact.py` waits up to 60 seconds for
 the completed upload's exact ID and name to appear in the run's REST artifact
 list. The workflow grants `actions: read` for these metadata requests. Missing
-metadata and temporary read failures are retried; ambiguous identity,
-authorization failures and invalid metadata stop deployment. The step itself
+metadata, temporary read failures and a temporarily inconsistent zero/one count
+and list are polled within that same deadline. An incomplete response never
+permits deployment. Any returned record must already match the exact upload,
+non-expiry and size schema before another read is allowed. Duplicate records,
+ambiguous identity, authorization failures and invalid metadata stop deployment. The step itself
 has a two-minute limit. The artifact-gate unit tests run without network access;
 `make test-site` also fetches any missing website downloads.
 
@@ -178,6 +181,15 @@ artifact naming. After a workflow fix reaches qualified `main`, automatic public
 manual dispatch uses the current guarded workflow. Static-site fixes do not
 require a binary or package release, but still require a separate Cloudflare
 publication to update the current website.
+
+The December 15 [first automatic attempt](https://github.com/getrunkite/runkite/actions/runs/49590429950/attempts/1)
+stopped before deployment because the artifact count and list disagreed. Its
+raw response was not logged, so the mismatch direction and GitHub's underlying
+cause are unknown. One unchanged failed-job rerun passed and deployed. That
+rerun established delivery, not a code fix. The bounded polling follow-up is
+tracked by [#158](https://github.com/getrunkite/runkite/issues/158), with offline
+regressions for both visibility orders, persistent inconsistency and invalid
+partial identities. It does not retry deployment creation or change authority.
 
 ## Restore the public backend later
 

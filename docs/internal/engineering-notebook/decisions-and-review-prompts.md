@@ -97,6 +97,24 @@ Use the Node dispatcher and partial-registry-publication cases in
 claim depends on the exact boundary tested. Include immutable source, artifact
 identity, original failed outcomes and the scope of the recovery controller.
 
+## Why can a read-only view withhold continuation advice?
+
+An approved row can coexist with a dispatch whose outcome is unknown. If the
+attempts source is incomplete, advice to invoke again could encourage a duplicate
+effect. CPH-07 therefore narrows advice as evidence narrows. CPH-08 likewise
+validates the received bounded file without claiming full history or granting
+execution authority. Follow the [operator-truth chapter](04-integrations-discovery-and-operator-truth.md#v0110-read-only-advice-can-still-influence-execution)
+and its projection/export records.
+
+## Why generate two website bundles from one source?
+
+Absolute custom-domain links defeat an independent project hostname, while
+root-relative links break its mount. JavaScript-only repair leaves disabled-script
+and deep-404 paths unresolved. Relative navigation plus a small generated adapter
+keeps one content source, at the cost of checking two delivered bundles.
+[Chapter 6](06-publication-resilience.md#independent-pages-and-cloudflare-rollout-december-15)
+separates that design from actual delivery evidence and remaining dependencies.
+
 ## A whiteboard exercise that connects the chapters
 
 Design an application that asks a managed specialist to prepare a refund,

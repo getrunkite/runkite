@@ -1,5 +1,11 @@
 # 6. Public availability needs its own recovery boundary
 
+[Notebook home](README.md) · Previous: [proving and shipping](05-proving-and-shipping-the-system.md)
+
+The December 10/14 sections below retain their original recovery scope. The
+[December 15 rollout](#independent-pages-and-cloudflare-rollout-december-15)
+records the later two-host delivery boundary.
+
 Recorded on December 10, 2026. This is an operational recovery record, not a
 new Runkite runtime release or a diagnosis of GitHub's moderation decision.
 
@@ -195,6 +201,51 @@ immutable bytes. New compiler inputs apply to future builds and do not repair
 or replace historical downloads. Fresh v0.11.0 archive and image qualification,
 publication and formal GitHub clearance remain separate gates. Only one MR's
 qualification is advanced at a time, including its automatic main verification.
+
+## Independent Pages and Cloudflare rollout, December 15
+
+The [portability decision](../website-portability.md) extends the original recovery:
+a custom-domain incident must not force the separate Pages copy to fetch its
+navigation, recorded previews or original downloads through that domain. One
+content source generates two hosting bundles. The adapter handles mount-specific
+metadata and deep-404 recovery before upload, including the no-JavaScript path;
+common navigation stays relative. Keeping two source copies or repairing every
+link only at runtime would introduce drift or leave script-disabled recovery
+dependent on the failed domain. These are reconstructed design consequences,
+not a claim about undocumented original planning discussions.
+
+The retained completion receipt binds PR #157 source `f9b82a3`, merge
+`1d965266` and tree `d506ab635111449b44939ab3b2da95e5c649cded`.
+All 13 PR checks and the matching main CI/Review HA runs passed.
+Pages run `49590429950`, attempt 2, published
+`https://getrunkite.github.io/runkite/` with no Pages custom-domain binding.
+The first attempt stopped on inconsistent artifact-list metadata before deployment;
+one unchanged failed-job rerun passed without a code or gate change. That result
+does not qualify a later polling enhancement.
+
+The preview, Pages, apex and `www` HTTP reports each record 186 checks and all
+eight complete archives across v0.10.0 and v0.11.0, with no failures. Pages
+required zero canonical-domain reference remaps. The Pages and preview browser
+checks covered desktop width 1280 and a 400x850 viewport, nested support navigation,
+static Admin availability, deep-404 recovery, the recorded walkthrough and an
+actual browser file-link save. Live Pages used scripts enabled. Script-disabled
+404 recovery was checked separately in a local CSP fixture with identical
+generated HTML; it was not a live no-JavaScript browser observation.
+
+The verified Cloudflare preview was promoted as full version
+`e93d93c0-ea34-4e40-8c5b-a2010ef4c132`, deployment
+`3a6801c1-3a60-44d3-8001-e101d75343dd`. Production browser checks separately
+covered apex/`www` navigation and a saved 16,144,950-byte v0.11.0 archive whose
+SHA256 matched the original. The evidence root
+`runkite-release-v0110-20261215/pages-qualification` retains `completion.json`
+and the individual report hashes.
+
+Runtime versions, immutable download bytes, Cloudflare DNS/routes and the demo
+backend were unchanged by this rollout. GitHub availability and organization
+standing remain Pages dependencies; external fonts, registries and self-hosted
+backends remain separate services. Cloudflare promotion remains manual. Use the
+[current hosting procedure](../../site-hosting.md), not the historical
+December 10 cutover steps, for the next website change.
 
 ## Questions to revisit
 
