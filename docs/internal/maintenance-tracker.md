@@ -48,10 +48,11 @@ and read-only investigation may proceed while a pipeline runs.
    profile. Test `/runkite/`, deep links, mobile/desktop and real complete
    downloads before changing the Pages binding. Preserve Cloudflare production
    and its stricter header gates. Static pages do not host agent execution.
-3. **Reconcile older acceptance, #46 through #51.** Inspect the actual
-   implementation, tests, qualification receipts and public/operator claims.
-   Record each closure or remaining requirement below. Old open status is not
-   proof that implementation is missing; source alone is not runtime proof.
+3. **Finish older acceptance reconciliation, #47 and #48.** #45, #46 and
+   #49 through #51 are closed after reviewing implementation, tests, receipts
+   and public/operator claims. Merge the dated #47 documentation reconciliation;
+   retain #48's runner OIDC requirement under #153. Old open status is not proof
+   that implementation is missing; source alone is not runtime proof.
 4. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    Refresh the [reviewer handoff](../security-assessment.md) to the current
    release and obtain an actual independent reviewer. Existing maintainer tests
@@ -87,12 +88,27 @@ and affected scope before starting another change pipeline.
   implementation and matching-existing recovery are complete. Governance has
   live OIDC evidence, while runner acceptance remains linked to #153. Keep open
   until that requirement is met.
-- [#49 workload identity](https://github.com/getrunkite/runkite/issues/49),
-  [#50 delegated authority](https://github.com/getrunkite/runkite/issues/50) and
-  [#51 external audit correlation](https://github.com/getrunkite/runkite/issues/51):
-  implemented foundations with prior evidence; review each issue's complete
-  acceptance before closure. Do not infer downstream outcomes from dispatch or
-  claim a direct vendor adapter from a correlation recipe.
+- [#49 workload identity](https://github.com/getrunkite/runkite/issues/49#issuecomment-7735349653):
+  closed with certificate/URI/key/expiry ownership, same-fleet rejection,
+  reclaim and deployment/rotation evidence. The public v0.11.0 installed npm
+  runner also passed four direct-mTLS cases against the public plane, including
+  peer rejection and two durable turns. Historical Python HA retains its own
+  exact-source scope; production PKI rotation is not established.
+- [#50 delegated authority](https://github.com/getrunkite/runkite/issues/50#issuecomment-7735351401):
+  closed with operator target/actor constraints, trusted subject binding,
+  narrowing/validation and secret-safe test evidence. Issuer actor assertions
+  do not establish actor key use or a production external IdP deployment.
+- [#51 external audit correlation](https://github.com/getrunkite/runkite/issues/51#issuecomment-7735353237):
+  closed with bounded server-owned correlation, tenant-scoped transactional
+  export, retry/reclaim tests and the external join recipe. Renewal IDs remain
+  credential metadata; final action exports retain known issuance IDs. Dispatch
+  is not business success, and a recipe is not a direct vendor/SIEM adapter.
+
+The reviewed identity/delegation/correlation runtime paths are byte-unchanged
+from qualified source `0566e2aa` through published `836f9b51` and README main
+`dfd5bd62`. The [qualified full suite](https://github.com/getrunkite/runkite/actions/runs/49354181265/job/151883369566)
+contains explicit negative-case passes. This evidence review performed no new
+live-provider, Vault-service or production deployment check.
 
 ## External follow-ups
 

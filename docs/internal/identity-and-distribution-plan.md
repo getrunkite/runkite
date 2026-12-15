@@ -22,6 +22,13 @@ OIDC acceptance under [#153](https://github.com/getrunkite/runkite/issues/153).
 The runner connection is currently confirmed Expired. Keep #52's independent
 review external and the execution bridge experimental.
 
+The workload identity, constrained delegation and audit-correlation acceptance
+reviews also closed #49 through #51. Their implementation and negative tests,
+retained qualification and current installed-artifact evidence are linked in
+the [acceptance ledger](maintenance-tracker.md#older-issue-acceptance-ledger).
+Those closures do not establish production external identity/Vault/SIEM
+deployment or independent assessment.
+
 ## Historical milestone scope
 
 This record tracks the v0.8.0 identity and distribution milestone following
