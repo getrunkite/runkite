@@ -1,0 +1,145 @@
+# Ordered maintenance tracker
+
+Updated December 15, 2026. This is the current queue, not a promise that every
+historical idea is implemented. Keep each entry linked to its issue, accepted
+scope and evidence. Run hosted change pipelines sequentially. Local preparation
+and read-only investigation may proceed while a pipeline runs.
+
+## Completed delivery
+
+- **v0.11.0 runtime and Cloudflare publication:** complete within the recorded
+  artifact and deployment scopes. [PR #152](https://github.com/getrunkite/runkite/pull/152)
+  and its post-merge checks passed. The [publication record](release-verification-v0110.md)
+  separates actual archives, packages, installed consumers and images from the
+  [website deployment](../../deployment/README.md). The older failed Release
+  run remains historical evidence. It does not replace the successful recovery
+  and actual-public-artifact checks.
+- **README and onboarding:** [PR #154](https://github.com/getrunkite/runkite/pull/154)
+  merged after all 13 PR checks passed. Its public-tag echo, streaming, wait,
+  corrected curl and native approval/resume examples passed the documented
+  local checks. Post-merge CI is a separate check, pending at this snapshot.
+  No runtime release or Cloudflare upload is required for those Markdown changes.
+- **CPH-01 through CPH-08:** merged and shipped within v0.11.0's bounded
+  contracts. The [hardening plan](control-plane-hardening-plan.md),
+  [installed-consumer milestone](control-plane-milestone-qualification.md) and
+  [browser-save qualification](browser-evidence-save-qualification.md) retain
+  individual evidence and limitations.
+- **Installable governance helpers, #45:** acceptance reviewed and the
+  [issue closed](https://github.com/getrunkite/runkite/issues/45#issuecomment-7735109419).
+  Both public helpers and their installed behavior were verified outside the
+  checkout. Decision-only helpers do not take ownership of application execution.
+
+## Work order
+
+1. **Runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153).**
+   Current blocker confirmed: the runner Trusted Publisher shows Expired.
+   Repository/workflow and direct publishing permission match, but the CLI
+   does not expose expiry. Add and follow the
+   [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
+   Preparation can finish now. Replace the connection immediately before a
+   genuine release is ready, then require an actual new OIDC upload, skipped
+   fallback and matching public bytes/provenance. Keep the issue open until
+   that final acceptance. Do not create a throwaway version or change v0.11.0.
+2. **Independent GitHub Pages, [#155](https://github.com/getrunkite/runkite/issues/155).**
+   Implement next after publisher preparation. The project hostname currently
+   has the custom-domain binding; CI/Pages hydration also depends on that
+   domain. Use verified GitHub originals, prefix-safe navigation and assets,
+   qualified-main automatic publication and a separate Pages acceptance
+   profile. Test `/runkite/`, deep links, mobile/desktop and real complete
+   downloads before changing the Pages binding. Preserve Cloudflare production
+   and its stricter header gates. Static pages do not host agent execution.
+3. **Reconcile older acceptance, #46 through #51.** Inspect the actual
+   implementation, tests, qualification receipts and public/operator claims.
+   Record each closure or remaining requirement below. Old open status is not
+   proof that implementation is missing; source alone is not runtime proof.
+4. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
+   Refresh the [reviewer handoff](../security-assessment.md) to the current
+   release and obtain an actual independent reviewer. Existing maintainer tests
+   do not satisfy the external assessment. Record real-provider/production-soak
+   gaps separately and avoid certification claims.
+5. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
+   Refresh the old proposals against current manifests and upstream release
+   notes. Review coherent runtime, Admin and Action batches. Keep security
+   gates and immutable Action pins. The ten open Dependabot PRs observed today
+   are #101 through #105, #107, #108 and #134 through #136; review current state
+   before acting rather than assuming these older proposals remain necessary.
+
+Urgent confirmed defects or advisories can change the order. Record the reason
+and affected scope before starting another change pipeline.
+
+## Older issue acceptance ledger
+
+- [#46 usage settlement](https://github.com/getrunkite/runkite/issues/46):
+  [closed after acceptance review](https://github.com/getrunkite/runkite/issues/46#issuecomment-7735226210).
+  Validation, replay, cancellation, SQL settlement and truthful UI/support
+  presentation have implementation and bounded fixture evidence. Do not claim
+  provider-verified billing or hard budget enforcement.
+- [#47 combined isolated HA/TLS](https://github.com/getrunkite/runkite/issues/47):
+  later hosted evidence exists, including
+  [run 44278453492](https://github.com/getrunkite/runkite/actions/runs/44278453492)
+  on clean source `7a7ae079`. Retained archive/member integrity and source
+  binding were reviewed. The [dated reconciliation](identity-and-distribution-plan.md#december-15-acceptance-reconciliation)
+  corrects stale pending pointers. Close after that documentation reconciliation
+  merges, with the acceptance scoped to the recorded November 18 composition.
+  A bounded historical pass does not qualify later code, production or a
+  long-duration soak.
+- [#48 immutable npm recovery](https://github.com/getrunkite/runkite/issues/48):
+  implementation and matching-existing recovery are complete. Governance has
+  live OIDC evidence, while runner acceptance remains linked to #153. Keep open
+  until that requirement is met.
+- [#49 workload identity](https://github.com/getrunkite/runkite/issues/49),
+  [#50 delegated authority](https://github.com/getrunkite/runkite/issues/50) and
+  [#51 external audit correlation](https://github.com/getrunkite/runkite/issues/51):
+  implemented foundations with prior evidence; review each issue's complete
+  acceptance before closure. Do not infer downstream outcomes from dispatch or
+  claim a direct vendor adapter from a correlation recipe.
+
+## External follow-ups
+
+These are separate from the implementation queue. Their external acceptance
+cannot be completed by merging a Runkite PR.
+
+- **Upstream integrations:** the Semantic Router
+  [walkthrough PR #5883](https://github.com/vllm-project/semantic-router/pull/5883)
+  is merged. Langfuse [PR #4690](https://github.com/langfuse/langfuse-docs/pull/4690)
+  and its [scope issue #4693](https://github.com/langfuse/langfuse-docs/issues/4693),
+  promptfoo [PR #12793](https://github.com/promptfoo/promptfoo/pull/12793) and
+  Langflow [PR #16777](https://github.com/langflow-ai/langflow/pull/16777) remain
+  open in the December 15 read. Recheck current reviews/checks and fix actionable
+  findings in their own contribution processes. promptfoo's reported checks
+  pass or skip; maintainer review is still required. Langfuse's CLA and AI gate
+  pass, while the Vercel preview requires upstream team authorization. Langflow
+  retains an interrupted image attempt alongside its successful retry; its
+  prior [maintainer request](https://github.com/langflow-ai/langflow/pull/16777#issuecomment-7381870227)
+  also separates the zero-job labeling startup failure from successful main CI.
+  Neither review approval nor that upstream workflow repair is established here.
+  Vercel [proposal #25793](https://github.com/vercel/ai/issues/25793) remains open,
+  with a bot classification and no maintainer scope response observed today.
+- **AAIF:** [proposal #69](https://github.com/aaif/project-proposals/issues/69)
+  remains open. Only the maintainer's November 19 and December 2 follow-ups were
+  present in the December 15 comment read. Keep the application active; no
+  acceptance or review-time guarantee is established.
+- **CNCF:** [preparation](../foundation/README.md) is merged, not submitted.
+  The December 3 readiness record calculates the six-month age date as January
+  27, 2027. Recheck the actual form, dependency/IP questions and foundation choice
+  before submission. Do not accept competing asset-transfer commitments.
+- **GitHub Support #5106788:** public access has returned and Actions execute.
+  Formal clearance, appeal routing and the reason for the restriction remain
+  unverified in the release record. Keep the appeal separate from publication.
+- **Outreach:** keep the existing personal-account preference and LinkedIn
+  restriction to DMs. A future outreach round starts by checking replies and
+  existing messages, then verifying incident claims before tailored posts or
+  DMs. Do not claim Runkite would certainly have prevented an incident. This
+  tracker does not establish a schedule or authorize a new posting batch.
+
+## Update and closure rule
+
+For each change, record the issue/PR, source revision, observed tests and actual
+deployment/publication when applicable. Update engineering rationale, support
+docs and UI wording where the behavior affects them. Do not add release plumbing
+to product UI merely to make a documentation change visible.
+
+Close a GitHub issue with a completion comment linking its acceptance evidence,
+then verify its state and update this ledger. Partial implementation, a saved
+credential, a green unrelated check or a promise of future validation is not
+completion. Keep externally blocked acceptance open with a concrete next action.

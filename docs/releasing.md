@@ -354,15 +354,18 @@ suite or an unchanged historical finding.
    run the version consistency gate, including the intended tag.
 2. [ ] Enrich `python/README.md` / `typescript/runkite-runner/README.md` if the PyPI/npm page should change (they ship with the next upload).
 3. [ ] CI green on `main`.
-4. [ ] Tag and push:
+4. [ ] Complete the [npm publisher lifecycle preflight](#npm-publisher-lifecycle-preflight)
+   for each package before relying on unattended publication. A matching
+   `npm trust list` entry alone does not establish a usable connection.
+5. [ ] Tag and push:
    ```bash
    git checkout main && git pull
    git tag -a "v$(tr -d '[:space:]' < VERSION)" -m "v$(tr -d '[:space:]' < VERSION)"
    git push origin "v$(tr -d '[:space:]' < VERSION)"
    ```
-5. [ ] Watch **Release**; verify GitHub Release, `docker pull …:latest`, `pip` / `npm` latest.
-6. [ ] After first GHCR push: set each package visibility to **Public** (org → Packages).
-7. [ ] Announce on HN / Reddit from a **local** draft only. `docs/announce*.md` is gitignored — do not `git add` Show HN copy. After you post, the public record is the thread, not a file in this repo.
+6. [ ] Watch **Release**; verify GitHub Release, `docker pull …:latest`, `pip` / `npm` latest.
+7. [ ] After first GHCR push: set each package visibility to **Public** (org → Packages).
+8. [ ] Announce on HN / Reddit from a **local** draft only. `docs/announce*.md` is gitignored; do not `git add` Show HN copy. After you post, the public record is the thread, not a file in this repo.
 
 ## One-time setup (humans)
 
@@ -428,6 +431,41 @@ within two days. Otherwise it expires; delete and recreate the connection
 before the next genuine publish. Verifying an already matching registry version
 does not exercise OIDC or validate a new connection. Do not publish dummy
 versions to satisfy this setup requirement.
+
+#### npm publisher lifecycle preflight
+
+Check the npm Settings page independently for `runkite-runner` and
+`runkite-governance` immediately before tagging. Record the package, observation
+time, connection identifier, exact repository/workflow/environment, allowed
+actions and visible lifecycle status. Keep credentials and authentication
+responses out of the record. Require direct `npm publish` permission for the
+current Release command; staging permission alone is insufficient.
+
+A connection is ready for a publication attempt only when its lifecycle is
+known: either it has a prior successful OIDC publication bound to that same
+connection, or it is newly created, nonexpired and still within the documented
+first-use window. Record the creation/deadline evidence for a new connection.
+It still needs its first real successful publication. If the status is Expired,
+or lifecycle evidence is unavailable, do not mark unattended publishing ready.
+Do not infer the status from a disabled Edit button alone.
+
+On December 15, the runner Settings page explicitly showed **Status: Expired**
+for the otherwise correctly bound `getrunkite/runkite`, `release.yml`
+connection. npm 12.2.2's `trust list` still listed that connection and its
+publishing permissions without exposing the expiry status. See the
+[confirmed observation in #153](https://github.com/getrunkite/runkite/issues/153#issuecomment-7732603926).
+This establishes a current blocker; the exact historical expiry time and
+original token-exchange response remain unknown.
+
+Replace an expired connection when the reviewed, genuine release is ready to
+publish, with the intended binding and permissions reviewed explicitly. Do not
+renew it early merely to let the two-day first-use window expire again. A
+personal-account upload, dry-run or matching-existing recovery does not validate
+the replacement connection. Preserve immutable versions and require a real
+OIDC upload, skipped fallback, and matching public bytes/provenance before
+closing the automated-publishing acceptance. The
+[maintenance tracker](internal/maintenance-tracker.md) keeps this gate separate
+from completed release and website delivery.
 
 **First-ever publish** (or emergency) may require interactive authentication
 through the maintainer's personal npm account. Obtain the exact intended,

@@ -1,5 +1,21 @@
 # Control plane hardening plan
 
+## Current status on December 15, 2026
+
+The eight planned slices and their bounded milestone/browser qualification are
+merged and included in the verified v0.11.0 runtime artifacts. The
+[publication record](release-verification-v0110.md) supersedes the dated
+release-pending observations below. The README follow-up merged through
+[PR #154](https://github.com/getrunkite/runkite/pull/154) after all 13 PR checks
+passed. It does not change the published runtime artifacts.
+
+Use the [ordered maintenance tracker](maintenance-tracker.md) for remaining
+publication automation, independent GitHub Pages delivery, older issue
+acceptance and external review. Completion of the eight slices does not imply
+completion of every older RFE, production soak or independent assessment.
+
+## Historical implementation status on December 6, 2026
+
 Status: CPH-01 merged in PR #112. CPH-02 merged in PR #114 as `0b8ae600`.
 CPH-03 merged in PR #116 as `557657ef`, after all 18 hosted checks passed.
 CPH-04A merged through PR #118 as `78ee6c4a`, after all 18 checks passed:
