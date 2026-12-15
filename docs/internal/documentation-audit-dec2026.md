@@ -113,3 +113,20 @@ No runtime behavior, release version, provider credentials, DNS or database
 records are changed by these documentation and Pages-readiness repairs.
 The ordered tracker keeps actual outside-review and next-release OIDC gates
 open, and closes an issue only after its own acceptance evidence is recorded.
+
+### Completed publication, December 16 in India
+
+[PR #159](https://github.com/getrunkite/runkite/pull/159) merged as `e1a3f394`
+after all 13 PR checks passed. Its own main CI and Review HA passed, followed
+by actual guarded Pages source/deploy run `49619043619`. Pages and the matching
+Cloudflare preview, apex and `www` each passed 186 HTTP checks with all eight
+complete archives. Personal Sharan Chrome saved actual archives from preview,
+Pages and production, each matching the original release size and SHA256.
+
+Cloudflare exact version `60240ca7-d688-4da8-ab96-0d25128008f9` was promoted
+to 100%, deployment `c5ede983-00ff-4c2e-beed-7341f28a246e`, after current-main,
+preview and actual Pages gates passed. The old version remains the rollback
+reference. [Issue #158's completion evidence](https://github.com/getrunkite/runkite/issues/158#issuecomment-7746233711)
+links hosted results and states the scope; its closed state was verified.
+This follow-through adds actual publication and file-save evidence to the
+earlier local pass. It adds no runtime upgrade or provider-access assurance.

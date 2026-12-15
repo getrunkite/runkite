@@ -1,6 +1,6 @@
 # Ordered maintenance tracker
 
-Updated December 15, 2026. This is the current queue, not a promise that every
+Updated December 16, 2026 (India). This is the current queue, not a promise that every
 historical idea is implemented. Keep each entry linked to its issue, accepted
 scope and evidence. Following the maintainer's later December 15 instruction,
 allow up to two qualification pipelines. Keep merges, main acceptance and live
@@ -47,28 +47,38 @@ source and separate live acceptance.
   and the [deployment record](../../deployment/README.md) retain exact source
   and version IDs. #155 is closed. Attempt 1's metadata failure remains recorded
   under the distinct reliability follow-up #158.
+- **Documentation audit and Pages readiness, #158:**
+  [PR #159](https://github.com/getrunkite/runkite/pull/159) merged as `e1a3f394`
+  after all 13 PR checks passed. Main
+  [CI](https://github.com/getrunkite/runkite/actions/runs/49613242942),
+  [Review HA](https://github.com/getrunkite/runkite/actions/runs/49613242759) and
+  actual [Pages source/deploy](https://github.com/getrunkite/runkite/actions/runs/49619043619)
+  passed. Pages, the Cloudflare preview, apex and `www` each passed 186 HTTP
+  checks with all eight complete archives. Actual personal Chrome downloads
+  from preview, Pages and production matched the released size and SHA256.
+  Cloudflare version `60240ca7-d688-4da8-ab96-0d25128008f9` is at 100%, deployment
+  `c5ede983-00ff-4c2e-beed-7341f28a246e`. The
+  [completion comment](https://github.com/getrunkite/runkite/issues/158#issuecomment-7746233711)
+  retains the scope and limitations; #158 is closed. The
+  [audit record](documentation-audit-dec2026.md) maps the source review.
 
 ## Work order
 
-1. **Documentation audit and Pages readiness, [#158](https://github.com/getrunkite/runkite/issues/158).**
-   [PR #159](https://github.com/getrunkite/runkite/pull/159) merged as `e1a3f394`
-   after all 13 PR checks passed, with no unresolved review threads. It corrects
-   current-version guidance and links, retains dated history and adds bounded
-   artifact metadata polling without accepting an incomplete identity. Main
-   [CI](https://github.com/getrunkite/runkite/actions/runs/49613242942) and
-   [Review HA](https://github.com/getrunkite/runkite/actions/runs/49613242759)
-   and actual guarded Pages publication remain separate acceptance. The exact
-   Cloudflare preview passed 186 HTTP checks including eight complete archives,
-   and a personal Chrome download matched size/SHA256. Production promotion
-   remains pending this source update. Record the final result before
-   closing #158. The [audit record](documentation-audit-dec2026.md) maps the
-   reviewed areas, findings and verification limits.
-2. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
+1. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
    The [first focused batch](action-runtime-refresh-dec2026.md) updates three
    top-level Actions to reviewed Node24 revisions while preserving existing
-   artifact, permission and Helm contracts. It needs actual hosted execution,
-   retained ZIP consumption and Pages acceptance. This is not every Action or
-   any application dependency being updated.
+   artifact, permission and Helm contracts. [PR #160](https://github.com/getrunkite/runkite/pull/160)
+   merged as `0953d02e` after 25 checks passed and the manual-only combined HA
+   job skipped as expected. Three real uploaded archives passed SHA256, ZIP
+   integrity and structured receipt checks; one actual `gh run download`
+   extraction matched the retained bytes. Main acceptance and the updated
+   configure-Pages Action's actual deployment remain pending. Keep superseded
+   bot PRs #101, #103 and #104 open until that acceptance. This is not every
+   Action or any application dependency being updated.
+   The next [Go telemetry/transport batch](go-telemetry-refresh-dec2026.md)
+   resolves the coordinated five-module family with patched gRPC v1.84.1.
+   Local wire, race, API/cmd, checksum and vulnerability checks passed within
+   their recorded source boundaries. Its own hosted checks remain separate.
    Refresh the old proposals against current manifests and upstream release
    notes. Review coherent runtime, Admin and Action batches. Keep security
    gates and immutable Action pins. The ten open Dependabot PRs observed today
@@ -80,13 +90,13 @@ source and separate live acceptance.
    families, paired React/DOM/types, Tailwind with its Vite/compiler family,
    Radix and Sonner. Handle development formatter changes separately. The
    existing independent npm version domains and runtime/installed checks apply.
-3. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
+2. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    The [reviewer handoff](../security-assessment.md) now targets immutable
    v0.11.0 and includes the CPH boundaries, reproducible cases, evidence format
    and actual untested areas. Obtain an actual independent reviewer and their
    findings. Existing maintainer tests and this documentation audit do not
    satisfy external assessment, real customer-provider access or production soak.
-4. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
+3. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
    and [#48](https://github.com/getrunkite/runkite/issues/48).**
    Current blocker confirmed: the runner Trusted Publisher shows Expired.
    Repository/workflow and direct publishing permission match, but the CLI
