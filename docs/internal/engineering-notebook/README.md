@@ -1,5 +1,48 @@
 # Runkite engineering notebook
 
+## December 15 publication and README follow-up
+
+The [v0.11.0 publication record](../release-verification-v0110.md) now binds
+actual public artifacts and the separately verified Cloudflare deployment.
+[PR #152](https://github.com/getrunkite/runkite/pull/152) merged after all 13 PR
+checks passed; all post-merge CI and Review HA checks also passed. Older dated
+candidate observations below retain their original scope.
+
+The root README had grown into a release journal: 390 lines, with Quick start
+at line 217. The follow-up makes it an entry point for a new user. Current value,
+the two execution boundaries, component choices and a reproducible echo run
+come first. Historical release detail remains in the changelog and focused
+records; operator procedures remain in their handbooks. Critical upgrade and
+governance limits stay beside the claims they qualify. Stable README anchors
+are retained so existing links still reach useful context.
+
+The setup example pins both source and runner to v0.11.0, uses a virtual
+environment and explicit local ports, and checks a completed retained run.
+The linked quickstart also replaces scattered partial production snippets with
+complete authenticated deployment guides. A running process or ready endpoint
+alone is insufficient evidence that the agent executed successfully.
+
+The December 15 local smoke cloned the public v0.11.0 tag and built it with
+Go 1.26.12 on macOS arm64. A fresh Python 3.14.8 environment installed the public
+`runkite-runner==0.11.0`, ran the documented echo request, verified the retained
+successful run and fetched local Admin HTML. Both owned processes exited after
+the check. An earlier attempt selected macOS Python 3.9.6 and failed package
+resolution, below the walkthrough's stated prerequisite. That failure is kept;
+the visible Python-version check addresses this common setup trap. This is a
+local onboarding check, separate from production HA and release qualification.
+Published-example pins intentionally follow the verified release rather than a
+future candidate `VERSION`; update source and runner together after publication.
+
+Exercising the linked guide found two older instruction defects. Its curl
+thread creation sent no JSON body, producing HTTP 400 and a missing-thread-ID
+error. Sending `{}` with the JSON content type fixed the documented path.
+The native interrupt example also assumed an unregistered agent and read a
+run status from the wrong response level. The guide now switches both processes
+to the approval config and reads `response["run"]["status"]`. Actual SDK
+streaming, wait, curl and interrupted-to-success resume checks passed. The toy
+approval graph sends no email; graph resume remains distinct from connector
+Pending/Admin approval. Earlier failed attempts remain in maintainer evidence.
+
 ## December 14 security requalification follow-up
 
 The [Go security refresh](../go-security-refresh-20261214.md), tracked under
@@ -65,16 +108,15 @@ use [Architecture](../../architecture.md), [Limitations](../../limitations.md),
 [operations runbook](../../ops-runbook.md). A study chapter should not silently
 override a later supported contract.
 
-The unreleased [operation investigation record](../operation-investigation.md)
+The v0.11.0 [operation investigation record](../operation-investigation.md)
 under [RFE #138](https://github.com/getrunkite/runkite/issues/138) extends the
 notebook's authority and original-identity reasoning. It keeps historical
 approval, execution evidence, partial reads and advisory next-step ownership
 separate. Its bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending. It is not part of the v0.10.0
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime publication is verified separately in the record above. It is not part of the v0.10.0
 runtime account.
 
-The unreleased [scoped evidence export record](../scoped-evidence-export.md)
+The v0.11.0 [scoped evidence export record](../scoped-evidence-export.md)
 adds the next file-boundary lesson: authenticated source reads, received bytes,
 collection completeness and full history are separate claims. Its first slice
 is Admin-only with bounded local qualification passed.
@@ -82,35 +124,34 @@ is Admin-only with bounded local qualification passed.
 all 19 hosted checks passed. Its earlier in-app browser pass did not observe
 filesystem completion. The separate [native Chrome follow-up](../browser-evidence-save-qualification.md)
 under RFE #144 later saved the actual file and independently matched server bytes.
-Runtime release remains pending. The
+Runtime publication is verified separately in the record above. The
 [operator guide](../../../site/support/evidence-export.html) covers preparation,
 partial collections and safe handling of saved metadata.
 
-The unreleased [installed-consumer milestone record](../control-plane-milestone-qualification.md)
+The v0.11.0 [installed-consumer milestone record](../control-plane-milestone-qualification.md)
 under [RFE #142](https://github.com/getrunkite/runkite/issues/142) now joins Python,
 TypeScript and native LFX against the same policy transition contract on
 Postgres/Redis. Its bounded local artifact-fresh run passed all three consumers
 and five cases on 6 December 2026. Exact versions, hashes, failed attempts and
 trusted-queue recovery limits are recorded there. Its uploaded hosted receipt also
 passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all 19 checks
-passed; runtime release remains pending. This maintainer result does not change deployed Security
+passed; runtime publication is verified separately in the record above. This maintainer result does not change deployed Security
 posture from Unknown.
 
 ## The connected reading path
 
-The [v0.11.0 candidate record](../release-candidate-v0110.md) now tracks final
-qualification of the merged hardening work under
-[RFE #146](https://github.com/getrunkite/runkite/issues/146). It is an unpublished candidate,
-separate from the notebook's v0.10.0 edition and each source slice's historical
-pass. [Chapter 5](05-proving-and-shipping-the-system.md#unpublished-v0110-candidate-qualify-the-bytes-that-will-ship)
-explains why final source, versioned artifacts, actual publication and website
-availability need separate evidence. No pending candidate gate is completed by
-the reading path itself.
+The [v0.11.0 candidate record](../release-candidate-v0110.md) preserves final
+qualification history under [RFE #146](https://github.com/getrunkite/runkite/issues/146).
+Actual publication is verified in the later record above, separately from the
+notebook's v0.10.0 edition and each source slice's historical pass.
+[Chapter 5](05-proving-and-shipping-the-system.md#unpublished-v0110-candidate-qualify-the-bytes-that-will-ship)
+explains why final source, versioned artifacts, publication and website
+availability need separate evidence. Its dated candidate section is historical.
 
-The December 14 source refresh keeps PR #147 draft and separates current-head
-CI from the December 6 archive/image receipts. Go 1.26.12 and the changed module
-inputs require new affected-artifact qualification; an old local pass is not
-transferred to the refreshed candidate by a merge or version label.
+The December 14 source refresh kept PR #147 draft and separated then-current CI
+from the December 6 archive/image receipts. Go 1.26.12 and changed modules
+required fresh affected-artifact qualification. The later publication record
+contains that evidence; an old pass was not transferred by a merge or label.
 
 1. **[Who owns the loop?](01-who-owns-the-loop.md)** Start with the original
    managed LangGraph path. Follow the application-owned SDK case that required

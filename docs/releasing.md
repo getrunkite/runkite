@@ -6,6 +6,11 @@ version and `appVersion`, and the git tag
 `v$VERSION` in sync. Public Runkite install commands normally stay unpinned
 (`pip install runkite-runner`, `npm install -g runkite-runner`, image `:latest`).
 Framework compatibility pins such as `ai@7.0.155` are separate tested contracts.
+The root README and full quickstart pin both checkout and runner to the same
+verified published release for reproducibility. Update those pins together only
+after actual public-artifact verification, independently of a future candidate
+`VERSION`. Keep the current upgrade warning before installation commands and
+check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
