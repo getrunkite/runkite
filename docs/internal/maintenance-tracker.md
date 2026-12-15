@@ -71,16 +71,19 @@ source and separate live acceptance.
    merged as `0953d02e` after 25 checks passed and the manual-only combined HA
    job skipped as expected. Three real uploaded archives passed SHA256, ZIP
    integrity and structured receipt checks; one actual `gh run download`
-   extraction matched the retained bytes. Main acceptance and the updated
-   configure-Pages Action's actual deployment remain pending. Keep superseded
-   bot PRs #101, #103 and #104 open until that acceptance. This is not every
+   extraction matched the retained bytes. Main CI, Review HA and all observed
+   source workflows passed. The updated configure-Pages Action ran in actual
+   [Pages deployment 49628347150](https://github.com/getrunkite/runkite/actions/runs/49628347150),
+   followed by all 186 public HTTP checks with eight complete archives. A fresh
+   read found superseded bot PRs #101, #103 and #104 closed. This is not every
    Action or any application dependency being updated.
    The next [Go telemetry/transport batch](go-telemetry-refresh-dec2026.md)
    resolves the coordinated five-module family with patched gRPC v1.84.1.
    Local wire, race, API/cmd, checksum and vulnerability checks passed within
    their recorded source boundaries. [PR #161](https://github.com/getrunkite/runkite/pull/161)
-   is qualifying its own committed candidate; earlier Action checks do not
-   qualify its runtime dependency changes.
+   merged as `7289ab31` after all 21 checks passed, including its own full suite,
+   races, wire and packaged strict-mTLS checks. Its separate main acceptance
+   remains pending; earlier Action checks do not qualify its runtime changes.
    The following [TypeScript family](typescript-telemetry-refresh-dec2026.md)
    is locally prepared with SDK 2/API 1.9 compatibility and patched protobufjs
    7.6.6. Both supported Node versions passed 307 local tests, with two explicit

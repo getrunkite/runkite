@@ -104,7 +104,19 @@ maintainer workspace.
 
 The separate main [CI](https://github.com/getrunkite/runkite/actions/runs/49620874524)
 and [Review HA](https://github.com/getrunkite/runkite/actions/runs/49620874851)
-were started by the merge. Their acceptance and the updated configure-Pages
-Action's actual deployment remain pending at this source update. The prior
-documentation delivery used the earlier Action and does not establish the
-new Pages client's execution. Keep superseded proposals open until that gate.
+passed on `0953d02e`. All 14 observed main-source workflow runs completed
+successfully, including the early guarded Pages run and the later actual
+[Pages deployment](https://github.com/getrunkite/runkite/actions/runs/49628347150).
+Its configure-Pages step used the new exact revision and succeeded on runner
+`2.338.2`. The four inspected uploader/Helm jobs also report that runner
+version, above the reviewed Node 24 floor. This is actual execution evidence,
+separate from the upstream manifest review.
+
+The newly deployed Pages site passed all 186 HTTP checks, including eight
+complete archives. Its source website tree remains `39aa0dd4`, byte-unchanged
+from the previously accepted two-host website. No Cloudflare promotion was
+needed for this workflow-only batch, and no new browser-save check was claimed.
+The fresh read found superseded #101, #103 and #104 closed. Their closure
+timestamps are retained without attributing an actor or cause. #53 remains
+open for the other dependency groups. Tag-only release paths and fresh runner
+npm OIDC publishing still require their normal genuine-release acceptance.
