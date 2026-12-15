@@ -43,6 +43,10 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 | [Agent skills](../skills/README.md) | Cursor skill: scaffold a new Runkite agent |
 | [Releasing](releasing.md) | Tag → GitHub Release, GHCR, PyPI, npm |
 
+The [focused Action runtime refresh](internal/action-runtime-refresh-dec2026.md)
+records the three reviewed Node24 client updates, preserved artifact/Helm
+contracts and pending hosted qualification.
+
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the
 [engineering notebook](internal/engineering-notebook/README.md) for the connected

@@ -2,8 +2,11 @@
 
 Updated December 15, 2026. This is the current queue, not a promise that every
 historical idea is implemented. Keep each entry linked to its issue, accepted
-scope and evidence. Run hosted change pipelines sequentially. Local preparation
-and read-only investigation may proceed while a pipeline runs.
+scope and evidence. Following the maintainer's later December 15 instruction,
+allow up to two qualification pipelines. Keep merges, main acceptance and live
+promotions sequential. A second focused PR may qualify while the previous
+merge completes its main checks; publication still needs its exact current-main
+source and separate live acceptance.
 
 ## Completed delivery
 
@@ -48,15 +51,24 @@ and read-only investigation may proceed while a pipeline runs.
 ## Work order
 
 1. **Documentation audit and Pages readiness, [#158](https://github.com/getrunkite/runkite/issues/158).**
-   Correct current-version guidance across README, engineering rationale and
-   operator/UI help; retain dated development evidence. Add bounded metadata
-   polling without accepting incomplete or ambiguous upload identity. Validate
-   literal embedded Admin help destinations as well as static website links.
-   Follow normal PR, main and actual Pages deployment qualification, then
-   separately preview and promote Cloudflare. Record the final result before
+   [PR #159](https://github.com/getrunkite/runkite/pull/159) merged as `e1a3f394`
+   after all 13 PR checks passed, with no unresolved review threads. It corrects
+   current-version guidance and links, retains dated history and adds bounded
+   artifact metadata polling without accepting an incomplete identity. Main
+   [CI](https://github.com/getrunkite/runkite/actions/runs/49613242942) and
+   [Review HA](https://github.com/getrunkite/runkite/actions/runs/49613242759)
+   and actual guarded Pages publication remain separate acceptance. The exact
+   Cloudflare preview passed 186 HTTP checks including eight complete archives,
+   and a personal Chrome download matched size/SHA256. Production promotion
+   remains pending this source update. Record the final result before
    closing #158. The [audit record](documentation-audit-dec2026.md) maps the
    reviewed areas, findings and verification limits.
 2. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
+   The [first focused batch](action-runtime-refresh-dec2026.md) updates three
+   top-level Actions to reviewed Node24 revisions while preserving existing
+   artifact, permission and Helm contracts. It needs actual hosted execution,
+   retained ZIP consumption and Pages acceptance. This is not every Action or
+   any application dependency being updated.
    Refresh the old proposals against current manifests and upstream release
    notes. Review coherent runtime, Admin and Action batches. Keep security
    gates and immutable Action pins. The ten open Dependabot PRs observed today
@@ -64,6 +76,10 @@ and read-only investigation may proceed while a pipeline runs.
    before acting rather than assuming these older proposals remain necessary.
    Close superseded proposals only after recording what replaced them and what
    passed. Explicitly defer compatibility migrations needing a separate scope.
+   Next review groups are coordinated Go telemetry/transport, TypeScript OTel
+   families, paired React/DOM/types, Tailwind with its Vite/compiler family,
+   Radix and Sonner. Handle development formatter changes separately. The
+   existing independent npm version domains and runtime/installed checks apply.
 3. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    The [reviewer handoff](../security-assessment.md) now targets immutable
    v0.11.0 and includes the CPH boundaries, reproducible cases, evidence format
