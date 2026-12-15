@@ -2,8 +2,8 @@
 
 Product site source. Cloudflare Workers Static Assets serves
 https://getrunkite.com/ and https://www.getrunkite.com/ using a manually prepared
-upload. Source pushes do not automatically publish to Cloudflare. The manually
-dispatched Pages workflow is a separate publication path.
+upload. Source pushes do not automatically publish to Cloudflare. GitHub Pages
+has a separate `/runkite/` target, published only from qualified current `main`.
 Visuals live in `assets/`.
 
 **Website:** https://getrunkite.com/
@@ -20,7 +20,7 @@ Visuals live in `assets/`.
 - [`/downloads/`](./downloads/), versioned original downloads, checksums and provenance
 - [`/support/website-availability.html`](./support/website-availability.html), recovery scope and GitHub dependencies
 - [`/design/`](./design/), engineering notes hub (fencing, subscribe-before-enqueue, createRunCtx, poison pill)
-- [`/admin/`](https://getrunkite.com/admin/), retained public Admin availability route
+- [`/admin/`](./admin/), retained public Admin availability route
 
 `try.html` at the site root redirects to `/support/try.html`.
 `www-getrunkite/index.html` is a compatibility redirect to the canonical product
@@ -34,7 +34,8 @@ publication before it appears in production.
 
 Run `make test-site` before packaging an upload. It prepares missing original
 v0.10.0 and v0.11.0 files against their respective tracked manifests before
-checking links. CI and manual Pages use the same gate. For offline use, prepare
+checking links. CI and automatic/manual Pages use verified GitHub originals
+through `--fetch-github`, independent of the custom domain. For offline use, prepare
 each version separately with
 `scripts/prepare-release-mirror.py --version 0.11.0 --assets-dir /path/to/originals`
 (repeat with `--version 0.10.0` and that release's original files).

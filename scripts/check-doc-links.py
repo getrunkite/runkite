@@ -35,7 +35,11 @@ class Page(HTMLParser):
                 self.refs.append((self.getpos()[0], attrs[key], tag == 'a'))
 
 
-def check(site):
+def check(site, mount_prefix=None):
+    if mount_prefix is not None and (
+            not re.fullmatch(r"/(?:[A-Za-z0-9._~-]+/)*", mount_prefix)
+            or any(part in (".", "..") for part in mount_prefix.split("/"))):
+        raise ValueError("mount prefix must be a canonical absolute path ending in /")
     site = site.resolve()
     pages = {p: Page(p.read_text(encoding='utf-8')) for p in sorted(site.rglob('*.html'))}
     errors, edges, checked = [], {p: set() for p in pages}, 0
@@ -61,8 +65,16 @@ def check(site):
                     continue
             else:
                 base = source.parent
+            mounted_root = False
+            if mount_prefix is not None and not url.netloc and path.startswith('/'):
+                if not url.path.startswith(mount_prefix):
+                    checked += 1
+                    errors.append(f'{source.relative_to(site)}:{line}: {raw}: root-relative target is outside the published mount')
+                    continue
+                base, path = site, path[len(mount_prefix):]
+                mounted_root = True
             first = path.lstrip('/').split('/', 1)[0]
-            if (url.netloc or path.startswith('/')) and first in BACKEND_ROUTES:
+            if not mounted_root and (url.netloc or path.startswith('/')) and first in BACKEND_ROUTES:
                 # Pages serves the public demo's availability page. Deeper
                 # Admin paths and API routes still belong to a real backend.
                 static_admin = path.strip('/') in ('admin', 'admin/index.html') and (site / 'admin/index.html').is_file()
@@ -72,7 +84,7 @@ def check(site):
             if not url.netloc and path.startswith('/'):
                 error = 'root-relative static URL breaks GitHub Pages; use a relative URL'
                 base, path = site, path.lstrip('/')
-            target = (base / path).resolve() if path or url.netloc else source
+            target = (base / path).resolve() if path or url.netloc or mounted_root else source
             if target.is_dir():
                 target /= 'index.html'
             if not target.is_relative_to(site):
@@ -103,10 +115,14 @@ def check(site):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site-root', type=Path, default=Path(__file__).resolve().parents[1] / 'site')
+    parser.add_argument('--mount-prefix', help='permit root-relative targets only below this published mount, for example /runkite/')
     args = parser.parse_args()
     if not (args.site_root / 'index.html').is_file():
         parser.error('--site-root must contain index.html')
-    result = check(args.site_root)
+    try:
+        result = check(args.site_root, args.mount_prefix)
+    except ValueError as error:
+        parser.error(str(error))
     for error in result['errors']:
         print(error, file=sys.stderr)
     print(f"Checked {result['html_pages']} HTML pages and {result['references']} local references; "

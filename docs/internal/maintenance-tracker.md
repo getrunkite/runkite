@@ -44,9 +44,8 @@ and read-only investigation may proceed while a pipeline runs.
    fallback and matching public bytes/provenance. Keep the issue open until
    that final acceptance. Do not create a throwaway version or change v0.11.0.
 2. **Independent GitHub Pages, [#155](https://github.com/getrunkite/runkite/issues/155).**
-   Implement next after publisher preparation. The project hostname currently
-   has the custom-domain binding; CI/Pages hydration also depends on that
-   domain. Use verified GitHub originals, prefix-safe navigation and assets,
+   The implementation replaces domain-dependent CI/Pages hydration with
+   verified GitHub originals and adds prefix-safe navigation and assets,
    qualified-main automatic publication and a separate Pages acceptance
    profile. Test `/runkite/`, deep links, mobile/desktop and real complete
    downloads before changing the Pages binding. Preserve Cloudflare production
@@ -54,11 +53,16 @@ and read-only investigation may proceed while a pipeline runs.
    The [December 15 read-only source probe](https://github.com/getrunkite/runkite/issues/155#issuecomment-7735551830)
    verified all 16 original GitHub files, including eight complete archives,
    without custom-domain requests. The independent source is usable; Pages
-   implementation and live delivery acceptance remain pending.
+   local implementation is under qualification. Live delivery, clearing the
+   actual Pages binding and browser acceptance remain pending. Follow the
+   [decision record](website-portability.md) and close only after live evidence.
 3. **Older acceptance reconciliation, #47 and #48.** #45, #46 and
    #49 through #51 are closed after reviewing implementation, tests, receipts
    and public/operator claims. This change reconciles #47's bounded acceptance
-   and stale notes, with closure tied to its documentation merge. Retain #48's
+   and stale notes in merged [PR #156](https://github.com/getrunkite/runkite/pull/156).
+   Its post-merge [CI](https://github.com/getrunkite/runkite/actions/runs/49553074723)
+   and [Review HA](https://github.com/getrunkite/runkite/actions/runs/49553074729)
+   passed on `d159e2a1`, and #47 is closed. Retain #48's
    runner OIDC requirement under #153. Old open status is not proof that
    implementation is missing; source alone is not runtime proof.
 4. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**

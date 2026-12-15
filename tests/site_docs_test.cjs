@@ -85,20 +85,28 @@ function handbook(options = {}) {
   const pending = new Element("td", "Not yet");
   const storage = new Map(Object.entries(options.saved || {}));
   document = {
-    readyState: "complete", body, head, activeElement: body,
+    readyState: options.loading ? "loading" : "complete", body, head, activeElement: body,
+    currentScript: options.noCurrentScript ? null : { src: options.scriptURL || "https://" + (options.hostname || "getrunkite.com") +
+      (options.hostname === "getrunkite.github.io" ? "/runkite/" : "/") + "support/docs.js" },
     createElement: (tag) => new Element(tag),
     querySelectorAll: (selector) => selector === "pre.mono-block" ? [pre] : selector === "table.matrix td" ? [pending] : [],
     querySelector: (selector) => selector === ".sidebar" ? sidebar : selector === ".sidebar nav" ? nav : selector === ".topbar" ? topbar : null,
     getElementById: (id) => [...head.children, ...body.children].find((el) => el.id === id) || null,
     execCommand: () => { state.fallbackCalls++; if (state.fallbackThrows) throw new Error("copy unavailable"); return state.fallbackResult; },
+    addEventListener: (type, listener) => {
+      (state.documentListeners ||= {})[type] ||= [];
+      state.documentListeners[type].push(listener);
+    },
   };
+  if (options.noCurrentScript === "absent") delete document.currentScript;
   state.fallbackResult = options.fallbackResult ?? false;
   state.fallbackThrows = options.fallbackThrows ?? false;
   const context = {
     document,
     window: { addEventListener() {}, getComputedStyle: () => ({ scrollPaddingLeft: "16px", scrollPaddingRight: "32px" }) },
     navigator: { clipboard: options.clipboard ? { writeText: (text) => { state.copied.push(text); return options.clipboard(text); } } : undefined },
-    location: { hostname: options.hostname || "getrunkite.com", hash: "#managed" },
+    URL,
+    location: { hostname: options.hostname || "getrunkite.com", pathname: options.pathname || "/support/sdk-integration.html", hash: "#managed" },
     setTimeout: (fn) => { state.timers.set(++timerId, fn); return timerId; },
     clearTimeout: (id) => state.timers.delete(id),
   };
@@ -110,6 +118,12 @@ function handbook(options = {}) {
     };
   } });
   vm.runInNewContext(source, context, { filename: "site/support/docs.js" });
+  if (options.loading) {
+    document.currentScript = null;
+    document.readyState = "complete";
+    assert.equal(state.documentListeners.DOMContentLoaded.length, 1);
+    for (const callback of state.documentListeners.DOMContentLoaded) callback();
+  }
   const button = pre.parentElement.children.find((el) => el.tagName === "BUTTON");
   const fire = (element, type) => { for (const fn of element.listeners[type] || []) fn({ currentTarget: element }); };
   return { state, document, sidebar, nav, active, pre, pending, topbar, button, storage, fire,
@@ -241,10 +255,37 @@ test("the FinOps configuration example is copyable JSON in a bounded code block"
   assert.ok(config.finops.budgets.tenants);
 });
 
-test("Open Admin links retain their URLs and expose static availability", () => {
-  for (const hostname of ["getrunkite.com", "getrunkite.github.io"]) {
-    const page = handbook({ hostname });
-    const expected = hostname === "getrunkite.com" ? "/admin/" : "https://getrunkite.com/admin/";
+test("missing currentScript retains known host fallback paths", () => {
+  for (const noCurrentScript of ["absent", "null"]) {
+    for (const hostname of ["getrunkite.com", "getrunkite.github.io"]) {
+      const page = handbook({ hostname, noCurrentScript });
+      const expected = hostname === "getrunkite.com" ? "/admin/" : "/runkite/admin/";
+      for (const parent of [page.topbar, page.nav]) {
+        const admin = parent.querySelector("[data-live-admin]");
+        assert.equal(admin.href, expected);
+      }
+    }
+  }
+});
+
+test("script mount is captured before DOMContentLoaded clears currentScript", () => {
+  const page = handbook({ loading: true, hostname: "preview.invalid",
+    scriptURL: "https://preview.invalid/runkite/support/docs.js?v=1" });
+  assert.equal(page.document.currentScript, null);
+  for (const parent of [page.topbar, page.nav]) {
+    assert.equal(parent.querySelector("[data-live-admin]").href, "/runkite/admin/");
+  }
+});
+
+test("Open Admin stays on the handbook's mount and exposes static availability", () => {
+  for (const options of [
+    { hostname: "getrunkite.com", expected: "/admin/" },
+    { hostname: "getrunkite.github.io", expected: "/runkite/admin/" },
+    { hostname: "preview.invalid", scriptURL: "https://preview.invalid/runkite/support/docs.js?v=1",
+      pathname: "/runkite/support/chapters/two-protocols.html", expected: "/runkite/admin/" },
+  ]) {
+    const page = handbook(options);
+    const expected = options.expected;
     for (const parent of [page.topbar, page.nav]) {
       const link = parent.querySelector("[data-live-admin]");
       assert.equal(link.textContent, "Open Admin");

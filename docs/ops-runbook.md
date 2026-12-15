@@ -12,7 +12,10 @@ The [publication verification record](internal/release-verification-v0110.md) bi
 source, actual public artifacts and installed-consumer checks. Historical
 source-slice and native Chrome results retain their exact versions and scope;
 they do not attest to your deployment. Cloudflare website publication follows a separate version-preview and
-production-verification procedure.
+production-verification procedure. GitHub Pages publishes a separate static
+bundle from qualified current `main`. Neither static deployment upgrades your
+self-hosted runtime or embedded Admin. See [website hosting](site-hosting.md)
+for URLs, acceptance and rollback.
 
 Before deploying v0.11.0:
 

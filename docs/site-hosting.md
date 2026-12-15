@@ -5,8 +5,9 @@ The product website and the Go control plane are separate deployments.
 As of December 10, 2026, Cloudflare Workers Static Assets serves
 `https://getrunkite.com/` and `https://www.getrunkite.com/`.
 Publication is manual. A source push or merged PR does not update Cloudflare.
-The manually dispatched `.github/workflows/pages.yml` remains a separate
-Pages publication path; it does not deploy Cloudflare or change DNS.
+GitHub Pages has a separate target at `https://getrunkite.github.io/runkite/`.
+Its automatic publication requires qualified current `main`; manual dispatch
+uses the same guard. Pages does not deploy Cloudflare or change DNS.
 See the [Cloudflare recovery runbook](../deployment/README.md).
 
 The public demo Admin is currently offline. Keep
@@ -18,10 +19,10 @@ images and animations are sample-data captures, not live backend activity.
 
 1. Prepare the eight original files for each supported version, v0.10.0 and
    v0.11.0, against their tracked manifests.
-   Run `make test-site`; it prepares missing assets from the fixed HTTPS
-   mirror before the link and UI checks. For offline preparation, use the
-   runbook's `--assets-dir` command with an explicit `--version` first. CI and manual Pages use the same
-   integrity gate. Generated release files stay out of Git.
+   Run `make test-site`; it prepares missing verified GitHub originals with
+   `--fetch-github` before the link and UI checks. For offline preparation, use
+   the runbook's `--assets-dir` command with an explicit `--version` first.
+   CI and automatic/manual Pages use the same integrity gate. Generated release files stay out of Git.
 2. Inspect changed pages at desktop and mobile sizes, including downloads,
    support, Engineering and the `/admin/` availability route.
 3. Test the prepared upload on a separate staging Worker or version preview.
@@ -73,11 +74,11 @@ archive responses and negative routes. Repeat it on apex and `www` after
 promotion. Keep the prior version ID for a version rollback without changing
 DNS. Versions commands do not replace the deliberate route-management process.
 
-When introducing a new mirror version, its canonical files must be available
-before clean CI can hydrate them with `--fetch`. Bootstrap only from already
-verified original release files, with version-preview acceptance before
-promotion. Do not weaken the fixed HTTPS destination or redirect rejection to
-make that initial CI pass. Preserve the previous version's files and manifest.
+When introducing a new version, pin and verify its original source and files
+before adding it to either bundle. Current CI and Pages hydrate independently
+from GitHub. Legacy `--fetch` consumers still require the canonical Cloudflare
+paths to exist first. Keep that mode's fixed HTTPS destination and redirect
+rejection. Preserve the previous version's files and manifest.
 Each static file must remain within Cloudflare's 25 MiB limit.
 
 ### Production routing and rollback
@@ -97,11 +98,61 @@ Neither static host runs the Go binary, Postgres, Redis or runners, or provides
 their SSE, WebSocket or gRPC backend services. Keep the existing
 [self-hosted deployment instructions](deployment.md) for those processes.
 
-### Manual Pages publication, artifact visibility and retries
+### Independent Pages publication, acceptance and recovery
 
-The Pages workflow runs only through `workflow_dispatch`. Dispatch it
-deliberately for a separate Pages publication or a reviewed recovery plan.
-It does not update the current Cloudflare production deployment.
+Completion of CI or Review HA on `main` triggers the source check. Both must
+have succeeded for the exact current revision before publication proceeds.
+The source guard requires both the latest-started and latest-updated execution
+to pass, covering overlapping completions and reruns of older run IDs. Manual
+dispatch on `main` uses the same guard. The selected source is checked again
+immediately before deployment. Deployments remain serialized.
+
+`scripts/prepare-release-mirror.py --fetch-github` obtains missing original
+files without the custom domain. It checks pinned tag/source identity, release
+metadata, asset IDs, sizes, digests and the original checksum list. A complete
+valid local cache is reused without network access. API credentials are never
+forwarded to download hosts.
+
+`scripts/prepare-pages-bundle.py` copies the prepared site into a new separate
+output directory, generating Pages metadata and prefix-safe 404 recovery links.
+It omits root `CNAME` and deployment-stamp files while preserving manifests,
+payloads and `_headers` bytes. Cloudflare uses the original prepared `site/`.
+
+The repository Pages custom-domain setting must be empty for independent
+project-hostname delivery. Omitting `CNAME` from an Actions artifact does not
+verify that setting. Save the old binding before changing it. Keep Cloudflare
+DNS records, Worker routes and the separate demo record unchanged.
+
+After deploying the intended source, prepare and check the Pages copy:
+
+```sh
+PAGES_CHECK_ROOT="$(mktemp -d)"
+python3 -B scripts/prepare-release-mirror.py --fetch-github
+python3 -B scripts/prepare-pages-bundle.py \
+  --site-root site --output-dir "$PAGES_CHECK_ROOT/site"
+python3 -B scripts/check-doc-links.py \
+  --site-root "$PAGES_CHECK_ROOT/site" --mount-prefix /runkite/
+python3 -B scripts/check-cloudflare-deployment.py \
+  --profile pages --base-url https://getrunkite.github.io/runkite \
+  --site-root "$PAGES_CHECK_ROOT/site" --report "$PAGES_CHECK_ROOT/pages-http.json"
+```
+
+A successful workflow does not establish delivery acceptance. Check desktop
+and mobile navigation, nested support pages, recorded previews, downloads and
+deep missing/Admin URLs with JavaScript enabled and disabled. Check browser
+requests for custom-domain dependencies. Save a real download and compare its
+original size and SHA256. Admin remains a static availability page.
+
+The Pages profile retains complete-byte, hash, MIME, gzip, mount-confinement
+and negative-route checks. Cloudflare additionally requires attachment names
+and immutable caching. Neither profile qualifies a registry installation or
+backend. See the [engineering decision](internal/website-portability.md).
+
+For a Pages content rollback, use a reviewed revert on current `main` with
+fresh CI and Review HA qualification. Do not bypass the guard by running an
+old workflow. Cloudflare rollback separately promotes a previously verified
+full Worker version ID and repeats production acceptance. The historical DNS
+rollback is an infrastructure recovery path and does not guarantee availability.
 
 Every workflow attempt uploads and deploys one shared name,
 `github-pages-<run_id>-<run_attempt>`. Re-running a job keeps its run ID but
@@ -123,8 +174,8 @@ does not blindly retry deployment creation, which could duplicate an already
 accepted deployment. Its existing deployment concurrency remains serialized.
 
 A rerun of an older commit uses that commit's workflow, including its original
-artifact naming. After a workflow fix reaches `main`, dispatch the current
-Pages workflow if a Pages deployment is intended. Static-site fixes do not
+artifact naming. After a workflow fix reaches qualified `main`, automatic publication or a
+manual dispatch uses the current guarded workflow. Static-site fixes do not
 require a binary or package release, but still require a separate Cloudflare
 publication to update the current website.
 

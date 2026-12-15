@@ -96,6 +96,19 @@ test("an error from a paused image does not disable explicit playback", () => {
   assert.equal(page.image.src, "./assets/admin-walkthrough.gif");
 });
 
+test("recorded playback and its still stay local at the Pages project prefix", () => {
+  for (const root of ["https://getrunkite.com/", "https://getrunkite.github.io/runkite/"]) {
+    const page = walkthrough();
+    for (const source of [page.image.src, (page.click(), page.image.src)]) {
+      const target = new URL(source, root);
+      assert.equal(target.origin, new URL(root).origin);
+      assert.ok(target.pathname.startsWith(new URL(root).pathname));
+      const relative = target.pathname.slice(new URL(root).pathname.length);
+      assert.ok(fs.statSync(path.join(__dirname, "../site", relative)).isFile());
+    }
+  }
+});
+
 test("missing markup and missing media-query support retain readable stills", () => {
   assert.doesNotThrow(() => walkthrough({ missing: true }));
   const page = walkthrough({ noMedia: true });
