@@ -17,7 +17,10 @@ and read-only investigation may proceed while a pipeline runs.
 - **README and onboarding:** [PR #154](https://github.com/getrunkite/runkite/pull/154)
   merged after all 13 PR checks passed. Its public-tag echo, streaming, wait,
   corrected curl and native approval/resume examples passed the documented
-  local checks. Post-merge CI is a separate check, pending at this snapshot.
+  local checks. Its separate post-merge
+  [CI](https://github.com/getrunkite/runkite/actions/runs/49540368952) and
+  [Review HA](https://github.com/getrunkite/runkite/actions/runs/49540368982)
+  also passed on merge source `dfd5bd62`.
   No runtime release or Cloudflare upload is required for those Markdown changes.
 - **CPH-01 through CPH-08:** merged and shipped within v0.11.0's bounded
   contracts. The [hardening plan](control-plane-hardening-plan.md),
@@ -48,11 +51,16 @@ and read-only investigation may proceed while a pipeline runs.
    profile. Test `/runkite/`, deep links, mobile/desktop and real complete
    downloads before changing the Pages binding. Preserve Cloudflare production
    and its stricter header gates. Static pages do not host agent execution.
-3. **Finish older acceptance reconciliation, #47 and #48.** #45, #46 and
+   The [December 15 read-only source probe](https://github.com/getrunkite/runkite/issues/155#issuecomment-7735551830)
+   verified all 16 original GitHub files, including eight complete archives,
+   without custom-domain requests. The independent source is usable; Pages
+   implementation and live delivery acceptance remain pending.
+3. **Older acceptance reconciliation, #47 and #48.** #45, #46 and
    #49 through #51 are closed after reviewing implementation, tests, receipts
-   and public/operator claims. Merge the dated #47 documentation reconciliation;
-   retain #48's runner OIDC requirement under #153. Old open status is not proof
-   that implementation is missing; source alone is not runtime proof.
+   and public/operator claims. This change reconciles #47's bounded acceptance
+   and stale notes, with closure tied to its documentation merge. Retain #48's
+   runner OIDC requirement under #153. Old open status is not proof that
+   implementation is missing; source alone is not runtime proof.
 4. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    Refresh the [reviewer handoff](../security-assessment.md) to the current
    release and obtain an actual independent reviewer. Existing maintainer tests
@@ -80,8 +88,9 @@ and affected scope before starting another change pipeline.
   [run 44278453492](https://github.com/getrunkite/runkite/actions/runs/44278453492)
   on clean source `7a7ae079`. Retained archive/member integrity and source
   binding were reviewed. The [dated reconciliation](identity-and-distribution-plan.md#december-15-acceptance-reconciliation)
-  corrects stale pending pointers. Close after that documentation reconciliation
-  merges, with the acceptance scoped to the recorded November 18 composition.
+  corrects stale pending pointers. Its closure is tied to merging that
+  reconciliation, scoped to the recorded November 18 composition; the linked
+  issue provides the current state.
   A bounded historical pass does not qualify later code, production or a
   long-duration soak.
 - [#48 immutable npm recovery](https://github.com/getrunkite/runkite/issues/48):
