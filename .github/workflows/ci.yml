@@ -167,9 +167,17 @@ jobs:
       - name: Test release mirror integrity gates
         run: python3 -m unittest discover -s scripts -p test_release_mirror.py
 
+      - name: Test independent Pages source and bundle guards
+        run: |
+          python3 scripts/test_pages_source.py
+          python3 scripts/test_prepare_pages_bundle.py
+          python3 scripts/test_deployment_acceptance.py
+
       - name: Prepare verified website downloads
         timeout-minutes: 5
-        run: python3 scripts/prepare-release-mirror.py --fetch
+        env:
+          GH_TOKEN: ${{ github.repository == 'getrunkite/runkite' && github.token || '' }}
+        run: python3 scripts/prepare-release-mirror.py --fetch-github
 
       - name: Check public documentation links
         run: python3 scripts/check-doc-links.py

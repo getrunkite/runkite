@@ -3,7 +3,8 @@
 > Deep dive moved from the root README. For a 60-second overview see the [root README](../README.md). For Supported install / reclaim / kill / secrets in one page, see the [Ops runbook](ops-runbook.md).
 
 This guide deploys the Go control plane and its separate runners. The public
-product website uses GitHub Pages and does not run those services. The public
+product website is static. Cloudflare serves the custom domain and GitHub Pages
+has a separate `/runkite/` publication path. Neither runs those services. The public
 demo Admin is currently offline; local and self-hosted deployments below are
 independent of that demo. See [public website hosting](site-hosting.md) for the
 custom domain and retained `/admin/` route.

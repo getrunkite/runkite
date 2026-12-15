@@ -327,10 +327,12 @@ When cutting an Apache-licensed release:
 - Check local links in changed Markdown/HTML and compile the Go binary when
   embedded assets change. Historical engineering notes should link to current
   contracts rather than present old behavior as current implementation.
-- A push to `main` touching `site/**` triggers Pages independently of a tag.
-  Keep availability labels aligned with the artifacts that actually ship. Protocol
-  documentation has its own mirror workflow; inspect it when changing that
-  contract. These checks do not authorize a deployment or publication.
+- Pages publication is independent of runtime tags. Completion of CI or
+  Review HA triggers a source check; both must succeed for current `main`.
+  Manual dispatch uses the same guard. Cloudflare promotion remains manual and
+  separate. Keep availability labels aligned with verified published artifacts.
+  Protocol documentation retains its own mirror workflow. These checks do not
+  authorize an unrelated deployment or publication.
 
 The main CI check named `test` summarizes the independent `Full test suite` and
 `Admin dependency audit` jobs. Both must succeed. This preserves the existing

@@ -2,6 +2,7 @@
 (function () {
   var SIDEBAR_KEY = "runkite-docs-nav-scroll";
   var NAV_HORIZONTAL_KEY = SIDEBAR_KEY + "-x";
+  var DOCS_URL = document.currentScript && document.currentScript.src;
 
   function ready(fn) {
     if (document.readyState === "loading") {
@@ -174,10 +175,8 @@
   }
 
   function adminHref() {
-    if (location.hostname === "getrunkite.github.io") {
-      return "https://getrunkite.com/admin/";
-    }
-    return "/admin/";
+    if (DOCS_URL) return new URL("../admin/", DOCS_URL).pathname;
+    return location.hostname === "getrunkite.github.io" ? "/runkite/admin/" : "/admin/";
   }
 
   function markDemoOffline(link) {

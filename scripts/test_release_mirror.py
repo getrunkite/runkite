@@ -342,5 +342,210 @@ class ReleaseMirrorTest(unittest.TestCase):
                 checker.main()
 
 
+class GitHubOriginalTransportTests(unittest.TestCase):
+    def setUp(self):
+        self.version = "0.10.0"
+        self.body = b"original"
+        self.manifest = {
+            "version": self.version, "source_commit": mirror.RELEASES[self.version],
+            "original_release": "https://github.com/getrunkite/runkite/releases/tag/v" + self.version,
+            "release_id": 42,
+            "files": [{"name": name, "asset_id": index + 1, "size": len(self.body),
+                       "digest": "sha256:" + hashlib.sha256(self.body).hexdigest()}
+                      for index, name in enumerate(sorted(mirror.names_for(self.version)))],
+        }
+        self.ref = {"ref": "refs/tags/v" + self.version,
+                    "object": {"type": "commit", "sha": mirror.RELEASES[self.version]}}
+        self.release = {
+            "id": 42, "tag_name": "v" + self.version, "draft": False, "prerelease": False,
+            "published_at": "2026-11-18T00:00:00Z", "html_url": self.manifest["original_release"],
+            "assets": [{**entry, "id": entry["asset_id"], "state": "uploaded",
+                        "url": mirror.GITHUB_API + "/releases/assets/" + str(entry["asset_id"]),
+                        "browser_download_url": mirror.GITHUB_DOWNLOAD + "v" + self.version + "/" + entry["name"]}
+                       for entry in self.manifest["files"]],
+        }
+
+    def metadata(self, path):
+        if path == "/git/ref/tags/v" + self.version:
+            return self.ref
+        if path == "/releases/tags/v" + self.version:
+            return self.release
+        raise AssertionError("unexpected metadata path")
+
+    def response(self, body):
+        response = io.BytesIO(body)
+        response.status, response.headers = 200, {"Content-Encoding": "identity"}
+        return response
+
+    def test_metadata_requires_fixed_source_release_and_every_original_asset(self):
+        with patch.object(mirror, "github_json", side_effect=self.metadata):
+            mirror.verify_github_release(self.manifest, self.version)
+            for field, value in [("id", 43), ("tag_name", "v0.99.0"), ("draft", True),
+                                 ("prerelease", True), ("published_at", None), ("html_url", "https://evil.invalid/")]:
+                original = self.release[field]
+                self.release[field] = value
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    mirror.verify_github_release(self.manifest, self.version)
+                self.release[field] = original
+            for field, value in [("id", True), ("id", 999), ("name", "unexpected"),
+                                 ("size", True), ("size", 1), ("digest", "sha256:bad"),
+                                 ("state", "new"), ("url", "https://evil.invalid/"),
+                                 ("browser_download_url", "https://evil.invalid/")]:
+                original = self.release["assets"][0][field]
+                self.release["assets"][0][field] = value
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    mirror.verify_github_release(self.manifest, self.version)
+                self.release["assets"][0][field] = original
+            self.ref["object"]["sha"] = "a" * 40
+            with self.assertRaisesRegex(ValueError, "source commit"):
+                mirror.verify_github_release(self.manifest, self.version)
+
+    def test_annotated_tags_are_verified_and_cycles_bounded(self):
+        sha = "a" * 40
+        self.ref["object"] = {"type": "tag", "sha": sha}
+
+        def metadata(path):
+            if path == "/git/tags/" + sha:
+                return {"sha": sha, "object": {"type": "commit", "sha": mirror.RELEASES[self.version]}}
+            return self.metadata(path)
+
+        with patch.object(mirror, "github_json", side_effect=metadata):
+            mirror.verify_github_release(self.manifest, self.version)
+        with patch.object(mirror, "github_json", side_effect=lambda path: self.ref if "/git/ref/" in path
+                          else {"sha": sha, "object": {"type": "tag", "sha": sha}}) as request:
+            with self.assertRaisesRegex(ValueError, "depth"):
+                mirror.verify_github_release(self.manifest, self.version)
+            self.assertEqual(request.call_count, 5)
+
+    def test_api_token_is_never_forwarded_to_asset_or_signed_cdn_request(self):
+        requests = []
+        url = mirror.GITHUB_DOWNLOAD + "v" + self.version + "/" + self.manifest["files"][0]["name"]
+        cdn = "https://release-assets.githubusercontent.com/release.bin?signature=synthetic-canary"
+
+        def opened(request, timeout):
+            requests.append(request)
+            if request.full_url.startswith(mirror.GITHUB_API):
+                return self.response(b"{}")
+            if request.full_url == url:
+                raise mirror.urllib.error.HTTPError(url, 302, "", {"Location": cdn}, io.BytesIO())
+            self.assertEqual(request.full_url, cdn)
+            return self.response(self.body)
+
+        with patch.object(mirror.os, "environ", {"GH_TOKEN": "synthetic-token"}), \
+             patch.object(mirror.urllib.request, "build_opener") as factory:
+            factory.return_value.open.side_effect = opened
+            self.assertEqual(mirror.github_read(mirror.GITHUB_API + "/releases/tags/v0.10.0", 100, metadata=True), b"{}")
+            self.assertEqual(mirror.github_read(url, len(self.body)), self.body)
+        self.assertEqual(requests[0].get_header("Authorization"), "Bearer synthetic-token")
+        self.assertTrue(all(r.get_header("Authorization") is None for r in requests[1:]))
+
+    def test_metadata_redirects_and_untrusted_download_redirects_are_rejected(self):
+        url = mirror.GITHUB_DOWNLOAD + "v" + self.version + "/checksums.txt"
+        for target in ["http://release-assets.githubusercontent.com/a",
+                       "https://evil.invalid/a?signature=synthetic-canary",
+                       "https://github.com:synthetic-canary/a",
+                       "https://github.com/other/repository",
+                       "https://user:synthetic-canary@github.com/a",
+                       "https://@github.com/a"]:
+            with self.subTest(target=target), patch.object(mirror.os, "environ", {}), \
+                 patch.object(mirror.urllib.request, "build_opener") as factory:
+                factory.return_value.open.side_effect = mirror.urllib.error.HTTPError(
+                    url, 302, "", {"Location": target}, io.BytesIO(b"synthetic-canary"))
+                with self.assertRaises(ValueError) as error:
+                    mirror.github_read(url, 100)
+                self.assertNotIn("synthetic-canary", str(error.exception))
+                self.assertEqual(factory.return_value.open.call_count, 1)
+        with patch.object(mirror.os, "environ", {}), patch.object(mirror.urllib.request, "build_opener") as factory:
+            factory.return_value.open.side_effect = mirror.urllib.error.HTTPError(
+                mirror.GITHUB_API, 302, "", {"Location": url}, io.BytesIO())
+            with self.assertRaisesRegex(ValueError, "metadata redirect"):
+                mirror.github_read(mirror.GITHUB_API + "/releases/tags/v0.10.0", 100, metadata=True)
+
+    def test_sizes_encoding_and_remote_errors_are_bounded_and_sanitized(self):
+        url = mirror.GITHUB_DOWNLOAD + "v" + self.version + "/checksums.txt"
+        for body, encoding in [(b"abcd", "identity"), (b"abc", "gzip")]:
+            response = self.response(body)
+            response.headers["Content-Encoding"] = encoding
+            with patch.object(mirror.os, "environ", {}), patch.object(mirror.urllib.request, "build_opener") as factory:
+                factory.return_value.open.return_value = response
+                with self.assertRaises(ValueError):
+                    mirror.github_read(url, 3)
+        with patch.object(mirror.os, "environ", {}), patch.object(mirror.urllib.request, "build_opener") as factory:
+            factory.return_value.open.side_effect = OSError("synthetic-canary")
+            with self.assertRaises(ValueError) as error:
+                mirror.github_read(url, 3)
+            self.assertNotIn("synthetic-canary", str(error.exception))
+        for body in [b'{"x":1,"x":2}', b'{"secret":"synthetic-canary"']:
+            with patch.object(mirror, "github_read", return_value=body):
+                with self.assertRaises(ValueError) as error:
+                    mirror.github_json("/releases/tags/v0.10.0")
+                self.assertNotIn("synthetic-canary", str(error.exception))
+
+    def test_original_payload_bytes_are_required(self):
+        entry = self.manifest["files"][0]
+        with patch.object(mirror, "github_read", return_value=self.body):
+            self.assertEqual(mirror.fetch_github_asset(entry, self.version), self.body)
+        with patch.object(mirror, "github_read", return_value=b"tampered"):
+            with self.assertRaises(ValueError):
+                mirror.fetch_github_asset(entry, self.version)
+
+
+class GitHubOriginalPreparationTests(unittest.TestCase):
+    setUp = ReleaseMirrorTest.setUp
+    save_manifest = ReleaseMirrorTest.save_manifest
+    assert_no_downloads = ReleaseMirrorTest.assert_no_downloads
+    second_release = ReleaseMirrorTest.second_release
+
+    def test_valid_local_cache_is_reused_without_any_network(self):
+        mirror.prepare(self.site, self.source)
+        inodes = {name: (self.destination / name).stat().st_ino for name in self.data}
+        with patch.object(mirror, "verify_github_release", side_effect=AssertionError("unexpected metadata")), \
+             patch.object(mirror, "fetch_github_asset", side_effect=AssertionError("unexpected download")), \
+             patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected custom domain")):
+            mirror.prepare_versions(self.site, ["0.10.0"], fetch_github=True)
+        self.assertEqual(inodes, {name: (self.destination / name).stat().st_ino for name in self.data})
+
+    def test_partial_cache_checks_metadata_and_fetches_only_missing_originals(self):
+        cached = self.manifest["files"][0]["name"]
+        (self.destination / cached).write_bytes(self.data[cached])
+        inode = (self.destination / cached).stat().st_ino
+        with patch.object(mirror, "verify_github_release") as metadata, \
+             patch.object(mirror, "fetch_github_asset", side_effect=lambda entry, version: self.data[entry["name"]]) as fetch, \
+             patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected custom domain")):
+            mirror.prepare_versions(self.site, ["0.10.0"], fetch_github=True)
+        metadata.assert_called_once_with(self.manifest, "0.10.0")
+        self.assertEqual(fetch.call_count, 7)
+        self.assertEqual(inode, (self.destination / cached).stat().st_ino)
+
+    def test_second_release_metadata_failure_prevents_writes_to_both_versions(self):
+        destination, _, data, _ = self.second_release()
+        with patch.object(mirror, "verify_github_release", side_effect=[None, ValueError("second release rejected")]), \
+             patch.object(mirror, "fetch_github_asset", side_effect=lambda entry, version: (
+                 self.data if version == "0.10.0" else data)[entry["name"]]), \
+             patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected custom domain")):
+            with self.assertRaisesRegex(ValueError, "second release"):
+                mirror.prepare_versions(self.site, mirror.RELEASES, fetch_github=True)
+        self.assert_no_downloads()
+        self.assertEqual({p.name for p in destination.iterdir()}, {"manifest.json"})
+
+    def test_optional_release_id_must_be_valid_even_with_complete_cached_files(self):
+        mirror.prepare(self.site, self.source)
+        for invalid in (True, 0, -1, "42"):
+            manifest = copy.deepcopy(self.manifest)
+            manifest["release_id"] = invalid
+            self.save_manifest(manifest)
+            with self.assertRaisesRegex(ValueError, "release ID"):
+                mirror.load_manifest(self.site)
+
+    def test_github_cli_mode_is_explicit_and_does_not_change_legacy_default(self):
+        argv = ["mirror", "--fetch-github", "--site-root", str(self.site)]
+        with patch.object(sys, "argv", argv), patch.object(mirror, "prepare_versions", return_value=[]) as prepare, \
+             redirect_stdout(io.StringIO()):
+            self.assertEqual(mirror.main(), 0)
+        self.assertTrue(prepare.call_args.kwargs["fetch_github"])
+        with self.assertRaisesRegex(ValueError, "cannot be combined"):
+            mirror.prepare_versions(self.site, ["0.10.0"], {"0.10.0": self.source}, fetch_github=True)
+
+
 if __name__ == "__main__":
     unittest.main()

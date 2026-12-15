@@ -79,7 +79,8 @@
     </div>
     <script>
       (function () {
-        var prefix = location.hostname === "getrunkite.github.io" ? "/runkite/" : "/";
+        var prefix = document.documentElement.getAttribute("data-site-prefix") ||
+          (location.hostname === "getrunkite.github.io" ? "/runkite/" : "/");
         var links = document.querySelectorAll("[data-site-path]");
         for (var i = 0; i < links.length; i++) {
           links[i].setAttribute("href", prefix + links[i].getAttribute("data-site-path"));

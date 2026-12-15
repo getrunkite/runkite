@@ -1,5 +1,15 @@
 # Runkite engineering notebook
 
+## December 15 independent website delivery
+
+The [website portability decision](../website-portability.md) records separate
+Cloudflare and Pages bundles, original-download hydration, publication source
+authority, mount-safe navigation and acceptance boundaries. An adversarial
+review found that completion order could hide a newer failed CI execution.
+The source guard now checks both execution-start and update order. Local
+checks and actual live delivery remain separate evidence; follow
+[#155](https://github.com/getrunkite/runkite/issues/155) for acceptance.
+
 ## December 15 publisher lifecycle and maintenance tracking
 
 The [ordered maintenance tracker](../maintenance-tracker.md) is the current

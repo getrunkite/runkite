@@ -12,16 +12,26 @@ at 100% after preview and browser-save qualification. Apex and `www` each passed
 preserved prior production page bytes. Keep it as a rollback point alongside
 original version `d8f5e365-3c6b-40ab-b469-180b8cec20ad`.
 
-The updated release-page source needs its own immutable version upload, preview,
-source CI and exact-version production promotion. Record the returned version,
-deployment IDs, desktop/mobile and real file-save checks in the website follow-up
-PR. A merged PR or version upload alone does not establish production success.
+The release-page follow-up was subsequently promoted as Worker version
+`f773a9bb-1963-499f-b84f-b3697d30f5a7`, deployment
+`c1393bf7-d075-426b-9eb8-8a28a0e3b682`, at 100%. Its preview, apex and `www`
+passed 186 HTTP checks each, including all eight complete archives, with
+separate desktop/mobile and actual browser-save verification. The source is
+[PR #152](https://github.com/getrunkite/runkite/pull/152), merged as `fc63c2fb`.
+These IDs record that promotion; inspect current production before a later one.
 
-The current helper supports v0.10.0 and v0.11.0. `--fetch` hydrates both
-versioned manifests; a flat offline input requires `--version`. Preserve the
-original v0.10.0 manifest, payloads and delivery headers. New canonical paths
-must be bootstrapped from verified original files before clean CI can fetch
-them. Keep redirect rejection and the fixed HTTPS destination intact.
+The independent Pages follow-up is tracked under
+[#155](https://github.com/getrunkite/runkite/issues/155). Current CI and Pages
+hydrate original v0.10.0 and v0.11.0 files from GitHub through `--fetch-github`.
+Pages publishes only qualified current `main` at its separate `/runkite/`
+target. Cloudflare promotion remains manual. The
+[hosting runbook](../docs/site-hosting.md#independent-pages-publication-acceptance-and-recovery)
+and [decision record](../docs/internal/website-portability.md) describe source
+guards, binding changes and acceptance. A generated bundle is not live proof.
+
+The old `--fetch` mode retains the fixed Cloudflare mirror policy. A flat
+offline input still requires `--version`. Preserve original manifests,
+payloads and delivery headers. Never replace bytes at a versioned URL.
 
 Use the [version-preview and exact-promotion procedure](../docs/site-hosting.md#version-preview-and-promotion).
 The production workers.dev URL is not staging. Upload an undeployed version,
