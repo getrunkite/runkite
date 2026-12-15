@@ -2,7 +2,9 @@
 
 > Deep dive moved from the root README. For a 60-second overview see the [root README](../README.md).
 
-## Per-agent crash recovery (unreleased)
+<a id="per-agent-crash-recovery-unreleased"></a>
+
+## Per-agent crash recovery (v0.11.0)
 
 Use `"crash_recovery": {"invoice": "reconcile", "search": "reclaim"}` alongside
 `graphs`, with exact graph IDs. Only these two values are accepted; invalid
@@ -19,7 +21,7 @@ executable attempt when prior dispatch may have executed. The durable run become
 adapter-only receipt. Choose this availability tradeoff for non-repeatable work;
 it does not add downstream idempotency. Global reclaim age/ceiling and stricter
 isolated-launch rules remain separate. Changes apply to future admissions.
-Deploy matching planes/runners together before enabling this unreleased field.
+Deploy matching planes/runners together before enabling this v0.11.0 field.
 Read [operations](ops-runbook.md#per-agent-crash-recovery-unreleased) and the
 [design record](internal/crash-recovery-policy.md).
 
@@ -205,7 +207,7 @@ seconds. Application depends on a successful SQL load and engine update;
 15 seconds is not a maximum propagation time or a fleet-wide revocation
 acknowledgement. A saved row alone does not prove that every replica enforces it.
 
-**Unreleased source correction:** grants and mandatory-HITL overlays are loaded
+**v0.11.0 synchronization correction:** grants and mandatory-HITL overlays are loaded
 from one consistent SQL snapshot and applied together to the existing engine.
 With policy enabled on SQL, startup must load the initial coherent snapshot
 before constructing the engine; a failed or missing snapshot stops startup.
@@ -220,7 +222,9 @@ acknowledgement. See the [Admin contract](admin.md#governance-pages-sql-backends
 [engineering record](internal/policy-overlay-synchronization.md) and
 [recovery procedure](ops-runbook.md#policy-overlay-synchronization).
 
-### Applied SQL authority generation (unreleased)
+<a id="applied-sql-authority-generation-unreleased"></a>
+
+### Applied SQL authority generation (v0.11.0)
 
 RFE #123 adds no switch or SQL migration beyond B2. A nil ledger head remains
 content-only until the first real participating mutation. A valid applied head
@@ -233,7 +237,9 @@ See [rollout](ops-runbook.md#sql-policy-authority-generation-unreleased) and
 [process metadata](admin.md#applied-sql-policy-identity-unreleased). Published
 v0.10.0 does not include it.
 
-### Durable policy history foundation (unreleased)
+<a id="durable-policy-history-foundation-unreleased"></a>
+
+### Durable policy history foundation (v0.11.0)
 
 RFE #121 introduces SQL ledger migration 24 (Postgres/SQLite) or 25 (MySQL), with
 no new configuration switch or public publish action. All four immediate SQL
@@ -245,7 +251,9 @@ runtime execution. The history response is storage metadata;
 [applied binding](#applied-sql-authority-generation-unreleased) is a separate local observation. Published v0.10.0 remains unchanged. See
 [upgrade guidance](ops-runbook.md#policy-history-foundation-unreleased).
 
-### App-owned approval revision fence (unreleased)
+<a id="app-owned-approval-revision-fence-unreleased"></a>
+
+### App-owned approval revision fence (v0.11.0)
 
 CPH-04B1 requires supported local policy-revision binding on app-owned pending
 rows, without adding a configuration switch, schema migration or helper request
@@ -255,7 +263,9 @@ advance it when remote rules change. It does not attest their actual contents.
 See [rollout](ops-runbook.md#app-owned-approval-policy-binding-unreleased).
 Published v0.10.0 keeps the earlier app-owned approval behavior.
 
-### Policy preview (unreleased)
+<a id="policy-preview-unreleased"></a>
+
+### Policy preview (v0.11.0)
 
 [Policy preview](admin.md#policy-preview-unreleased) adds no configuration flag,
 SQL migration or worker protocol. It needs an enabled, supported, bounded active
@@ -263,10 +273,12 @@ policy engine on the responding HTTP process. GET exports only applied grants
 and mandatory-HITL overlays; configured baselines, predicates and remote contract
 stay private and unchanged in the detached comparison. Unsupported legacy source
 shapes are refused for preview without changing their live evaluator. Both
-candidate arrays are complete replacements, not patches. This is unreleased
-source functionality under RFE #117; published v0.10.0 is unchanged.
+candidate arrays are complete replacements, not patches. This is v0.11.0
+functionality under RFE #117; published v0.10.0 is unchanged.
 
-### Security posture (unreleased)
+<a id="security-posture-unreleased"></a>
+
+### Security posture (v0.11.0)
 
 The read-only Admin posture report adds no deployment configuration switch,
 migration or runner message. It projects existing policy/audit/evidence wiring,
@@ -276,7 +288,9 @@ from apply time and the browser's report receipt. Worker observations and live
 deployment qualification remain unknown. See the [Admin guide](admin.md#security-posture-unreleased)
 and [RFE #115 record](internal/effective-security-posture.md).
 
-### Connector destination policy (unreleased)
+<a id="connector-destination-policy-unreleased"></a>
+
+### Connector destination policy (v0.11.0)
 
 A connector can opt into `destination_policy` beside `auth` and `mcp`, either
 inline or through `config_ref`. It specifies a nonsecret name/revision, schemes
@@ -522,7 +536,9 @@ provider bindings until their exact leases have confirmed cleanup. Actual
 provider TTL bounds the consumer callback; there is no automatic renewal loop.
 See [lease operations](../site/support/security-completion.html#credential-lifecycle).
 
-### Registered database lease evidence (unreleased)
+<a id="registered-database-lease-evidence-unreleased"></a>
+
+### Registered database lease evidence (v0.11.0)
 
 A build containing CPH-06A adds metadata interpretation to the existing lease
 GETs without a new provider configuration or probe. Admin selects an explicit
@@ -584,7 +600,9 @@ and fresh operation IDs for intentional new work. No new public Run field is
 added. Mongo's internal ObjectID proof does not enable SQL-only public run
 references, governance or durable usage.
 
-## Conditional SQL publication (unreleased)
+<a id="conditional-sql-publication-unreleased"></a>
+
+## Conditional SQL publication (v0.11.0)
 
 No new policy configuration flag is needed for the separate
 [conditional publication workflow](admin.md#conditional-policy-publication-and-rollback-unreleased)
@@ -598,7 +616,9 @@ SQL full-set publication or historical After-content restore. Published v0.10.0
 lacks this endpoint/UI. See [API](api.md#conditional-policy-publication-unreleased)
 and [recovery runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased).
 
-## Explicit Vault provider inspection (unreleased)
+<a id="explicit-vault-provider-inspection-unreleased"></a>
+
+## Explicit Vault provider inspection (v0.11.0)
 
 CPH-06B adds optional per-binding `provider_verification` with
 `token_use_policy: "unlimited"` and a required HTTPS `destination_policy`.

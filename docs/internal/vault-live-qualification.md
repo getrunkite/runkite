@@ -1,5 +1,10 @@
 # Qualify the Vault protocol at the actual provider boundary
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: qualification follow-up for unreleased CPH-06B under
 [RFE #133](https://github.com/getrunkite/runkite/issues/133). The implementation merged
 through [PR #132](https://github.com/getrunkite/runkite/pull/132) as `e15f604a`

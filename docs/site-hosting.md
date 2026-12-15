@@ -16,21 +16,69 @@ images and animations are sample-data captures, not live backend activity.
 
 ## Publish the website
 
-1. Prepare the eight original v0.10.0 downloads against the tracked manifest.
+1. Prepare the eight original files for each supported version, v0.10.0 and
+   v0.11.0, against their tracked manifests.
    Run `make test-site`; it prepares missing assets from the fixed HTTPS
    mirror before the link and UI checks. For offline preparation, use the
-   runbook's `--assets-dir` command first. CI and manual Pages use the same
+   runbook's `--assets-dir` command with an explicit `--version` first. CI and manual Pages use the same
    integrity gate. Generated release files stay out of Git.
 2. Inspect changed pages at desktop and mobile sizes, including downloads,
    support, Engineering and the `/admin/` availability route.
 3. Test the prepared upload on a separate staging Worker or version preview.
    The existing workers.dev hostname shares production assets and is not
-   isolated staging. Uploading to the production Worker publishes immediately.
+   isolated staging. Ordinary `wrangler deploy` and direct dashboard production
+   uploads publish immediately. `wrangler versions upload` stages a version
+   without promoting it.
 4. Promote the exact tested bundle. Only `site/` belongs in the public upload.
    Do not upload engineering receipts, repository files or credentials.
 5. Run `scripts/check-cloudflare-deployment.py` against both production
    hostnames and check affected routes in a browser. The checker verifies
    static delivery; it does not execute binaries or qualify registry installs.
+
+### Version preview and promotion
+
+Use the existing Worker and account in `wrangler.jsonc`. Record the current
+deployment and its full version ID before uploading. Authenticate through the
+official client with account/profile read and Workers-script write permission;
+never place credentials in this repository or the static upload.
+
+```bash
+wrangler versions upload --config wrangler.jsonc --name runkite-website \
+  --preview-alias v0110 --tag v0.11.0 --keep-vars --strict \
+  --message "Verified v0.11.0 website and original downloads"
+
+python3 scripts/check-cloudflare-deployment.py \
+  --base-url https://RETURNED-VERSION-HOSTNAME \
+  --site-root site --report /path/outside/site/preview-report.json
+
+wrangler versions deploy FULL_TESTED_VERSION_ID@100% \
+  --config wrangler.jsonc --name runkite-website --yes \
+  --message "Promote verified website version"
+```
+
+Keep `preview_urls: true` on the existing static Worker. Version metadata's
+`has_preview` is not proof of an HTTP-routable preview. In the December 15
+bootstrap, preview routing was disabled and the version URL returned 404.
+The official trigger command enabled that setting, then failed an unnecessary
+identical route update with 403. The setting change persisted; actual preview
+and production HTTP checks established the resulting behavior. Do not repeat
+route updates or request broader permissions just to hide a partial command
+result. Manage any future trigger changes separately after reviewing their diff.
+
+Use the actual returned version URL and full version ID. These placeholders
+are not executable deployment values. Check desktop/mobile presentation and
+save a real browser download with a matching hash before promotion. The HTTP
+checker validates both manifests, all sixteen original files, all eight full
+archive responses and negative routes. Repeat it on apex and `www` after
+promotion. Keep the prior version ID for a version rollback without changing
+DNS. Versions commands do not replace the deliberate route-management process.
+
+When introducing a new mirror version, its canonical files must be available
+before clean CI can hydrate them with `--fetch`. Bootstrap only from already
+verified original release files, with version-preview acceptance before
+promotion. Do not weaken the fixed HTTPS destination or redirect rejection to
+make that initial CI pass. Preserve the previous version's files and manifest.
+Each static file must remain within Cloudflare's 25 MiB limit.
 
 ### Production routing and rollback
 

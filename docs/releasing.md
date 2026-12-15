@@ -9,21 +9,23 @@ Framework compatibility pins such as `ai@7.0.155` are separate tested contracts.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
-## v0.11.0 candidate qualification (unpublished)
+<a id="v0110-candidate-qualification-unpublished"></a>
 
-The next coordinated candidate is v0.11.0. Its
-[qualification record](internal/release-candidate-v0110.md) separates previously
-merged hardening features from final version-stamped source, installed packages,
-archives/images, hosted gates and publishing readiness. Qualification is in
-progress; a version bump is not a release, and the historical v0.10.0 records
-below retain their original evidence.
+## v0.11.0 publication verification
 
-The candidate includes the SQL policy history/publication boundary and needs a
+v0.11.0 is the current coordinated runtime release. Its [publication verification record](internal/release-verification-v0110.md)
+binds immutable source, actual public archives/images, all four registry projects,
+installed-consumer contracts and the authentication path exercised by each
+publisher. The [candidate record](internal/release-candidate-v0110.md) and older
+v0.10.0 records retain their exact historical scope. Cloudflare website and download publication follows a separate exact-version
+preview, promotion and production-verification procedure.
+
+The release includes the SQL policy history/publication boundary and needs a
 coordinated writer upgrade. Follow its
 [upgrade sequence](internal/release-candidate-v0110.md#upgrade-sequence) and the
 [operator chapter](ops-runbook.md#v0110-policy-authority-upgrade). Do not copy the
-expired v0.10.0 advisory exception into the new gates. Keep website/install
-availability at the verified v0.10.0 release until actual publication is checked.
+expired v0.10.0 advisory exception into the new gates. Runtime installation labels can now identify verified v0.11.0 artifacts. A source merge or green CI does not deploy Cloudflare; promote the exact tested
+version and verify production downloads before reporting deployment complete.
 Creating/pushing a tag and uploading packages are separate release actions.
 
 <a id="v0100-candidate-unpublished"></a>

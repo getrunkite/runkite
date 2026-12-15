@@ -1,5 +1,10 @@
 # A policy commit needs both a condition and a recoverable identity
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: unreleased CPH-04B4 implementation with bounded local qualification, 5 December 2026.
 Tracking: [RFE #125](https://github.com/getrunkite/runkite/issues/125) in the
 [control plane hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).

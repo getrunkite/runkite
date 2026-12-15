@@ -97,7 +97,9 @@ Manual dead-letter replay uses indexed ID lookup on built-in stores, including
 records older than the latest 1,000. Replay refuses redirects, succeeds only on
 2xx and remains unsigned. See [upgrade guidance](ops-runbook.md#hardening-upgrade).
 
-## Crash recovery in Run Detail (unreleased)
+<a id="crash-recovery-in-run-detail-unreleased"></a>
+
+## Crash recovery in Run Detail (v0.11.0)
 
 Run Detail shows the admitted manifest's crash recovery mode separately from
 any recorded reconciliation disposition. An older manifest without a mode means
@@ -107,7 +109,9 @@ outcome, exact attempt generation and observation time. Inspect the downstream
 operation before creating new work. This view adds no resume or retry control.
 See [recovery operations](ops-runbook.md#per-agent-crash-recovery-unreleased).
 
-## Policy preview (unreleased)
+<a id="policy-preview-unreleased"></a>
+
+## Policy preview (v0.11.0)
 
 Open **Platform → Policy preview** at `/admin/policy-preview` on a source build
 containing [RFE #117](https://github.com/getrunkite/runkite/issues/117). Published
@@ -145,7 +149,9 @@ available separately. See the
 [operator workflow](ops-runbook.md#policy-preview-unreleased) and
 [design/learning record](internal/policy-change-preview.md).
 
-## Security posture (unreleased)
+<a id="security-posture-unreleased"></a>
+
+## Security posture (v0.11.0)
 
 Open **Platform → Security posture** at `/admin/security-posture`. The page reads
 `GET /admin-api/security-posture`, an Admin-only, read-only report for the
@@ -181,7 +187,9 @@ For stale/unsupported results, follow the
 not verify policy; `/readyz` checks configured dependencies, not effective policy,
 worker isolation or provider credentials.
 
-## Connector destination metadata (unreleased)
+<a id="connector-destination-metadata-unreleased"></a>
+
+## Connector destination metadata (v0.11.0)
 
 The existing Connectors page reads optional `destination_policy` metadata from
 `GET /admin-api/connectors` (also present on connector detail):
@@ -228,7 +236,9 @@ approve/deny and connector-action list/detail. It never derives scope from an
 editable tenant filter. SQL is required for durable approval/evidence operations.
 See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
-## Conditional policy publication and rollback (unreleased)
+<a id="conditional-policy-publication-and-rollback-unreleased"></a>
+
+## Conditional policy publication and rollback (v0.11.0)
 
 Source builds with [RFE #125](https://github.com/getrunkite/runkite/issues/125)
 add **Platform → Policy publication**. Published v0.10.0 does not include it.
@@ -283,7 +293,9 @@ state and does not cancel or undo a committed publication. See
 [runbook](ops-runbook.md#conditional-policy-publication-and-rollback-unreleased)
 and [engineering decisions](internal/policy-publication-and-rollback.md).
 
-## Applied SQL policy identity (unreleased)
+<a id="applied-sql-policy-identity-unreleased"></a>
+
+## Applied SQL policy identity (v0.11.0)
 
 Security posture now reports optional `policy.overlay_authority`, captured with
 the policy revision from the same local engine snapshot. **SQL publication
@@ -307,7 +319,9 @@ gains no global fetch. See [API](api.md#applied-sql-policy-identity-unreleased),
 [RFE #123 record](internal/policy-authority-generation.md). Published v0.10.0
 does not contain this change. The separate [conditional publication workflow](#conditional-policy-publication-and-rollback-unreleased) adds SQL mutation controls; fleet acknowledgements remain future work.
 
-## Recorded policy changes (unreleased)
+<a id="recorded-policy-changes-unreleased"></a>
+
+## Recorded policy changes (v0.11.0)
 
 Open **Platform → Recorded policy changes** at `/admin/policy-history`, then
 select **Load history**. This Admin-only read reports durable SQL overlay history,
@@ -347,7 +361,9 @@ can propose a supported recorded After snapshot as a fresh generation. See
 [upgrade/runbook](ops-runbook.md#policy-history-foundation-unreleased) and
 [design record](internal/policy-history-foundation.md).
 
-## App-owned approval policy binding (unreleased)
+<a id="app-owned-approval-policy-binding-unreleased"></a>
+
+## App-owned approval policy binding (v0.11.0)
 
 CPH-04B1 records a supported configured-policy revision for app-owned expiring
 approvals as well as managed ones. **Pending → Approval plan and history** shows
@@ -394,7 +410,7 @@ signals cooperative runner work and cannot undo an external side effect.
 
 ## Governance pages (SQL backends)
 
-**Unreleased synchronization correction:**
+**v0.11.0 synchronization correction:**
 
 Successful grant and mandatory-HITL writes keep their normal `201`, `200` or
 `204` responses for the committed SQL mutation. The
@@ -416,7 +432,7 @@ automatically repeat the committed mutation.
 
 A committed Admin row and active enforcement are separate facts. Read failures
 can delay a local refresh or sibling poll beyond its 15-second cadence. The
-unreleased [paired-snapshot correction](trust-governance.md#sql-policy-overlay-synchronization)
+v0.11.0 [paired-snapshot correction](trust-governance.md#sql-policy-overlay-synchronization)
 keeps the last applied policy during polling errors and retries unchanged SQL
 rows after recovery. It adds no fleet-wide acknowledgement or policy-history UI.
 
@@ -460,14 +476,15 @@ a bounded window; manual Refresh remains available.
 See [Connector actions](../site/support/connector-actions.html) for the complete
 operator workflow, states, retry guidance and independent retention.
 
-## Operation investigation (unreleased)
+<a id="operation-investigation-unreleased"></a>
+
+## Operation investigation (v0.11.0)
 
 Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
 add **Investigate operation** on pending-approval and connector-action detail in
 Admin and tenant Review. The shared **Operation investigation** page uses manual
 **Refresh**. Published v0.10.0 does not include it; bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending.
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md).
 
 Admin requires verified explicit Admin authority and an explicit tenant, even
 where legacy Admin reads are open. Review uses verified tenant governance read
@@ -540,7 +557,7 @@ current-owner renewal or exact-lease revocation, subject to server checks. Unkno
 states are not treated as confirmed cleanup. Review has an own-tenant read-only
 lease workspace; it grants no lifecycle mutation authority.
 
-Unreleased CPH-06A adds a metadata evidence view for these registered database
+CPH-06A in v0.11.0 adds a metadata evidence view for these registered database
 leases only. It separates serving-replica registration, recorded TTL and exact
 lifecycle/revocation evidence from access verification, which remains unverified.
 Refresh reads metadata and makes no provider operation or lifecycle write.
@@ -555,7 +572,9 @@ retry queues the same delivery ID for its configured sink; it never executes or
 retries a tool. See [the operations guide](../site/support/security-completion.html)
 for setup, scope, capacity and incident response.
 
-## Explicit provider-token inspection (unreleased)
+<a id="explicit-provider-token-inspection-unreleased"></a>
+
+## Explicit provider-token inspection (v0.11.0)
 
 A selected-tenant credential detail can run a configured Vault management-token
 check. It requires explicit verified Admin and cookie CSRF even on a compatibility
@@ -575,9 +594,11 @@ audited receipt. The [real Vault qualification follow-up](internal/vault-live-qu
 under RFE #133 records passing local race and actual Admin/Review browser results,
 with actual database access outside its scope. Its corrected hosted amd64 race
 job passed all 14 cases; PR #137 merged as `4a952fd5` after all 18 checks passed.
-Runtime release remains pending.
+Runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md).
 
-### Scoped investigation export (unreleased)
+<a id="scoped-investigation-export-unreleased"></a>
+
+### Scoped investigation export (v0.11.0)
 
 CPH-08 under [RFE #140](https://github.com/getrunkite/runkite/issues/140)
 adds evidence preparation to Admin operation investigation. Verify the
@@ -598,13 +619,15 @@ sensitive. No provider, approval, dispatch, outbox retry or execution is perform
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
 hosted checks passed. Separate [native Chrome Save qualification](internal/browser-evidence-save-qualification.md)
 passed under RFE #144, including independent file/server-byte equality on the
-named synthetic fixture. Runtime release remains pending.
+named synthetic fixture. Runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md).
 Published v0.10.0 has no export.
 See [Evidence export](../site/support/evidence-export.html), the
 [API contract](api.md#scoped-evidence-export-unreleased) and
 [engineering record](internal/scoped-evidence-export.md).
 
-### Read qualification without inferring deployment health (unreleased)
+<a id="read-qualification-without-inferring-deployment-health-unreleased"></a>
+
+### Read qualification without inferring deployment health (v0.11.0)
 
 The Security posture Qualification card links to the
 [cross-feature qualification guide](../site/support/security.html#milestone-qualification).
@@ -612,7 +635,7 @@ RFE #142 exercises installed Python and TypeScript workers plus a native LFX
 specialist caller against one Postgres/Redis policy contract. The bounded local
 artifact-fresh run passed all three consumers and five cases. Its uploaded hosted
 receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all
-19 checks passed; runtime release remains pending.
+19 checks passed; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md).
 This is a maintainer fixture, not a new runtime health probe or permission.
 **Recorded deployment qualification** stays Unknown.
 Use the [engineering record](internal/control-plane-milestone-qualification.md)

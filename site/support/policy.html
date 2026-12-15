@@ -100,7 +100,7 @@
           </section>
         </div>
 
-        <h2 id="policy-publication">Publish a complete SQL policy conditionally (unreleased)</h2>
+        <h2 id="policy-publication">Publish a complete SQL policy conditionally (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> connects detached preview, exact SQL conditions
           and operation recovery in <strong>Platform → Policy publication</strong>. Both source GET and mutation POST require verified
           explicit Admin access. Published v0.10.0 lacks this workflow. Existing Grants/HITL forms still save immediately and independently.</p>
@@ -118,7 +118,7 @@
           <a href="ops.html#policy-publication">recovery runbook</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">design record</a>.</p>
 
-        <h2 id="applied-sql-authority">Applied SQL policy identity (unreleased)</h2>
+        <h2 id="applied-sql-authority">Applied SQL policy identity (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/123">RFE #123</a> binds valid applied SQL lineage,
           generation and publication/content identity into the existing <code>policy-v1-</code> hash. After a newer tuple
           applies locally, SQL content A-to-B-to-A does not restore the original approval revision. The prefix stays unchanged;
@@ -134,7 +134,7 @@
           See <a href="ops.html#sql-policy-authority">rollout</a> and the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">engineering record</a>.</p>
 
-        <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
+        <h2 id="recorded-policy-changes">Recorded policy changes (v0.11.0)</h2>
         <p>RFE #121 adds a read-only <strong>Platform → Recorded policy changes</strong> page and SQL head/history foundation.
           Published v0.10.0 lacks them. Select <strong>Load history</strong> to read durable SQL records. Storage generation,
           commit time and the sampled head do not prove current local enforcement or fleet application. B2 explicitly reports
@@ -152,7 +152,7 @@
           Applied generation is reported separately in <a href="admin-guide.html#applied-sql-authority">process posture</a>. A historical After snapshot can be proposed as a fresh generation through the
           <a href="#policy-publication">conditional publication surface</a>.</p>
 
-        <h2 id="policy-preview">Compare a policy candidate (unreleased)</h2>
+        <h2 id="policy-preview">Compare a policy candidate (v0.11.0)</h2>
         <p><strong>Platform → Policy preview</strong> compares the responding HTTP process's active policy with a
           detached replacement of its applied grants and mandatory-HITL overlays. Published v0.10.0 does not include it.
           <strong>Load source</strong> reports process/time, effective revision, raw-layer source digest and overlay digest;
@@ -168,7 +168,7 @@
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md">RFE #117 design record</a>.
           Read-only SQL history and <a href="#policy-publication">conditional publication/rollback</a> are separate surfaces.</p>
 
-        <h2 id="security-posture">Observe local policy state (unreleased)</h2>
+        <h2 id="security-posture">Observe local policy state (v0.11.0)</h2>
         <p>The <a href="admin-guide.html#security-posture">Admin Security posture page</a> reports configured policy,
           the responding process's active revision and separate SQL check/apply times. A recent response does not prove
           recent synchronization; the 60-second window begins when a successful check started. An unchanged check need not
@@ -216,7 +216,7 @@
           requests a local refresh; other replicas poll every 15 seconds. A change
           becomes active only after successful loading and application. The cadence
           is not a maximum delay or a fleet-wide revocation acknowledgement.</p>
-        <p class="note"><strong>Unreleased source correction:</strong> grants and
+        <p class="note"><strong>v0.11.0 source correction:</strong> grants and
           mandatory-HITL overlays are loaded from one consistent SQL snapshot and
           applied together. Enabled SQL policy refuses startup if the initial
           snapshot cannot be loaded. After startup, a polling failure keeps the last
@@ -268,7 +268,7 @@
         <h2 id="tenant-review">Tenant Review workspace (v0.7.0)</h2>
         <p>v0.7.0 adds primary <code>governance:read</code> and <code>governance:approve</code> roles for a verified tenant. Reviewers use a separate workspace and API; they gain no global Admin or conversation access. Read-only metadata excludes argument displays, while approvers keep the existing redacted review view. See <a href="tenant-review.html">Tenant review</a> for setup, absolute session expiry, API scope and rollout.</p>
 
-        <h2 id="app-owned-approval-policy-binding">App-owned approval revision fence (unreleased)</h2>
+        <h2 id="app-owned-approval-policy-binding">App-owned approval revision fence (v0.11.0)</h2>
         <p>CPH-04B1 retains the exact decision policy revision for app-owned expiring rows, including SQL pending identity,
           review and active-row polling. Missing, unavailable or changed local authority rejects the old result and requires
           a fresh decision/review. It adds no target/schema binding or managed run. Polling performs no PDP/grant re-evaluation

@@ -93,3 +93,13 @@ examples/gemini/**/node_modules/
 /site/downloads/v0.10.0/openapi.json
 /site/downloads/v0.10.0/openapi-admin.json
 /site/downloads/v0.10.0/openapi-internal.json
+
+# Verified v0.11.0 downloads are hydrated from the tracked manifest.
+/site/downloads/v0.11.0/checksums.txt
+/site/downloads/v0.11.0/openapi-admin.json
+/site/downloads/v0.11.0/openapi-internal.json
+/site/downloads/v0.11.0/openapi.json
+/site/downloads/v0.11.0/runkite_0.11.0_Darwin_arm64.tar.gz
+/site/downloads/v0.11.0/runkite_0.11.0_Darwin_x86_64.tar.gz
+/site/downloads/v0.11.0/runkite_0.11.0_Linux_arm64.tar.gz
+/site/downloads/v0.11.0/runkite_0.11.0_Linux_x86_64.tar.gz

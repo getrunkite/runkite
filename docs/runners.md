@@ -124,7 +124,9 @@ checkpoint-dependent LangGraph features, managed successful-turn HTTP state
 and unknown profiles. This is not live runner discovery or an authorization
 grant. See [descriptor fields and boundaries](internal/agent-capabilities.md).
 
-### Per-agent crash recovery (unreleased)
+<a id="per-agent-crash-recovery-unreleased"></a>
+
+### Per-agent crash recovery (v0.11.0)
 
 The plane freezes the operator's `crash_recovery` selection in the admitted run
 manifest. `reclaim` is the compatible default, including legacy manifests without

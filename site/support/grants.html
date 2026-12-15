@@ -81,7 +81,7 @@
 
         <p class="kicker">Govern</p>
         <h1>Grants &amp; HITL</h1>
-        <p class="note"><strong>Unreleased policy preview:</strong> a separate
+        <p class="note"><strong>v0.11.0 policy preview:</strong> a separate
           <a href="admin-guide.html#policy-preview">Admin comparison</a> uses one active local evaluator,
           replacement overlays and declared cases without applying policy or executing tools. Published v0.10.0 lacks it.
           Existing Grants/HITL editors still save immediately; live simulation can still call real tools.
@@ -90,19 +90,19 @@
 
         <div class="guide-grid">
           <section>
-            <p class="note"><strong>Unreleased app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
+            <p class="note"><strong>v0.11.0 app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
           their decision policy revision and rejects active polling under changed or unavailable local policy. Existing
           unbound reviews require a new decision/review after coordinated replica upgrade. The app still owns continuation,
           deadlines and idempotency; no tool runs during polling. Published v0.10.0 lacks this fence. See
           <a href="sdk-integration.html#approval-policy-binding">app-owned approval guidance</a>.</p>
 
-        <p class="note"><strong>Unreleased SQL history:</strong> all four grant/HITL upsert/delete paths participate in a
+        <p class="note"><strong>v0.11.0 SQL history:</strong> all four grant/HITL upsert/delete paths participate in a
           shared durable head/history transaction under <a href="https://github.com/getrunkite/runkite/issues/121">RFE #121</a>.
           Forms still save immediately. <a href="admin-guide.html#recorded-policy-changes">Recorded policy changes</a>
           reads SQL history without publishing or restoring policy. Drift blocks participating writes until explicit internal
           acknowledgement. The separate applied SQL identity contract below describes local runtime binding. Published v0.10.0 lacks this foundation.</p>
 
-        <p class="note"><strong>Unreleased applied SQL identity:</strong> after a valid newer publication tuple applies locally,
+        <p class="note"><strong>v0.11.0 applied SQL identity:</strong> after a valid newer publication tuple applies locally,
           returning SQL rules to earlier content does not revive the earlier approval hash. The <code>policy-v1-</code> format stays fixed.
           Read <a href="admin-guide.html#applied-sql-authority">process-local identity and freshness</a> separately from history.
           Upgrade every HTTP replica; missing/legacy binding, stale replicas and config/PDP/full-restore cases require their stated limits.
@@ -243,7 +243,7 @@ curl -sf -N -X POST "$BASE/threads/$THREAD/runs/stream" \
 
         <h2 id="review-authority">Immutable review authority (v0.7.0)</h2>
         <p>Runkite provides requester separation, distinct-reviewer quorum and managed policy/optional schema revisions around existing grants and holds. These settings do not create permission or hold every allowed operation. Partial reviews do not mint authority. See <a href="security-completion.html#review-authority">review controls</a>.</p>
-        <p class="note"><strong>Unreleased conditional SQL policy changes:</strong> source builds with
+        <p class="note"><strong>v0.11.0 conditional SQL policy changes:</strong> source builds with
           <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> add a separate verified-Admin
           <a href="admin-guide.html#policy-publication">publication and content-rollback workflow</a>.
           Immediate Grants/HITL forms keep their existing behavior. A restore advances generation; an unknown POST requires exact-operation recovery,

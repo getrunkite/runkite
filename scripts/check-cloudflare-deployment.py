@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a public static deployment and its exact v0.10.0 release downloads.
+"""Verify a public static deployment and every supported release download.
 
 Only the supplied origin is contacted. Canonical website links are remapped
 for staging checks. External dependency URLs are reported, never fetched.
@@ -54,6 +54,8 @@ class RateLimit:
 
 def fetch(task, allowed_origin, limiter):
     result = {"path": urlsplit(task["url"]).path, "kind": task["kind"], "errors": []}
+    if "version" in task:
+        result["version"] = task["version"]
     opener, current, redirects = build_opener(NoRedirect()), task["url"], []
     expected = task.get("file")
     max_bytes = expected.stat().st_size + 1 if expected else 2 * 1024 * 1024
@@ -109,8 +111,8 @@ def fetch(task, allowed_origin, limiter):
                         result["content_disposition"] = str(message["Content-Disposition"])
                         if message.get_content_disposition() != "attachment" or message.get_filename() != expected.name:
                             result["errors"].append("attachment filename missing or incorrect")
-                        if "immutable" not in response.headers.get("Cache-Control", ""):
-                            result["errors"].append("versioned archive lacks immutable cache policy")
+                    if task["kind"] in {"archive", "release"} and "immutable" not in response.headers.get("Cache-Control", ""):
+                        result["errors"].append("versioned release file lacks immutable cache policy")
                 break
         else:
             raise ValueError("too many redirects")
@@ -136,7 +138,7 @@ def main():
     doc_links = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(doc_links)
     local = doc_links.check(site)
-    report = {"checked_at": datetime.now(timezone.utc).isoformat(), "base_url": base, "scope": "Static HTTP delivery, exact bytes, documentation links and fragments, four complete archive downloads and negative routes. Browser and external dependencies are separate checks.", "local_check": local, "errors": list(local["errors"]), "remapped_canonical_references": 0, "external_dependencies": {}}
+    report = {"checked_at": datetime.now(timezone.utc).isoformat(), "base_url": base, "scope": "Static HTTP delivery, exact bytes, documentation links and fragments, all eight complete archive downloads across v0.10.0 and v0.11.0, and negative routes. Browser and external dependencies are separate checks.", "local_check": local, "errors": list(local["errors"]), "remapped_canonical_references": 0, "external_dependencies": {}}
     tasks, hashes, references = {}, {}, []
     for file in sorted(site.rglob("*")):
         if not file.is_file() or file.name in CONTROL_FILES or any(p.startswith(".") for p in file.relative_to(site).parts):
@@ -156,24 +158,28 @@ def main():
             references.extend((file, m.group(2)) for m in re.finditer(r"url\(\s*(['\"]?)(.*?)\1\s*\)", text))
         elif file.suffix == ".json":
             json.loads(data)
-    manifest_path = site / "downloads/v0.10.0/manifest.json"
     release_spec = importlib.util.spec_from_file_location("release_mirror", Path(__file__).with_name("prepare-release-mirror.py"))
     release = importlib.util.module_from_spec(release_spec)
     release_spec.loader.exec_module(release)
     # Explicit checks also run under python -O. Validate before HTTP work.
-    release.prepare(site, assets_dir=manifest_path.parent, check_only=True)
-    manifest = release.load_manifest(site)
-    archives = 0
-    for entry in manifest["files"]:
-        name = entry["name"]
-        file = manifest_path.parent / name
-        if entry["digest"] != "sha256:" + hashes[file] or entry["size"] != file.stat().st_size:
-            raise ValueError("release file changed during validation: " + name)
-        if name.endswith(".tar.gz"):
-            archives += 1
-            tasks[base + "/downloads/v0.10.0/" + name]["kind"] = "archive"
-    if archives != 4:
-        raise ValueError("expected four original release archives")
+    release.prepare_versions(site, release.RELEASES,
+                             {version: release.destination_for(site, version) for version in release.RELEASES},
+                             check_only=True)
+    report["release_versions"] = list(release.RELEASES)
+    for version in release.RELEASES:
+        manifest = release.load_manifest(site, version)
+        archives = 0
+        for entry in manifest["files"]:
+            name = entry["name"]
+            file = release.destination_for(site, version) / name
+            if entry["digest"] != "sha256:" + hashes[file] or entry["size"] != file.stat().st_size:
+                raise ValueError("release file changed during validation: " + name)
+            task = tasks[base + "/downloads/v" + version + "/" + name]
+            task["version"] = version
+            task["kind"] = "archive" if name.endswith(".tar.gz") else "release"
+            archives += task["kind"] == "archive"
+        if archives != 4:
+            raise ValueError("expected four original release archives for " + version)
     for source, raw in references:
         link = urlsplit(urljoin(base + "/" + source.relative_to(site).as_posix(), raw))
         if link.scheme not in {"http", "https"}:
@@ -193,7 +199,7 @@ def main():
             continue
         url = base + (link.path or "/") + ("?" + link.query if link.query else "")
         tasks.setdefault(url, {"url": url, "file": target, "sha256": hashes[target], "kind": "reference"})
-    for path in ("/__runkite_acceptance_missing_6c36a726", "/archive/", "/healthz", "/downloads/v0.10.0/missing-file.tar.gz", "/downloads/v0.11.0/", "/downloads/v0.11.0/runkite_0.11.0_Linux_x86_64.tar.gz"):
+    for path in ("/__runkite_acceptance_missing_6c36a726", "/archive/", "/healthz", "/downloads/v0.10.0/missing-file.tar.gz", "/downloads/v0.11.0/", "/downloads/v0.11.0/missing-file.tar.gz", "/downloads/v0.99.0/runkite_0.99.0_Linux_x86_64.tar.gz"):
         tasks[base + path] = {"url": base + path, "kind": "negative"}
     if len(tasks) > 3000:
         raise ValueError("HTTP check budget exceeded")
@@ -201,7 +207,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         checks = list(pool.map(lambda task: fetch(task, origin(base), limiter), tasks.values()))
     report["checks"] = checks
-    report["summary"] = {"http_checks": len(checks), "failed_http_checks": sum(not c["passed"] for c in checks), "local_errors": len(report["errors"]), "complete_archives": sum(c["kind"] == "archive" and c["passed"] for c in checks), "canonical_references_remapped": report["remapped_canonical_references"], "external_hosts_not_tested": sorted(report["external_dependencies"])}
+    report["summary"] = {"http_checks": len(checks), "failed_http_checks": sum(not c["passed"] for c in checks), "local_errors": len(report["errors"]), "complete_archives": sum(c["kind"] == "archive" and c["passed"] for c in checks), "complete_archives_by_version": {version: sum(c["kind"] == "archive" and c.get("version") == version and c["passed"] for c in checks) for version in release.RELEASES}, "canonical_references_remapped": report["remapped_canonical_references"], "external_hosts_not_tested": sorted(report["external_dependencies"])}
     report["passed"] = not report["errors"] and all(c["passed"] for c in checks)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n")

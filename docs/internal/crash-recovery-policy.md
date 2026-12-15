@@ -1,5 +1,10 @@
 # Per-agent crash recovery policy (unreleased)
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Tracks [RFE #127](https://github.com/getrunkite/runkite/issues/127), CPH-05 in the
 [control-plane hardening plan](control-plane-hardening-plan.md). This is a
 source contract and learning record. Bounded local runtime, real packaged-worker,

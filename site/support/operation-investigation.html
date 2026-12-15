@@ -84,7 +84,7 @@
         <p class="kicker">Govern</p>
         <h1>Operation investigation</h1>
         <p class="lede">See the approval, related managed attempts and original-run observations together, with the limits of each source visible.</p>
-        <p class="note"><strong>Availability:</strong> unreleased source work under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07. Published v0.10.0 does not include this view. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. This is a metadata read, not execution, approval or recovery authority.</p>
+        <p class="note"><strong>Availability:</strong> v0.11.0 source work under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07. Published v0.10.0 does not include this view. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. This is a metadata read, not execution, approval or recovery authority.</p>
 
         <h2 id="open">Start with an exact record</h2>
         <ol class="steps">
@@ -128,7 +128,7 @@
         <p>A secondary source can be unavailable or unsupported while other evidence remains readable. A missing record, failed read, unsupported store and confirmed negative are different observations. No event timeline is embedded; use the existing action detail for that separate bounded history. Approval, attempt and run reads can see different instants. Refresh does not create a transaction or prove the absence of an external effect.</p>
         <p class="note">Do not repeat an uncertain payment, deletion or other write just to make the timeline look complete. Preserve the anchor and target-side correlation, inspect the downstream system, and use your application's reconciliation and idempotency rules. Bounded evidence downloads have a separate <a href="evidence-export.html">Admin-only CPH-08 source contract</a>; collection completeness never establishes complete history.</p>
 
-        <h2 id="export">Prepare a scoped file (unreleased)</h2>
+        <h2 id="export">Prepare a scoped file (v0.11.0)</h2>
         <p>CPH-08 under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a> adds <strong>Prepare evidence</strong> to this exact Admin investigation. The browser requires a valid final completeness record, matching scope/counts and a byte digest before offering <strong>Save checked collection</strong> or <strong>Save partial collection</strong>. Partial stays partial and full historical coverage is never claimed. Review has no export in this slice.</p>
         <p>Preparation makes a fresh authorized bounded read; it does not execute or retry the operation. Saved copies can contain sensitive metadata and persist after session expiry. Read the <a href="evidence-export.html">export guide</a> for source limits, disconnect handling, late commits, retention and the unsigned digest's limits. Bounded local export qualification passed and <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged after all 19 hosted checks passed. Separate native Chrome 158/macOS 26 filesystem verification passed under <a href="https://github.com/getrunkite/runkite/issues/144">RFE #144</a>; published v0.10.0 does not include the export.</p>
 

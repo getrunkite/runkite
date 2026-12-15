@@ -1,5 +1,10 @@
 # Control plane milestone qualification
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: bounded local and uploaded hosted installed-consumer qualification passed under
 [RFE #142](https://github.com/getrunkite/runkite/issues/142). This record
 joins the eight [control plane hardening slices](control-plane-hardening-plan.md)

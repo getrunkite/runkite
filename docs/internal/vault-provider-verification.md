@@ -1,5 +1,10 @@
 # A Vault token observation is not a database login
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: unreleased CPH-06B under [RFE #131](https://github.com/getrunkite/runkite/issues/131).
 CPH-06A merged in [PR #130](https://github.com/getrunkite/runkite/pull/130) as
 `9797051d` after all 18 hosted checks passed. This follow-up has separate

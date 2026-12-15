@@ -297,7 +297,7 @@ Permission is `governance:decide` (`read`, `write`, and `agents:<id>:run` do not
 
 Run kill switches, break-glass and spend caps are not applied on this path. The independent helpers in [`typescript/runkite-governance`](../typescript/runkite-governance) and [`python/runkite_governance`](../python/runkite_governance) first ship as npm/PyPI `runkite-governance` packages in v0.8.0 and expose decide and bounded polling. `createGovernedExecute` and the optional Microsoft function middleware decide once before a local tool executor; pending continuation stays with the app. For managed AI SDK threads and runs, use the runner path in [Client SDK](client-sdk.md#managed-vercel-ai-sdk-v058). See [`spec/openapi.json`](../spec/openapi.json).
 
-**Unreleased app-owned revision fence (CPH-04B1):** a pending Decide captures
+**v0.11.0 app-owned revision fence (CPH-04B1):** a pending Decide captures
 the exact `policy_revision` returned by that decision. Persistence and approval
 require current local policy; a changed policy creates a distinct request rather
 than reusing the old review. Active pending/approved action polling returns
@@ -312,7 +312,7 @@ Published v0.10.0 retains the earlier behavior. See the
 [engineering/rollout record](internal/embedded-approval-policy-binding.md).
 
 App-owned action polling checks the stored approval binding and current review
-requirements. The unreleased CPH-04B1 source additionally requires its supported
+requirements. The v0.11.0 CPH-04B1 implementation additionally requires its supported
 stored policy revision to match the responding process. Polling does not consume
 approval, re-evaluate grants or contact a remote PDP.
 The 24-hour expiry applies while awaiting review, not to an already-approved
@@ -327,7 +327,9 @@ Plane policy and SQL Admin governance are documented in full elsewhere — this 
 | Trust boundary, run-binding, reason codes | [Trust & governance](trust-governance.md) |
 | Runner connector session + MCP proxy (`POST /internal/connectors/{name}/session`, `…/mcp`) | [Connectors](connectors.md) · OpenAPI [`spec/openapi-internal.json`](../spec/openapi-internal.json) |
 
-### Conditional policy publication (unreleased)
+<a id="conditional-policy-publication-unreleased"></a>
+
+### Conditional policy publication (v0.11.0)
 
 [RFE #125](https://github.com/getrunkite/runkite/issues/125) adds
 `GET /admin-api/policy-publication` and `POST /admin-api/policy-publication` to
@@ -403,7 +405,9 @@ The same actor must authenticate again if access expires. See
 [design/limits](internal/policy-publication-and-rollback.md) and
 [`spec/openapi-admin.json`](../spec/openapi-admin.json).
 
-### Applied SQL policy identity (unreleased)
+<a id="applied-sql-policy-identity-unreleased"></a>
+
+### Applied SQL policy identity (v0.11.0)
 
 Source builds containing [RFE #123](https://github.com/getrunkite/runkite/issues/123)
 add optional `policy.overlay_authority` to the Admin Security posture projection,
@@ -436,7 +440,9 @@ B3 alone introduces no mutation. The separate [conditional publication API](#con
 [engineering/limits record](internal/policy-authority-generation.md).
 Published v0.10.0 APIs remain unchanged.
 
-### Recorded policy changes (unreleased)
+<a id="recorded-policy-changes-unreleased"></a>
+
+### Recorded policy changes (v0.11.0)
 
 `GET /admin-api/policy-history?limit=25&cursor=...` and
 `GET /admin-api/policy-history/{publication_id}` are Admin-only, no-store reads
@@ -483,7 +489,9 @@ local application nor fleet convergence. See the generated Admin schema,
 [Admin guide](admin.md#recorded-policy-changes-unreleased) and
 [transaction/rollout record](internal/policy-history-foundation.md).
 
-### Policy preview (unreleased)
+<a id="policy-preview-unreleased"></a>
+
+### Policy preview (v0.11.0)
 
 `GET /admin-api/policy-preview` and `POST /admin-api/policy-preview` are
 Admin-only, no-store operations in source builds containing RFE #117, absent
@@ -542,7 +550,9 @@ unavailable; explicitly reload and review again. Other statuses include 413
 See the generated Admin schema and [setup/workflow](admin.md#policy-preview-unreleased).
 Transactional publication/history/rollback are not implemented by these routes.
 
-### Security posture (unreleased)
+<a id="security-posture-unreleased"></a>
+
+### Security posture (v0.11.0)
 
 `GET /admin-api/security-posture` returns a read-only, no-store Admin projection
 with `schema_version: 1`, `scope: http_process`, `instance_id`,
@@ -576,7 +586,9 @@ responding process. Reading performs no SQL refresh or synthetic persistence
 probe. See the generated Admin schema, [Admin guide](admin.md#security-posture-unreleased)
 and [engineering record](internal/effective-security-posture.md).
 
-### Connector destination metadata (unreleased)
+<a id="connector-destination-metadata-unreleased"></a>
+
+### Connector destination metadata (v0.11.0)
 
 Connector list and detail responses under `/internal/connectors` and
 `/admin-api/connectors` can include an optional `destination_policy` summary:
@@ -625,7 +637,7 @@ session request can already have acquired credentials before a method is
 rejected locally. Connector list/detail projections add `mcp_tools_only`, used
 by Admin's **Tools only** badge. An omitted/false setting keeps existing
 fingerprints. Without a destination policy, tools-only opt-in uses `target-v4-`
-and matching managed approval targets; the unreleased destination profile adds
+and matching managed approval targets; the v0.11.0 destination profile adds
 the `target-v5-` layer described above.
 See [configuration and rollout](connectors.md#tools-only-mcp-profile-unreleased).
 
@@ -645,7 +657,9 @@ approval `action_id` semantics are unchanged. Lists return a bounded array and
 `events_truncated`. See [Admin API](admin.md), the generated Admin specification,
 and the [operator manual](../site/support/connector-actions.html).
 
-### Operation investigation (unreleased)
+<a id="operation-investigation-unreleased"></a>
+
+### Operation investigation (v0.11.0)
 
 [RFE #138](https://github.com/getrunkite/runkite/issues/138) adds four read-only
 metadata projections in source. Published v0.10.0 does not include them;
@@ -688,7 +702,9 @@ continuation. The next-step owner is advisory. See the
 [operator guide](../site/support/operation-investigation.html) and
 [design and completeness limits](internal/operation-investigation.md).
 
-### Scoped evidence export (unreleased)
+<a id="scoped-evidence-export-unreleased"></a>
+
+### Scoped evidence export (v0.11.0)
 
 CPH-08 under [RFE #140](https://github.com/getrunkite/runkite/issues/140)
 adds Admin-only, metadata-only NDJSON evidence collection for one exact
@@ -758,7 +774,7 @@ and [decisions and qualification](internal/scoped-evidence-export.md).
 Managed connector tool calls pin their configured MCP target before policy and
 approval consumption. v0.7.0 introduced the `target-v1-` SHA-256 fingerprint in
 `target_revision` on pending actions and recorded attempts. Later optional
-profiles add versioned descriptors; the unreleased destination profile uses
+profiles add versioned descriptors; the v0.11.0 destination profile uses
 `target-v5-` without reinterpreting earlier versions. An approved capability
 matches that target as well as the tenant, agent, original run incarnation,
 generation, connector, tool and exact arguments, including when evidence capture

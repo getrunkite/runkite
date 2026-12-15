@@ -1,6 +1,8 @@
 # Connectors
 
-## Connector destination policy (unreleased)
+<a id="connector-destination-policy-unreleased"></a>
+
+## Connector destination policy (v0.11.0)
 
 Availability: candidate source under [RFE #113](https://github.com/getrunkite/runkite/issues/113).
 Published v0.10.0 artifacts do not recognize this new enforcement contract.
@@ -552,7 +554,7 @@ See [configuration](configuration.md#registered-vault-database-credentials-unrel
 the [separate executor example](../examples/vault_database_executor/README.md), and
 [lease lifecycle rationale](internal/credential-lifecycle.md).
 
-The unreleased [lease evidence view](internal/credential-health-evidence.md)
+The v0.11.0 [lease evidence view](internal/credential-health-evidence.md)
 interprets that path's metadata without issuing or checking a credential on GET.
 It does not verify ordinary KV references, OAuth sessions or the connector's
 current permissions. A target/binding fingerprint identifies configured references,

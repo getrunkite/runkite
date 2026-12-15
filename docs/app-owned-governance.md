@@ -6,7 +6,9 @@ wants Runkite to decide whether a tool call may proceed. Both independent
 [website walkthrough](https://getrunkite.com/support/sdk-integration.html#governance-setup)
 and this guide describe the same operator and application responsibilities.
 
-## Investigating an app-owned approval (unreleased)
+<a id="investigating-an-app-owned-approval-unreleased"></a>
+
+## Investigating an app-owned approval (v0.11.0)
 
 [CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) adds a
 read-only investigation link from pending approval detail in Admin and tenant
@@ -21,8 +23,7 @@ effect reconciliation and idempotency. The summary shows app expiry evidence
 without silently turning an already-approved row into a revoked approval merely
 because its deadline elapsed. It provides advisory next-step ownership, not a
 Resume command or a new continuing authorization check. Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending. See the [operator walkthrough](../site/support/operation-investigation.html)
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). See the [operator walkthrough](../site/support/operation-investigation.html)
 and [design record](internal/operation-investigation.md).
 
 ## Why a separate governance package?
@@ -154,7 +155,7 @@ Database failures can extend that delay. Configuration changes, including
 argument predicates, require restarting the plane. A saved overlay is not an
 instantaneous fleet-wide revocation guarantee. See
 [policy synchronization](trust-governance.md#sql-policy-overlay-synchronization)
-for the unreleased paired-snapshot correction and failure behavior.
+for the v0.11.0 paired-snapshot correction and failure behavior.
 
 A mandatory HITL rule holds an otherwise allowed call. It does not turn a deny
 into pending or grant permission on its own. For selective review by argument
@@ -264,7 +265,9 @@ effect, use a downstream idempotency key or use its existing outbox. An operatio
 request open for a human review; return promptly and resume through a later
 authenticated application request. `resolve()` is only a bounded-wait option.
 
-### SQL publication generation after local application (unreleased)
+<a id="sql-publication-generation-after-local-application-unreleased"></a>
+
+### SQL publication generation after local application (v0.11.0)
 
 RFE #123 includes the applied durable SQL identity inside the existing
 `policy-v1-` hash. After a process applies a newer SQL generation, returning its
@@ -282,7 +285,9 @@ recalled. See [Admin observation](admin.md#applied-sql-policy-identity-unrelease
 and the [engineering record](internal/policy-authority-generation.md).
 Published v0.10.0 remains unchanged.
 
-### Policy changes during human review (unreleased)
+<a id="policy-changes-during-human-review-unreleased"></a>
+
+### Policy changes during human review (v0.11.0)
 
 The CPH-04B1 source correction binds each app-owned approval to the exact local
 policy revision that produced its pending decision. Published v0.10.0 does not
@@ -366,7 +371,7 @@ artifact qualification and immutable publication boundaries.
 
 ### Conditional policy publication does not resume an app-owned effect
 
-The unreleased [Admin publication/rollback workflow](admin.md#conditional-policy-publication-and-rollback-unreleased)
+The v0.11.0 [Admin publication/rollback workflow](admin.md#conditional-policy-publication-and-rollback-unreleased)
 ([RFE #125](https://github.com/getrunkite/runkite/issues/125)) changes SQL overlays
 as a fresh generation. Restoring older rule text does not restore an old pending
 or approved policy binding after that generation applies locally. Keep old
@@ -375,7 +380,9 @@ exact proposal, execution deadline and side-effect idempotency. A publication
 receipt is not approval or fleet convergence. Already returned application allows
 and already executed external effects cannot be recalled by the policy endpoint.
 
-## Preserve an app decision's bounded evidence (unreleased CPH-08)
+<a id="preserve-an-app-decisions-bounded-evidence-unreleased-cph-08"></a>
+
+## Preserve an app decision's bounded evidence (v0.11.0 CPH-08)
 
 The Admin-only [scoped export](internal/scoped-evidence-export.md) can anchor an
 app-owned pending ID, but its `run_id` is still correlation. The file must not
@@ -387,5 +394,5 @@ its exact operation, continuation, execution deadline and target-side receipts.
 The terminal byte digest does not authorize or attest that work.
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
 hosted checks passed. Separate [native Chrome filesystem verification](internal/browser-evidence-save-qualification.md)
-passed under RFE #144 on the named synthetic fixture. Runtime release remains pending. See the
+passed under RFE #144 on the named synthetic fixture. Runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). See the
 [operator export guide](../site/support/evidence-export.html).

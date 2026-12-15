@@ -27,11 +27,11 @@ migration 24 or MySQL migration 25. Upgrade every enforcing replica, cooperating
 writer, runner and custom integration before restoring traffic. Preserve approval
 history and reconcile uncertain effects. Automatic SQL downgrade is refused;
 software rollback requires a reviewed backup restore. Follow the complete
-[v0.11.0 upgrade sequence](https://github.com/getrunkite/runkite/blob/eafe3c240e9493b798007e8ecf6135352c3aa72a/docs/internal/release-candidate-v0110.md#upgrade-sequence).
+[v0.11.0 upgrade sequence](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/internal/release-candidate-v0110.md#upgrade-sequence).
 
 **[v0.10.0](https://github.com/getrunkite/runkite/releases/tag/v0.10.0) requires a coordinated upgrade:** back up and drain all writers, apply Postgres/SQLite migration 23 or MySQL migration 24, and deploy matching protocol-1 planes and runners. Reconcile legacy accounting, hook claims and ambiguous receipts before restoring traffic. Follow the [upgrade sequence](docs/internal/release-candidate-v0100.md#upgrade-sequence). Kafka requires an explicit non-atomic compatibility opt-in, even with Redis.
 
-The [integration and operator guide](docs/integrations.md#unreleased-current-source) covers scoped specialist callers, advisory discovery, retained-run visibility and the Langflow, promptfoo and AG-UI examples. Application examples and qualification scripts remain checkout assets. The [v0.10.0 publication and qualification record](docs/internal/release-verification-v0100.md) identifies the previously released runtime features.
+The [integration and operator guide](docs/integrations.md#unreleased-current-source) covers scoped specialist callers, advisory discovery, retained-run visibility and the Langflow, promptfoo and AG-UI examples. Application examples and qualification scripts remain checkout assets. The [v0.11.0 publication and qualification record](docs/internal/release-verification-v0110.md) identifies the verified current artifacts, installed-consumer checks and publisher recovery. The [v0.10.0 record](docs/internal/release-verification-v0100.md) retains that earlier release's scope.
 
 <p align="center">
   <img src="docs/assets/runkite-overview.svg" alt="Two ways to use one Runkite plane: managed agents create Threads and Runs through runners; app-owned loops request individual tool decisions without creating managed runs." width="1120" />
@@ -183,7 +183,7 @@ walks through administrator configuration, application integration and review.
 
 ### Bring your framework
 
-The v0.10.0 runners retain these profiles from earlier releases. Check the runner
+The v0.11.0 runners retain these profiles from earlier releases. Check the runner
 registry links above for published versions, and deploy matching plane and runner
 artifacts. Each profile supports its documented subset of native features.
 

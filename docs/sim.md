@@ -28,7 +28,7 @@ Exit `0` only when every case passes. CI can use the exit code or grep `PASS` / 
 ## Side-effect-free policy comparison
 
 Published v0.10.0 also includes [offline static fixtures](policy-fixtures.md).
-The unreleased [Admin Policy preview](admin.md#policy-preview-unreleased) compares
+The v0.11.0 [Admin Policy preview](admin.md#policy-preview-unreleased) compares
 an active local policy snapshot with replacement overlays and declared cases.
 Neither path executes tools or publishes policy. Live simulation below remains
 a real run path that can contact models/connectors; it is not the preview engine.
