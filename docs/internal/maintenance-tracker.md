@@ -78,7 +78,17 @@ source and separate live acceptance.
    The next [Go telemetry/transport batch](go-telemetry-refresh-dec2026.md)
    resolves the coordinated five-module family with patched gRPC v1.84.1.
    Local wire, race, API/cmd, checksum and vulnerability checks passed within
-   their recorded source boundaries. Its own hosted checks remain separate.
+   their recorded source boundaries. [PR #161](https://github.com/getrunkite/runkite/pull/161)
+   is qualifying its own committed candidate; earlier Action checks do not
+   qualify its runtime dependency changes.
+   The following [TypeScript family](typescript-telemetry-refresh-dec2026.md)
+   is locally prepared with SDK 2/API 1.9 compatibility and patched protobufjs
+   7.6.6. Both supported Node versions passed 307 local tests, with two explicit
+   integration skips each, plus an actual installed-tarball gRPC wire case.
+   Its LOW-threshold audit reports zero findings. Keep its hosted pipeline
+   behind the two-qualification limit and keep #102 open until replacement
+   acceptance. The Admin batch must also correct the Node 22.12 build floor
+   and dated README release/audit language while updating coherent families.
    Refresh the old proposals against current manifests and upstream release
    notes. Review coherent runtime, Admin and Action batches. Keep security
    gates and immutable Action pins. The ten open Dependabot PRs observed today

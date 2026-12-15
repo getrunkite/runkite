@@ -116,6 +116,10 @@ The API/cmd run separately exercises its available local tests in the same
 isolated environment. Optional backend/provider cases retain their normal
 opt-in boundaries. No actual remote provider or production qualification is
 inferred from a package-suite pass or the vulnerability scan's dated result.
+The retained scanner is `govulncheck v1.11.0`; a later version read in the same
+isolated environment reports Go `1.26.12`, database `https://vuln.go.dev` and
+database update `2026-12-11 21:51:05 UTC`. That identifies the dated scanner
+boundary, not the absence of undisclosed or later vulnerabilities.
 
 An initial `go mod tidy -diff` exited 1 at 18:48:44 because ten obsolete
 `go.sum` lines remained, consisting of the old module and `go.mod` checksums

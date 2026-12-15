@@ -100,11 +100,12 @@ function childEnvironment(port: number, signalSpecific: boolean): NodeJS.Process
   // Do not inherit provider credentials, OTel headers/resources, proxies,
   // NODE_OPTIONS instrumentation, or customer metadata from the host.
   const env: NodeJS.ProcessEnv = {};
-  for (const key of ["PATH", "SYSTEMROOT"]) {
+  for (const key of ["PATH", "SYSTEMROOT", "TMPDIR"]) {
     if (process.env[key]) env[key] = process.env[key];
   }
   Object.assign(env, {
     NO_PROXY: "127.0.0.1,localhost",
+    TSX_DISABLE_CACHE: "1",
     OTEL_SERVICE_NAME: "runkite-typescript-wire",
     OTEL_BSP_SCHEDULE_DELAY: "60000",
     OTEL_BSP_MAX_EXPORT_BATCH_SIZE: "512",

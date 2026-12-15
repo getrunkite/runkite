@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the TypeScript runner's coordinated OpenTelemetry family while
+  retaining API 1.9 compatibility, and select patched protobufjs 7.6.6 through
+  its existing range. Add an actual default-gRPC exporter regression and keep
+  owned HTTP fixture temp/cache settings isolated. Record the source and
+  installed-candidate checks in the [engineering note](docs/internal/typescript-telemetry-refresh-dec2026.md).
+
 - Refresh the coordinated Go OTLP, gRPC and HTTP instrumentation graph, selecting
   gRPC v1.84.1 with its upstream stream-context security fix. Add an actual
   loopback gRPC exporter regression for the default protocol, propagation and

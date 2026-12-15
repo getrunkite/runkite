@@ -49,6 +49,9 @@ contracts and pending hosted qualification.
 The [Go telemetry and transport refresh](internal/go-telemetry-refresh-dec2026.md)
 records the coordinated module graph, the patched gRPC selection and the actual
 default-protocol export regression, with local and hosted evidence separated.
+The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
+records the paired SDK/exporter family, API peer bound, compatible protobuf
+security patch and actual source/installed-package wire qualification.
 
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the
