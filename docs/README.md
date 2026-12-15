@@ -2,16 +2,18 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
-**v0.11.0 is an unpublished candidate.** The
-[candidate record](internal/release-candidate-v0110.md) tracks final-source,
-artifact, hosted and publishing-readiness qualification. Bounded local gates
-passed at repaired source `7f1aa740`; hosted and publishing-readiness acceptance
-remain open. Operators should read
-the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrade).
-Previously passing hardening slices keep their measured scope; they do not
-establish candidate publication. The verified release remains v0.10.0.
+**v0.11.0 is published and its actual release artifacts are verified.** The
+[publication record](internal/release-verification-v0110.md) binds final source
+`836f9b51` to eight GitHub files, all four executable archives, four registry
+projects, four installed-consumer contracts and six image platform variants.
+The original release run failed its npm verification; the separate package-only
+recovery passed. Personal runner npm publication does not validate its automated
+OIDC authority. Cloudflare follows its own preview and promotion procedure.
+Read the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrade).
+The [candidate record](internal/release-candidate-v0110.md) preserves dated
+qualification history and each earlier result's measured scope.
 
-Start with the **[v0.10.0 integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Runtime features require matching v0.10.0 artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
+Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.11.0 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 
 | Doc | Topic |
 |-----|-------|
@@ -47,33 +49,32 @@ Public HTML walkthroughs live in [site/support](../site/support/), including the
 design story through v0.10.0: ownership, recovery, authority, integrations and
 release evidence, with a decision map and self-study prompts. It links actual
 code/tests and distinguishes recorded history from reconstructed rationale.
-The unreleased [Vault inspection qualification record](internal/vault-live-qualification.md)
+The [Vault inspection qualification record](internal/vault-live-qualification.md)
 under [RFE #133](https://github.com/getrunkite/runkite/issues/133) documents the
 isolated real-provider setup, local arm64 and hosted amd64 qualification evidence,
 separately from database login.
-The unreleased [operation investigation record](internal/operation-investigation.md)
+The [operation investigation record](internal/operation-investigation.md)
 under [RFE #138](https://github.com/getrunkite/runkite/issues/138) documents
 bounded, redacted joins across approvals, managed attempts and original-run
 recovery, with explicit partial-source limits. Start with the
 [operator walkthrough](../site/support/operation-investigation.html).
 Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending.
+merged as `d2a7ad93` after all 19 hosted checks succeeded; these controls ship in v0.11.0.
 
-The unreleased [scoped evidence export record](internal/scoped-evidence-export.md)
+The [scoped evidence export record](internal/scoped-evidence-export.md)
 explains Admin-only bounded NDJSON, source versions, mandatory terminal
 completeness and byte-digest limits. Bounded local qualification of its first
 slice passed. PR #141 merged as `5c56189d` after all 19 hosted checks passed.
 [Native Chrome filesystem verification](internal/browser-evidence-save-qualification.md)
-passed separately under RFE #144; runtime release remains pending.
+passed separately under RFE #144; these controls ship in v0.11.0.
 See the [operator guide](../site/support/evidence-export.html) before
 sharing a saved collection.
 
-The unreleased [installed-consumer milestone record](internal/control-plane-milestone-qualification.md),
+The [installed-consumer milestone record](internal/control-plane-milestone-qualification.md),
 RFE #142, records a bounded local artifact-fresh pass across Python, TypeScript
 and native LFX against one Postgres/Redis policy contract. Its uploaded hosted
 receipt also passed on head `6edcd6d`. PR #143 merged as `20cb7949` after all
-19 checks passed; runtime release remains pending. This is not deployment attestation.
+19 checks passed; these controls ship in v0.11.0. This is not deployment attestation.
 
 The [historical walkthrough](internal/architecture-deep-dive.md) preserves the
 earlier foundation and its current-contract correction map; the
@@ -108,7 +109,7 @@ README or packaging metadata. Checkout-only adapters, independent governance
 helpers and managed runner packages have separate installation contracts.
 
 The [December dependency security refresh](internal/dependency-security-refresh-dec2026.md)
-records the unreleased OpenTelemetry and Admin updates, historical audit-test
+records the OpenTelemetry and Admin updates, historical audit-test
 inputs and the difference between a source fix and a deployed artifact.
 
 [Foundation review materials](foundation/README.md) describe the project's

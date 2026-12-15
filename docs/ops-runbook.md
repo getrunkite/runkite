@@ -4,23 +4,24 @@ The **Supported** production profile uses **Postgres + Redis**, client auth and 
 
 <a id="v0110-policy-authority-upgrade"></a>
 
-## v0.11.0 policy authority upgrade (unpublished candidate)
+<a id="v0110-policy-authority-upgrade-unpublished-candidate"></a>
 
-The [candidate qualification record](internal/release-candidate-v0110.md) tracks
-final-source testing and artifacts. v0.11.0 is not yet a verified published
-release. Existing source-slice, installed-consumer and native Chrome results keep
-their exact historical versions; they do not qualify new candidate bytes or your
-deployment. The published v0.10.0 instructions below remain the current release
-path until publication is verified.
+## v0.11.0 policy authority upgrade
 
-Before a qualified candidate deployment:
+The [publication verification record](internal/release-verification-v0110.md) binds v0.11.0 to its final
+source, actual public artifacts and installed-consumer checks. Historical
+source-slice and native Chrome results retain their exact versions and scope;
+they do not attest to your deployment. Cloudflare website publication follows a separate version-preview and
+production-verification procedure.
+
+Before deploying v0.11.0:
 
 1. Read the [complete upgrade sequence](internal/release-candidate-v0110.md#upgrade-sequence).
    Pause submissions, cron, affected MCP callers and app-owned continuations;
    drain workers and stop every SQL/queue writer. Retain restorable database,
    queue and native-receipt backups. Earlier starting releases retain their
    identity/accounting prerequisites.
-2. Apply the matching candidate's `runkite db upgrade` while writers remain
+2. Run the v0.11.0 `runkite db upgrade` while writers remain
    stopped. The policy history ledger requires Postgres/SQLite migration 24 or
    MySQL migration 25. Upgrade all HTTP replicas and cooperating policy writers,
    runners and custom integrations before relying on the new fences. An old
@@ -55,13 +56,15 @@ ship through different artifacts. Final candidate, publishing-authority and
 actual-publication gates remain separately tracked in the
 [qualification checklist](internal/release-candidate-v0110.md#qualification-gates).
 
-**v0.10.0 deployment:** use matching plane and runner artifacts. The chart's
+**Historical v0.10.0 deployment:** use matching plane and runner artifacts. The chart's
 `image.tag` and `runner.image.tag` default to mutable `latest`; explicitly set
 both to `0.10.0` for this upgrade, or select matching images built from the same
 source. Do not combine new configuration or schema changes with older released
 writers. See [release verification](releasing.md).
 
-## Dependency security refresh (unreleased, December 2026)
+<a id="dependency-security-refresh-unreleased-december-2026"></a>
+
+## Dependency security refresh (v0.11.0, December 2026)
 
 The [dependency refresh record](internal/dependency-security-refresh-dec2026.md)
 tracks the OpenTelemetry 1.47.0 and React Router 8.5.3 updates. A source merge
@@ -89,7 +92,9 @@ For the checkout-only promptfoo example, use a revision containing the refreshed
 client. The [example guide](../examples/promptfoo/README.md) documents its audit
 and qualification. Updating the public website does not update a copied example.
 
-## SQL policy authority generation (unreleased)
+<a id="sql-policy-authority-generation-unreleased"></a>
+
+## SQL policy authority generation (v0.11.0)
 
 RFE #123 binds a valid applied SQL publication tuple into existing policy hashes.
 It adds no schema migration/configuration switch beyond the B2 ledger (Postgres/
@@ -125,7 +130,9 @@ followed by restart remain outside this guarantee. Stop traffic/writers and use
 reviewed lineage/review invalidation for restore. See the
 [design and learning record](internal/policy-authority-generation.md).
 
-## Policy history foundation (unreleased)
+<a id="policy-history-foundation-unreleased"></a>
+
+## Policy history foundation (v0.11.0)
 
 RFE #121 adds SQL ledger migration 24 on Postgres/SQLite and 25 on MySQL in current
 source. Published v0.10.0 does not include these changes. Before deploying the
@@ -163,9 +170,11 @@ B2 alone did not close runtime A-to-B-to-A reuse. Follow the separate
 [applied SQL authority procedure](#sql-policy-authority-generation-unreleased)
 for that local guarantee and its config/PDP/fleet/restore limits.
 
-## App-owned approval policy binding (unreleased)
+<a id="app-owned-approval-policy-binding-unreleased"></a>
 
-The CPH-04B1 correction is an unreleased control-plane source change; publishing
+## App-owned approval policy binding (v0.11.0)
+
+The CPH-04B1 correction is included in v0.11.0; publishing
 support pages does not upgrade binaries. Upgrade every HTTP replica handling
 Decide, action polling and Admin/Review approval before relying on revision
 fencing. Use strict permissions and authenticated reviewers. No new SQL schema
@@ -194,7 +203,9 @@ A-to-B-to-A reuse. Read-only history and the separate
 alone do not add mutation controls. Use the separate [conditional publication and rollback workflow](#conditional-policy-publication-and-rollback-unreleased). See the
 [design and deferred ledger contract](internal/embedded-approval-policy-binding.md).
 
-## Conditional policy publication and rollback (unreleased)
+<a id="conditional-policy-publication-and-rollback-unreleased"></a>
+
+## Conditional policy publication and rollback (v0.11.0)
 
 Use source builds containing [RFE #125](https://github.com/getrunkite/runkite/issues/125)
 and the B2 ledger/B3 applied-generation prerequisites. Published v0.10.0 lacks
@@ -255,7 +266,9 @@ See [Admin workflow](admin.md#conditional-policy-publication-and-rollback-unrele
 [API contract](api.md#conditional-policy-publication-unreleased) and
 [engineering decisions](internal/policy-publication-and-rollback.md).
 
-## Policy preview (unreleased)
+<a id="policy-preview-unreleased"></a>
+
+## Policy preview (v0.11.0)
 
 Use **Platform → Policy preview** only on a source build containing RFE #117;
 published v0.10.0 lacks this view. **Load source** captures the responding
@@ -281,7 +294,9 @@ preview is not a publication fence, rollback or authorization. See
 [Admin workflow](admin.md#policy-preview-unreleased) and the
 [engineering record](internal/policy-change-preview.md).
 
-## Security posture (unreleased)
+<a id="security-posture-unreleased"></a>
+
+## Security posture (v0.11.0)
 
 Use **Platform → Security posture** on a qualified source build containing
 [RFE #115](https://github.com/getrunkite/runkite/issues/115). Published v0.10.0
@@ -320,7 +335,9 @@ worker isolation. Follow [Admin details](admin.md#security-posture-unreleased),
 [trust boundaries](trust-governance.md#security-posture-unreleased) and the
 [engineering record](internal/effective-security-posture.md).
 
-## Connector destination policy (unreleased)
+<a id="connector-destination-policy-unreleased"></a>
+
+## Connector destination policy (v0.11.0)
 
 [RFE #113](https://github.com/getrunkite/runkite/issues/113) adds an opt-in
 connector MCP/OAuth HTTP routing profile. Use a qualified matching source build;
@@ -373,7 +390,9 @@ reported intent, not a live probe; **Not reported** leaves the metadata unknown.
 The profile does not extend to global Vault KV/lease clients, worker/provider
 networking or an app-owned executor. Keep their existing independent controls.
 
-## Policy overlay synchronization (unreleased)
+<a id="policy-overlay-synchronization-unreleased"></a>
+
+## Policy overlay synchronization (v0.11.0)
 
 The grant and mandatory-HITL correction requires a matching source build;
 released v0.10.0 has the earlier separate-read synchronization path. Upgrade
@@ -757,13 +776,14 @@ it empty. HTTP clients and the public Runner Protocol need no new parameter.
 See [connector configuration](connectors.md#target-bound-managed-approvals-unreleased)
 and the [engineering rationale](internal/target-bound-approvals.md).
 
-## Operation investigation (unreleased)
+<a id="operation-investigation-unreleased"></a>
+
+## Operation investigation (v0.11.0)
 
 Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
 add a read-only **Investigate operation** link to approval and connector-action
 detail in Admin and tenant Review. Bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending. There is no new
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). There is no new
 execution, resume or recovery mutation.
 
 1. Select the exact anchor and tenant. Admin requires verified explicit Admin
@@ -1190,7 +1210,9 @@ Details: [Deployment](deployment.md) · [Helm README](../deploy/helm/runkite/REA
 
 `serve` refuses to boot without durable store + shared transport + runner tokens + client auth + `RUNNER_TENANTS_*` for each tokenized kind (use `default` for single-tenant) unless `RUNKITE_ALLOW_INSECURE_SERVE=1`. `runkite dev` stays open for local work.
 
-## Per-agent crash recovery (unreleased)
+<a id="per-agent-crash-recovery-unreleased"></a>
+
+## Per-agent crash recovery (v0.11.0)
 
 Before enabling `"crash_recovery": {"invoice": "reconcile"}`, upgrade every
 participating control-plane replica and Python/TypeScript runner using matching
@@ -1336,7 +1358,9 @@ OAuth endpoint errors retain status and recognized standard OAuth codes, but omi
 
 See [design and regression coverage](internal/action-authority-hardening.md), [A2A upgrade guidance](a2a.md#upgrade-and-troubleshooting), and [required audit configuration](configuration.md#required-policy-audit).
 
-## Registered database lease evidence (unreleased)
+<a id="registered-database-lease-evidence-unreleased"></a>
+
+## Registered database lease evidence (v0.11.0)
 
 CPH-06A / [RFE #129](https://github.com/getrunkite/runkite/issues/129) adds
 metadata-only interpretation to existing Admin/Review lease reads. It adds no
@@ -1567,7 +1591,9 @@ review under the new evaluator. Use the existing expiration and review contract
 for obsolete pending rows. The app remains responsible for its continuation
 state and downstream idempotency; no new revocation service is introduced.
 
-## Vault provider-check interpretation (unreleased)
+<a id="vault-provider-check-interpretation-unreleased"></a>
+
+## Vault provider-check interpretation (v0.11.0)
 
 Configure the optional HTTPS verification profile and unlimited-use token contract
 before explicitly checking an existing selected-tenant lease's registered provider.
@@ -1586,7 +1612,7 @@ runner's default network publishes no host ports and uses ordinary TLS validatio
 plus the production pinned-destination client. Its final local Linux arm64
 14-case race and actual browser qualification passed. The corrected hosted
 Ubuntu amd64 race job also passed all 14 cases on `9e99326`; PR #137 merged as
-`4a952fd5` after all 18 checks passed. Runtime release remains pending. Database role existence, plugin configuration, parameter constraints,
+`4a952fd5` after all 18 checks passed. Runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). Database role existence, plugin configuration, parameter constraints,
 SQL access and Enterprise namespaces need separate evidence.
 
 For Linux qualification runners, keep private report files at `0600` and align
@@ -1603,7 +1629,9 @@ sidecars and matching executable-source hashes. See the
 [validated hosted record](internal/vault-live-qualification.md#hosted-amd64-qualification-and-merge). Treat unreadable evidence as failed qualification;
 preserve a sanitized failure result without weakening report permissions.
 
-### Preserve one investigation collection (unreleased CPH-08)
+<a id="preserve-one-investigation-collection-unreleased-cph-08"></a>
+
+### Preserve one investigation collection (v0.11.0 CPH-08)
 
 Use the Admin investigation for the exact tenant and original pending/action ID.
 Prepare the evidence file, wait for terminal/count/digest validation and inspect
@@ -1630,7 +1658,7 @@ a pull download never claims, retries or acknowledges deliveries.
 Bounded local qualification passed. PR #141 merged as `5c56189d` after all 19
 hosted checks passed. Separate [native Chrome filesystem verification](internal/browser-evidence-save-qualification.md)
 passed under RFE #144 on the named local fixture; it does not qualify every
-browser or deployment. Runtime release remains pending. See the
+browser or deployment. Runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). See the
 [operator guide](../site/support/evidence-export.html),
 [API contract](api.md#scoped-evidence-export-unreleased) and
 [engineering lesson](internal/scoped-evidence-export.md).
@@ -1640,7 +1668,7 @@ browser or deployment. Runtime release remains pending. See the
 RFE #142's [installed-consumer milestone](internal/control-plane-milestone-qualification.md)
 passed its bounded local artifact-fresh run across all three consumers and five
 cases. Its uploaded hosted receipt also passed on head `6edcd6d`. PR #143 merged
-as `20cb7949` after all 19 checks passed; runtime release remains pending. It uses owned
+as `20cb7949` after all 19 checks passed; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md). It uses owned
 Postgres/Redis state and installed Python,
 TypeScript and native LFX consumers for denied connector, changed policy, stale
 approval, rotated fixture credential and uncertain worker outcome cases. It is

@@ -129,7 +129,7 @@
           <li><strong><code>principal.verified_identity</code> (v0.7.0):</strong> true only when the server captured an explicit authenticated primary identity. Current requester-exclusion approvals require this marker on the durable managed principal. A legacy identity string or fallback display name is insufficient; clients cannot set the marker as authority.</li>
         </ul>
 
-        <h2 id="crash-recovery">Crash recovery (unreleased)</h2>
+        <h2 id="crash-recovery">Crash recovery (v0.11.0)</h2>
         <p>New admissions record <code>crash_recovery</code>: <code>reclaim</code> preserves compatible bounded recovery, while <code>reconcile</code> retains an explicit unknown outcome if prior dispatch may have executed without a matching delivered terminal. A legacy missing field means reclaim. The operator chooses the policy; run metadata cannot weaken it. See <a href="run-recovery.html">configuration, receipt boundaries and reconciliation</a>.</p>
         <h2>In the product</h2>
         <figure class="shot">

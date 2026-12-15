@@ -17,7 +17,7 @@ Visuals live in `assets/`.
 - [`/support/`](./support/). Docs handbook (catalog + feature guides + chapters + decisions)
 - [`/support/integrations.html`](./support/integrations.html), ecosystem use cases, setup paths and tested scope
 - [`/support/sdk-integration.html`](./support/sdk-integration.html), execution ownership and SDK integration paths
-- [`/downloads/`](./downloads/), original v0.10.0 downloads and checksums
+- [`/downloads/`](./downloads/), versioned original downloads, checksums and provenance
 - [`/support/website-availability.html`](./support/website-availability.html), recovery scope and GitHub dependencies
 - [`/design/`](./design/), engineering notes hub (fencing, subscribe-before-enqueue, createRunCtx, poison pill)
 - [`/admin/`](https://getrunkite.com/admin/), retained public Admin availability route
@@ -33,15 +33,23 @@ HTML and linked Markdown aligned. A merge still needs a separate Cloudflare
 publication before it appears in production.
 
 Run `make test-site` before packaging an upload. It prepares missing original
-v0.10.0 files against `downloads/v0.10.0/manifest.json` before checking links.
-CI and manual Pages use the same gate. For offline use, prepare files with
-`scripts/prepare-release-mirror.py --assets-dir /path/to/originals` first.
+v0.10.0 and v0.11.0 files against their respective tracked manifests before
+checking links. CI and manual Pages use the same gate. For offline use, prepare
+each version separately with
+`scripts/prepare-release-mirror.py --version 0.11.0 --assets-dir /path/to/originals`
+(repeat with `--version 0.10.0` and that release's original files).
+The shared checksum and OpenAPI filenames make an explicit version necessary
+for a flat input directory. The multi-version gate validates all selected
+inputs before creating any file and preserves existing immutable bytes.
 Track the manifest, not generated archives or schema copies. Never rebuild or
 replace bytes at an immutable download URL.
 
 The Cloudflare Worker retains existing DNS records and uses exact apex and
 `www` routes. Its workers.dev hostname shares production assets and is not
-isolated staging. Read [the hosting overview](../docs/site-hosting.md) and
+isolated staging. Use `wrangler versions upload` and the returned version URL
+for a preview, then promote that exact version with `wrangler versions deploy`.
+Ordinary `wrangler deploy` and a direct dashboard production upload publish
+immediately. Read [the hosting overview](../docs/site-hosting.md) and
 [the recovery runbook](../deployment/README.md) before publishing or changing
 routing. Automatic GitHub-to-Cloudflare synchronization is not configured.
 

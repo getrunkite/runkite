@@ -17,5 +17,6 @@
       "pattern": "www.getrunkite.com/*",
       "zone_name": "getrunkite.com"
     }
-  ]
+  ],
+  "preview_urls": true
 }

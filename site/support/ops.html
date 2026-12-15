@@ -97,23 +97,22 @@
           The operations below apply to your own self-hosted control plane.
         </p>
 
-        <h2 id="v0110-candidate-upgrade">v0.11.0 upgrade path (unpublished candidate)</h2>
-        <p>Bounded local candidate gates passed at repaired source <code>7f1aa740</code>; current-head hosted and publishing-readiness acceptance remain open. v0.10.0 remains the verified published release; candidate version metadata does not make
-          new packages available. Read the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-candidate-v0110.md#upgrade-sequence">complete candidate upgrade sequence</a>
-          before planning a source/candidate deployment.</p>
+        <a id="v0110-policy-authority-upgrade"></a>
+        <h2 id="v0110-candidate-upgrade">v0.11.0 coordinated upgrade</h2>
+        <p>v0.11.0 is published with matching plane and runner artifacts. The policy ledger and local authority changes require a coordinated maintenance window. Read the <a href="https://github.com/getrunkite/runkite/blob/v0.11.0/docs/internal/release-candidate-v0110.md#upgrade-sequence">complete tagged upgrade sequence</a> and <a href="engineering.html#v0110-candidate">final-artifact verification</a> before upgrading.</p>
         <ol>
           <li>Pause submissions, cron, affected MCP callers and app-owned continuations. Drain assignments, stop every writer and retain restorable database, queue and receipt backups.</li>
-          <li>With writers stopped, use the matching qualified candidate for <code>runkite db upgrade</code>. The policy ledger requires Postgres/SQLite migration 24 or MySQL migration 25; earlier identity/accounting prerequisites remain.</li>
+          <li>With writers stopped, use the matching qualified v0.11.0 build for <code>runkite db upgrade</code>. The policy ledger requires Postgres/SQLite migration 24 or MySQL migration 25; earlier identity/accounting prerequisites remain.</li>
           <li>Upgrade all HTTP replicas, cooperating writers, matching runners and custom integrations. Use strict permissions and verified Admin authority. Old writers and direct SQL do not obey new cooperative fences.</li>
           <li>Inspect each process's posture and recorded policy history separately. Preview before conditional publication, preserve exact requests/receipts, and obtain fresh review when policy authority changes.</li>
           <li>Choose per-agent recovery intentionally, inspect credential evidence separately from real access, and reconcile unknown outcomes before retry. Use investigation and bounded evidence files to preserve observations.</li>
           <li>Resume only after rollout/reconciliation checks. Pin matching qualified tags or digests. Policy content rollback creates a new generation; software/schema rollback needs a separate stopped-writer backup/restore plan.</li>
         </ol>
         <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#v0110-policy-authority-upgrade">operator runbook</a>
-          and <a href="engineering.html#v0110-candidate">candidate gates</a> retain the exact scope. A static website deployment does not update installed binaries or their embedded Admin.</p>
+          and <a href="engineering.html#v0110-candidate">publication and qualification record</a> retain the exact scope. A static website deployment does not update installed binaries or their embedded Admin.</p>
 
-        <p class="note"><strong>Unreleased:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
-        <h2 id="policy-publication">Conditional publication and rollback recovery (unreleased)</h2>
+        <p class="note"><strong>v0.11.0:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
+        <h2 id="policy-publication">Conditional publication and rollback recovery (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> requires B2 history and B3 applied authority,
           every enforcing HTTP replica/custom integration upgraded, strict deployment permissions and a verified explicit Admin identity.
           No new policy flag is needed. Published v0.10.0 lacks the endpoint/UI. Source reads are read-only observations, not write reservations.</p>
@@ -137,7 +136,7 @@
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#conditional-policy-publication-and-rollback-unreleased">full runbook</a>
           and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">engineering decisions</a>.</p>
 
-        <h2 id="sql-policy-authority">SQL policy authority upgrade (unreleased)</h2>
+        <h2 id="sql-policy-authority">SQL policy authority upgrade (v0.11.0)</h2>
         <p>RFE #123 adds no switch or migration beyond the B2 ledger. Upgrade every HTTP replica and custom store/engine
           integration using the qualified source build. Old replicas can still enforce earlier content-only authority;
           the unchanged <code>policy-v1-</code> prefix is not proof of support. Published v0.10.0 lacks this fence.</p>
@@ -155,7 +154,7 @@
           remain outside this local SQL guarantee. Restore requires reviewed traffic/writer/lineage/review procedures, not a live rollback button.
           See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">design record</a>.</p>
 
-        <h2 id="policy-history-foundation">Policy history foundation upgrade (unreleased)</h2>
+        <h2 id="policy-history-foundation">Policy history foundation upgrade (v0.11.0)</h2>
         <p>Current source adds <code>policy_overlay_ledger</code> migration 24 on Postgres/SQLite and 25 on MySQL.
           Published v0.10.0 lacks this foundation. Stop writers, take a verified backup and apply the matching qualified
           binary's upgrade. Upgrade every control-plane writer before relying on coverage; already-running old binaries and
@@ -170,7 +169,7 @@
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">transaction and qualification record</a>.
           Applied generation has a separate process-scoped contract. Use the distinct <a href="#policy-publication">conditional publication/restore workflow</a>; fleet acknowledgements remain future work.</p>
 
-        <h2 id="app-owned-approval-policy-binding">App-owned approval revision upgrade (unreleased)</h2>
+        <h2 id="app-owned-approval-policy-binding">App-owned approval revision upgrade (v0.11.0)</h2>
         <p>CPH-04B1 is a control-plane source correction, absent from published v0.10.0. Upgrade every HTTP replica
           serving Decide, action polling and Admin/Review approval before relying on it. No schema migration or helper
           parameter is required. Use strict permissions and authenticated reviewer identities.</p>
@@ -194,7 +193,7 @@
         <p>Stop submissions and cron dispatch, drain queued/inflight assignments and every writer, and verify database, queue and receipt backups. Apply <code>runkite db upgrade</code> with the new plane: Postgres/SQLite migration 23 or MySQL migration 24 adds original-record binding to usage events and holds. Startup also migrates. SQLite rebuilds the usage-events table; MySQL DDL commits implicitly. Keep writers stopped on failure and complete the upgrade before traffic resumes. Downgrade is refused; restore a reviewed backup and reconcile accounting if rollback is required.</p>
         <p>Deploy matching planes, runners and custom stores together. Required worker capability 1 has no missing-proof fallback. Custom stores need the original-record usage/hold and terminal-hook capabilities used by their deployment. Legacy unbound accounting, bare hook claims and same-ID receipts stay intact. A collision can leave accounting or hook finalization unconfirmed even when the result is terminal. Reconcile operation, usage, reservation and delivery evidence explicitly; use fresh operation IDs for intentional new work. Do not bulk-delete or guess identities to bypass the refusal. See the <a href="runner-auth.html#assignment-identity">runner contract</a>, <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade">complete operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md#original-record-finalization-unreleased">finalization design</a>. Older artifacts retain their released contract. Follow the coordinated upgrade for v0.10.0.</p>
 
-        <h2 id="per-agent-crash-recovery">Per-agent crash recovery (unreleased)</h2>
+        <h2 id="per-agent-crash-recovery">Per-agent crash recovery (v0.11.0)</h2>
         <p>Configure exact graph IDs with <code>"crash_recovery": {"invoice": "reconcile"}</code>. Upgrade matching plane and runner builds together. The admitted manifest freezes the policy, and a legacy missing field retains <code>reclaim</code>. Invalid values fail configuration loading. <code>reconcile</code> recovers delivered terminals first, then records <code>reconciliation_required</code> with an explicitly <code>unknown</code> outcome instead of admitting another executable attempt after uncertain dispatch. It deliberately does not inspect an adapter-only receipt.</p>
         <p>Inspect the stored run and downstream operation, retain evidence and intentionally create a new run only when appropriate. There is no force-resume API. An <code>error</code> does not mean no external effect occurred. Known usage is retained; uncertain business values are not promoted. Read the <a href="run-recovery.html">complete recovery guide</a>. The compatible reclaim mechanics below remain the default and do not establish external-effect idempotency.</p>
         <h2>What happens when a runner crashes mid-job</h2>
@@ -497,7 +496,7 @@
         <h2 id="connector-action-evidence">Managed connector action evidence (v0.7.0)</h2>
         <p>v0.7.0 adds opt-in SQL recording for managed MCP tool attempts, with required audit. Admin separates the policy decision, final authority, dispatch intent and response observation. Unknown outcomes may have executed; action IDs do not provide execution idempotency. See <a href="connector-actions.html">Connector actions</a> for setup, investigation, retention and upgrade guidance. Published v0.6.1 binaries do not implement this mode.</p>
 
-        <h2 id="credential-health-evidence">Database lease evidence (unreleased)</h2>
+        <h2 id="credential-health-evidence">Database lease evidence (v0.11.0)</h2>
         <p>Open a retained tenant/lease in Admin or own-tenant Review. Read local registration, recorded TTL and exact state/reason evidence separately. Current registration does not prove a valid owner or credential. Missing historical registration must not fall back to a newer provider with the same name. Preserve old keys/revisions for cleanup.</p>
         <p>Refresh makes no provider call or lifecycle write. Updated/CAS fields can advance during scans; use-start is invocation intent. An elapsed TTL, missing local file or redacted handle does not prove revocation. Access remains unverified with no scoped check recorded. Existing explicit Admin renew/revoke operations are externally effectful and keep their server checks. Read the <a href="credential-health.html">full interpretation guide</a>.</p>
         <h2 id="security-completion-upgrade">Security completion upgrade (v0.7.0)</h2>

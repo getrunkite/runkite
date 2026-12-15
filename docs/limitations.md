@@ -4,12 +4,17 @@ Honest gaps, not hidden ones. Use the **Release summary** below in GitHub Releas
 
 <a id="unreleased-current-source-boundaries"></a>
 
-## v0.10.0 boundaries
+<a id="v0100-boundaries"></a>
+
+## Current release boundaries (v0.11.0)
 
 The [integration guide](integrations.md#unreleased-current-source) distinguishes
-v0.10.0 runtime features from checkout-only caller examples and qualification
-tools. Use matching plane and runner artifacts; the release does not turn
-those source assets into registry packages.
+v0.11.0 runtime features from checkout-only examples and qualification tools.
+Use matching planes and runners and the [v0.11.0 upgrade procedure](ops-runbook.md#v0110-policy-authority-upgrade),
+including Postgres/SQLite migration 24 or MySQL migration 25. Versioned
+descriptions below retain their original introduction and tested boundaries.
+The [publication verification record](internal/release-verification-v0110.md) records actual published artifacts;
+a runtime release does not turn checkout assets into registry packages.
 
 - Assignment identity protocol 1 is available in v0.10.0 and requires
   matching planes and runners. Exact run ID, original record identity and
@@ -580,7 +585,9 @@ deployment. See [the usage contract](internal/isolated-usage.md) and
 [combined qualification](internal/constrained-execution.md#combined-ha-tls-and-durable-usage-qualification).
 
 
-## Per-agent crash recovery (unreleased)
+<a id="per-agent-crash-recovery-unreleased"></a>
+
+## Per-agent crash recovery (v0.11.0)
 
 Trusted `reclaim`/`reconcile` selection controls whether uncertain dispatched work
 can get another executable attempt. It cannot prove whether the external action
@@ -589,5 +596,5 @@ started, and deliberately does not inspect adapter-only receipts without matchin
 delivered terminal proof. Legacy missing mode keeps reclaim; stricter isolated
 rules remain. There is no manual resume/force-retry API, downstream idempotency,
 process-kill or fleet acknowledgement. Matching plane/runner upgrades are required.
-Bounded local qualification passed for the named Go/SQL, packaged Python/TypeScript SQLite and Postgres/Redis profiles and Admin/browser checks. Other profiles and hosted CPH-05 CI, merge and runtime release remain pending. See the
+Bounded local qualification passed for the named Go/SQL, packaged Python/TypeScript SQLite and Postgres/Redis profiles and Admin/browser checks. The CPH-05 implementation and hosted checks subsequently merged in PR #128, and the feature is available in v0.11.0. Other execution profiles remain unqualified. See the
 [design boundary](internal/crash-recovery-policy.md).

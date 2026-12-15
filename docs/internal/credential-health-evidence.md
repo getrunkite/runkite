@@ -1,5 +1,10 @@
 # A credential record is evidence, not a working login
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: unreleased CPH-06A source work under
 [RFE #129](https://github.com/getrunkite/runkite/issues/129).
 Bounded local qualification passed as recorded below. PR #130 merged as

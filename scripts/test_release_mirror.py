@@ -1,6 +1,7 @@
 """Regression coverage for immutable release preparation and fail-closed validation."""
 
 import copy
+from contextlib import redirect_stdout
 import hashlib
 import importlib.util
 import io
@@ -37,9 +38,9 @@ class ReleaseMirrorTest(unittest.TestCase):
             "version": "0.10.0",
             "source_commit": "33cf561355e3b7284e1964de4b7f763d2925233b",
             "original_release": "https://github.com/getrunkite/runkite/releases/tag/v0.10.0",
-            "files": [{"name": name, "size": len(data),
+            "files": [{"name": name, "asset_id": index + 1, "size": len(data),
                        "digest": "sha256:" + hashlib.sha256(data).hexdigest()}
-                      for name, data in sorted(self.data.items())],
+                      for index, (name, data) in enumerate(sorted(self.data.items()))],
         }
         for name, data in self.data.items():
             (self.source / name).write_bytes(data)
@@ -135,19 +136,26 @@ class ReleaseMirrorTest(unittest.TestCase):
     def test_invalid_manifest_rejected_before_network_or_copy(self):
         variants = [[], {"version": "0.10.0", "files": [None] * 8}]
         for field, value in (("name", "../escape"), ("size", True), ("size", mirror.MAX_SIZE + 1),
-                             ("digest", "sha256:bad")):
+                             ("digest", "sha256:bad"), ("asset_id", True), ("asset_id", 0),
+                             ("asset_id", -1)):
             manifest = copy.deepcopy(self.manifest)
             manifest["files"][0][field] = value
             variants.append(manifest)
         duplicate = copy.deepcopy(self.manifest)
         duplicate["files"][-1] = duplicate["files"][0]
         variants.append(duplicate)
+        duplicate_id = copy.deepcopy(self.manifest)
+        duplicate_id["files"][-1]["asset_id"] = duplicate_id["files"][0]["asset_id"]
+        variants.append(duplicate_id)
         malformed = copy.deepcopy(self.manifest)
         malformed["files"][0] = None
         variants.append(malformed)
         wrong_version = copy.deepcopy(self.manifest)
         wrong_version["version"] = "0.11.0"
         variants.append(wrong_version)
+        wrong_source = copy.deepcopy(self.manifest)
+        wrong_source["source_commit"] = "wrong"
+        variants.append(wrong_source)
         with patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected network")):
             for manifest in variants:
                 with self.subTest(manifest=manifest):
@@ -202,6 +210,136 @@ class ReleaseMirrorTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unexpected release identity", result.stderr)
         self.assertNotIn("urlopen error", result.stderr)
+
+    def second_release(self):
+        version = "0.11.0"
+        destination = self.site / "downloads" / ("v" + version)
+        destination.mkdir()
+        source = self.root / "originals-v0110"
+        source.mkdir()
+        data = {name: (json.dumps({"example": name}).encode() if name.endswith(".json")
+                       else ("published v0.11.0 " + name).encode()) for name in mirror.names_for(version)}
+        data["checksums.txt"] = "".join(
+            hashlib.sha256(data[name]).hexdigest() + "  " + name + "\n"
+            for name in sorted(mirror.archives_for(version))
+        ).encode()
+        manifest = {"version": version, "source_commit": mirror.RELEASES[version],
+                    "original_release": "https://github.com/getrunkite/runkite/releases/tag/v" + version,
+                    "files": [{"name": name, "asset_id": index + 1000, "size": len(body),
+                               "digest": "sha256:" + hashlib.sha256(body).hexdigest()}
+                              for index, (name, body) in enumerate(sorted(data.items()))]}
+        (destination / "manifest.json").write_text(json.dumps(manifest))
+        for name, body in data.items():
+            (source / name).write_bytes(body)
+        return destination, source, data, manifest
+
+    def test_versions_coexist_and_preserve_existing_bytes_and_inodes(self):
+        destination, source, data, _ = self.second_release()
+        mirror.prepare(self.site, self.source)
+        inodes = {name: (self.destination / name).stat().st_ino for name in self.data}
+        results = mirror.prepare_versions(self.site, mirror.RELEASES, {"0.11.0": source})
+        self.assertEqual([(item["version"], item["verified_files"]) for item in results],
+                         [("0.10.0", 8), ("0.11.0", 8)])
+        for name, body in data.items():
+            self.assertEqual((destination / name).read_bytes(), body)
+        for name, body in self.data.items():
+            self.assertEqual((self.destination / name).read_bytes(), body)
+            self.assertEqual((self.destination / name).stat().st_ino, inodes[name])
+        with patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected network")):
+            mirror.prepare_versions(self.site, mirror.RELEASES)
+
+    def test_final_new_input_prevents_publication_of_either_release(self):
+        destination, source, _, manifest = self.second_release()
+        (source / manifest["files"][-1]["name"]).write_bytes(b"invalid new release")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            mirror.prepare_versions(self.site, mirror.RELEASES,
+                                    {"0.10.0": self.source, "0.11.0": source})
+        self.assert_no_downloads()
+        self.assertEqual({path.name for path in destination.iterdir()}, {"manifest.json"})
+
+    def test_new_manifest_cannot_reuse_old_source_identity(self):
+        destination, source, _, manifest = self.second_release()
+        manifest["source_commit"] = self.manifest["source_commit"]
+        (destination / "manifest.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "unexpected release identity"):
+            mirror.prepare(self.site, source, version="0.11.0")
+        self.assertEqual({path.name for path in destination.iterdir()}, {"manifest.json"})
+
+    def test_new_checksums_cannot_be_replaced_by_old_release_checksums(self):
+        destination, source, _, manifest = self.second_release()
+        body = self.data["checksums.txt"]
+        (source / "checksums.txt").write_bytes(body)
+        for entry in manifest["files"]:
+            if entry["name"] == "checksums.txt":
+                entry.update(size=len(body), digest="sha256:" + hashlib.sha256(body).hexdigest())
+        (destination / "manifest.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            mirror.prepare(self.site, source, version="0.11.0")
+
+    def test_new_fetch_is_pinned_to_its_own_version(self):
+        _, _, data, manifest = self.second_release()
+        entry = manifest["files"][0]
+        response = io.BytesIO(data[entry["name"]])
+        response.status, response.headers = 200, {"Content-Encoding": "identity"}
+        with patch.object(mirror.urllib.request, "build_opener") as opener:
+            opener.return_value.open.return_value = response
+            self.assertEqual(mirror.fetch_asset(entry, "0.11.0"), data[entry["name"]])
+            request = opener.return_value.open.call_args.args[0]
+            self.assertEqual(request.full_url, "https://getrunkite.com/downloads/v0.11.0/" + entry["name"])
+
+    def test_flat_input_requires_an_explicit_version(self):
+        result = subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).with_name("prepare-release-mirror.py")),
+             "--assets-dir", str(self.source), "--site-root", str(self.site)],
+            capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("requires --version", result.stderr)
+        self.assert_no_downloads()
+
+    def test_unsupported_and_duplicate_version_selection_fails_before_network(self):
+        with patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected network")):
+            for versions in ([], ["0.99.0"], ["0.10.0", "0.99.0"], ["0.10.0", "0.10.0"]):
+                with self.subTest(versions=versions), self.assertRaises(ValueError):
+                    mirror.prepare_versions(self.site, versions)
+
+    def acceptance_checker(self):
+        spec = importlib.util.spec_from_file_location("cloudflare_acceptance", Path(__file__).with_name("check-cloudflare-deployment.py"))
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        return checker
+
+    def test_acceptance_classifies_four_archives_for_each_release(self):
+        _, source, _, _ = self.second_release()
+        mirror.prepare_versions(self.site, mirror.RELEASES, {"0.10.0": self.source, "0.11.0": source})
+        checker = self.acceptance_checker()
+        report = self.root / "acceptance.json"
+        tasks = []
+
+        def checked(task, allowed_origin, limiter):
+            tasks.append(task)
+            return {"kind": task["kind"], "version": task.get("version"), "passed": True, "errors": []}
+
+        argv = ["checker", "--base-url", "https://preview.invalid", "--site-root", str(self.site), "--report", str(report)]
+        with patch.object(sys, "argv", argv), patch.object(checker, "fetch", side_effect=checked), redirect_stdout(io.StringIO()):
+            self.assertEqual(checker.main(), 0)
+        result = json.loads(report.read_text())
+        self.assertEqual(result["summary"]["complete_archives"], 8)
+        self.assertEqual(result["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4})
+        new_archive = next(task for task in tasks if task["url"].endswith("/v0.11.0/runkite_0.11.0_Linux_x86_64.tar.gz"))
+        self.assertEqual(new_archive["kind"], "archive")
+        self.assertTrue(any("/v0.99.0/" in task["url"] and task["kind"] == "negative" for task in tasks))
+
+    def test_acceptance_rejects_corrupt_new_release_before_http(self):
+        destination, source, _, _ = self.second_release()
+        mirror.prepare_versions(self.site, mirror.RELEASES, {"0.10.0": self.source, "0.11.0": source})
+        (destination / "runkite_0.11.0_Linux_x86_64.tar.gz").write_bytes(b"corrupt")
+        checker = self.acceptance_checker()
+        argv = ["checker", "--base-url", "https://must-not-be-contacted.invalid", "--site-root", str(self.site),
+                "--report", str(self.root / "acceptance.json")]
+        with patch.object(sys, "argv", argv), patch.object(checker, "fetch", side_effect=AssertionError("unexpected network")):
+            with self.assertRaisesRegex(ValueError, "differs"):
+                checker.main()
 
 
 if __name__ == "__main__":

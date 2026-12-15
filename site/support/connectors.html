@@ -86,7 +86,7 @@
         </div>
 
         <h1>Connectors &amp; HITL</h1>
-        <p class="note"><strong>Unreleased checkout example compatibility:</strong> the Python custom-routes FastAPI example
+        <p class="note"><strong>Checkout example compatibility:</strong> the Python custom-routes FastAPI example
           has an <a href="https://github.com/getrunkite/runkite/blob/main/examples/custom_routes_agent/requirements.txt">explicit requirements profile</a>
           pairing FastAPI 0.165.1 with OpenTelemetry API/SDK/OTLP exporter <code>&gt;=1.45.2,&lt;1.46</code>.
           Install the full profile and run <code>python -m pip check</code>. An incompatible newer Logs API combination
@@ -113,7 +113,7 @@
           enforced by the plane instead of by code inside every agent.
         </p>
 
-        <h2 id="destination-policy">Destination policy (unreleased)</h2>
+        <h2 id="destination-policy">Destination policy (v0.11.0)</h2>
         <p><strong>Candidate source, RFE <a href="https://github.com/getrunkite/runkite/issues/113">#113</a>:</strong>
           an optional <code>destination_policy</code> restricts the plane's connector MCP and OAuth HTTP routing.
           Published v0.10.0 does not include this profile. Upgrade every HTTP replica to a qualified matching build before enabling it.

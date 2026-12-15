@@ -83,17 +83,10 @@
         <h1>Feature map</h1>
         <p class="lede">Every Admin surface and the handbook page that explains it, so empty states and reviews never strand you.</p>
 
-        <p class="note"><strong>Verified release: v0.10.0.</strong> Deploy matching v0.10.0 planes and runners. This release requires a <a href="ops.html#assignment-identity-upgrade">coordinated drain and SQL upgrade</a>. Earlier operator improvements remain available. The Trinity specialist and scripted governance walkthroughs remain checkout examples, separate from the published packages.</p>
-
-        <h2 id="candidate-v0110">v0.11.0 candidate, unpublished</h2>
-        <p>The candidate brings together policy synchronization and destination guards, process posture, conditional policy changes/history,
-          per-agent recovery, credential evidence, operation investigation and scoped evidence files. The individual slices have their own bounded evidence;
-          bounded local version-stamped candidate gates passed at repaired source <code>7f1aa740</code>, while current-head hosted and publishing-readiness acceptance remain open. This does not promote them to the verified release above.</p>
-        <p>Read the <a href="ops.html#v0110-candidate-upgrade">upgrade path</a>, then use the
-          <a href="admin-guide.html#security-posture">posture guide</a>, <a href="admin-guide.html#policy-publication">policy publication guide</a>,
-          <a href="run-recovery.html">recovery guide</a>, <a href="credential-health.html">credential evidence guide</a>,
-          <a href="operation-investigation.html">investigation walkthrough</a> and <a href="evidence-export.html">evidence export guide</a>.
-          The <a href="engineering.html#v0110-candidate">candidate checklist</a> keeps qualification and publication separate.</p>
+        <p class="note"><strong>Verified release: v0.11.0.</strong> Deploy matching planes and runners through the <a href="ops.html#v0110-candidate-upgrade">coordinated policy-ledger upgrade</a>. Checkout examples and provider qualifications retain their documented boundaries.</p>
+        <h2 id="candidate-v0110">v0.11.0 security and operator controls</h2>
+        <p>Policy synchronization and destination guards, process posture, conditional policy changes/history, per-agent recovery, credential evidence, operation investigation and scoped evidence files are included. The <a href="engineering.html#v0110-candidate">publication record</a> separates final public-artifact verification from earlier source and fixture evidence.</p>
+        <p>Use the <a href="ops.html#v0110-candidate-upgrade">upgrade path</a>, <a href="admin-guide.html#security-posture">posture guide</a>, <a href="admin-guide.html#policy-publication">policy publication guide</a>, <a href="run-recovery.html">recovery guide</a>, <a href="credential-health.html">credential evidence guide</a>, <a href="operation-investigation.html">investigation walkthrough</a> and <a href="evidence-export.html">evidence export guide</a>.</p>
 
         <div class="table-wrap">
           <table class="matrix">
@@ -135,17 +128,17 @@
           </table>
         </div>
 
-        <h2 id="current-source">v0.10.0 features and examples</h2>
-        <p class="note">Runtime additions below ship in v0.10.0. Integration applications, recipes and qualification scripts remain source checkout assets, separate from the published packages. Start with the <a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#unreleased-current-source">source integration guide</a>; contributors should follow the <a href="engineering.html#current-source">engineering and qualification map</a>.</p>
+        <h2 id="current-source">Runtime and integration map</h2>
+        <p class="note">v0.11.0 retains the v0.10.0 foundations below and adds the explicitly labeled v0.11.0 controls. Integration applications, recipes and qualification scripts remain source checkout assets, separate from the published packages. Start with the <a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#unreleased-current-source">source integration guide</a>; contributors should follow the <a href="engineering.html#current-source">engineering and qualification map</a>.</p>
         <div class="table-wrap">
           <table class="matrix">
-            <thead><tr><th>v0.10.0 addition</th><th>Guide</th><th>Boundary</th></tr></thead>
+            <thead><tr><th>Feature</th><th>Guide</th><th>Boundary</th></tr></thead>
             <tbody>
               <tr><td>Assignment identity protocol 1</td><td><a href="runner-auth.html#assignment-identity">Worker identity and coordinated upgrade</a></td><td>Exact run/record/generation echoes, record-scoped events/cancellation and atomic finalization fences. Backups, drained writers, matching builds and Postgres/SQLite migration 23 or MySQL migration 24 are required. Legacy unbound accounting, hook claims and same-ID receipts need explicit reconciliation. Kafka needs explicit non-atomic opt-in even with Redis.</td></tr>
               <tr><td>Structured MCP input discovery</td><td><a href="protocol.html#structured-input-discovery">Protocol guide</a></td><td>Advisory nested input schema, generic fallback, unknown freshness and a session snapshot. Raw invocation is unchanged.</td></tr>
               <tr><td>Tools-only connector profile</td><td><a href="connectors.html#tools-only">Connector methods and rollout</a></td><td>Optional inbound five-method surface and narrowed initialize capabilities with v4 target binding. Tool results are not inspected; SDK upstream negotiation and earlier session credential acquisition remain separate.</td></tr>
-              <tr><td>Database lease evidence (unreleased)</td><td><a href="credential-health.html">Metadata and access boundaries</a></td><td>Serving-replica registration, recorded TTL and revocation interpretation for registered database leases. Access stays unverified; no provider probe or GET mutation. Qualification pending.</td></tr>
-              <tr><td>Per-agent crash recovery (unreleased)</td><td><a href="run-recovery.html">Recovery policy and reconciliation</a></td><td>Trusted frozen reclaim/reconcile modes, delivered-terminal precedence and explicit unknown outcomes. Bounded local runtime, four consuming-worker profiles and Admin/browser qualification passed. Hosted CPH-05 CI/merge/release pending. No manual resume, process-kill or external-effect idempotency guarantee.</td></tr>
+              <tr><td>Database lease evidence (v0.11.0)</td><td><a href="credential-health.html">Metadata and access boundaries</a></td><td>Serving-replica registration, recorded TTL and revocation interpretation for registered database leases. Access stays unverified; no provider probe or GET mutation. Bounded source qualification and final release artifacts are recorded separately in the engineering guide.</td></tr>
+              <tr><td>Per-agent crash recovery (v0.11.0)</td><td><a href="run-recovery.html">Recovery policy and reconciliation</a></td><td>Trusted frozen reclaim/reconcile modes, delivered-terminal precedence and explicit unknown outcomes. Bounded local runtime, four consuming-worker profiles and Admin/browser qualification passed. CPH-05 merged after its hosted checks passed and is included in v0.11.0. No manual resume, process-kill or external-effect idempotency guarantee.</td></tr>
               <tr><td>Static graph schema recovery</td><td><a href="agents.html#schema-recovery">Agent schema operations</a></td><td>Cached static Python reports recover only existing exact bootstrap rows. Useful/partial reports are preserved. No factory/TypeScript/named-tenant introspection, code attestation or live MCP catalog refresh.</td></tr>
               <tr><td>Scoped specialist callers</td><td><a href="security.html#agent-authority">Caller authority</a></td><td>Separate run and agent-wide exact GET/wait observation. SQL references are identity preconditions, not owner-only privacy or stream/cancel grants.</td></tr>
               <tr><td>Configured agent profile</td><td><a href="agents.html">Agent Detail and Try Agent</a></td><td>Conditional adapter descriptions. Unknown profiles and pools remain unknown; no readiness, attestation or permission is inferred.</td></tr>

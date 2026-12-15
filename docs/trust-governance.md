@@ -57,7 +57,9 @@ enforcement. Cancellation cannot undo completed effects, and trailing usage can
 arrive after the plane has settled a cancellation. See
 [integration guidance](client-sdk.md#choose-who-owns-execution).
 
-## Applied SQL authority generation (unreleased)
+<a id="applied-sql-authority-generation-unreleased"></a>
+
+## Applied SQL authority generation (v0.11.0)
 
 CPH-04B3 under RFE #123 adds the applied durable SQL tuple to the existing policy
 hash, so after local application SQL content A-to-B-to-A cannot revive the
@@ -77,7 +79,9 @@ recorded evaluation is not proof of returned permission or effect. See
 [design/limits](internal/policy-authority-generation.md). Published v0.10.0
 retains the earlier path.
 
-## Durable overlay history boundary (unreleased)
+<a id="durable-overlay-history-boundary-unreleased"></a>
+
+## Durable overlay history boundary (v0.11.0)
 
 CPH-04B2 under RFE #121 adds an internal conditional SQL replacement and ledger
 shared by every immediate grant/HITL writer, plus Admin-only GET history. A
@@ -99,7 +103,9 @@ not publicly reconcile drift. See
 [design/qualification record](internal/policy-history-foundation.md).
 Published v0.10.0 does not include this foundation.
 
-## App-owned review revision fence (unreleased)
+<a id="app-owned-review-revision-fence-unreleased"></a>
+
+## App-owned review revision fence (v0.11.0)
 
 CPH-04B1 binds expiring app-owned pending rows to the exact policy revision that
 returned pending. Creation, review and active-row polling cannot silently reuse
@@ -116,7 +122,9 @@ work. Published v0.10.0 lacks this fence. See
 [operator setup](app-owned-governance.md#policy-changes-during-human-review-unreleased)
 and the [engineering record](internal/embedded-approval-policy-binding.md).
 
-## Policy preview (unreleased)
+<a id="policy-preview-unreleased"></a>
+
+## Policy preview (v0.11.0)
 
 The Admin-only [policy preview](admin.md#policy-preview-unreleased) compares
 one active HTTP-process policy snapshot with a detached replacement of its
@@ -131,12 +139,14 @@ The preview reuses the policy evaluator without auditors, exporters or external
 clients. Reports explicitly authorize no execution and omit admission, audit
 persistence, credential access, tool execution and rollout. It writes no policy,
 approval or history. Existing Admin editors remain immediate, independent CRUD.
-Publication and rollback need a later transaction and a new publication identity;
+Publication and rollback use a separate transaction and a new publication identity;
 restoring a content hash alone must not revive historical authority. This is
-unreleased source work under [RFE #117](https://github.com/getrunkite/runkite/issues/117),
+v0.11.0 functionality tracked under [RFE #117](https://github.com/getrunkite/runkite/issues/117),
 not functionality in published v0.10.0.
 
-## Security posture (unreleased)
+<a id="security-posture-unreleased"></a>
+
+## Security posture (v0.11.0)
 
 The read-only Admin report in [RFE #115](https://github.com/getrunkite/runkite/issues/115)
 separates configured controls, active local policy and dated synchronization/
@@ -157,7 +167,9 @@ access-revocation clearing and process scope. This report performs no live servi
 probe and adds no sandbox, fleet barrier or independent security certification.
 Published v0.10.0 does not include it.
 
-## Connector destination policy (unreleased)
+<a id="connector-destination-policy-unreleased"></a>
+
+## Connector destination policy (v0.11.0)
 
 The opt-in per-connector `destination_policy` binds the plane's MCP and OAuth
 HTTP routing to allowed schemes, exact hosts, ports and explicit private
@@ -180,7 +192,7 @@ clients, direct worker/model-provider networking and app-owned executors remain
 outside this profile. It adds no process sandbox or universal egress control.
 The [engineering record](internal/connector-destination-policy.md) tracks
 [RFE #113](https://github.com/getrunkite/runkite/issues/113), the conservative
-address rules and pending candidate qualification. Published v0.10.0 retains
+address rules and source qualification. Actual v0.11.0 artifacts are recorded in the [publication verification record](internal/release-verification-v0110.md). Published v0.10.0 retains
 its earlier transport behavior.
 
 ## Run-binding (current)
@@ -497,7 +509,7 @@ would match. Mongo returns `501`.
 
 ### SQL policy overlay synchronization
 
-**Unreleased source correction:** each replica loads grants and mandatory-HITL
+**v0.11.0 synchronization correction:** each replica loads grants and mandatory-HITL
 rows from one consistent SQL snapshot and applies them together to its existing
 engine. With SQL policy enabled, startup refuses a failed or missing initial
 snapshot instead of serving a baseline-only engine. After startup it
@@ -594,7 +606,9 @@ See [review design](internal/approval-authority-and-quorum.md),
 [operations](ops-runbook.md#security-completion-upgrade). These v0.7.0
 controls are not a guarantee of exactly-once external effects or arbitrary-code safety.
 
-## Conditional publication and content rollback (unreleased)
+<a id="conditional-publication-and-content-rollback-unreleased"></a>
+
+## Conditional publication and content rollback (v0.11.0)
 
 [RFE #125](https://github.com/getrunkite/runkite/issues/125) supplies a separate
 verified explicit-Admin source/CAS surface. It compares a complete canonical SQL
@@ -613,7 +627,9 @@ full database restore guarantee follows. See [Admin workflow](admin.md#condition
 and [engineering record](internal/policy-publication-and-rollback.md).
 
 
-### Per-agent crash recovery (unreleased)
+<a id="per-agent-crash-recovery-unreleased"></a>
+
+### Per-agent crash recovery (v0.11.0)
 
 The trusted agent's `crash_recovery` policy is normalized and frozen in the run
 manifest at admission. `reclaim` preserves compatible bounded automatic recovery;

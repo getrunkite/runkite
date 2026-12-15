@@ -86,16 +86,13 @@
         </div>
 
         <h1>Security</h1>
-        <p class="note"><strong>v0.11.0 candidate, unpublished:</strong> the source hardening features below are undergoing final release qualification.
-          Follow the <a href="ops.html#v0110-candidate-upgrade">coordinated candidate upgrade path</a> and
-          <a href="engineering.html#v0110-candidate">qualification record</a>. A maintainer pass does not change deployment qualification from Unknown;
-          published v0.10.0 does not gain new controls through a website update.</p>
-        <p class="note"><strong>Unreleased Go security refresh:</strong> current source requires Go 1.26.12 and selects <code>golang.org/x/net</code> v0.64.0 for the December 8 upstream HTTP fixes. Operators need newly built and qualified control-plane binaries or images on every replica. Updating this website or installing a compiler does not patch an existing binary. Published v0.10.0 downloads remain unchanged. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/go-security-refresh-20261214.md">engineering and qualification record</a>, tracked under <a href="https://github.com/getrunkite/runkite/issues/146">RFE #146</a>.</p>
-        <p class="note"><strong>Unreleased SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
+        <p class="note"><strong>v0.11.0 is published:</strong> the controls below are included in the matching release artifacts. Follow the <a href="ops.html#v0110-candidate-upgrade">coordinated upgrade path</a> and <a href="engineering.html#v0110-candidate">publication record</a>. A maintainer pass does not change deployment qualification from Unknown or establish an independent security assessment. A website update does not patch an installed v0.10.0 binary.</p>
+        <p class="note"><strong>v0.11.0 Go security refresh:</strong> current source requires Go 1.26.12 and selects <code>golang.org/x/net</code> v0.64.0 for the December 8 upstream HTTP fixes. Operators need newly built and qualified control-plane binaries or images on every replica. Updating this website or installing a compiler does not patch an existing binary. Published v0.10.0 downloads remain unchanged. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/go-security-refresh-20261214.md">engineering and qualification record</a>, tracked under <a href="https://github.com/getrunkite/runkite/issues/146">RFE #146</a>.</p>
+        <p class="note"><strong>v0.11.0 SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
           policy authority after local application. It does not establish latest fleet state, actual PDP rules, safe full-database restore
           or config-only ABA protection. <a href="admin-guide.html#applied-sql-authority">Process observations</a> remain separate
           from recorded history and check freshness. Published v0.10.0 does not include it.</p>
-        <p class="note"><strong>Unreleased app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
+        <p class="note"><strong>v0.11.0 app-owned revision fence:</strong> CPH-04B1 binds expiring approvals to
           their decision policy revision and rejects active polling under changed or unavailable local policy. Existing
           unbound reviews require a new decision/review after coordinated replica upgrade. The app still owns continuation,
           deadlines and idempotency; no tool runs during polling. Published v0.10.0 lacks this fence. See
@@ -107,7 +104,7 @@
           see and enforce actually are.
         </p>
 
-        <h2 id="security-posture">Read the responding process's posture (unreleased)</h2>
+        <h2 id="security-posture">Read the responding process's posture (v0.11.0)</h2>
         <p><strong>Admin → Platform → Security posture</strong> separates configured controls, active local policy and
           dated synchronization/audit observations. Read the process identity and server timestamps before comparing reports.
           One replica's report is not a fleet barrier or per-operation authorization. Review gains no global report.</p>
@@ -119,11 +116,11 @@
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/effective-security-posture.md">engineering rationale</a>.
           Published v0.10.0 does not include the report. It adds no new permission or independent security certification.</p>
 
-        <h2 id="milestone-qualification">Cross-feature qualification (unreleased)</h2>
+        <h2 id="milestone-qualification">Cross-feature qualification (v0.11.0)</h2>
         <p>The eight control plane hardening slices have individual qualification records. The next milestone,
           <a href="https://github.com/getrunkite/runkite/issues/142">RFE #142</a>, tests their connected boundary:
           installed Python and TypeScript workers and a native LFX specialist caller on an owned Postgres/Redis fixture,
-          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; runtime release remains pending.</p>
+          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; final-artifact verification is recorded separately for v0.11.0.</p>
         <p>The local run used Go 1.26.11 on macOS arm64, PostgreSQL 17.12, Redis 7.4.11, Python 3.12.15/LangGraph 1.2.25,
           Node 26.11.0/AI SDK 7.0.155 and native LFX 1.13.2/MCP 1.30.0. The contract covered a denied connector, changed policy,
           stale approval, rotated fixture credential and a worker crash after an observed effect. Each consumer retained four effects,
@@ -341,7 +338,7 @@
         <h2 id="security-completion-controls">Revision-bound review and lifecycle (v0.7.0)</h2>
         <p><code>policy.approvals</code> can require one to five distinct authenticated identities and exclude the immutable requester. Partial reviews remain pending. Managed approval binds arguments, incarnation/generation, target, configured policy and optional observed schema. Standalone plan changes need fresh review, without creating a managed run or adding kill/spend controls.</p>
         <p>Durable action export records delivery intent with the action transaction; retries resend metadata under the same delivery ID and never replay tools. Registered Vault database bindings preserve Vault's authentication, policy and revocation authority. Runkite stores metadata and encrypted cleanup handles only. See <a href="security-completion.html">the operation-specific controls and limits</a>.</p>
-        <p class="note"><strong>Unreleased conditional SQL policy changes:</strong> source builds with
+        <p class="note"><strong>v0.11.0 conditional SQL policy changes:</strong> source builds with
           <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> add a separate verified-Admin
           <a href="admin-guide.html#policy-publication">publication and content-rollback workflow</a>.
           Immediate Grants/HITL forms keep their existing behavior. A restore advances generation; an unknown POST requires exact-operation recovery,

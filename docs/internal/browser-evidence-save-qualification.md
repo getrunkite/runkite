@@ -1,5 +1,10 @@
 # Browser evidence Save qualification
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: bounded native Chrome Save and independent filesystem verification
 passed under [RFE #144](https://github.com/getrunkite/runkite/issues/144) on
 6 December 2026. This qualifies the named local browser, source and fixture.

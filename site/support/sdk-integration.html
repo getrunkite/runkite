@@ -93,11 +93,11 @@
           your caller needs. The frontend can remain in Next, Nuxt or another app.
         </p>
         <p class="note">
-          <strong>Release overview:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.10.0">v0.10.0</a>
+          <strong>Release overview:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0">v0.11.0</a>
           requires matching protocol-1 planes and runners plus a
-          <a href="ops.html#assignment-identity-upgrade">coordinated SQL upgrade</a>.
-          It adds scoped specialist observation, advisory discovery and operator
-          visibility. Stable MCP operation IDs and the Admin approval/output
+          <a href="ops.html#v0110-policy-authority-upgrade">coordinated SQL upgrade</a>.
+          It adds policy synchronization, destination controls, effective protection, conditional publication/history/rollback, per-agent recovery, credential health, operation investigation and scoped evidence export. Scoped specialist observation, advisory discovery and operator
+          visibility introduced in v0.10.0 remain available. Stable MCP operation IDs and the Admin approval/output
           improvements introduced in v0.9.0 remain available.
           The opt-in security controls introduced in v0.8.0 remain available.
           v0.6.1 was the first Apache-2.0 release; published v0.6.0 artifacts retain BUSL-1.1.
@@ -110,7 +110,7 @@
           before selecting a package version.
         </p>
         <p class="note">
-          <strong>Python profiles:</strong> the v0.10.0
+          <strong>Python profiles:</strong> the v0.11.0
           <code>runkite-runner</code> wheel retains managed Microsoft Agent Framework,
           OpenAI Agents SDK, Pydantic AI and Google ADK adapters, installed through
           optional extras with dedicated commands. The stock Python image keeps its
@@ -235,7 +235,7 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_agent_framework">Microsoft function-middleware example</a></li>
         </ul>
 
-        <h3 id="approval-policy-binding">App-owned approval policy binding (unreleased)</h3>
+        <h3 id="approval-policy-binding">App-owned approval policy binding (v0.11.0)</h3>
         <p>CPH-04B1 source binds an expiring app-owned approval to the exact configured-policy revision that produced pending.
           Published v0.10.0 lacks this fence. Upgrade all Decide, poll and review HTTP replicas together. No helper argument,
           SQL schema, managed run, target revision or tool schema binding is added. Admin shows the stored revision;
@@ -251,7 +251,7 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           they do not automatically resubmit proposals or retry effects. Never retry an uncertain external write just to
           clear a stale approval. See <a href="ops.html#app-owned-approval-policy-binding">rollout</a> and the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">design record</a>.
-          A-to-B-to-A content reuse and durable publication/restore remain later work.</p>
+          This B1 fence alone does not prevent A-to-B-to-A content reuse. v0.11.0 adds separate <a href="ops.html#sql-policy-authority">applied SQL authority generation</a> and <a href="ops.html#policy-publication">conditional publication/restore</a>. Those retain their local-process, fleet and backup/restore limits.</p>
 
         <h3 id="governance-setup">Administrator and application setup</h3>
         <p>Installing a helper adds a client library. The administrator still configures the self-hosted plane, and the app developer still connects the decision to the tool executor. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md">complete operator handbook</a> includes both language probes, rollout guidance and a validation procedure.</p>
@@ -301,7 +301,7 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
     }]
   }
 }</pre>
-        <p>An absent <code>policy</code> section makes Decide return HTTP <code>409</code>. An empty <code>"policy": {}</code> enables it and denies unmatched calls until grants exist. You can manage grants and mandatory HITL in Admin on SQL instead. The writer requests a refresh; siblings poll every 15 seconds and apply changes after successful SQL loading. Errors can delay convergence. See <a href="policy.html#sql-policy-overlay-synchronization">synchronization limits and the unreleased correction</a>. Config changes require a restart. A HITL rule holds an otherwise allowed call; it cannot override a deny. Argument predicates can selectively deny or hold app-owned decisions too. See <a href="grants.html#argument-predicates">Grants and HITL</a>.</p>
+        <p>An absent <code>policy</code> section makes Decide return HTTP <code>409</code>. An empty <code>"policy": {}</code> enables it and denies unmatched calls until grants exist. You can manage grants and mandatory HITL in Admin on SQL instead. The writer requests a refresh; siblings poll every 15 seconds and apply changes after successful SQL loading. Errors can delay convergence. See <a href="policy.html#sql-policy-overlay-synchronization">synchronization limits and the v0.11.0 correction</a>. Config changes require a restart. A HITL rule holds an otherwise allowed call; it cannot override a deny. Argument predicates can selectively deny or hold app-owned decisions too. See <a href="grants.html#argument-predicates">Grants and HITL</a>.</p>
         <h4>3. Connect the application</h4>
         <p>Install its helper using the commands above. Supply <code>RUNKITE_HTTP_URL</code> and <code>RUNKITE_API_KEY</code> in the app server environment and pass their values to the client. The clients do not discover a deployment automatically. Python uses <code>GovernanceClient</code> from <code>runkite_governance</code>; JavaScript uses <code>createGovernanceClient</code> from <code>runkite-governance</code>.</p>
         <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md#4-install-only-the-helper-your-app-needs">Python and JavaScript probes</a> submit the same tool arguments without executing a tool or calling a model. With the example policy, expect <code>effect: pending</code> and an action ID. Python returns <code>action_id</code>; JavaScript returns <code>actionId</code>. Check the effect even on HTTP <code>200</code>, which can also carry a policy deny. Exceptions, timeouts and an unavailable plane must stop execution.</p>

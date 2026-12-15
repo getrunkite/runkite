@@ -1,5 +1,39 @@
 # Website recovery on Cloudflare
 
+## December 15 multi-version publication
+
+The actual v0.11.0 release artifacts passed their public/runtime gates. See the
+[publication record](../docs/internal/release-verification-v0110.md), including
+the original failed npm jobs and successful package-only recovery.
+
+Download bootstrap version `77edb5d3-bfd6-4bb3-813b-04dafa1e9f76` was promoted
+at 100% after preview and browser-save qualification. Apex and `www` each passed
+186 HTTP checks with all eight complete archives across both releases. The seed
+preserved prior production page bytes. Keep it as a rollback point alongside
+original version `d8f5e365-3c6b-40ab-b469-180b8cec20ad`.
+
+The updated release-page source needs its own immutable version upload, preview,
+source CI and exact-version production promotion. Record the returned version,
+deployment IDs, desktop/mobile and real file-save checks in the website follow-up
+PR. A merged PR or version upload alone does not establish production success.
+
+The current helper supports v0.10.0 and v0.11.0. `--fetch` hydrates both
+versioned manifests; a flat offline input requires `--version`. Preserve the
+original v0.10.0 manifest, payloads and delivery headers. New canonical paths
+must be bootstrapped from verified original files before clean CI can fetch
+them. Keep redirect rejection and the fixed HTTPS destination intact.
+
+Use the [version-preview and exact-promotion procedure](../docs/site-hosting.md#version-preview-and-promotion).
+The production workers.dev URL is not staging. Upload an undeployed version,
+test the returned version URL, then promote its exact full ID and repeat apex,
+`www` and browser-save verification. No DNS change is needed for that upgrade.
+
+The following December 10 recovery record retains its original deployment
+scope. Offline examples include the explicit version required by the current
+helper.
+
+## December 10 recovery record
+
 December 10, 2026. Account: `sharanharsoor@gmail.com`. Worker: `runkite-website`.
 
 The website is served by Cloudflare Workers Static Assets. It does not run a
@@ -29,8 +63,8 @@ make test-site
 For offline preparation, use an existing set of original release assets:
 
 ```sh
-python3 -B scripts/prepare-release-mirror.py --assets-dir /absolute/path/to/released-assets --check-only
-python3 -B scripts/prepare-release-mirror.py --assets-dir /absolute/path/to/released-assets
+python3 -B scripts/prepare-release-mirror.py --version 0.10.0 --assets-dir /absolute/path/to/released-assets --check-only
+python3 -B scripts/prepare-release-mirror.py --version 0.10.0 --assets-dir /absolute/path/to/released-assets
 python3 -B scripts/check-doc-links.py
 ```
 

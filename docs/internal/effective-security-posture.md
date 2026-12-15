@@ -1,5 +1,10 @@
 # A posture report is a dated observation, not a green shield
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: merged through [PR #116](https://github.com/getrunkite/runkite/pull/116)
 as `557657ef` after all 18 hosted checks passed, 4 December 2026.
 Fresh merged-main smoke checks passed. A runtime release remains pending;

@@ -115,7 +115,7 @@
           </p>
         </div>
 
-        <p class="note"><strong>Unreleased:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
+        <p class="note"><strong>v0.11.0:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
         <h2>Before you start: getting into Admin at all</h2>
         <p>
           Open <code>http://&lt;your-host&gt;:2026/admin/</code> in a browser. What happens next
@@ -152,12 +152,12 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
-        <h2 id="operation-investigation">Operation investigation (unreleased)</h2>
+        <h2 id="operation-investigation">Operation investigation (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
-        <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
+        <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
 
 
-        <h2 id="policy-publication">Conditional policy publication and rollback (unreleased)</h2>
+        <h2 id="policy-publication">Conditional policy publication and rollback (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> adds <strong>Platform → Policy publication</strong>
           to source builds. Published v0.10.0 lacks it. Source reads and writes require a verified explicit <code>admin</code>
           identity, even when older Admin reads permit open/legacy access. Session writes retain normal CSRF.
@@ -186,7 +186,7 @@
           <a href="policy.html#policy-publication">policy scope</a> and the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">engineering record</a>.</p>
 
-        <h2 id="applied-sql-authority">Applied SQL identity on one process (unreleased)</h2>
+        <h2 id="applied-sql-authority">Applied SQL identity on one process (v0.11.0)</h2>
         <p>Security posture now reports an optional applied overlay identity captured with the engine's policy revision.
           <strong>SQL publication identity on this process</strong> shows lineage, exact decimal generation, publication record,
           content digest/fingerprint and recorded commit time. This is neither the latest SQL head nor proof of a fresh check or fleet application.</p>
@@ -199,7 +199,7 @@
           Published v0.10.0 lacks it. Use <a href="ops.html#sql-policy-authority">rollout and limitations</a> and the separate
           <a href="#policy-publication">conditional publication workflow</a>. Fleet acknowledgements remain future work.</p>
 
-        <h2 id="recorded-policy-changes">Recorded policy changes (unreleased)</h2>
+        <h2 id="recorded-policy-changes">Recorded policy changes (v0.11.0)</h2>
         <p>Open <strong>Platform → Recorded policy changes → Load history</strong>. The page reports durable SQL history,
           not active runtime policy. Published v0.10.0 lacks it. There is no Review route. Restore proposals lead to the separate
           <a href="#policy-publication">conditional publication workflow</a>, never a write from this history read.
@@ -221,7 +221,7 @@
           are not fenced. See <a href="ops.html#policy-history-foundation">upgrade and drift investigation</a>.
           This history read alone does not establish which authority any process applied; see the separate applied-identity report.</p>
 
-        <h2 id="policy-preview">Policy preview (unreleased)</h2>
+        <h2 id="policy-preview">Policy preview (v0.11.0)</h2>
         <p>Open <strong>Platform → Policy preview</strong> on a source build containing
           <a href="https://github.com/getrunkite/runkite/issues/117">RFE #117</a>. Published v0.10.0 lacks this page.
           Select <strong>Load source</strong> and inspect process, server sample, policy revision, source digest and overlay
@@ -246,7 +246,7 @@
           See the <a href="policy.html#policy-preview">policy boundary</a> and
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#policy-preview-unreleased">runbook</a>.</p>
 
-        <h2 id="security-posture">Security posture (unreleased)</h2>
+        <h2 id="security-posture">Security posture (v0.11.0)</h2>
         <p>Open <strong>Platform → Security posture</strong> for a read-only report from the responding HTTP process.
           Published v0.10.0 does not include this page. It adds no tenant Review route, policy editor or automatic repair.</p>
         <p>Compare <strong>Configured</strong> intent, the active local revision and the separate SQL observation.
@@ -429,7 +429,7 @@
             dispatch, so it stays accurate even if you change config afterward. See
             <a href="run-manifest.html">Run manifest</a> for the full field reference.
           </li>
-          <li><strong>Unreleased crash recovery:</strong> Agent Detail reports current recovery configuration. Run Detail's <strong>Crash recovery</strong> card separately shows the admitted frozen mode and any retained reconciliation disposition. An unknown/malformed value stays unknown; absence of a disposition does not prove no effect occurred. A <strong>Reconciliation required</strong> run remains <code>error</code> with an explicitly unknown external outcome. Inspect the downstream operation before intentionally creating new work. This adds no resume or force-retry button. Read <a href="run-recovery.html">the recovery guide</a>.</li>
+          <li><strong>v0.11.0 crash recovery:</strong> Agent Detail reports current recovery configuration. Run Detail's <strong>Crash recovery</strong> card separately shows the admitted frozen mode and any retained reconciliation disposition. An unknown/malformed value stays unknown; absence of a disposition does not prove no effect occurred. A <strong>Reconciliation required</strong> run remains <code>error</code> with an explicitly unknown external outcome. Inspect the downstream operation before intentionally creating new work. This adds no resume or force-retry button. Read <a href="run-recovery.html">the recovery guide</a>.</li>
           <li>
             A <strong>Cancel</strong> action is available on any non-terminal run, from any
             tenant, useful when something is stuck or looping and you don't want to wait for
@@ -477,7 +477,7 @@
           steps (auth types, secrets, tool allowlists) are on the
           <a href="connectors.html">Connectors &amp; HITL</a> page.
         </p>
-        <p><strong>Unreleased destination metadata:</strong> the candidate adds the reported policy
+        <p><strong>v0.11.0 destination metadata:</strong> the candidate adds the reported policy
           name/revision and direct MCP/OAuth HTTP scope. <strong>Configured</strong> describes configuration,
           not reachability or fleet rollout. Missing or unsupported metadata is <strong>Not reported</strong>,
           including responses from older servers. The page performs no network probe and exposes no upstream
@@ -571,7 +571,7 @@
           <li>Save. The writer requests a local refresh; siblings poll every 15 seconds. Changes become active after successful loading and application, so SQL errors can extend the delay. See <a href="policy.html#sql-policy-overlay-synchronization">SQL synchronization</a>.</li>
         </ol>
         <p>Edit or delete a grant the same way, from the same table.</p>
-        <p class="note"><strong>Unreleased refresh feedback:</strong> saves and
+        <p class="note"><strong>v0.11.0 refresh feedback:</strong> saves and
           deletes warn when SQL committed but local refresh is pending, or when
           the local policy engine is disabled. Missing or unknown response metadata
           leaves enforcement unconfirmed. An applied result describes this replica
@@ -622,7 +622,7 @@
           <img src="../assets/ui-mandatory-hitl.png" alt="Runkite Admin Mandatory HITL" width="960" height="600" />
         </figure>
 
-        <h3 id="app-owned-approval-policy-binding">App-owned review binding (unreleased)</h3>
+        <h3 id="app-owned-approval-policy-binding">App-owned review binding (v0.11.0)</h3>
         <p>The CPH-04B1 source correction requires supported policy revision binding on expiring app-owned approvals too.
           <strong>Approval plan and history → Stored policy revision</strong> shows the recorded value. Missing binding
           requires fresh submission/review. The stored value does not confirm current local or fleet policy. Admin/Review
@@ -808,13 +808,13 @@
         <h2 id="16-approval-history">16. Approval history and quorum (v0.7.0)</h2>
         <p>Open a pending ID to inspect its immutable requester, exact reviewer history, review count, policy/tool/target revisions and original operation. A successful vote can remain pending; only final status approved lets the caller submit its matching operation. Self-exclusion, duplicate identity, expiry and current authority remain server checks.</p>
         <h2 id="17-credential-leases">17. Credential leases (v0.7.0)</h2>
-        <p><strong>Unreleased CPH-06A:</strong> <a href="credential-health.html">database lease evidence</a> separates serving-replica registration, recorded TTL, lifecycle/revocation and uniformly unverified access. Refresh observes metadata without a provider operation or write. Row update/CAS version and use-start intent do not prove a working login. Old-server/malformed evidence stays unavailable or unknown.</p>
+        <p><strong>v0.11.0 CPH-06A:</strong> <a href="credential-health.html">database lease evidence</a> separates serving-replica registration, recorded TTL, lifecycle/revocation and uniformly unverified access. Refresh observes metadata without a provider operation or write. Row update/CAS version and use-start intent do not prove a working login. Old-server/malformed evidence stays unavailable or unknown.</p>
         <p>Select an explicit tenant, then a lease reference. Inspect actual granted TTL, state, registered binding, exact original run/attempt, cleanup requested and fixed reason codes. Credentials and provider handles are absent. Admin can request current-owner renewal or exact-lease revocation. Tenant Review reads only its own metadata. An unknown state is not proof of cleanup.</p>
         <h2 id="18-evidence-deliveries">18. Evidence deliveries (v0.7.0)</h2>
         <p>Select an explicit tenant; filter sink and delivery state. Inspect attempts, availability, claim and action/event sequence. Retry only a dead letter to queue the same metadata ID. This button does not execute a tool. Receivers must deduplicate at-least-once delivery. See <a href="security-completion.html">configuration and incident guidance</a>.</p>
-        <h2 id="evidence-export">Scoped evidence files (unreleased)</h2>
+        <h2 id="evidence-export">Scoped evidence files (v0.11.0)</h2>
         <p>From an exact tenant-owned approval or connector action, open <strong>Investigate operation</strong> and select <strong>Prepare evidence</strong>. CPH-08 source work under <a href="https://github.com/getrunkite/runkite/issues/140">RFE #140</a> collects one bounded metadata batch and validates its terminal record and bytes before Save. Partial files stay labeled partial; complete history is not claimed.</p>
-        <p>Verified explicit Admin is required even in legacy open mode. Review has no export route. Known access loss or scope changes clear preparation, but files already saved remain on the device. No tool, provider, approval, outbox retry or execution is triggered. See <a href="evidence-export.html">Evidence export</a> and <a href="operation-investigation.html">Operation investigation</a>. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged after all 19 hosted checks passed. Separate native Chrome 158/macOS 26 actual-file verification passed under <a href="https://github.com/getrunkite/runkite/issues/144">RFE #144</a>. Runtime release remains pending.</p>
+        <p>Verified explicit Admin is required even in legacy open mode. Review has no export route. Known access loss or scope changes clear preparation, but files already saved remain on the device. No tool, provider, approval, outbox retry or execution is triggered. See <a href="evidence-export.html">Evidence export</a> and <a href="operation-investigation.html">Operation investigation</a>. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/141">PR #141</a> merged after all 19 hosted checks passed. Separate native Chrome 158/macOS 26 actual-file verification passed under <a href="https://github.com/getrunkite/runkite/issues/144">RFE #144</a>. Final-artifact verification is recorded separately for v0.11.0.</p>
       </main>
     </div>
     <script src="./docs.js?v=20261108-final" defer></script>

@@ -1,5 +1,10 @@
 # A repeated policy body must not revive a prior SQL approval
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: unreleased CPH-04B3 implementation record, 5 December 2026.
 Tracking: [RFE #123](https://github.com/getrunkite/runkite/issues/123) in the
 [hardening plan](control-plane-hardening-plan.md#cph-04-preview-and-publish-policy-changes-safely).

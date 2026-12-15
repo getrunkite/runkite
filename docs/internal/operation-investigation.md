@@ -1,5 +1,10 @@
 # Investigate one operation without inventing execution
 
+Current availability, December 15, 2026: these controls ship in v0.11.0.
+The [publication record](release-verification-v0110.md) identifies the actual
+public artifacts and final checks. The source/fixture observations below retain
+their named versions, dates and limits; they do not attest to your deployment.
+
 Status: unreleased CPH-07 source work under
 [RFE #138](https://github.com/getrunkite/runkite/issues/138), based on
 [PR #137](https://github.com/getrunkite/runkite/pull/137), merged as `4a952fd5`

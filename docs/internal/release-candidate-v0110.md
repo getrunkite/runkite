@@ -1,5 +1,13 @@
 # v0.11.0 candidate qualification
 
+Current publication update, December 15: v0.11.0 is published and actual
+public-artifact verification is complete for final source
+`836f9b51a55a4858e38728fa5fc6388eeec073a8`. Follow the
+[publication record](release-verification-v0110.md) for the original failed npm
+jobs, exact-tarball personal recovery, successful package-only verification and
+separate Cloudflare deployment evidence. The dated preparation snapshots below
+retain their original status and are not current publication claims.
+
 Status at the December 15 preparation snapshot: release qualification is in
 progress after PR #147 merged. The historical
 December 6 local pass below binds its named source and retained artifacts;
@@ -293,8 +301,8 @@ relevant runtime/artifact inputs before carrying these results forward.
 
 ## Upgrade sequence
 
-This is the candidate upgrade plan from v0.10.0. Do not install an unpublished
-version through a registry command or use an older binary to apply new source
+This is the coordinated v0.11.0 upgrade plan from v0.10.0. Use matching
+verified v0.11.0 artifacts. Do not use an older binary to apply new release
 configuration. Operators upgrading from an earlier release must also retain
 their starting version's [assignment identity and accounting prerequisites](release-candidate-v0100.md#upgrade-sequence).
 
@@ -303,8 +311,8 @@ their starting version's [assignment identity and accounting prerequisites](rele
    database/queue writer, including HTTP replicas, background jobs and custom
    integrations. Retain restorable database, queue and native-receipt backups.
    Preserve uncertain effects and their target-side correlations for review.
-2. With writers stopped, run `runkite db upgrade` using the matching qualified
-   candidate plane. The policy history ledger requires Postgres/SQLite migration
+2. With writers stopped, run `runkite db upgrade` using the matching verified
+   v0.11.0 plane. The policy history ledger requires Postgres/SQLite migration
    24 or MySQL migration 25. Earlier identity/accounting migrations remain
    prerequisites. Keep writers stopped if upgrade fails. Do not repair it by
    editing migration stamps or guessing history lineage/actors.

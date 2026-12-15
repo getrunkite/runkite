@@ -80,10 +80,10 @@
           <a href="https://github.com/getrunkite/runkite">GitHub</a>
         </div>
 
-        <p class="kicker">Operate · Unreleased</p>
+        <p class="kicker">Operate · v0.11.0</p>
         <h1>Choose recovery for the work.</h1>
         <p class="lede">A read can often run again. A payment, email or deployment may need investigation first. Per-agent crash recovery records that choice before the run starts.</p>
-        <p class="note">This is an unreleased source feature under <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. Runtime release remains pending. Published v0.10.0 packages retain their previous behavior.</p>
+        <p class="note">This is an v0.11.0 source feature under <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a>. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. Final-artifact verification is recorded separately for v0.11.0. Published v0.10.0 packages retain their previous behavior.</p>
 
         <h2 id="configure">Configure the exact graph</h2>
         <pre class="mono-block">{
@@ -112,8 +112,8 @@
 }</pre>
         <p><code>attempt_generation</code> is an exact decimal string. The timestamp describes the observation. Neither field proves when or whether a downstream action occurred. Known stored usage remains available, while uncertain business values do not become thread values.</p>
 
-        <h2 id="operation-investigation">Correlate without changing recovery (unreleased)</h2>
-        <p><a href="operation-investigation.html">Operation investigation</a> under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> reads a recovery observation only after the original run incarnation and generation match. A reused public RunID cannot lend the replacement's status or marker to an old action. App-owned correlation IDs do not cause run lookups. This adds no manual resume or automatic retry. Partial, malformed or missing recovery evidence never establishes that repeating an external effect is safe. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; runtime release remains pending.</p>
+        <h2 id="operation-investigation">Correlate without changing recovery (v0.11.0)</h2>
+        <p><a href="operation-investigation.html">Operation investigation</a> under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> reads a recovery observation only after the original run incarnation and generation match. A reused public RunID cannot lend the replacement's status or marker to an old action. App-owned correlation IDs do not cause run lookups. This adds no manual resume or automatic retry. Partial, malformed or missing recovery evidence never establishes that repeating an external effect is safe. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0.</p>
 
 
         <h2 id="reconcile">Investigate before creating new work</h2>
