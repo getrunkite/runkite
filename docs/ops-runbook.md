@@ -393,6 +393,8 @@ reported intent, not a live probe; **Not reported** leaves the metadata unknown.
 The profile does not extend to global Vault KV/lease clients, worker/provider
 networking or an app-owned executor. Keep their existing independent controls.
 
+<a id="policy-overlay-synchronization"></a>
+
 <a id="policy-overlay-synchronization-unreleased"></a>
 
 ## Policy overlay synchronization (v0.11.0)

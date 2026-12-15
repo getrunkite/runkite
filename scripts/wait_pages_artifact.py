@@ -56,11 +56,9 @@ def metadata_ready(metadata, artifact_id, artifact_name):
     count, artifacts = metadata.get("total_count"), metadata.get("artifacts")
     if type(count) is not int or count < 0 or not isinstance(artifacts, list):
         raise ArtifactError("Invalid GitHub artifact metadata")
-    if count > 1:
+    if count > 1 or len(artifacts) > 1:
         raise ArtifactError("Multiple artifacts have this attempt's Pages name")
-    if count != len(artifacts):
-        raise ArtifactError("Incomplete GitHub artifact metadata")
-    if count == 0:
+    if not artifacts:
         return False
     artifact = artifacts[0]
     if (
@@ -75,7 +73,10 @@ def metadata_ready(metadata, artifact_id, artifact_name):
     size = artifact.get("size_in_bytes")
     if type(size) is not int or size < 0:
         raise ArtifactError("Invalid Pages artifact size")
-    return size > 0
+    # The counter and list can become visible at different times after upload.
+    # Validate any returned record before polling an incomplete response. Only
+    # consistent metadata for this exact upload can permit deployment.
+    return count == 1 and size > 0
 
 
 def wait_for_artifact(repository, run_id, artifact_id, artifact_name, token,

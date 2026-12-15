@@ -31,51 +31,55 @@ and read-only investigation may proceed while a pipeline runs.
   [issue closed](https://github.com/getrunkite/runkite/issues/45#issuecomment-7735109419).
   Both public helpers and their installed behavior were verified outside the
   checkout. Decision-only helpers do not take ownership of application execution.
+- **Independent GitHub Pages, #155:** [PR #157](https://github.com/getrunkite/runkite/pull/157)
+  merged as `1d965266` after all 13 PR checks passed. Main
+  [CI](https://github.com/getrunkite/runkite/actions/runs/49583438136) and
+  [Review HA](https://github.com/getrunkite/runkite/actions/runs/49583438197)
+  passed. [Pages attempt 2](https://github.com/getrunkite/runkite/actions/runs/49590429950/attempts/2)
+  deployed with the actual custom-domain binding empty. The independent
+  [project website](https://getrunkite.github.io/runkite/), Cloudflare preview,
+  apex and `www` each passed 186 HTTP checks with eight complete archives;
+  bounded desktop/mobile, navigation and actual browser file-save checks also
+  passed. [Completion evidence](https://github.com/getrunkite/runkite/issues/155#issuecomment-7742811479)
+  and the [deployment record](../../deployment/README.md) retain exact source
+  and version IDs. #155 is closed. Attempt 1's metadata failure remains recorded
+  under the distinct reliability follow-up #158.
 
 ## Work order
 
-1. **Runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153).**
-   Current blocker confirmed: the runner Trusted Publisher shows Expired.
-   Repository/workflow and direct publishing permission match, but the CLI
-   does not expose expiry. Add and follow the
-   [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
-   Preparation can finish now. Replace the connection immediately before a
-   genuine release is ready, then require an actual new OIDC upload, skipped
-   fallback and matching public bytes/provenance. Keep the issue open until
-   that final acceptance. Do not create a throwaway version or change v0.11.0.
-2. **Independent GitHub Pages, [#155](https://github.com/getrunkite/runkite/issues/155).**
-   The implementation replaces domain-dependent CI/Pages hydration with
-   verified GitHub originals and adds prefix-safe navigation and assets,
-   qualified-main automatic publication and a separate Pages acceptance
-   profile. Test `/runkite/`, deep links, mobile/desktop and real complete
-   downloads before changing the Pages binding. Preserve Cloudflare production
-   and its stricter header gates. Static pages do not host agent execution.
-   The [December 15 read-only source probe](https://github.com/getrunkite/runkite/issues/155#issuecomment-7735551830)
-   verified all 16 original GitHub files, including eight complete archives,
-   without custom-domain requests. The independent source is usable; Pages
-   local implementation is under qualification. Live delivery, clearing the
-   actual Pages binding and browser acceptance remain pending. Follow the
-   [decision record](website-portability.md) and close only after live evidence.
-3. **Older acceptance reconciliation, #47 and #48.** #45, #46 and
-   #49 through #51 are closed after reviewing implementation, tests, receipts
-   and public/operator claims. This change reconciles #47's bounded acceptance
-   and stale notes in merged [PR #156](https://github.com/getrunkite/runkite/pull/156).
-   Its post-merge [CI](https://github.com/getrunkite/runkite/actions/runs/49553074723)
-   and [Review HA](https://github.com/getrunkite/runkite/actions/runs/49553074729)
-   passed on `d159e2a1`, and #47 is closed. Retain #48's
-   runner OIDC requirement under #153. Old open status is not proof that
-   implementation is missing; source alone is not runtime proof.
-4. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
-   Refresh the [reviewer handoff](../security-assessment.md) to the current
-   release and obtain an actual independent reviewer. Existing maintainer tests
-   do not satisfy the external assessment. Record real-provider/production-soak
-   gaps separately and avoid certification claims.
-5. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
+1. **Documentation audit and Pages readiness, [#158](https://github.com/getrunkite/runkite/issues/158).**
+   Correct current-version guidance across README, engineering rationale and
+   operator/UI help; retain dated development evidence. Add bounded metadata
+   polling without accepting incomplete or ambiguous upload identity. Validate
+   literal embedded Admin help destinations as well as static website links.
+   Follow normal PR, main and actual Pages deployment qualification, then
+   separately preview and promote Cloudflare. Record the final result before
+   closing #158. The [audit record](documentation-audit-dec2026.md) maps the
+   reviewed areas, findings and verification limits.
+2. **Dependency maintenance, [#53](https://github.com/getrunkite/runkite/issues/53).**
    Refresh the old proposals against current manifests and upstream release
    notes. Review coherent runtime, Admin and Action batches. Keep security
    gates and immutable Action pins. The ten open Dependabot PRs observed today
    are #101 through #105, #107, #108 and #134 through #136; review current state
    before acting rather than assuming these older proposals remain necessary.
+   Close superseded proposals only after recording what replaced them and what
+   passed. Explicitly defer compatibility migrations needing a separate scope.
+3. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
+   The [reviewer handoff](../security-assessment.md) now targets immutable
+   v0.11.0 and includes the CPH boundaries, reproducible cases, evidence format
+   and actual untested areas. Obtain an actual independent reviewer and their
+   findings. Existing maintainer tests and this documentation audit do not
+   satisfy external assessment, real customer-provider access or production soak.
+4. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
+   and [#48](https://github.com/getrunkite/runkite/issues/48).**
+   Current blocker confirmed: the runner Trusted Publisher shows Expired.
+   Repository/workflow and direct publishing permission match, but the CLI
+   does not expose expiry. Add and follow the
+   [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
+   Preflight documentation is merged. Replace the connection immediately before a
+   genuine release is ready, then require an actual new OIDC upload, skipped
+   fallback and matching public bytes/provenance. Keep the issue open until
+   that final acceptance. Do not create a throwaway version or change v0.11.0.
 
 Urgent confirmed defects or advisories can change the order. Record the reason
 and affected scope before starting another change pipeline.
@@ -92,9 +96,9 @@ and affected scope before starting another change pipeline.
   [run 44278453492](https://github.com/getrunkite/runkite/actions/runs/44278453492)
   on clean source `7a7ae079`. Retained archive/member integrity and source
   binding were reviewed. The [dated reconciliation](identity-and-distribution-plan.md#december-15-acceptance-reconciliation)
-  corrects stale pending pointers. Its closure is tied to merging that
-  reconciliation, scoped to the recorded November 18 composition; the linked
-  issue provides the current state.
+  corrects stale pending pointers. [PR #156](https://github.com/getrunkite/runkite/pull/156)
+  merged as `d159e2a1` and its separate main CI/Review HA passed. #47 is closed,
+  scoped to the recorded November 18 composition.
   A bounded historical pass does not qualify later code, production or a
   long-duration soak.
 - [#48 immutable npm recovery](https://github.com/getrunkite/runkite/issues/48):

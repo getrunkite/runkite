@@ -1,13 +1,39 @@
 # 5. A passing implementation is only one part of a release
 
-[Notebook home](README.md) · Previous: [integrations and operator truth](04-integrations-discovery-and-operator-truth.md)
+[Notebook home](README.md) · Previous: [integrations and operator truth](04-integrations-discovery-and-operator-truth.md) · Next: [publication resilience](06-publication-resilience.md)
 
 This chapter uses recorded failures to explain the qualification and release
 design as of v0.10.0. It is an engineering account, not a current deployment
 checklist. Follow [Releasing](../../releasing.md) and the
 [operator runbook](../../ops-runbook.md) when performing those operations.
 
-## Unpublished v0.11.0 candidate: qualify the bytes that will ship
+## Final v0.11.0 publication, December 15
+
+The [publication record](../release-verification-v0110.md) binds final source
+`836f9b51` to the actual public distributions. The December 6 candidate used
+Go 1.26.11; newly published advisories made its earlier evidence insufficient
+even before application source changed. Updating the compiler and `x/net`
+required fresh affected archive/image qualification. Those local artifacts
+established their own inputs and behavior. The release workflow rebuilt them,
+so actual public files and image digests required separate verification.
+
+Four executable archives, four registry projects and six image platform variants
+passed their recorded public/runtime gates. macOS arm64 ran natively; macOS x86_64
+used Rosetta, and Linux x86_64 used userspace emulation on the local arm64 Docker
+VM. These results are not native hosted AMD64, production HA or independent
+assessment. The final record retains the exact environments and installed-consumer
+contracts rather than extending an earlier source fixture by assumption.
+
+The original release failed npm verification. Personal publication of the retained
+runner tarball repaired availability; subsequent package-only recovery verified
+matching-existing bytes without another upload. Neither operation proved runner
+OIDC publishing authority. Keeping the original failed controller and the narrower
+successful recovery explains what changed without rewriting the authentication
+path that failed.
+
+<a id="unpublished-v0110-candidate-qualify-the-bytes-that-will-ship"></a>
+
+## Historical v0.11.0 candidate qualification, December 6
 
 The [v0.11.0 candidate record](../release-candidate-v0110.md), tracked under
 [RFE #146](https://github.com/getrunkite/runkite/issues/146), begins final
@@ -36,8 +62,9 @@ Finally, a candidate pass is not publication. Saved publishing configuration doe
 not prove a fresh upload, and an upload acknowledgement does not prove which
 public bytes a user installs. Keep the v0.10.0 npm authentication failure as
 history, record the next release's actual path, and promote the website's release
-labels only after public artifacts pass verification. Until then v0.11.0 remains
-unpublished and the candidate gates remain pending where no new receipt exists.
+labels only after public artifacts pass verification. At this original candidate
+snapshot v0.11.0 remained unpublished, with gates pending where no new receipt
+existed. The December 15 publication account above supplies the later evidence.
 
 ### Candidate finding: durable completion and notification are separate
 
@@ -63,7 +90,7 @@ The candidate record preserves the first failure separately. Repaired source
 fifteen installed-consumer milestone cases, with fresh archives and images
 rebuilt from that source. Retained package-input/member equivalence is recorded
 explicitly rather than calling different wheel containers identical. Hosted CI
-and publishing readiness remain live gates.
+and publishing readiness were still separate gates at that candidate snapshot.
 
 Cleanup claims also need their own boundary: the waiter cancels its owned
 subscription context, and Redis honors it. The current in-process broker retains
@@ -76,7 +103,9 @@ package/function trace. Record both facts. A gate's success, its reported
 findings and separately checked import/reachability evidence answer different
 questions; none permits a blanket vulnerability-free claim.
 
-## Unreleased follow-up: qualify the chain after its slices
+<a id="unreleased-follow-up-qualify-the-chain-after-its-slices"></a>
+
+## Historical consuming qualification, December 6
 
 The eight CPH slices have separate bounded evidence and merged source.
 [The cross-feature milestone](../control-plane-milestone-qualification.md),
@@ -92,7 +121,7 @@ The uploaded hosted receipt also passed on PR #143 head `6edcd6d`. The record
 preserves a reproduced startup race, its bounded TCP SQL readiness repair and an
 unexplained earlier Go timeout. No timeout or security gate was loosened.
 PR #143 merged as `20cb7949` after all 19 checks passed, including the unchanged
-Full CI rerun. Runtime release remains pending.
+Full CI rerun. Runtime release was still pending at that source milestone.
 
 Record the exact artifact and executable-source hashes even while a source-built
 package retains version 0.10.0. Preserve failures and cleanup receipts. This
@@ -357,9 +386,9 @@ behind an obsolete unreleased label. That is why availability promotion follows
 actual artifact verification, while historical tag records remain intact.
 
 The static product website and the embedded Admin are also different artifacts.
-[site-hosting.md](../../site-hosting.md) explains that GitHub Pages serves
-documentation and recorded illustrations; it cannot execute the Go plane,
-database or runners. Keeping an offline public Admin entry point preserves its
+[site-hosting.md](../../site-hosting.md) explains the current Cloudflare custom
+domain and separate Pages bundle. They serve documentation and recorded
+illustrations; neither executes the Go plane, database or runners. Keeping an offline public Admin entry point preserves its
 URL without pretending that an animation is live backend traffic. This mirrors
 the wider design principle: presentation must describe observed authority and
 state accurately.

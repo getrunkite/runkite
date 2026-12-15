@@ -33,6 +33,7 @@ check-doc-links: prepare-site-downloads
 
 .PHONY: test-site
 test-site: check-doc-links
+	python3 scripts/test_doc_links.py
 	python3 scripts/test_wait_pages_artifact.py
 	python3 scripts/test_release_mirror.py
 	python3 scripts/test_pages_source.py

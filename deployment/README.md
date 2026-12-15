@@ -20,8 +20,26 @@ separate desktop/mobile and actual browser-save verification. The source is
 [PR #152](https://github.com/getrunkite/runkite/pull/152), merged as `fc63c2fb`.
 These IDs record that promotion; inspect current production before a later one.
 
-The independent Pages follow-up is tracked under
-[#155](https://github.com/getrunkite/runkite/issues/155). Current CI and Pages
+The independent Pages follow-up [#155](https://github.com/getrunkite/runkite/issues/155)
+completed on December 15. [PR #157](https://github.com/getrunkite/runkite/pull/157)
+merged as `1d965266`; its source tree matches qualified head `f9b82a3`.
+[Pages run 49590429950, attempt 2](https://github.com/getrunkite/runkite/actions/runs/49590429950/attempts/2)
+published [the independent project URL](https://getrunkite.github.io/runkite/)
+after the actual Pages custom-domain binding was cleared. Attempt 1 stopped
+on inconsistent artifact metadata before deployment. No check was bypassed;
+the reliability follow-up is [#158](https://github.com/getrunkite/runkite/issues/158).
+
+The companion Cloudflare version `e93d93c0-ea34-4e40-8c5b-a2010ef4c132`,
+deployment `3a6801c1-3a60-44d3-8001-e101d75343dd`, was promoted at 100% after
+its immutable preview passed. Pages, the preview, apex and `www` each passed
+186 HTTP checks including all eight complete archives. Separate desktop/mobile,
+nested navigation and actual browser-download size/hash checks passed. The
+[dated completion record](https://github.com/getrunkite/runkite/issues/155#issuecomment-7742811479)
+retains the measured scope. `f773a9bb-1963-499f-b84f-b3697d30f5a7` remains a
+verified content rollback point. These are dated observations, not a claim
+that a later merge or upload has reached either host.
+
+Current CI and Pages
 hydrate original v0.10.0 and v0.11.0 files from GitHub through `--fetch-github`.
 Pages publishes only qualified current `main` at its separate `/runkite/`
 target. Cloudflare promotion remains manual. The

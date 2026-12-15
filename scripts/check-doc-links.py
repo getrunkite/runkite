@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check the static handbook without network access or third-party packages.
 
-This checks HTML links, asset references, fragment IDs and CSS url() references.
-It does not validate external sites, Markdown heading slugs or backend routes.
+This checks HTML links, asset references, fragment IDs, CSS url() references and
+quoted-string and static-template Admin supportPage() destinations. Dynamic Admin expressions, external
+sites, Markdown heading slugs and backend routes are outside this check.
 Unreachable HTML pages are reported for review, not treated as broken links.
 """
 
@@ -33,6 +34,43 @@ class Page(HTMLParser):
         for key in ('href', 'src'):
             if attrs.get(key):
                 self.refs.append((self.getpos()[0], attrs[key], tag == 'a'))
+
+
+def check_admin_support(site, admin_source):
+    """Validate literal in-app help targets against the website being shipped."""
+    if not admin_source.is_dir():
+        raise ValueError('Admin source root must be an existing directory')
+    support = (site / 'support').resolve()
+    errors, checked = [], 0
+    for source in sorted(admin_source.rglob('*.tsx')):
+        text = source.read_text(encoding='utf-8')
+        for match in re.finditer(r'''\bsupportPage\(\s*(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1\s*\)''', text):
+            raw = match.group(2)
+            if match.group(1) == '`' and '${' in raw:
+                continue
+            # Do not silently omit escaped literals or evaluate JavaScript.
+            raw = re.sub(r'''\\(["'`\\])''', r'\1', raw)
+            if '\\' in raw:
+                line = text.count('\n', 0, match.start()) + 1
+                errors.append(f'admin-ui/src/{source.relative_to(admin_source)}:{line}: unsupported escaped Admin help literal')
+                checked += 1
+                continue
+            url = urlsplit(raw)
+            target = (support / unquote(url.path).lstrip('/')).resolve()
+            if target.is_dir():
+                target /= 'index.html'
+            checked += 1
+            error = None
+            if url.scheme or url.netloc or not target.is_relative_to(support):
+                error = 'Admin help target escapes the support directory'
+            elif not target.is_file():
+                error = 'missing Admin help target'
+            elif url.fragment and unquote(url.fragment) not in Page(target.read_text(encoding='utf-8')).ids:
+                error = 'missing Admin help fragment: #' + unquote(url.fragment)
+            if error:
+                line = text.count('\n', 0, match.start()) + 1
+                errors.append(f'admin-ui/src/{source.relative_to(admin_source)}:{line}: {raw}: {error}')
+    return {'errors': errors, 'references': checked}
 
 
 def check(site, mount_prefix=None):
@@ -115,21 +153,26 @@ def check(site, mount_prefix=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site-root', type=Path, default=Path(__file__).resolve().parents[1] / 'site')
+    parser.add_argument('--admin-source-root', type=Path, default=Path(__file__).resolve().parents[1] / 'admin-ui/src')
     parser.add_argument('--mount-prefix', help='permit root-relative targets only below this published mount, for example /runkite/')
     args = parser.parse_args()
     if not (args.site_root / 'index.html').is_file():
         parser.error('--site-root must contain index.html')
     try:
         result = check(args.site_root, args.mount_prefix)
+        admin = check_admin_support(args.site_root, args.admin_source_root)
     except ValueError as error:
         parser.error(str(error))
     for error in result['errors']:
         print(error, file=sys.stderr)
+    for error in admin['errors']:
+        print(error, file=sys.stderr)
     print(f"Checked {result['html_pages']} HTML pages and {result['references']} local references; "
           f"{len(result['errors'])} broken links; {result['reachable_pages']} pages reachable from the catalogs.")
+    print(f"Checked {admin['references']} literal Admin help references; {len(admin['errors'])} broken targets.")
     if result['unreachable_pages']:
         print('Review unlinked pages (including intentional redirects): ' + ', '.join(result['unreachable_pages']))
-    return bool(result['errors'])
+    return bool(result['errors'] or admin['errors'])
 
 
 if __name__ == '__main__':

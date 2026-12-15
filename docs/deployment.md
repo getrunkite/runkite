@@ -9,7 +9,14 @@ demo Admin is currently offline; local and self-hosted deployments below are
 independent of that demo. See [public website hosting](site-hosting.md) for the
 custom domain and retained `/admin/` route.
 
-**Existing deployment upgrade to v0.10.0:** stop submissions and cron dispatch,
+**Current deployment upgrade to v0.11.0:** stop writers, verify restorable
+backups, apply Postgres/SQLite migration 24 or MySQL migration 25, and replace
+enforcing planes, runners and custom policy integrations together. Preserve
+approvals and reconcile uncertain effects. Automatic SQL downgrade is refused.
+Follow the [coordinated upgrade procedure](ops-runbook.md#v0110-policy-authority-upgrade)
+before traffic resumes. A static website update does not perform this upgrade.
+
+**Earlier v0.10.0 upgrade requirements, when crossing that boundary:** stop submissions and cron dispatch,
 drain assignments and stop every writer. Verify restorable database, queue and
 receipt backups, apply Postgres/SQLite migration 23 or MySQL migration 24, then
 deploy matching protocol-1 planes and runners. Legacy accounting, hook claims
@@ -51,6 +58,8 @@ The dev SQLite file is `/tmp/runkite.db` in the control-plane container's writab
 **Supported profile:** install with `-f values.yaml -f values-supported.yaml` (optional `-f values-tls.yaml` for pod TLS). See [`deploy/helm/runkite/README.md`](../deploy/helm/runkite/README.md#supported-profile). Compose `make smoke-multi` / `make soak-multi` is the Supported correctness proof ([`bench/soak/WRITEUP.md`](../bench/soak/WRITEUP.md)). Kind K0–K3 ops proofs: `make kind-helm-all` (or the individual `kind-helm-*` targets) — install, token rotation, mid-run reclaim, Ingress+NetworkPolicy ([`docs/k8s-kind-proof.md`](k8s-kind-proof.md)). Named EKS smoke/reclaim (K4) is recorded in [`k8s-eks-soak-results.md`](k8s-eks-soak-results.md) — packaging proven on a real cloud cluster; not a multi-hour multi-AZ HA soak. Compose remains the Supported multi-CP HA correctness proof.
 
 `serve`'s production admission check still requires client-facing auth: the chart mounts a default `langgraph.json` (via ConfigMap) with `auth.type=api_key` and substitutes `${RUNKITE_API_KEY}` from `secrets.apiKey`, so you do not need to rebuild the image just to boot.
+
+<a id="managed-ai-sdk-runner-v058"></a>
 
 ### Managed AI SDK runner (v0.5.8+)
 

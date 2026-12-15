@@ -46,9 +46,12 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the
 [engineering notebook](internal/engineering-notebook/README.md) for the connected
-design story through v0.10.0: ownership, recovery, authority, integrations and
-release evidence, with a decision map and self-study prompts. It links actual
-code/tests and distinguishes recorded history from reconstructed rationale.
+design story from the v0.10.0 foundations through v0.11.0: ownership, recovery,
+policy/credential authority, operator evidence and final release qualification.
+Its ordered path now continues through [website portability and the dated
+two-host rollout](internal/engineering-notebook/06-publication-resilience.md).
+The decision map links actual code/tests and distinguishes recorded history
+from reconstructed rationale.
 The [Vault inspection qualification record](internal/vault-live-qualification.md)
 under [RFE #133](https://github.com/getrunkite/runkite/issues/133) documents the
 isolated real-provider setup, local arm64 and hosted amd64 qualification evidence,

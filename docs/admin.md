@@ -23,6 +23,16 @@ runkite serve --config langgraph.json
 
 **Scope, stated plainly**: this is the *operational* half of "Admin API + UI" -- it does not include user/API-key management. There's no persisted user table today (`api_key` entries are static `langgraph.json` config, not a DB-backed model); building real user CRUD means building that persistence layer first, which is separate work, not a UI feature bolted onto the existing config.
 
+**Documentation fallback (v0.11.0)**: self-hosted Admin **Docs** links in the
+published UI open `https://getrunkite.com/support/`. They do not automatically
+switch domains. If that documentation host is unavailable, open the
+[GitHub Pages handbook](https://getrunkite.github.io/runkite/support/) directly.
+Keep the guide filename and fragment after `/support/`, for example
+[Policy publication](https://getrunkite.github.io/runkite/support/policy.html#conditional-publication).
+This fallback hosts public documentation, not your Admin session or control-plane
+data. A website update does not rewrite links compiled into an installed binary.
+See [website availability](../site/support/website-availability.html).
+
 **Auth**: the dashboard's login screen accepts whatever credential the configured `auth` provider expects (an API key or a JWT) and requires the `admin` permission specifically -- `read`/`write` are not enough, even for viewing the dashboard, since every `/admin-api/*` route sees across every tenant. Empty permissions follow the same `strict_permissions` rules as the rest of the API (fail-closed by default for `api_key`/`jwt`/`webhook`). Optional `auth.admin_keys` are also accepted on `/admin-api/*` only (see [Auth](auth.md)) and fail closed even with no primary provider configured. With **neither** `admin_keys` **nor** a primary `auth` provider configured at all (pure local/dev mode), the dashboard skips the login screen entirely -- there's no credential to log in with, and the API is fully open, same as the client-facing surface in that mode.
 
 The static UI shell (`GET /admin/*`) is always public at the HTTP layer, same as any web app's frontend bundle -- it contains no data, and gating it would make the login page itself unreachable before a credential exists. The actual gate is the JSON API it calls once you sign in:
@@ -113,9 +123,9 @@ See [recovery operations](ops-runbook.md#per-agent-crash-recovery-unreleased).
 
 ## Policy preview (v0.11.0)
 
-Open **Platform → Policy preview** at `/admin/policy-preview` on a source build
-containing [RFE #117](https://github.com/getrunkite/runkite/issues/117). Published
-v0.10.0 does not include this page. It compares the active policy evaluator on
+Open **Platform → Policy preview** at `/admin/policy-preview` in v0.11.0,
+introduced by [RFE #117](https://github.com/getrunkite/runkite/issues/117).
+Published v0.10.0 does not include this page. It compares the active policy evaluator on
 the responding HTTP process with a detached candidate. It neither publishes nor
 applies policy, creates approvals, nor authorizes execution. Review has no route
 or global preview fetch.
@@ -142,9 +152,10 @@ The reader bounds each request to ten seconds and each response to 2 MiB; the
 server bounds requests to 1 MiB and evaluation to five seconds.
 
 Existing **Grants** and **Mandatory HITL** editors still save immediately through
-separate CRUD requests. Preview does not gate those saves. Public transactional
-publication and rollback remain future work; read-only SQL history is
-available separately. See the
+separate CRUD requests. Preview does not gate those saves. Use the separate
+[conditional publication and rollback workflow](#conditional-policy-publication-and-rollback-unreleased)
+to replace the complete SQL overlay pair; read-only SQL history is another
+separate observation. See the
 [API contract](api.md#policy-preview-unreleased),
 [operator workflow](ops-runbook.md#policy-preview-unreleased) and
 [design/learning record](internal/policy-change-preview.md).
@@ -240,8 +251,9 @@ See [Tenant review](../site/support/tenant-review.html) for setup and rollout.
 
 ## Conditional policy publication and rollback (v0.11.0)
 
-Source builds with [RFE #125](https://github.com/getrunkite/runkite/issues/125)
-add **Platform → Policy publication**. Published v0.10.0 does not include it.
+v0.11.0 includes **Platform → Policy publication**, introduced by
+[RFE #125](https://github.com/getrunkite/runkite/issues/125).
+Published v0.10.0 does not include it.
 Both source reads and mutations require an authenticated, verified explicit
 `admin` identity, including on deployments that allow older open/legacy Admin
 reads. Session writes use normal CSRF. Enable strict permissions for the whole
@@ -379,7 +391,9 @@ Admin never executes or retries the tool. Existing historical votes remain
 records. All serving HTTP replicas must be upgraded together. Published v0.10.0
 does not include this fence. See [app setup](app-owned-governance.md#policy-changes-during-human-review-unreleased)
 and [rollout](ops-runbook.md#app-owned-approval-policy-binding-unreleased).
-No Publish, history-ledger or rollback control is added.
+This approval-binding slice adds no Publish, history-ledger or rollback control.
+The separate [conditional publication workflow](#conditional-policy-publication-and-rollback-unreleased)
+provides publication and restore controls in v0.11.0.
 
 ## Managed runs and in-process decisions
 
@@ -480,8 +494,8 @@ operator workflow, states, retry guidance and independent retention.
 
 ## Operation investigation (v0.11.0)
 
-Source builds under [RFE #138](https://github.com/getrunkite/runkite/issues/138)
-add **Investigate operation** on pending-approval and connector-action detail in
+v0.11.0 includes **Investigate operation**, introduced by
+[RFE #138](https://github.com/getrunkite/runkite/issues/138), on pending-approval and connector-action detail in
 Admin and tenant Review. The shared **Operation investigation** page uses manual
 **Refresh**. Published v0.10.0 does not include it; bounded local qualification passed; [PR #139](https://github.com/getrunkite/runkite/pull/139)
 merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime availability is verified in [v0.11.0](internal/release-verification-v0110.md).

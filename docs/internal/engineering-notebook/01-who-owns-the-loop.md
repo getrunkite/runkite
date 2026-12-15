@@ -7,6 +7,11 @@ changelog, the historical governance proposal and the v0.10.0 implementation.
 The alternatives below explain the current design; they are not a claim that
 every alternative appeared in an original planning meeting.
 
+This foundation predates the v0.11.0 hardening work. The later authority and
+recovery controls refine both execution paths without changing who owns their
+model loops. Follow the [v0.11.0 synthesis](README.md#the-v0110-thread-through-the-chapters)
+before interpreting an older qualification result as evidence for that release.
+
 ## Start with a useful simplification
 
 The original managed path gives a client a consistent way to start work. The

@@ -10,6 +10,10 @@ Admin UI. Separate Python or Node.js runners execute your agent's SDK loop.
 
 [Quick start](#quick-start) · [Website](https://getrunkite.com/) · [Documentation](https://getrunkite.com/support/) · [Examples](examples/) · [Downloads](https://getrunkite.com/downloads/)
 
+**Alternate website:** [getrunkite.github.io/runkite](https://getrunkite.github.io/runkite/)
+serves the docs, recorded previews and verified downloads independently of the
+custom domain. Both websites are static; run the control plane yourself.
+
 **Current release: [v0.11.0](https://github.com/getrunkite/runkite/releases/tag/v0.11.0).**
 Upgrading an existing deployment requires stopped writers, restorable backups,
 Postgres/SQLite migration 24 or MySQL migration 25, and matching enforcing

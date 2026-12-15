@@ -7,16 +7,22 @@ name, an authenticated connection, a policy allow, a human vote, and a successfu
 HTTP response answer different questions. Treating them as interchangeable creates
 authority that none of them actually granted.
 
-This chapter describes the v0.10.0 implementation. Earlier notes record
-milestones: [approval authority](../approval-authority-and-quorum.md) describes
-v0.7.0, and [delegation and correlation](../delegation-and-audit-correlation.md)
-describes v0.8.0. Those are evidence of the recorded design history. The
-explanation below connects the current boundaries retrospectively; it does not
-reconstruct undocumented author intent. Compared with an early architecture
-walkthrough, the important change is the precision of the authority carried
-through retries, review, credential issuance, and uncertain outcomes.
+Current synthesis, December 15, 2026: this chapter connects the authority,
+policy and credential controls shipped in v0.11.0 to their earlier foundations.
+The [publication record](../release-verification-v0110.md) binds final source to
+actual public artifacts and installed-consumer checks. It does not attest to
+your deployment or turn a source fixture into a current provider-access result.
 
-## Unreleased follow-up: investigate without creating authority
+Earlier [approval authority](../approval-authority-and-quorum.md) and
+[delegation/correlation](../delegation-and-audit-correlation.md) records describe
+v0.7.0 and v0.8.0; original-record boundaries were present in v0.10.0.
+December 4-6 source qualifications retain their named revisions, toolchains and
+scope. The explanation connects those boundaries retrospectively, without
+reconstructing undocumented author intent.
+
+<a id="unreleased-follow-up-investigate-without-creating-authority"></a>
+
+## Investigate without creating authority (v0.11.0)
 
 [CPH-07 / RFE #138](https://github.com/getrunkite/runkite/issues/138) joins bounded
 approval, managed-attempt and original-run observations. Its
@@ -28,11 +34,13 @@ not current authority; tool discovery stays out of this metadata read. Partial
 sources and scan limits must be visible instead of looking like a complete
 negative. Bounded local qualification passed, separately from the v0.10.0
 account below. [PR #139](https://github.com/getrunkite/runkite/pull/139)
-merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime release remains
-pending. The design exercise is to assign the next step to the app, managed caller
+merged as `d2a7ad93` after all 19 hosted checks succeeded; runtime publication was still pending
+at that source milestone. The design exercise is to assign the next step to the app, managed caller
 or operator without inventing a generic Resume operation.
 
-## Unreleased follow-up: completeness must survive the file boundary
+<a id="unreleased-follow-up-completeness-must-survive-the-file-boundary"></a>
+
+## Completeness must survive the file boundary (v0.11.0)
 
 [CPH-08's evidence collection](../scoped-evidence-export.md) extends an authorized
 investigation into a bounded Admin download. The new failure scenario is a
@@ -56,9 +64,11 @@ hosted checks passed. The earlier in-app browser pass did not observe actual
 filesystem completion. The later [RFE #144 native Chrome follow-up](../browser-evidence-save-qualification.md)
 proved a saved local file matched the authenticated capture. This closes that
 specific boundary for its named browser/source, not every download environment.
-Release remains pending. This is not v0.10.0 behavior.
+Release was still pending at that source milestone. This is not v0.10.0 behavior.
 
-## Unreleased follow-up: test authority at its consumer
+<a id="unreleased-follow-up-test-authority-at-its-consumer"></a>
+
+## Test authority at its consumer (v0.11.0)
 
 [The milestone qualification](../control-plane-milestone-qualification.md),
 RFE #142, puts policy changes, stale approval, fixture credential rotation and
@@ -74,7 +84,7 @@ unknown, even if the fixture can independently count the effect. The surrounding
 Langflow workflow and app-owned tools retain their own execution responsibility.
 The bounded local artifact-fresh run passed all three consumers and five cases;
 the uploaded hosted receipt also passed on head `6edcd6d`. PR #143 merged as
-`20cb7949` after all 19 checks passed. Runtime release remains pending. SIGKILL plus an explicit
+`20cb7949` after all 19 checks passed. Runtime publication was still pending at that source milestone. SIGKILL plus an explicit
 trusted-queue Nack tested replacement recovery, not autonomous lease-reaper timing.
 This does not qualify a live deployment.
 
@@ -214,18 +224,18 @@ observations and deployment qualification therefore remain unknown.
 The browser must preserve this reasoning under failure. A transient error can
 leave one clearly stale historical report visible, but 401/403 must erase global
 data. A new process report replaces the whole old report, rather than mixing
-favorable rows from different replicas. This is an unreleased candidate with
+favorable rows from different replicas. This December 4 candidate had
 bounded local qualification, not a claim of deployed security health.
 [PR #116](https://github.com/getrunkite/runkite/pull/116) merged as `557657ef`
-after all 18 checks passed; runtime release remains pending. The implementation record preserves
+after all 18 checks passed; runtime publication was still pending at that source milestone. The implementation record preserves
 the sequence: desktop browser flow checks preceded the final frontend
 provenance guards, which passed new unit/build checks.
 
 ## Acknowledgement must follow policy application
 
-The unreleased [policy synchronization correction](../policy-overlay-synchronization.md),
+The [policy synchronization correction](../policy-overlay-synchronization.md),
 tracked by [RFE #111](https://github.com/getrunkite/runkite/issues/111),
-adds a different authority lesson to this v0.10.0 retrospective. The previous
+adds a v0.11.0 authority lesson to the v0.10.0 foundations. The previous
 poller could fingerprint new SQL rows, encounter a failure during its separate
 reload read, then remember the new fingerprint anyway. A later healthy poll saw
 unchanged rows and skipped them. The missing fact was that the active engine had
@@ -242,6 +252,14 @@ look safe to skip. The engine's active identity must remain the source of that
 acknowledgement. This is one local application boundary, not a transaction
 across replicas or separate operator edits. The 15-second interval remains a
 cadence, not a revocation deadline during database failures.
+
+A reconstructed consequence of this implementation is availability under SQL
+failure at the cost of unbounded delay before a newly committed restriction
+applies. Reading SQL before every protected decision would make database latency
+and availability part of that decision; a stale-policy deny mode would introduce
+another operator contract. This correction preserves the existing last-good
+evaluator and repairs acknowledgement ordering. A 15-second poll therefore
+cannot serve as an emergency revocation guarantee.
 
 Strict snapshot reads require a compatibility check too. Invalid JSON or a
 wrong tools shape must refuse the snapshot, while schema-valid SQL/JSON NULL
@@ -386,7 +404,9 @@ handle was observed, local bookkeeping cannot discover the credential by optimis
 Provider audit, the registered role's own TTL ceiling, and explicit reconciliation
 remain necessary.
 
-## Credential evidence has more than one clock (unreleased)
+<a id="credential-evidence-has-more-than-one-clock-unreleased"></a>
+
+## Credential evidence has more than one clock (v0.11.0)
 
 [CPH-06A / RFE #129](../credential-health-evidence.md) separates a local
 configuration observation, a historical lifecycle row and a real scoped access
@@ -401,10 +421,13 @@ working-login claim. Likewise, a recorded TTL passing is not provider-confirmed
 revocation, and a revocation intent can precede the actual network call.
 
 Read the exact state/reason pair, keep historical configuration for old cleanup
-and display absent/malformed evidence as unavailable. A future verification
-feature must define the harmless operation and exact tested target, identity,
-grant/scopes, secret generation and expiry before it can report a scoped success.
-That is a different authority boundary from making the existing ledger readable.
+and display absent/malformed evidence as unavailable. The separate shipped
+[CPH-06B management-token snapshot](../vault-provider-verification.md) supplies
+one explicit Vault inspection receipt, not a database-login result. An actual
+database-access check still needs its own authorized harmless operation and
+exact target, identity, grant/scopes, secret generation, time and expiry.
+Neither that future check nor the token snapshot changes what the metadata-only
+ledger can establish.
 
 ## Walking through an uncertain operation
 
@@ -455,7 +478,9 @@ those guarantees.
 6. Why is a preliminary DNS lookup insufficient for a credential-bearing request? Explain the socket, pool, proxy and cancellation boundaries, then distinguish a configured profile from verified reachability. Follow [RFE #113](https://github.com/getrunkite/runkite/issues/113) and [the destination-policy record](../connector-destination-policy.md).
 
 
-## Preview proves a comparison, not publication (unreleased)
+<a id="preview-proves-a-comparison-not-publication-unreleased"></a>
+
+## Preview proves a comparison, not publication (v0.11.0)
 
 CPH-03 merged through [PR #116](https://github.com/getrunkite/runkite/pull/116) as
 `557657ef`, after all 18 checks passed, with runtime release pending. The first
@@ -470,15 +495,19 @@ Raw JSON draft transport preserves exact strings and numbers. Reusing the live
 evaluator avoids a second policy language, but external PDP behavior still needs
 an explicit revision-bound fixture or remains indeterminate. The report omits
 admission, persistence, credentials, execution and rollout, and grants no runtime
-authority. Existing CRUD still saves immediately. A later publication transaction
-and fresh publication identity are required before claiming safe rollback.
+authority. Existing CRUD still saves immediately. Preview alone supplies neither
+a publication transaction nor fresh publication identity; the separate
+[CPH-04B4 workflow](../policy-publication-and-rollback.md) adds conditional
+publication and content rollback with those prerequisites.
 
 Recall: when can two identical effective hashes represent different editing
 baselines? Why does a successful preview not fence the next Admin save, authenticate
 a declared principal, or prove that a remote provider will accept credentials?
 
 
-## An app-owned approval also needs a policy owner (unreleased)
+<a id="an-app-owned-approval-also-needs-a-policy-owner-unreleased"></a>
+
+## An app-owned approval also needs a policy owner (v0.11.0)
 
 The [CPH-04B1 record](../embedded-approval-policy-binding.md) closes a consumer
 gap before adding bulk policy publication. Expiring app-owned rows previously
@@ -491,23 +520,25 @@ does not retag old decisions with new authority.
 App-owned execution still happens outside the plane. Polling checks the current
 local revision without contacting the PDP, and cannot recall a response already
 handed to the app. A-to-B protection is also not A-to-B-to-A protection: restoring
-content can restore a content hash. The later durable-head and fresh-generation
-work must cover all writers and approval/cache/action/dispatch consumers before
-a Publish or Restore control is justified. A successful SQL commit and an active
-local replica will remain different observations.
+content can restore a content hash. B1 alone left that gap. The subsequent B2
+durable head and B3 fresh-generation binding covered cooperating SQL writers and
+approval/cache/action/dispatch consumers before B4 added Publish and Restore.
+A successful SQL commit and an active local replica remain different observations.
 
 
-## Durable history and active authority are different clocks (unreleased)
+<a id="durable-history-and-active-authority-are-different-clocks-unreleased"></a>
+
+## Durable history and active authority are different clocks (v0.11.0)
 
 The [CPH-04B2 record](../policy-history-foundation.md), tracked by
 [RFE #121](https://github.com/getrunkite/runkite/issues/121), gives all four
 immediate SQL overlay writers a shared head/history transaction and adds an
-internal conditional replacement primitive. Its Admin page reads recorded
-commits without a Publish/Restore button. A storage generation can identify a
-durable commit while a process still enforces earlier content; generation is
-not part of B2 runtime authority. The subsequent B3 binding merged through
+internal conditional replacement primitive. B2 added the read-only recorded
+changes page; the later B4 workflow owns Publish and Restore. A storage generation
+can identify a durable commit while a process still enforces earlier content;
+generation was not part of B2 runtime authority. The subsequent B3 binding merged through
 [PR #124](https://github.com/getrunkite/runkite/pull/124) as `ad78e032`, after all
-18 checks passed; its runtime release remains pending.
+18 checks passed; its runtime publication was still pending at that source milestone.
 
 Bootstrap records what exists, not who created it. Reconciliation acknowledges
 observed content, not its cause. Old binaries and direct SQL do not join the
@@ -521,7 +552,9 @@ needs the same operation ID, why replaying an old receipt must not reinstall old
 content, and why a decimal generation must not become a rounded JS number.
 
 
-## An epoch belongs inside the authority hash (unreleased)
+<a id="an-epoch-belongs-inside-the-authority-hash-unreleased"></a>
+
+## An epoch belongs inside the authority hash (v0.11.0)
 
 The [CPH-04B3 record](../policy-authority-generation.md) under
 [RFE #123](https://github.com/getrunkite/runkite/issues/123) closes the local SQL
@@ -540,9 +573,11 @@ allow therefore need not mean the returned result allowed or a tool executed.
 Recall why preview candidate identity is hypothetical under a captured baseline,
 why historical SQL reads do not attest active application, and why config/PDP ABA,
 a partitioned old replica or a full database restore/restart still require
-separate controls. Public Publish/Restore remains a later authority boundary.
+separate controls. B3 alone adds no public mutation; the subsequent B4 workflow owns that boundary.
 
-## Publish conditionally, recover the operation, then observe application (unreleased)
+<a id="publish-conditionally-recover-the-operation-then-observe-application-unreleased"></a>
+
+## Publish conditionally, recover the operation, then observe application (v0.11.0)
 
 The [CPH-04B4 record](../policy-publication-and-rollback.md), tracked as
 [RFE #125](https://github.com/getrunkite/runkite/issues/125), joins three distinct
@@ -570,7 +605,7 @@ exact request material is needed after an uncertain POST, and what is lost when
 a memory-only UI clears global data after access loss? B4 bounded local
 qualification is recorded separately from the merged B3 results. PR #126 merged
 as `64fccb15` after all 18 checks passed. All nine observed post-merge workflows
-also succeeded. Runtime release remains pending.
+also succeeded. Runtime publication was still pending at that source milestone.
 
 ## Why provider inspection does not turn a lease green
 
@@ -580,8 +615,14 @@ Self lookup proves one authenticated inspection; path capabilities omit paramete
 constraints. A token file can rotate after the check, and an audit write can fail
 after external work. Preserve historical receipts, partial outcomes and unknown
 current access. Do not overwrite lifecycle records or trigger provider work on a
-page read. Explain the package-cycle solution through a trusted client factory,
-the destination guard and the difference between evidence age and validity.
+page read.
+
+The connector package already imports credentials for token exchange, so
+importing its guarded transport back into credentials would create a cycle.
+Trusted bootstrap injects the client factory instead, preserving one destination
+guard without copying its rules. This inspection profile remains separate from
+existing Vault lifecycle transports. Its receipt's age bounds an observation,
+not the token's future validity.
 
 The follow-up [real Vault qualification record](../vault-live-qualification.md)
 under [RFE #133](https://github.com/getrunkite/runkite/issues/133) asks the next

@@ -84,7 +84,7 @@
         <p class="kicker">Operate · v0.11.0</p>
         <h1>Check one registered Vault management token.</h1>
         <p class="lede">An explicit provider check can show whether the captured Vault token was accepted for self-lookup and what permissions Vault reported. It does not test a database login or execute the protected operation.</p>
-        <p class="note">CPH-06B / <a href="https://github.com/getrunkite/runkite/issues/131">RFE #131</a> is v0.11.0 source work. Its implementation merged through <a href="https://github.com/getrunkite/runkite/pull/132">PR #132</a>. The existing lease view continues to show <strong>Scoped access: Unverified</strong>, and the provider receipt shows <strong>Database access: Unverified</strong>.</p>
+        <p class="note"><strong>Available in v0.11.0.</strong> CPH-06B / <a href="https://github.com/getrunkite/runkite/issues/131">RFE #131</a> introduced this explicit check. Its implementation merged through <a href="https://github.com/getrunkite/runkite/pull/132">PR #132</a>; the <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released artifacts. The existing lease view continues to show <strong>Scoped access: Unverified</strong>, and the provider receipt shows <strong>Database access: Unverified</strong>.</p>
 
         <div class="guide-grid">
           <section><h2>Availability</h2><p>Admin GET reports only the serving replica's registered verification profile and whether this authenticated caller may request a check. Reading or refreshing metadata performs no provider check.</p></section>
