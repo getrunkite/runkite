@@ -12,15 +12,18 @@ records the underlying contracts and qualification evidence.
 
 <a id="unreleased-current-source"></a>
 
-## v0.10.0 integrations
+## Current runtime and integration scope
 
-This guide maps the runtime additions in v0.10.0 and their separate application
-examples. Use matching v0.10.0 plane and runner artifacts for the runtime
-features. Caller recipes, UI bridges and qualification tools remain checkout
-assets where their guides say so; upgrading a package does not install them.
-Use the linked contracts and qualification commands before adopting a slice.
-The [support feature map](../site/support/feature-map.html#current-source)
-provides the same availability boundary for operators.
+Use matching v0.11.0 plane and runner artifacts for the current release, and
+follow the [coordinated upgrade](ops-runbook.md#v0110-policy-authority-upgrade).
+The foundations below were introduced in v0.10.0. The later policy authority,
+recovery, credential evidence and investigation controls are mapped in the
+[support feature guide](../site/support/feature-map.html#candidate-v0110) and
+[publication record](internal/release-verification-v0110.md).
+
+Caller recipes, UI bridges and qualification tools remain checkout assets where
+their guides say so; upgrading a package does not install them. Use each linked
+contract and its qualification scope before adopting an integration.
 
 Discover and operate an existing agent:
 

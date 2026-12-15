@@ -1,6 +1,6 @@
 # Architecture
 
-> Deep dive. The [root README](../README.md) introduces both integration paths with an overview diagram; its [architecture section](../README.md#architecture) follows a managed HA run and agent delegation. The older [ecosystem image](assets/ecosystem.png) covers managed execution. Mermaid diagrams follow below.
+> The [root README](../README.md#architecture) gives the short overview. This guide contains the managed HA run flow, backend contracts and protocol diagrams. Read [agent delegation](a2a.md) for the child-run path.
 
 ### One run on the HA profile
 

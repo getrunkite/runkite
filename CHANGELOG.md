@@ -4,6 +4,10 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Simplify the root README around current capabilities, execution ownership and
+  a local echo run using matching releases. Align linked onboarding guides, retain stable
+  anchors and move detailed operator procedures behind complete setup links.
+
 - Update website/support availability for verified v0.11.0 artifacts and preserve
   both versions in the immutable Cloudflare download mirror. Add version-aware
   preparation, complete-download checks and the exact-version promotion runbook.
