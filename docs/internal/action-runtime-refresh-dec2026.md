@@ -68,7 +68,7 @@ credential, OIDC grant or production routing changes here. A successful receipt
 upload would not qualify runner npm publishing authority. Existing release
 recovery and immutable-byte gates remain mandatory.
 
-## Local validation and pending qualification
+## Local validation and qualification history
 
 The retained local `tools/bin/actionlint` from the v0.11.0 qualification tools
 reports `v1.7.12`, built with Go1.27.2 for darwin/arm64. It ran against the
@@ -80,4 +80,31 @@ Helm template jobs. Pages configuration/deployment and tag-only retained-package
 upload/recovery paths need evidence from their normal authorized operations;
 PR checks alone do not run every affected path. Keep those limits explicit,
 retain failures, and do not create a throwaway release to manufacture coverage.
-The source batch remains unqualified until its normal hosted checks pass.
+The initial preparation did not establish hosted execution. The later result
+below records that separate boundary.
+
+### December 16 follow-through (India)
+
+[PR #160](https://github.com/getrunkite/runkite/pull/160), head `71ed08368673b8a8faab53ab3dc689614167ab1c`,
+merged as `0953d02e02948c208ae25e98b5fcfd9b66b038ef` after 25 checks passed.
+The combined-HA job was skipped by its manual-only condition, not passed by
+this PR. There were no review comments or unresolved threads at the pre-merge
+read. [CI](https://github.com/getrunkite/runkite/actions/runs/49614249072)
+ran both Helm templates, the actual uploader, real-TLS Vault fixture and
+packaged strict-mTLS qualification on Node22.19.0 and Node26.11.0.
+
+Three uploaded archives, the Vault receipt and both packaged-mTLS reports,
+were downloaded and matched against GitHub artifact SHA256 metadata. ZIP CRC,
+member paths and structured passing receipts were checked. An actual
+`gh run download` extraction of the Node22 archive also matched every retained
+member byte. This establishes those CI ZIP/consumer paths, not tag-only upload
+or npm OIDC publishing. Local receipts are retained under
+`outputs/runkite-documentation-audit-20261215/action-artifacts/` in the
+maintainer workspace.
+
+The separate main [CI](https://github.com/getrunkite/runkite/actions/runs/49620874524)
+and [Review HA](https://github.com/getrunkite/runkite/actions/runs/49620874851)
+were started by the merge. Their acceptance and the updated configure-Pages
+Action's actual deployment remain pending at this source update. The prior
+documentation delivery used the earlier Action and does not establish the
+new Pages client's execution. Keep superseded proposals open until that gate.

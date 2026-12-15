@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the coordinated Go OTLP, gRPC and HTTP instrumentation graph, selecting
+  gRPC v1.84.1 with its upstream stream-context security fix. Add an actual
+  loopback gRPC exporter regression for the default protocol, propagation and
+  shutdown flush. Keep the Go compiler and OTel SDK families unchanged; see the
+  [qualification and limits](docs/internal/go-telemetry-refresh-dec2026.md).
+
 - Simplify the root README around current capabilities, execution ownership and
   a local echo run using matching releases. Align linked onboarding guides, retain stable
   anchors and move detailed operator procedures behind complete setup links.
