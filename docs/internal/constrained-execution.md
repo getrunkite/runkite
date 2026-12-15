@@ -407,10 +407,15 @@ Uncertain launch intents can still leave orphans requiring explicit operator
 reconciliation; the wrapper's separate final sweep is fixture cleanup, not a
 new production reconciler.
 
-The current candidate needs its own executed local/hosted receipts tied to the
-exact source and binary/wheel hashes. The November 15 run below is historical
-evidence, not a passing result for these new guards. RFE #47 remains open until
-its actual acceptance evidence is reviewed. [RFE #52](https://github.com/getrunkite/runkite/issues/52)
+At the fixture-hardening snapshot, the changed candidate still needed executed
+local/hosted receipts tied to exact source and binary/wheel hashes. The later
+November 18 [run 44278453492](https://github.com/getrunkite/runkite/actions/runs/44278453492)
+passed on clean source `7a7ae079`, with nine managed cases, three cycles and
+confirmed runtime/backend cleanup. Its archive/member integrity and bounded
+acceptance were reviewed on December 15; see the
+[reconciliation](identity-and-distribution-plan.md#december-15-acceptance-reconciliation).
+The November 15 run below remains historical evidence and does not qualify the
+later guards or a v0.11.0 composed deployment. [RFE #52](https://github.com/getrunkite/runkite/issues/52)
 remains a separate independent-review handoff; maintainer qualification does not
 self-certify it. Keep the external profile experimental, with no paid cloud,
 real-model, production PKI-rotation or indefinite-soak claim.

@@ -1,5 +1,29 @@
 # Runkite engineering notebook
 
+## December 15 publisher lifecycle and maintenance tracking
+
+The [ordered maintenance tracker](../maintenance-tracker.md) is the current
+queue for release follow-ups, independent website delivery, older acceptance
+reviews and external dependencies. Keep its evidence and GitHub issue states
+aligned. A merged implementation can leave live qualification or independent
+review incomplete; close an issue only after its own acceptance is verified.
+
+The runner's npm Settings page explicitly reported an expired Trusted Publisher
+even though the official CLI still listed the expected repository, workflow and
+publishing permissions. The CLI inspection established structure, not lifecycle
+health. The [release preflight](../../releasing.md#npm-publisher-lifecycle-preflight)
+now requires the visible status and either prior successful use of that same
+connection or fresh first-use/deadline evidence. Unknown remains unverified.
+
+npm requires a new connection's first successful publication within two days.
+The v0.11.0 personal-account recovery did not use that connection and could not
+validate it. Replace the expired grant just before a genuine release is ready,
+then observe the new OIDC upload and verify public bytes/provenance. Recreating
+it early or publishing a dummy version would not provide the intended release
+evidence. Current expiry is confirmed; the original failure's exact exchange
+response and expiry timestamp remain unavailable. Keep
+[#153](https://github.com/getrunkite/runkite/issues/153) open until live acceptance.
+
 ## December 15 publication and README follow-up
 
 The [v0.11.0 publication record](../release-verification-v0110.md) now binds

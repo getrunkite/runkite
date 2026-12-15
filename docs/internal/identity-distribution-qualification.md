@@ -170,7 +170,9 @@ The allowlisted summary is retained at
 outside the repository. Its artifact context records the actual binary, wheel
 and CLI hashes and a dirty checkout based on `5c84c1f`; this is not an attestation
 that caller-supplied artifacts match a source revision. Candidate hosted
-qualification remains pending. These bounded maintainer checks do not establish
+qualification was still pending at that local snapshot; the later November 18
+result is reconciled in the [milestone record](identity-and-distribution-plan.md#december-15-acceptance-reconciliation).
+These bounded maintainer checks do not establish
 an independent assessment or a production multi-replica soak.
 
 ### Reconciliation with assignment identity protocol 1
@@ -264,8 +266,12 @@ Unreleased [RFE #47 fixture hardening](constrained-execution.md#rfe-47-current-s
 adds deliberate child environments, shared structured evidence validation and
 controlled worker-cancellation observations before the wrapper's cleanup. Its
 [current-source evidence](#current-source-rfe-47-evidence-unreleased) includes
-the local candidate pass; candidate hosted qualification remains pending. No
-new hosted pass or RFE closure follows from the historical record.
+the local candidate pass. The later November 18 hosted
+[run 44278453492](https://github.com/getrunkite/runkite/actions/runs/44278453492)
+passed on exact clean source `7a7ae079`; the
+[December 15 reconciliation](identity-and-distribution-plan.md#december-15-acceptance-reconciliation)
+records its retained evidence and bounded acceptance. Neither the older local
+results nor that hosted pass qualify a later v0.11.0 composed deployment.
 
 Before a future automated npm publication, configure and validate each
 package's publishing authority when a genuine new version is ready. The
