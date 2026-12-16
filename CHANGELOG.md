@@ -4,6 +4,32 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Pin the runner's contributor formatter to Prettier 3.10.3 and reconcile the
+  managed AI SDK example's copied runner declarations. All 61 TypeScript source
+  files and 58 generated files retain their bytes. Correct the ordinary
+  promptfoo identity fixture's budget after a reproduced slow-fsync failure,
+  preserving production deadlines and the dedicated timing cases. See the
+  [qualification and diagnostic limits](docs/internal/formatter-refresh-dec2026.md).
+
+- Restore Admin Search focus to its invoking control after dismissal, including
+  shortcut toggling and responsive trigger fallback. Preserve newer focus and
+  navigation/sign-out destinations, and fence delayed close callbacks to their
+  owning opening. Add lifecycle regressions and actual Go-served browser checks
+  under [#163](https://github.com/getrunkite/runkite/issues/163); see the
+  [engineering record](docs/internal/admin-search-focus.md).
+
+- Refresh the Admin React/DOM/types, Tailwind compiler, Separator and Sonner
+  families, correct the Node build floor and rebuild the Go-embedded bundle.
+  Preserve npm 10 and the current Vite/TypeScript tools. Record actual native
+  tests, served assets and bounded browser checks in the
+  [engineering note](docs/internal/admin-dependency-refresh-dec2026.md).
+
+- Refresh the TypeScript runner's coordinated OpenTelemetry family while
+  retaining API 1.9 compatibility, and select patched protobufjs 7.6.6 through
+  its existing range. Add an actual default-gRPC exporter regression and keep
+  owned HTTP fixture temp/cache settings isolated. Record the source and
+  installed-candidate checks in the [engineering note](docs/internal/typescript-telemetry-refresh-dec2026.md).
+
 - Refresh the coordinated Go OTLP, gRPC and HTTP instrumentation graph, selecting
   gRPC v1.84.1 with its upstream stream-context security fix. Add an actual
   loopback gRPC exporter regression for the default protocol, propagation and

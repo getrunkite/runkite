@@ -71,25 +71,71 @@ source and separate live acceptance.
    merged as `0953d02e` after 25 checks passed and the manual-only combined HA
    job skipped as expected. Three real uploaded archives passed SHA256, ZIP
    integrity and structured receipt checks; one actual `gh run download`
-   extraction matched the retained bytes. Main acceptance and the updated
-   configure-Pages Action's actual deployment remain pending. Keep superseded
-   bot PRs #101, #103 and #104 open until that acceptance. This is not every
+   extraction matched the retained bytes. Main CI, Review HA and all observed
+   source workflows passed. The updated configure-Pages Action ran in actual
+   [Pages deployment 49628347150](https://github.com/getrunkite/runkite/actions/runs/49628347150),
+   followed by all 186 public HTTP checks with eight complete archives. A fresh
+   read found superseded bot PRs #101, #103 and #104 closed. This is not every
    Action or any application dependency being updated.
    The next [Go telemetry/transport batch](go-telemetry-refresh-dec2026.md)
    resolves the coordinated five-module family with patched gRPC v1.84.1.
    Local wire, race, API/cmd, checksum and vulnerability checks passed within
-   their recorded source boundaries. Its own hosted checks remain separate.
-   Refresh the old proposals against current manifests and upstream release
-   notes. Review coherent runtime, Admin and Action batches. Keep security
-   gates and immutable Action pins. The ten open Dependabot PRs observed today
-   are #101 through #105, #107, #108 and #134 through #136; review current state
-   before acting rather than assuming these older proposals remain necessary.
-   Close superseded proposals only after recording what replaced them and what
-   passed. Explicitly defer compatibility migrations needing a separate scope.
-   Next review groups are coordinated Go telemetry/transport, TypeScript OTel
-   families, paired React/DOM/types, Tailwind with its Vite/compiler family,
-   Radix and Sonner. Handle development formatter changes separately. The
-   existing independent npm version domains and runtime/installed checks apply.
+   their recorded source boundaries. [PR #161](https://github.com/getrunkite/runkite/pull/161)
+   merged as `7289ab31` after all 21 checks passed, including its own full suite,
+   races, wire and packaged strict-mTLS checks. Separate main CI, Review HA,
+   policy/identity races, OTLP wire and all 14 observed source workflows passed,
+   including actual Pages source/deploy run 49636856159. Earlier Action checks
+   do not qualify these runtime changes. Bot #134 now targets newer OTLP proto
+   1.12.0 and remains a separate compatibility review, not a superseded 1.11.1
+   proposal. Its mistaken closure was corrected with an explicit reopening;
+   newly triggered runs were cancelled to preserve the planned queue.
+   The following [TypeScript family](typescript-telemetry-refresh-dec2026.md)
+   retains SDK 2/API 1.9 compatibility and patched protobufjs
+   7.6.6. Both supported Node versions passed 307 local tests, with two explicit
+   integration skips each, plus an actual installed-tarball gRPC wire case.
+   Its LOW-threshold audit reports zero findings. [PR #162](https://github.com/getrunkite/runkite/pull/162)
+   passed all 22 checks and merged as `21fd2d72`, including its hosted full suite
+   and installed real-plane/strict-mTLS gates. Main CI, Review HA, OTLP wire and
+   all nine observed source runs passed, including actual Pages source/deploy
+   `49713157504`. A fresh read found superseded #102 closed.
+
+   The [Admin candidate](admin-dependency-refresh-dec2026.md) updates paired
+   React/DOM/types, Tailwind with its compiler family, Separator and Sonner,
+   corrects the Node 22.12 floor and dated README language, and rebuilds the
+   Go-embedded bundle. Each Node version passed 283 tests and a production build;
+   Node 22 lint and the LOW-threshold audit passed with zero findings. Actual loopback Go serving and bounded desktop/mobile
+   browser checks passed within the note's limits. [PR #164](https://github.com/getrunkite/runkite/pull/164)
+   passed all 19 checks and merged as `0380a12e`. Separate main CI `49719007874`,
+   Review HA and all 14 observed source runs passed, including actual Pages
+   source/deploy `49723024679`. A fresh read found #105, #108, #135 and #136 closed;
+   no closure actor is attributed here.
+
+   The focused [Search repair, #163](admin-search-focus.md) is locally qualified:
+   nine new lifecycle cases, 292 native tests on each Node version, both builds,
+   Node 22 lint and actual Go-served desktop/mobile focus checks passed.
+   [PR #165](https://github.com/getrunkite/runkite/pull/165) passed all 19 checks
+   and merged as `b8b46034`. Main qualification is incomplete: its unchanged
+   ordinary promptfoo identity fixture failed in run `49725972407`. The original
+   focus gap had unchanged baseline wiring; a dependency regression is not proved.
+   Keep #163 open through corrected merged main acceptance.
+
+   The [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md)
+   pins Prettier 3.10.3, reconciles linked runner metadata and repairs that
+   reproduced ordinary-fixture budget. Normal formatting, all 61 source bytes,
+   58 compiled files, both runner suites and linked example checks have bounded
+   passing evidence. Full supplemental debug-check fails on the same BigInt
+   input in both old and new formatters; retain that limit. The ordinary provider
+   happy path and three dedicated deadline cases passed under injected sync
+   latency, with production deadlines unchanged. Hosted acceptance remains pending.
+   Keep this as the second qualification set alongside Search main CI.
+   Review the newer OTLP #134 target as its own coordinated compatibility batch.
+   Refresh every proposal's actual current diff before closing or merging it.
+   The original ten-PR inventory is historical. The latest read finds only
+   formatter #107 and the newer OTLP #134 open among those bot proposals.
+   Keep #53 open until accepted scope is complete and remaining major migrations
+   have explicit decisions. Foundation Actions/Pages internals, SDK 3/API 1.10,
+   Helm 4, Admin TypeScript 7 and npm 12 are separate compatibility scopes.
+   Retain security gates, immutable Action pins and independent npm version domains.
 2. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    The [reviewer handoff](../security-assessment.md) now targets immutable
    v0.11.0 and includes the CPH boundaries, reproducible cases, evidence format
@@ -109,6 +155,12 @@ source and separate live acceptance.
 
 Urgent confirmed defects or advisories can change the order. Record the reason
 and affected scope before starting another change pipeline.
+
+The Search support-page change also needs a qualified Cloudflare companion
+publication after its main gates pass. Pages follows its own current-main
+guard. Record each actual deployment separately; a source merge does not prove
+both hosts serve the new text. Installed Admin changes still require a newly
+qualified runtime release.
 
 ## Older issue acceptance ledger
 

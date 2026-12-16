@@ -7,8 +7,10 @@ Node.js or a separate frontend deployment.
 
 ## Develop
 
-Use Node.js 22 or newer and npm 10.9.2, matching `package.json` and CI. Keep the
-lockfile in npm 10 format. From this directory:
+Use Node.js 22.12 or newer and npm 10.9.2. The locked Vite toolchain already
+requires that Node floor; Node 22.0 is insufficient. The recorded checks use
+22.19.0 and 26.11.0 separately. Keep the lockfile in npm 10 format. From this
+directory:
 
 ```sh
 npm ci
@@ -46,28 +48,43 @@ durable-run reconciliation and tool-authorization hop state. Copy-only edits nor
 existing checks, not new snapshots of the same text. To inspect a production
 bundle locally, use `npm run preview` or serve the rebuilt Go plane.
 
+Search focus lifecycle regressions live in `src/lib/paletteFocus.test.ts`.
+The DOM eligibility adapter stays in Layout, outside the Node-only test project.
+The [focus engineering record](../docs/internal/admin-search-focus.md) explains
+why actual Go-served browser checks are also needed for Radix close timing,
+keyboard invocation and responsive trigger fallback.
+
+## Dependency audits
+
+The independent `Admin dependency audit` requires a complete, consistent npm
+audit report without HIGH or CRITICAL findings. Lower-severity findings remain
+visible in that report. The historical exception below has expired and is not
+a current waiver. Keep failed commands and incomplete reports blocking.
+
+The [December dependency qualification](../docs/internal/admin-dependency-refresh-dec2026.md)
+records exact source/tool versions, current audit results, native tests and
+the rebuilt embedded bundle's browser acceptance. A successful dependency
+resolution alone does not establish that the consuming UI works.
+
 <a id="current-dependency-audit-blocker-november-18-2026"></a>
 
-## Dependency audit risk (November 18, 2026)
+### Historical exception, November 18, 2026
 
-The Admin build closure still reports five propagated high findings for
+On that date, the Admin build closure reported five propagated high findings for
 [picomatch GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf).
-There is no published patched version on this date; newer Vite still depends on
-an affected release. These packages run in development/build tooling. The Go
-binary serves the resulting static assets without Node.js or Vite.
+The record then found no published patched version, including in newer Vite.
+These packages ran in development/build tooling; the Go binary served static
+assets without Node.js or Vite. This is a dated account, not the current graph.
 
-The maintainer-approved exception is active after all 53 steps of the
+The maintainer approved an exact, bounded exception after all 53 steps of the
 [hosted full suite](https://github.com/getrunkite/runkite/actions/runs/44263244785/job/134661476644)
-passed at `47534f3`. It covers only the exact reviewed dependency files and
-five findings, and expires at `2026-11-25T00:00:00Z` without automatic renewal.
-The audit retains the raw findings and emits an accepted-risk warning.
-Upgrading within the affected range does not fix the vulnerability.
+passed at `47534f3`. It covered only the reviewed dependency files and five
+findings, and expired at `2026-11-25T00:00:00Z` without automatic renewal.
+Its accepted-risk warning did not fix the vulnerability. Updating within an
+affected range would not have been remediation.
 
-The independent `Admin dependency audit` accepts a complete zero-finding report
-or this exact approved case. New findings, changed inputs and unavailable or
-inconsistent audit evidence fail. The existing `test` summary requires both the
-current full suite and audit to succeed on every commit. Dependency hashes do
-not establish production reachability. See
+The existing `test` summary requires the current full suite and audit to pass
+on every commit. Dependency hashes do not establish production reachability. See
 [the candidate security and release record](../docs/internal/release-candidate-v0100.md#current-upstream-audit-blocker-november-18-2026)
 for the qualification, revocation conditions and separate promptfoo remediation.
 
@@ -83,9 +100,10 @@ for the qualification, revocation conditions and separate promptfoo remediation.
   standalone decision API. Estimated USD comes from recorded tokens and the
   configured pricebook or a reported gateway cost. Cancellation can finish before
   trailing usage arrives, and a cancel cannot undo an external write.
-- Runner capability controls native interrupt/resume. The unreleased managed
-  AI SDK profile creates real managed records but does not support native approval
-  resume. The app-owned governance helpers keep continuation in the app.
+- Runner capability controls native interrupt/resume. The published v0.11.0
+  managed AI SDK profile creates real managed records but does not support
+  native approval resume. The app-owned governance helpers keep continuation
+  in the app.
 
 See the [Admin operator guide](../docs/admin.md),
 [integration guide](../site/support/sdk-integration.html), and

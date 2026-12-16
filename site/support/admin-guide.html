@@ -152,6 +152,18 @@
           do not assume the session ended. Admin login and API calls reject redirects.
         </p>
 
+        <h2 id="search-and-keyboard-navigation">Search and keyboard navigation</h2>
+        <p>Open <strong>Search</strong> in the header, or press <strong>Cmd+K</strong> on macOS
+          and <strong>Ctrl+K</strong> elsewhere. Type to filter, use the arrow keys to choose
+          a result and press Enter to activate the highlighted result. Matching is fuzzy;
+          check the highlighted result before activating it. Escape, Close and clicking
+          outside dismiss the palette. The shortcut also toggles it.</p>
+        <p class="note"><strong>Unreleased source update:</strong> dismissal returns keyboard
+          focus to the opener. If it is unavailable, focus returns to the visible Search
+          button, then the main content. Navigation, Docs and sign-out keep their own
+          focus destination. Published v0.11.0 has the earlier dismissal behavior.
+          A website update does not change the UI embedded in your installed binary.</p>
+
         <h2 id="operation-investigation">Operation investigation (v0.11.0)</h2>
         <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
         <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>

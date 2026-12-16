@@ -1,5 +1,29 @@
 # Runkite engineering notebook
 
+## December 16 dependency consumers and evidence
+
+The [formatter follow-up](../formatter-refresh-dec2026.md) shows why a clean
+format check, a supplemental diagnostic and compiled byte equality are different
+observations. Its BigInt debug failure is retained for both tool versions.
+The same follow-up reproduces an ordinary promptfoo test's short durability
+budget failure and separates that fixture correction from production deadlines.
+
+The focused [Action](../action-runtime-refresh-dec2026.md),
+[Go transport](../go-telemetry-refresh-dec2026.md),
+[TypeScript tracing](../typescript-telemetry-refresh-dec2026.md) and
+[Admin](../admin-dependency-refresh-dec2026.md) records explain coordinated
+family choices and preserved compatibility boundaries. A lockfile update is
+only the first boundary: actual exported spans, installed-package behavior,
+uploaded archives and the Go-served embedded UI require different consumers.
+PR, main-source and future release acceptance remain separate. The Admin browser
+pass also found a Search focus-restoration gap with unchanged baseline wiring,
+tracked independently as [#163](https://github.com/getrunkite/runkite/issues/163).
+This separates an observed defect from an unproved dependency-regression cause.
+The [focused repair record](../admin-search-focus.md) explains opener ownership,
+delayed Radix close callbacks and why helper tests and actual browser behavior
+are separate evidence. Support instructions distinguish this unreleased UI from
+the immutable public v0.11.0 bundle.
+
 ## December 15 independent website delivery
 
 The [website portability decision](../website-portability.md) records one

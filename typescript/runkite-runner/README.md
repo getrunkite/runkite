@@ -1,7 +1,7 @@
 # runkite-runner
 
 
-## Per-agent crash recovery (unreleased)
+## Per-agent crash recovery (v0.11.0)
 
 The matching plane captures operator configuration such as
 `"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
@@ -179,6 +179,24 @@ ID executes a fresh turn. A legacy same-ID receipt without proof fails closed,
 while legacy history from a different run remains readable.
 See the [operations guide](../../docs/ops-runbook.md) and
 [engineering rationale](../../docs/internal/assignment-identity.md).
+
+## Contributor formatting
+
+From this package directory, install the locked tools and use the package scripts:
+
+```sh
+npm ci
+npm run format:check
+npm run format
+```
+
+The formatter is pinned to exact Prettier 3.10.3. Formatting covers `src/**/*.ts`,
+including tests, with the existing 120-column configuration. Generated `dist/`
+comes from `npm run build`. Keep source formatting and compiled-output checks
+separate. A formatter update can change output even within a patch release;
+review its diff and the linked example's copied runner declarations together.
+The [qualification record](../../docs/internal/formatter-refresh-dec2026.md)
+includes the current debug-check limitation, actual commands and acceptance scope.
 
 ## Links
 

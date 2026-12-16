@@ -116,6 +116,10 @@ The API/cmd run separately exercises its available local tests in the same
 isolated environment. Optional backend/provider cases retain their normal
 opt-in boundaries. No actual remote provider or production qualification is
 inferred from a package-suite pass or the vulnerability scan's dated result.
+The retained scanner is `govulncheck v1.11.0`; a later version read in the same
+isolated environment reports Go `1.26.12`, database `https://vuln.go.dev` and
+database update `2026-12-11 21:51:05 UTC`. That identifies the dated scanner
+boundary, not the absence of undisclosed or later vulnerabilities.
 
 An initial `go mod tidy -diff` exited 1 at 18:48:44 because ten obsolete
 `go.sum` lines remained, consisting of the old module and `go.mod` checksums
@@ -143,12 +147,29 @@ tracing.go: e7ad1196cfb22fbf369885fa02336e7d4a9781e6b860a2382a7fcbed90a3a35a
 
 ## Remaining qualification
 
-Full normal hosted Go checks and the OTLP wire workflow remain pending for
-the committed candidate. The latter already triggers on `go.mod` and `go.sum`.
-Retain its Python/TypeScript boundaries separately from the new Go fixture.
-Packaged strict-mTLS qualification, hosted vulnerability gates and normal
-review/merge acceptance also remain pending. Earlier main or Action-only
-workflow results do not qualify this later dependency candidate.
+[PR #161](https://github.com/getrunkite/runkite/pull/161), head
+`0ac1b11fd531391beb257b1914ef641c01961a48`, passed all 21 checks and merged as
+`7289ab318cf3b1de8d7a7cf7f3d5d4cc2709361a`. The fresh pre-merge read found no
+review comments or unresolved threads. Its own full suite, race regressions,
+OTLP wire workflow, real-TLS Vault fixture, packaged strict mTLS on both Node
+versions, image scans and native integration checks passed. Relevant runs:
+[CI](https://github.com/getrunkite/runkite/actions/runs/49621308725),
+[OTLP wire](https://github.com/getrunkite/runkite/actions/runs/49621308576),
+[policy/identity races](https://github.com/getrunkite/runkite/actions/runs/49621308615).
+Retain the existing Python/TypeScript wire scope separately from the new Go
+fixture. Separate main-source acceptance also passed: [CI](https://github.com/getrunkite/runkite/actions/runs/49629240681),
+[Review HA](https://github.com/getrunkite/runkite/actions/runs/49629240639),
+[policy/identity races](https://github.com/getrunkite/runkite/actions/runs/49629240656)
+and [OTLP wire](https://github.com/getrunkite/runkite/actions/runs/49629240749).
+All 14 runs in the recorded main-source lookup completed successfully, including
+the actual [Pages source and deploy jobs](https://github.com/getrunkite/runkite/actions/runs/49636856159).
+No new Cloudflare promotion was needed for this unchanged website payload.
+Any future runtime release remains a separate gate. Earlier Action-only checks
+do not qualify this graph.
+
+The newer target in bot PR #134 is OTLP proto 1.12.0, not this accepted 1.11.1.
+It remains a separate compatibility proposal. A mistaken superseded closure was
+corrected by reopening it with an explicit comment; do not treat it as accepted.
 
 The existing HTTP protobuf wire and actual-run span tests remain separate
 coverage. The gRPC fixture creates no model call, external provider request,
