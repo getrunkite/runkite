@@ -47,7 +47,7 @@ remediation, with the affected evidence repeated.
    behavior and the embedded Admin/Search bundle. Build and qualify all three
    container families for both Linux architectures, recording emulation.
 4. When genuine publication is ready, inspect each npm/PyPI publisher separately.
-   The runner's last visible npm Trusted Publisher was Expired on December 15.
+   The runner's npm Trusted Publisher was still Expired on December 16.
    A saved setting or successful governance upload cannot verify runner authority.
    Do not create a dummy package version to exercise it.
 5. After release approval, tag the reviewed source once, verify the actual public
@@ -115,12 +115,90 @@ These are private candidate hashes, not published registry evidence.
 | pypi | runkite_governance-0.11.1-py3-none-any.whl | 8e7b0beec559b134ff41468f1de5de3e1d228d0ddc4d9953cb6c89b793944a45 |
 | pypi | runkite_governance-0.11.1.tar.gz | 54cb0cdc8cb0dddfb7ed91971fa763bd7e936f8550fd905125e9ca3d360d5576 |
 
+## Browser and publisher checkpoint
+
+PR [#173](https://github.com/getrunkite/runkite/pull/173) passed all 25 checks
+with no unresolved review threads and merged normally through the personal
+account as `3971406cf34968092603ed22d21a3260b6e13183`. Its separate
+[main CI 49842679135](https://github.com/getrunkite/runkite/actions/runs/49842679135)
+passed, as did all eight companion runtime workflows on that exact merge.
+All 12 CI job conclusions were success. The API still labelled `helm-template`
+in progress despite its success conclusion and completion timestamp; that
+metadata inconsistency is retained in the private acceptance receipt.
+Later [Pages 49850952449](https://github.com/getrunkite/runkite/actions/runs/49850952449)
+passed its source and actual deploy jobs. Live-host acceptance and Cloudflare
+promotion were not established by those jobs. The merge changes only
+six documentation/HTML files relative to the qualified `b76297a9` source.
+Runtime, package and image-build inputs are unchanged. This comparison does not
+change the source identity embedded in the private artifacts.
+
+The actual Linux arm64 archive's embedded Admin passed a bounded native-browser
+check in personal-profile Chrome 158.0.8127.108, Official Build arm64. Desktop
+1280 by 720 and responsive 390 by 844 viewports covered Search dismissal,
+keyboard/filter focus, destination navigation and explicit Docs selection.
+Closing a desktop palette after resizing restored the visible mobile Search
+control. These are desktop Chrome viewports, not physical mobile-browser tests.
+Opening the public Docs destination does not verify the whole website.
+
+The browser prepared and actually saved an app-owned pending-action collection.
+The new regular file contained 2,837 bytes and independently matched the exact
+response delivered to that browser, SHA256
+`602171e696d5c1ee1cb512d437b9b4cd7c69c4b1672388ff9c5ed15af643a485`.
+Strict JSON/NDJSON, record identities, tenant/action scope, integer counts and
+prefix integrity passed. Collection complete was true and history complete
+remained false. This zero-attempt fixture does not qualify managed event
+projection. Its pending action, zero approval count and zero matching attempts
+were unchanged after the reads. Sign-out was observed; the viewport override,
+DevTools, owned tabs, proxy, disposable container and network were cleaned up.
+See the [browser record](browser-evidence-save-qualification.md#december-16-v0111-archive-checkpoint)
+for artifact identities, collection counts and transport limits.
+
+Fresh authenticated npm Settings observations on December 16 found:
+
+| Project | Observed configuration | Boundary |
+| --- | --- | --- |
+| runkite-runner | `getrunkite/runkite`, `release.yml`, direct publish allowed; Status: Expired | Blocked. Card did not expose connection ID or environment; no replacement made |
+| runkite-governance | Status: Valid; exact repo/workflow, empty environment, direct publish allowed, dist-tag permission off | Edit form read and cancelled without saving; upload authority untested |
+
+Both projects showed personal-account write access. The expired npm CLI login
+returned 401; no successful CLI authentication is claimed. GitHub metadata
+confirmed `PYPI_API_TOKEN` exists, last updated August 6, but its encrypted value
+was not read and presence cannot verify current validity or project scope.
+Authenticated PyPI inspection then confirmed personal `sharanharsoor` sole
+ownership of both projects. Governance lists publisher
+`987b6153-49e1-47ed-87f2-6ef7c2fd1f96` for `getrunkite/runkite`, `release.yml`,
+environment `(Any)`. That imposes no environment constraint and is compatible
+with the current job's absent environment declaration. Its current OIDC
+exchange was not exercised. Runner has no Trusted Publisher, matching its
+token-based workflow.
+
+The account listed an active `runkite-github-actions` token with All projects
+scope, created August 6 and last used December 15. Those metadata do not prove
+it is the encrypted GitHub secret. The release runbook requires a runner-only
+token. A replacement form was prepared with name
+`runkite-runner-release-20261216` and scope `Project: runkite-runner`. The user
+created it and reported saving it to `PYPI_API_TOKEN`. A fresh PyPI metadata
+read confirmed that project scope, creation at 2026-12-16T16:55:15Z and Never
+used. GitHub independently reported the secret updated at
+2026-12-16T16:56:58Z. No token value was inspected. These observations establish
+configuration, not equality of secret bytes or working upload authority;
+the genuine publication remains its consuming check. The older broad token's
+other consumers were not assessed, so it was not revoked as part of this work.
+
+All four public npm/PyPI project lookups still reported latest 0.11.0, and each
+intended 0.11.1 metadata endpoint returned 404 at the preflight check. This
+establishes version absence at that time, not upload authority. Keep runner
+#153/#48 open. Renew its expired connection immediately before genuine
+publication, then require the real OIDC upload, skipped fallback and verified
+public bytes/provenance. Do not use a tag or dummy version as an authority probe.
+
 ### Remaining release gates
 
-1. Review the candidate PR and accept its exact merged main CI. Finish the
-   served UI/browser qualification; byte presence alone does not prove browser
-   behavior or a saved download.
-2. Perform per-project publisher preflight when the genuine release is ready.
+1. #173's exact merged main CI and bounded archive-served browser/actual Save
+   checks passed. Keep this documentation follow-up's acceptance separate.
+2. The user-entered runner-only PyPI replacement is configured. Renew the
+   expired runner npm connection immediately before genuine release and
+   recheck current publisher state. Only the real upload can verify authority.
    Keep #153/#48 open until actual runner OIDC upload, skipped fallback and
    matching public bytes/provenance pass.
 3. Tag/publish only the reviewed source, verify public archives, registry

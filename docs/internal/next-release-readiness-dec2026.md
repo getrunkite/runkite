@@ -60,15 +60,25 @@ with bounded source acceptance; runtime publication remains separate.
    binds source b76297a9 to four executed archives, six distributions, installed
    consumer contracts and all six image variants. Fresh replacement images pass
    the existing vulnerability/runtime gates after the cached vendor-layer
-   finding. Current PR/merged-main CI and final served UI/browser qualification
-   remain before tagging. Local bytes do not qualify later public payloads.
+   finding. #173 passed all 25 checks and merged as 3971406c; separate full main
+   CI 49842679135 and all eight companion runtime workflows passed. Later Pages
+   49850952449 passed source and actual deploy; live hosts remain separate. The
+   [archive-served browser checkpoint](release-candidate-v0111.md#browser-and-publisher-checkpoint)
+   passed desktop/responsive Search and actual Save with independently matching
+   bytes. Local bytes do not qualify later public payloads or deployed hosts.
 4. **Complete publisher preflight when publication is ready.** Inspect runner
    and governance independently under the
    [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
-   The last visible runner observation, December 15, was Expired. No replacement
-   or fresh Settings inspection was performed by this audit. Recheck the exact
-   repository, workflow, environment, direct-publish permission and lifecycle;
-   recreate an expired connection immediately before the genuine release.
+   Fresh December 16 Settings reads found runner Expired and governance Valid.
+   Governance's exact repo/workflow, empty environment and direct publishing
+   permission match; the runner card does not expose environment or connection
+   ID. Neither npm connection was changed. Authenticated PyPI inspection
+   confirmed sole ownership and the governance binding. The listed Actions
+   token had All projects scope. The user created a runner-only replacement and
+   reported saving it; fresh PyPI scope and GitHub update metadata confirm the
+   configuration, with secret-byte equality and upload authority untested.
+   Recheck bindings when ready;
+   recreate the expired runner connection immediately before genuine release.
    npm's [current expiry rule](https://docs.npmjs.com/trusted-publishers/#trusted-publisher-configuration-expiry)
    requires first successful use within two days. Check PyPI authority separately.
    Existing credentials and prior governance success do not prove runner access.

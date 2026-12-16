@@ -20,6 +20,15 @@ nonblocking findings enter the backlog. Qualification, publisher checks and
 both-host website acceptance remain separate ordered stages; public v0.11.0
 is unchanged until a new release passes actual public-artifact verification.
 
+#173 then passed all 25 PR checks and merged as `3971406c`. Full main CI
+49842679135 and all eight companion runtime workflows passed. The
+[current checkpoint](release-candidate-v0111.md#browser-and-publisher-checkpoint)
+records the archive-served Chrome and actual Save pass, runner npm Expired and
+governance Valid observations, authenticated PyPI ownership/binding and the
+user-entered runner-only token configuration. Upload authority is untested. Next comes
+publisher readiness, genuine publication/public-payload verification and both
+website hosts. The deferred dependency backlog stays frozen.
+
 ## Completed delivery
 
 - **v0.11.0 runtime and Cloudflare publication:** complete within the recorded
@@ -212,6 +221,14 @@ is unchanged until a new release passes actual public-artifact verification.
    `49804241646` and companion workflows passed; #171 is closed. Scope is frozen for v0.11.1;
    defer the five residual Admin/Go groups and the major migrations below.
    Keep #53 open as the deferred dependency backlog.
+   The [v0.11.1 qualification PR #173](https://github.com/getrunkite/runkite/pull/173)
+   passed all 25 checks and merged as `3971406c`. Separate main CI
+   `49842679135` and all eight companion runtime workflows passed. Later Pages
+   `49850952449` passed source and actual deploy. The actual private archive's desktop and
+   responsive Chrome checks and a newly saved 2,837-byte evidence file passed
+   with exact-response byte verification. The
+   [candidate checkpoint](release-candidate-v0111.md#browser-and-publisher-checkpoint)
+   preserves source identities, publisher blockers and publication/host limits.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
    npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.
    Retain security gates, immutable Action pins and independent npm version domains.
@@ -223,9 +240,11 @@ is unchanged until a new release passes actual public-artifact verification.
    satisfy external assessment, real customer-provider access or production soak.
 3. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
    and [#48](https://github.com/getrunkite/runkite/issues/48).**
-   The last visible check, December 15, showed the runner Trusted Publisher Expired.
-   Repository/workflow and direct publishing permission match, but the CLI
-   does not expose expiry. Add and follow the
+   A fresh December 16 personal npm Settings read still showed runner Expired.
+   Repository/workflow and direct publishing permission match; its card did not
+   expose connection ID or environment. Governance was separately Valid with
+   its exact binding reviewed. Neither connection changed, and the npm CLI
+   session returned 401. Follow the
    [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
    Preflight documentation is merged. Replace the connection immediately before a
    genuine release is ready, then require an actual new OIDC upload, skipped

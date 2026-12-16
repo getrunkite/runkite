@@ -5,12 +5,74 @@ The [publication record](release-verification-v0110.md) identifies the actual
 public artifacts and final checks. The source/fixture observations below retain
 their named versions, dates and limits; they do not attest to your deployment.
 
-Status: bounded native Chrome Save and independent filesystem verification
+Historical status, December 6: bounded native Chrome Save and independent filesystem verification
 passed under [RFE #144](https://github.com/getrunkite/runkite/issues/144) on
 6 December 2026. This qualifies the named local browser, source and fixture.
-This RFE #144 follow-up's review/merge and runtime release remain pending.
+The review/merge and runtime release were pending at that observation; the
+later v0.11.0 publication record above supersedes that availability status.
 Published v0.10.0 does not
 include CPH-08 export or the investigation view.
+
+## December 16 v0.11.1 archive checkpoint
+
+A separate bounded qualification passed using the actual private Linux arm64
+archive built from `b76297a9cc26f891a0b77fd6fa595cc3478a52a3`:
+
+- Archive `runkite_0.11.1_Linux_arm64.tar.gz`, SHA256
+  `0715a4e5184867d15c35b647b9658a6f1d41a9df25c179d452ada423472beeee`.
+- Executed archive binary SHA256
+  `fd327e15f007b80800a7789193bd325a4ae007260b679eae5086c602c0328806`.
+  Its version reported 0.11.1, commit b76297a and build time
+  2026-12-16T13:28:08Z. All 19 served embedded Admin assets matched that source.
+- Active browser version was read from `chrome://version`: Chrome
+  158.0.8127.108, Official Build arm64, personal Sharan profile. Desktop and
+  responsive viewports were 1280 by 720 and 390 by 844. Search Escape/Close,
+  Cmd+K toggling, retained filter value/focus, navigation, explicit external Docs
+  selection and desktop-to-mobile dismissal focus passed. This does not qualify
+  a physical mobile browser, Safari or Firefox.
+
+The production CLI ran with disposable SQLite, strict synthetic Admin/app
+identities and required policy audit inside an owned internal Docker network.
+It had no published host ports. A loopback HTTP recorder forwarded actual
+requests through a Docker-exec byte bridge without replacing API responses.
+The CLI's listener itself binds all interfaces inside that isolated container;
+do not describe it as a loopback-bound server. There was no runner. One inert
+graph declaration supplied registration metadata without loading graph code;
+the normal decide API created a synthetic app-owned pending approval.
+
+At 16:38 UTC, native pointer Prepare displayed complete collection, zero of zero
+sources, zero events, 2,837 bytes and the explicit historical-completeness limit.
+An initial AX action cleared the prepared state, so it was prepared again; that
+intermediate action is not counted as a Save pass. Native pointer Save then
+reported `runkite-evidence (1).ndjson`, 2,837 B, Done in Chrome downloads.
+
+Independent filesystem verification read that distinct regular file and matched
+the exact second Prepare response, rather than issuing a later collection GET
+with fresh IDs/times. Whole-file SHA256 was
+`602171e696d5c1ee1cb512d437b9b4cd7c69c4b1672388ff9c5ed15af643a485`.
+Strict UTF-8 JSON rejected duplicate keys and nonfinite numbers. Exactly three
+LF-terminated records appeared: manifest, investigation, completeness. They
+shared export ID `46d44d4d-5059-46d9-b59e-09ce7005782f`, tenant `default` and
+pending action `pending-v2-b545bd82f1cc85c0`. The app-owned investigation had
+zero managed attempts. The terminal had collection complete true, history
+complete false, source/event counts 0/0/0 and two preceding records. Its
+2,338-byte prefix matched SHA256
+`21530a2505151d6769a678395ce198a82e7bec388a5e0502f133c3d26a235f15`.
+This case does not requalify the older managed-event fixture below.
+
+The actual action response remained pending and identical before/after browser
+reads. A fresh investigation still showed zero approvals and matching attempts.
+Admin sign-out displayed the sign-in form. Temporary device emulation was
+disabled, DevTools and owned test tabs were closed, and the exact owned proxy,
+container and network were independently confirmed absent afterward.
+
+Private receipts are retained in the December 15 documentation audit's
+`release-0111-browser-publisher` output: fixture-start, browser-progress,
+browser-captures, browser-save-validation, before/after state and browser-cleanup.
+The [candidate checkpoint](release-candidate-v0111.md#browser-and-publisher-checkpoint)
+keeps merge/main acceptance, publisher checks, public bytes and live-host
+promotion separate. No runtime/UI behavior change or new public release is
+established by this browser observation.
 
 ## Why another observation was necessary
 

@@ -1,5 +1,24 @@
 # Runkite engineering notebook
 
+## December 16 browser bytes and publisher lifecycle
+
+The [v0.11.1 browser checkpoint](../browser-evidence-save-qualification.md#december-16-v0111-archive-checkpoint)
+uses the actual archive's embedded Admin and independently checks a newly saved
+file against the exact response delivered to the browser. Repeating the export
+request would produce a different collection identity/time and cannot establish
+that Save preserved the first response. Use the captured bytes, strict scope,
+counts and prefix digest together. A desktop responsive viewport is not a
+physical mobile-browser qualification. Preserve the older managed-event case
+and this new zero-attempt app-owned case as different evidence.
+
+The [publisher checkpoint](../release-candidate-v0111.md#browser-and-publisher-checkpoint)
+also separates a Valid governance entry from an Expired runner entry. Matching
+repo/workflow fields or success for another package cannot validate an expired
+connection. Renew immediately before genuine publication, then verify the
+actual OIDC upload and public bytes. A tag starts publication; it is not an
+authentication dry-run. These observations require documentation updates, not
+another dependency batch or a runtime code change.
+
 ## December 16 loader qualification and scope boundary
 
 The [v0.11.1 candidate finding](../release-candidate-v0111.md#qualification-finding-cached-vendor-updates)

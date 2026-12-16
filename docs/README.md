@@ -3,8 +3,10 @@
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
 The [v0.11.1 maintenance candidate](internal/release-candidate-v0111.md) freezes
-source scope through #172 and begins separate artifact qualification. Candidate
-metadata does not make a new public release available.
+source scope through #172. Its local artifact and bounded archive-served browser
+checks passed. The [current checkpoint](internal/release-candidate-v0111.md#browser-and-publisher-checkpoint)
+keeps merged-main acceptance and per-project publisher limitations visible.
+Candidate metadata does not make a new public release available.
 
 **v0.11.0 is published and its actual release artifacts are verified.** The
 [publication record](internal/release-verification-v0110.md) binds final source

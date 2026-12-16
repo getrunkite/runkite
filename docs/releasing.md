@@ -476,6 +476,13 @@ check and any required replacement. No later working connection is established
 by this record; the exact historical expiry time and original exchange response
 remain unknown.
 
+The [December 16 candidate checkpoint](internal/release-candidate-v0111.md#browser-and-publisher-checkpoint)
+records a fresh runner Expired observation and an independently inspected
+governance Valid configuration. Neither npm publisher connection changed, and
+no package was uploaded. The checkpoint separately records the user-entered
+runner-only PyPI token replacement. Recheck each actual connection when publication is ready; dated
+observations do not promise future validity.
+
 Replace an expired connection when the reviewed, genuine release is ready to
 publish, with the intended binding and permissions reviewed explicitly. Do not
 renew it early merely to let the two-day first-use window expire again. A
