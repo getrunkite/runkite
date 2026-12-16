@@ -49,6 +49,9 @@ contracts and completed bounded PR/main/Pages acceptance.
 The [Go telemetry and transport refresh](internal/go-telemetry-refresh-dec2026.md)
 records the coordinated module graph, the patched gRPC selection and the actual
 default-protocol export regression, with local and hosted evidence separated.
+The [OTLP proto 1.12 follow-up](internal/otlp-proto-112-qualification.md) qualifies
+the newer Go graph separately, preserving exporter configuration and immutable
+public v0.11.0 artifacts.
 The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
 records the paired SDK/exporter family, API peer bound, compatible protobuf
 security patch and actual source/installed-package wire qualification.

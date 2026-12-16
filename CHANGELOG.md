@@ -4,6 +4,11 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh Go OTLP proto to 1.12.0 with its coordinated gateway/genproto graph
+  and patched gRPC 1.85.1. Preserve the Go compiler, OTel SDK family, exporter
+  configuration and public v0.11.0 artifacts. See the
+  [separate consuming qualification](docs/internal/otlp-proto-112-qualification.md).
+
 - Pin the runner's contributor formatter to Prettier 3.10.3 and reconcile the
   managed AI SDK example's copied runner declarations. All 61 TypeScript source
   files and 58 generated files retain their bytes. Correct the ordinary

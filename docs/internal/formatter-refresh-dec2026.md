@@ -103,9 +103,34 @@ notebook and ledger are updated. Runtime source, tracked TypeScript output and
 product UI assets have no changes in this tooling batch. No new public package,
 binary, provider deployment or website promotion is claimed.
 
+## Hosted follow-up
+
+[PR #166](https://github.com/getrunkite/runkite/pull/166), head
+`67ecc788f5133fdd8179aa90153114a5de0d82db`, passed all 23 checks and merged
+normally as `380477e012956819ef370e9001218fb9d964cd65`. A fresh pre-merge
+read found no review comments or unresolved threads. The
+[PR promptfoo run](https://github.com/getrunkite/runkite/actions/runs/49728165734)
+and separate [merged-main promptfoo run](https://github.com/getrunkite/runkite/actions/runs/49733278131)
+passed. Both actually downloaded JSON receipts from each run were validated
+against the expected baseline/scoped profiles and exact workflow source:
+four managed runs per profile, zero boundary violations and model calls,
+plus six scoped denial probes. This is a scripted SQLite/inprocess fixture.
+It does not qualify an external model or production deployment.
+
+Separate main [CI 49733278124](https://github.com/getrunkite/runkite/actions/runs/49733278124)
+subsequently passed, along with Review HA, wire contracts, runtime audit,
+milestone and managed AG-UI. [Issue #163 closed with completion evidence](https://github.com/getrunkite/runkite/issues/163#issuecomment-7762044073).
+The earlier Pages run 49733637707 passed only its source guard and skipped
+deployment. The later [Pages run 49738741873](https://github.com/getrunkite/runkite/actions/runs/49738741873)
+passed both source and actual deploy jobs, including configure/upload/deploy
+steps. That is deployment-job evidence, separate from a new live HTTP/browser
+qualification or Cloudflare promotion.
+A fresh read found older formatter proposal #107
+closed, still targeting 3.10.1, below this accepted PR's 3.10.3. No closure actor
+is attributed.
+
 Private receipts, full failed diagnostics, input hashes and the controlled
 promptfoo reproduction are retained under
 `outputs/runkite-documentation-audit-20261215/formatter/` in the maintainer
-workspace. Keep #107 open until its replacement is accepted on merged main.
-Keep #163 open through the repaired main qualification. Public v0.11.0 remains
+workspace. Public v0.11.0 remains
 immutable; the next real release and website companion need their own acceptance.

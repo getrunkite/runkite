@@ -93,7 +93,7 @@ served bytes are under
 `outputs/runkite-documentation-audit-20261215/search-focus/qualification/` in the
 maintainer workspace. Hosted PR/main acceptance and release remain separate.
 This source fix does not replace public v0.11.0 or promote a Cloudflare payload.
-Keep #163 open until its replacement is merged and current-main acceptance passes.
+The completion record below covers merged-source acceptance.
 
 ## Hosted follow-up
 
@@ -108,5 +108,18 @@ Main qualification is incomplete. The separate
 failed the unchanged happy-path fixture after about 514 ms. The
 [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md#promptfoo-ordinary-fixture-budget)
 retains that run and a controlled slow-fsync reproduction. Main CI is still
-running at this snapshot. Keep #163 open until corrected merged source passes
-the relevant main gates. The PR pass alone does not complete that acceptance.
+running at that snapshot. #163 remained open pending corrected merged-source
+acceptance. The PR pass alone did not complete that acceptance.
+
+The repaired fixture merged through [PR #166](https://github.com/getrunkite/runkite/pull/166)
+as `380477e0` after all 23 PR checks passed. Its separate main
+[promptfoo run](https://github.com/getrunkite/runkite/actions/runs/49733278131)
+passed, including actual baseline/scoped receipts. Its full
+[main CI](https://github.com/getrunkite/runkite/actions/runs/49733278124)
+then passed, along with Review HA, wire, dependency audit, milestone and managed
+AG-UI. Search source and embedded assets are unchanged between the two merges.
+[#163 closed with completion evidence](https://github.com/getrunkite/runkite/issues/163#issuecomment-7762044073).
+The next runtime release and Cloudflare support companion remain separate.
+Later Pages run 49738741873 passed actual source/deploy jobs; earlier
+49733637707 skipped deploy after a successful source guard. Neither is a new
+browser acceptance claim.

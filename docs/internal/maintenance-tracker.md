@@ -114,10 +114,11 @@ source and separate live acceptance.
    nine new lifecycle cases, 292 native tests on each Node version, both builds,
    Node 22 lint and actual Go-served desktop/mobile focus checks passed.
    [PR #165](https://github.com/getrunkite/runkite/pull/165) passed all 19 checks
-   and merged as `b8b46034`. Main qualification is incomplete: its unchanged
+   and merged as `b8b46034`. Its original main qualification was incomplete: the unchanged
    ordinary promptfoo identity fixture failed in run `49725972407`. The original
    focus gap had unchanged baseline wiring; a dependency regression is not proved.
-   Keep #163 open through corrected merged main acceptance.
+   The repaired main gate and [#163 completion](https://github.com/getrunkite/runkite/issues/163#issuecomment-7762044073)
+   are recorded below.
 
    The [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md)
    pins Prettier 3.10.3, reconciles linked runner metadata and repairs that
@@ -126,12 +127,26 @@ source and separate live acceptance.
    passing evidence. Full supplemental debug-check fails on the same BigInt
    input in both old and new formatters; retain that limit. The ordinary provider
    happy path and three dedicated deadline cases passed under injected sync
-   latency, with production deadlines unchanged. Hosted acceptance remains pending.
-   Keep this as the second qualification set alongside Search main CI.
-   Review the newer OTLP #134 target as its own coordinated compatibility batch.
+   latency, with production deadlines unchanged. [PR #166](https://github.com/getrunkite/runkite/pull/166)
+   passed all 23 checks and merged as `380477e0`. Its separate main promptfoo
+   run `49733278131` passed and both actual receipts were validated. Full main
+   CI `49733278124`, Review HA, wire, audit, milestone and managed AG-UI passed.
+   #163 is closed with its source/browser evidence and release limits retained.
+   Earlier Pages `49733637707` skipped deployment after its source guard passed.
+   Later `49738741873` passed source and actual deploy jobs; live HTTP/browser
+   requalification and the Cloudflare support companion remain separate.
+
+   The [OTLP 1.12 follow-up](otlp-proto-112-qualification.md) updates existing
+   [#134](https://github.com/getrunkite/runkite/pull/134) as the second focused set:
+   proto 1.12.0, gateway 2.34.0, gRPC 1.85.1 and the required genproto pair.
+   Local graph, checksum/tidy, actual default-gRPC/HTTP export, auth/bridge
+   races, API/cmd, full Go build and dated vulnerability checks passed.
+   Its hosted PR/main and eventual runtime publication remain separate gates.
+   Exporter setup is unchanged; the public engineering page links the note
+   without rebuilding Admin assets.
    Refresh every proposal's actual current diff before closing or merging it.
    The original ten-PR inventory is historical. The latest read finds only
-   formatter #107 and the newer OTLP #134 open among those bot proposals.
+   formatter #107 closed at its older 3.10.1 target and the newer OTLP #134 open.
    Keep #53 open until accepted scope is complete and remaining major migrations
    have explicit decisions. Foundation Actions/Pages internals, SDK 3/API 1.10,
    Helm 4, Admin TypeScript 7 and npm 12 are separate compatibility scopes.
