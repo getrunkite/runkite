@@ -91,7 +91,27 @@ The documentation checker also passed: 79 HTML pages, 4,574 local references
 and 60 literal Admin help targets, zero broken targets. Its nine checker tests
 and all 17 site-doc interaction cases passed. This validates local links and
 existing interactions, not remote Markdown availability or live deployment.
-Hosted qualification remains separate.
+Hosted qualification is recorded below.
+
+## Hosted acceptance and next release
+
+Final head `378c4f2040ad8ea1f2fcdeaed82f13c7eb512ca1` passed all 21 checks.
+The fresh pre-merge read found no unresolved threads and a clean merge state.
+[PR #134](https://github.com/getrunkite/runkite/pull/134) merged normally through
+the personal account as `025da688d419087bc99701e18387b4c2f4a92a0e`.
+Relevant accepted PR runs include
+[full CI](https://github.com/getrunkite/runkite/actions/runs/49739209569),
+[policy/identity races](https://github.com/getrunkite/runkite/actions/runs/49739209498),
+[wire contracts](https://github.com/getrunkite/runkite/actions/runs/49739209530)
+and [milestone](https://github.com/getrunkite/runkite/actions/runs/49739209513).
+
+Separate Review HA 49744757423 passed after the merge; full main CI 49744757387
+was still running in the documentation check. Main acceptance and eventual
+rebuilt artifacts retain separate gates. The
+[next-release readiness plan](next-release-readiness-dec2026.md) identifies
+versioning, publisher preflight, actual artifacts, both website hosts and the
+remaining #53 decisions. The unchanged Go input hashes above also bind the
+Markdown-only acceptance follow-up in the final head.
 
 ## Operator and publication boundaries
 
@@ -113,4 +133,4 @@ or model is used.
 PR checks, merged-main acceptance, rebuilt runtime artifacts and actual website
 deployment are distinct gates. Published v0.11.0 binaries, packages and images
 remain immutable. A documentation deployment cannot update installed code.
-Keep #134 and #53 open until their respective acceptance requirements are met.
+#134 is merged; #53 remains open for its residual scope and acceptance decisions.

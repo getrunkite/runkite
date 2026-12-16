@@ -352,6 +352,12 @@ suite or an unchanged historical finding.
 
 ## Maintainer checklist (cut a release)
 
+The [December 16 next-release plan](internal/next-release-readiness-dec2026.md)
+records the accepted maintenance source and remaining gates after #134. Use it
+for the order of preparation: scope decisions, versioning and exact-source
+artifact qualification precede the tag/publish steps below. The plan creates
+no new version or tag.
+
 1. [ ] Bump `VERSION` and matching package/Helm fields; update `CHANGELOG.md` and
    run the version consistency gate, including the intended tag.
 2. [ ] Enrich `python/README.md` / `typescript/runkite-runner/README.md` if the PyPI/npm page should change (they ship with the next upload).
@@ -456,8 +462,10 @@ for the otherwise correctly bound `getrunkite/runkite`, `release.yml`
 connection. npm 12.2.2's `trust list` still listed that connection and its
 publishing permissions without exposing the expiry status. See the
 [confirmed observation in #153](https://github.com/getrunkite/runkite/issues/153#issuecomment-7732603926).
-This establishes a current blocker; the exact historical expiry time and
-original token-exchange response remain unknown.
+That dated observation establishes a preflight blocker until a fresh lifecycle
+check and any required replacement. No later working connection is established
+by this record; the exact historical expiry time and original exchange response
+remain unknown.
 
 Replace an expired connection when the reviewed, genuine release is ready to
 publish, with the intended binding and permissions reviewed explicitly. Do not
