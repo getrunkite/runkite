@@ -105,16 +105,29 @@ source and separate live acceptance.
    Go-embedded bundle. Each Node version passed 283 tests and a production build;
    Node 22 lint and the LOW-threshold audit passed with zero findings. Actual loopback Go serving and bounded desktop/mobile
    browser checks passed within the note's limits. [PR #164](https://github.com/getrunkite/runkite/pull/164)
-   passed all 19 checks and merged as `0380a12e`. Separate main CI `49719007874`
-   is running. A fresh read found #105, #108, #135 and #136 closed; no closure
-   actor is attributed here.
+   passed all 19 checks and merged as `0380a12e`. Separate main CI `49719007874`,
+   Review HA and all 14 observed source runs passed, including actual Pages
+   source/deploy `49723024679`. A fresh read found #105, #108, #135 and #136 closed;
+   no closure actor is attributed here.
 
    The focused [Search repair, #163](admin-search-focus.md) is locally qualified:
    nine new lifecycle cases, 292 native tests on each Node version, both builds,
-   Node 22 lint and actual Go-served desktop/mobile focus checks passed. Keep
-   its hosted qualification as the second set beside Admin main acceptance.
-   Keep #163 open until its merged main acceptance. The original gap had unchanged
-   baseline wiring; a dependency regression is not proved. Qualify the formatter next.
+   Node 22 lint and actual Go-served desktop/mobile focus checks passed.
+   [PR #165](https://github.com/getrunkite/runkite/pull/165) passed all 19 checks
+   and merged as `b8b46034`. Main qualification is incomplete: its unchanged
+   ordinary promptfoo identity fixture failed in run `49725972407`. The original
+   focus gap had unchanged baseline wiring; a dependency regression is not proved.
+   Keep #163 open through corrected merged main acceptance.
+
+   The [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md)
+   pins Prettier 3.10.3, reconciles linked runner metadata and repairs that
+   reproduced ordinary-fixture budget. Normal formatting, all 61 source bytes,
+   58 compiled files, both runner suites and linked example checks have bounded
+   passing evidence. Full supplemental debug-check fails on the same BigInt
+   input in both old and new formatters; retain that limit. The ordinary provider
+   happy path and three dedicated deadline cases passed under injected sync
+   latency, with production deadlines unchanged. Hosted acceptance remains pending.
+   Keep this as the second qualification set alongside Search main CI.
    Review the newer OTLP #134 target as its own coordinated compatibility batch.
    Refresh every proposal's actual current diff before closing or merging it.
    The original ten-PR inventory is historical. The latest read finds only
@@ -142,6 +155,12 @@ source and separate live acceptance.
 
 Urgent confirmed defects or advisories can change the order. Record the reason
 and affected scope before starting another change pipeline.
+
+The Search support-page change also needs a qualified Cloudflare companion
+publication after its main gates pass. Pages follows its own current-main
+guard. Record each actual deployment separately; a source merge does not prove
+both hosts serve the new text. Installed Admin changes still require a newly
+qualified runtime release.
 
 ## Older issue acceptance ledger
 

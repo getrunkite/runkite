@@ -64,7 +64,7 @@
     "@types/node": "^26.1.1",
     "@types/pg": "^8.20.0",
     "oxlint": "^1.76.0",
-    "prettier": "^3.9.6",
+    "prettier": "3.10.3",
     "typescript": "^7.0.2",
     "ai": "7.0.155"
   },
