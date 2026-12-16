@@ -108,5 +108,13 @@ Main qualification is incomplete. The separate
 failed the unchanged happy-path fixture after about 514 ms. The
 [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md#promptfoo-ordinary-fixture-budget)
 retains that run and a controlled slow-fsync reproduction. Main CI is still
-running at this snapshot. Keep #163 open until corrected merged source passes
+running at that snapshot. Keep #163 open until corrected merged source passes
 the relevant main gates. The PR pass alone does not complete that acceptance.
+
+The repaired fixture merged through [PR #166](https://github.com/getrunkite/runkite/pull/166)
+as `380477e0` after all 23 PR checks passed. Its separate main
+[promptfoo run](https://github.com/getrunkite/runkite/actions/runs/49733278131)
+passed, including actual baseline/scoped receipts. At the OTLP preparation
+snapshot its full [main CI](https://github.com/getrunkite/runkite/actions/runs/49733278124)
+was still running. The live [#163 acceptance record](https://github.com/getrunkite/runkite/issues/163)
+must retain that final gate and the separate runtime-release/Cloudflare boundary.

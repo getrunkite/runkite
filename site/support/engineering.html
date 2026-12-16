@@ -174,6 +174,7 @@
           <a href="admin-guide.html#policy-publication">operator workflow</a>.</p>
 
         <h2 id="current-source">Hardening controls and integration foundations</h2>
+        <p>The current-source <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/otlp-proto-112-qualification.md">Go OTLP 1.12 qualification record</a> explains the coordinated proto/gateway/gRPC update, patched transport selection and separate wire, authentication and race checks. Exporter setup and data boundaries are unchanged. This unreleased maintenance does not replace public v0.11.0 binaries or images; remote receiver persistence requires its own verification.</p>
         <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md">policy preview record</a>
           tracks <a href="https://github.com/getrunkite/runkite/issues/117">RFE #117</a>: freeze an active process evaluator,
           bind separate raw policy layers, preserve exact candidate JSON and compare paired outcomes without service calls or mutations.

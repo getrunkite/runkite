@@ -3,7 +3,8 @@
 December 16, 2026. Local preparation for
 [dependency maintenance #53](https://github.com/getrunkite/runkite/issues/53).
 The five-module candidate resolved and passed the bounded local checks below.
-Hosted qualification and release acceptance remain pending.
+The original preparation snapshot precedes the PR/main acceptance recorded
+below. Runtime release acceptance remains separate.
 The [maintenance tracker](maintenance-tracker.md) owns sequencing and closure.
 
 ## Candidate and dependency relationship
@@ -168,7 +169,8 @@ Any future runtime release remains a separate gate. Earlier Action-only checks
 do not qualify this graph.
 
 The newer target in bot PR #134 is OTLP proto 1.12.0, not this accepted 1.11.1.
-It remains a separate compatibility proposal. A mistaken superseded closure was
+Its [separate qualification record](otlp-proto-112-qualification.md) covers the
+refreshed graph and patched gRPC 1.85.1 selection. A mistaken superseded closure was
 corrected by reopening it with an explicit comment; do not treat it as accepted.
 
 The existing HTTP protobuf wire and actual-run span tests remain separate

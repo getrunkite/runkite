@@ -2,6 +2,13 @@
 
 ## December 16 dependency consumers and evidence
 
+The [OTLP 1.12 follow-up](../otlp-proto-112-qualification.md) illustrates a
+proposal lifecycle trap: an older accepted dependency batch does not supersede
+a bot branch after its target changes. Re-read the actual graph before closure,
+retain the patched transport line, then qualify its real consumers. A wire
+fixture using the same generated types on both ends also needs an independent
+schema/contract comparison; neither observation proves remote persistence.
+
 The [formatter follow-up](../formatter-refresh-dec2026.md) shows why a clean
 format check, a supplemental diagnostic and compiled byte equality are different
 observations. Its BigInt debug failure is retained for both tool versions.
