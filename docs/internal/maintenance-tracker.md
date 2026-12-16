@@ -117,7 +117,8 @@ source and separate live acceptance.
    and merged as `b8b46034`. Its original main qualification was incomplete: the unchanged
    ordinary promptfoo identity fixture failed in run `49725972407`. The original
    focus gap had unchanged baseline wiring; a dependency regression is not proved.
-   The later repaired main gate is tracked in #163; close only after acceptance.
+   The repaired main gate and [#163 completion](https://github.com/getrunkite/runkite/issues/163#issuecomment-7762044073)
+   are recorded below.
 
    The [formatter/provider-fixture follow-up](formatter-refresh-dec2026.md)
    pins Prettier 3.10.3, reconciles linked runner metadata and repairs that
@@ -128,10 +129,12 @@ source and separate live acceptance.
    happy path and three dedicated deadline cases passed under injected sync
    latency, with production deadlines unchanged. [PR #166](https://github.com/getrunkite/runkite/pull/166)
    passed all 23 checks and merged as `380477e0`. Its separate main promptfoo
-   run `49733278131` passed and both actual receipts were validated. At the OTLP
-   preparation snapshot, full main CI `49733278124` was still running.
-   [#163](https://github.com/getrunkite/runkite/issues/163) retains the live
-   completion evidence and closure state.
+   run `49733278131` passed and both actual receipts were validated. Full main
+   CI `49733278124`, Review HA, wire, audit, milestone and managed AG-UI passed.
+   #163 is closed with its source/browser evidence and release limits retained.
+   Earlier Pages `49733637707` skipped deployment after its source guard passed.
+   Later `49738741873` passed source and actual deploy jobs; live HTTP/browser
+   requalification and the Cloudflare support companion remain separate.
 
    The [OTLP 1.12 follow-up](otlp-proto-112-qualification.md) updates existing
    [#134](https://github.com/getrunkite/runkite/pull/134) as the second focused set:

@@ -117,17 +117,20 @@ four managed runs per profile, zero boundary violations and model calls,
 plus six scoped denial probes. This is a scripted SQLite/inprocess fixture.
 It does not qualify an external model or production deployment.
 
-At the OTLP follow-up preparation snapshot, main
-[CI 49733278124](https://github.com/getrunkite/runkite/actions/runs/49733278124)
-was still running; Review HA, wire contracts, milestone and actual Pages had
-passed. This record does not claim the unfinished full suite passed.
-[Issue #163](https://github.com/getrunkite/runkite/issues/163) owns the live
-acceptance/closure record. A fresh read found older formatter proposal #107
+Separate main [CI 49733278124](https://github.com/getrunkite/runkite/actions/runs/49733278124)
+subsequently passed, along with Review HA, wire contracts, runtime audit,
+milestone and managed AG-UI. [Issue #163 closed with completion evidence](https://github.com/getrunkite/runkite/issues/163#issuecomment-7762044073).
+The earlier Pages run 49733637707 passed only its source guard and skipped
+deployment. The later [Pages run 49738741873](https://github.com/getrunkite/runkite/actions/runs/49738741873)
+passed both source and actual deploy jobs, including configure/upload/deploy
+steps. That is deployment-job evidence, separate from a new live HTTP/browser
+qualification or Cloudflare promotion.
+A fresh read found older formatter proposal #107
 closed, still targeting 3.10.1, below this accepted PR's 3.10.3. No closure actor
 is attributed.
 
 Private receipts, full failed diagnostics, input hashes and the controlled
 promptfoo reproduction are retained under
 `outputs/runkite-documentation-audit-20261215/formatter/` in the maintainer
-workspace. Close #163 only after repaired main qualification. Public v0.11.0 remains
+workspace. Public v0.11.0 remains
 immutable; the next real release and website companion need their own acceptance.
