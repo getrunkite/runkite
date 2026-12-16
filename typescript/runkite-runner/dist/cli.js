@@ -77,6 +77,8 @@ async function main() {
         });
     }
     else if (!args.framework || args.framework === "langgraphjs") {
+        const { register } = await import("tsx/esm/api");
+        register();
         await runWorker(opts);
     }
     else {

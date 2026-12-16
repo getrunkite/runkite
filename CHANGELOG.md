@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the runner's bounded tsx 4.23.16/esbuild 0.28.2 and Node declaration
+  26.6.12 family while preserving the Node 22.19 runtime floor. Register the
+  existing loader in the compiled LangGraph CLI so normal TypeScript enums and
+  namespaces load without a parent hook. Add actual module/factory and bare-CLI
+  regressions; see the [bounded qualification](docs/internal/runner-tooling-refresh-dec2026.md).
+
 - Preserve falsy native TypeScript interrupt responses without changing the
   graph's response schema. Resolve actual saved interrupt IDs, honor explicit
   targets and fail ambiguous/missing state before execution. Correct the

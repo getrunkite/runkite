@@ -103,6 +103,14 @@ The plane does not proxy model HTTP and does not pick models. Put an LLM gateway
 
 ### TypeScript graph compatibility (unreleased source)
 
+The subsequent [bounded tooling candidate](internal/runner-tooling-refresh-dec2026.md)
+selects tsx 4.23.16 and Node types 26.6.12. The runtime minimum remains Node
+22.19. Its compiled LangGraph command registers the loader before importing
+TypeScript agents, including enums and namespaces; no parent tsx command is
+required for that source-built CLI. Keep the graph project's dependencies
+installed separately. A declaration update does not add newer Node APIs to an
+older runtime. Public v0.11.0 retains its original compiled CLI behavior.
+
 The current source candidate qualifies core 1.3.7, LangGraph.js 1.4.21,
 checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
 Direct LangChain family declarations use tilde bounds. Keep the graph project's

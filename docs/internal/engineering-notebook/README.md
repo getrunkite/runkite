@@ -1,5 +1,26 @@
 # Runkite engineering notebook
 
+## December 16 loader qualification and scope boundary
+
+The [bounded tooling record](../runner-tooling-refresh-dec2026.md) keeps two
+dependency updates and the directly reproduced compiled-CLI registration gap
+together. A parent loader can mask missing startup behavior in an installed
+command. Test that actual command without inherited hooks, then separately
+verify completed graph/factory execution and worker restart. Node declarations
+do not establish runtime API availability on the oldest supported Node.
+
+Finish this candidate's acceptance and make a release-scope choice. Additional
+nonblocking discoveries belong in the backlog; an older dependency inventory
+does not require an expanding sequence of fixes before every release. Keep
+deferred work visible without describing it as accepted or silently mandatory.
+
+#169's main CI passed, then #170 passed all 21 PR checks and merged as
+`119e6d64`. Its full main CI and nine companion runtime workflows passed;
+[#168 closed](https://github.com/getrunkite/runkite/issues/168#issuecomment-7770338914)
+with the recorded source/consumer boundary. Publication still needs a genuine
+new version and artifact acceptance. The later loader candidate retains its
+own PR/main gates and does not expand the baseline repair's claims.
+
 ## December 16 response values and consuming boundaries
 
 The [native response repair](../langgraph-scalar-resume.md) separates three
