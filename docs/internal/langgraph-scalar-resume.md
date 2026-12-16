@@ -112,7 +112,15 @@ embedded asset rebuild. External links and live hosts were not requalified.
 through the personal account as `68c46f37`. Its separate main acceptance is
 recorded in the [ordered tracker](maintenance-tracker.md).
 
-This fix needs its own PR and merged-main acceptance before #168 closes.
+The fix [PR #170](https://github.com/getrunkite/runkite/pull/170) passed all 21
+checks with no unresolved review threads and merged as `119e6d64`. Its head
+and merge have the same tree. Full main CI `49788091575` and all nine companion
+runtime workflows passed on that merge source. [#168 is closed](https://github.com/getrunkite/runkite/issues/168#issuecomment-7770338914)
+with the exact-source acceptance evidence.
+
+Pages `49794540011` passed source and actual deploy jobs. Live HTTP/browser
+checks and Cloudflare promotion were not performed by this acceptance review.
+
 The package, server and example changes remain unreleased. Website source,
 actual Pages deployment and Cloudflare promotion are separate. A source merge
 does not repair an installed v0.11.0 runner or retry an uncertain prior action.

@@ -152,9 +152,10 @@ or live browser acceptance for this candidate.
 
 The dependency [PR #169](https://github.com/getrunkite/runkite/pull/169) later
 passed all 22 checks with no unresolved review threads and merged normally as
-`68c46f37`. Its separate main Review HA 49768081484, audit, milestone, wire and
-AG-UI runs passed; full main CI 49768081543 was still running at response-fix
-preparation. New artifacts and each live host retain their own acceptance.
+`68c46f37`. Its separate full main CI 49768081543, Review HA 49768081484, audit,
+milestone, wire and AG-UI runs passed. Pages 49774207799 passed source and actual
+deploy jobs. New artifacts and live-host/Cloudflare qualification retain their
+own acceptance.
 
 This batch updates engineering rationale, the package/echo installation profile
 and support compatibility guidance. It adds no Admin runtime behavior and

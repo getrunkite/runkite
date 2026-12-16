@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -11,6 +12,58 @@ const metadata = JSON.parse(readFileSync(path.join(packageDirectory, "package.js
 // Exercise the compiled entrypoint declared in the published package, without
 // tsx or the test process's module hooks supplying runtime behavior.
 const cli = path.join(packageDirectory, metadata.bin["runkite-runner"]);
+
+test("compiled LangGraph CLI loads transforming TypeScript without a parent loader", async () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "runkite-cli-typescript-"));
+  try {
+    writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ type: "module" }));
+    writeFileSync(
+      path.join(cwd, "typed agent.ts"),
+      'enum Ready { Value = "ready" }; export const graph = { async *stream() { yield { value: Ready.Value }; } };',
+    );
+    const config = path.join(cwd, "langgraph config.json");
+    writeFileSync(config, JSON.stringify({ graphs: { typed_fixture: "./typed agent.ts:graph" } }));
+    for (const framework of [[], ["--framework", "langgraphjs"]]) {
+      // No parent module hooks or provider settings. Port zero names no service;
+      // this case checks graph loading before normal connection/job processing.
+      const child = spawn(process.execPath, [cli, ...framework, "--config", config, "--grpc-address", "127.0.0.1:0"], {
+        cwd,
+        env: { PATH: process.env.PATH, TMPDIR: cwd, LANG: "C.UTF-8", LOG_FORMAT: "json" },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let output = "";
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const append = (chunk: Buffer) => {
+            output += chunk.toString();
+            if (output.includes("Loaded graph: typed_fixture")) resolve();
+          };
+          child.stdout.on("data", append);
+          child.stderr.on("data", append);
+          child.once("error", reject);
+          child.once("exit", () => {
+            if (!output.includes("Loaded graph: typed_fixture"))
+              reject(new Error(output || "CLI exited before loading"));
+          });
+          timer = setTimeout(() => reject(new Error(`CLI did not load its graph: ${output}`)), 15000);
+        });
+        assert.doesNotMatch(output, /ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX/);
+      } finally {
+        clearTimeout(timer);
+        if (child.pid !== undefined && child.exitCode === null && child.signalCode === null) {
+          const stopped = once(child, "exit");
+          child.kill("SIGTERM");
+          const kill = setTimeout(() => child.kill("SIGKILL"), 3000);
+          await stopped;
+          clearTimeout(kill);
+        }
+      }
+    }
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
 
 function invoke(args: string[], environment: NodeJS.ProcessEnv = {}) {
   const cwd = mkdtempSync(path.join(tmpdir(), "runkite-cli-"));

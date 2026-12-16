@@ -32,20 +32,28 @@ main acceptance; its new embedded UI still requires a new runtime release.
 
 The [LangGraph family](langgraph-checkpoint-refresh-dec2026.md) then passed
 all 22 PR checks and merged through [#169](https://github.com/getrunkite/runkite/pull/169)
-as `68c46f37`. Separate main Review HA, audit, milestone, wire and AG-UI runs
-passed; full main CI `49768081543` was still running at fix preparation.
+as `68c46f37`. Separate full main CI `49768081543`, Review HA, audit, milestone,
+wire and AG-UI runs passed. Pages `49774207799` passed its actual deploy job;
+live-host checks and Cloudflare promotion remain separate.
 The subsequent [#168 response repair](langgraph-scalar-resume.md) has local
 source, installed-consumer, worker-restart, API and direct saver qualification.
-Its own PR/main acceptance and runtime publication remain separate.
+Its [PR #170](https://github.com/getrunkite/runkite/pull/170) passed all 21 checks
+and merged as `119e6d64`. Full main CI `49788091575` and all nine companion
+runtime workflows passed on that source. [#168 is closed](https://github.com/getrunkite/runkite/issues/168#issuecomment-7770338914)
+with bounded source acceptance; runtime publication remains separate.
 
 ## Work before tagging
 
 1. **Finish source acceptance and freeze scope.** #134 and #167 have main
-   acceptance. Observe #169's main result, accept the #168 repair and resolve or
+   acceptance, and #170 has main acceptance with #168 closed. Accept the bounded
+   [loader/declaration batch](runner-tooling-refresh-dec2026.md), then resolve or
    explicitly defer the
    residual #53 groups below. Recommend keeping the listed major migrations
    outside this maintenance release. A newly applicable advisory or compatibility
    failure can change that decision. No security gate or exception is relaxed.
+   Stop automatically adding new maintenance after this batch. Nonblocking
+   discoveries stay in the backlog for an explicit scope decision; exhausting
+   every historical proposal is not required before choosing a release candidate.
 2. **Choose a genuine next version.** VERSION, the two Python projects, two npm
    packages and Helm chart/appVersion still say 0.11.0. Update coordinated
    fields, owned lock entries and changelog together, then run the
@@ -128,13 +136,18 @@ The subsequent [LangGraph family candidate](langgraph-checkpoint-refresh-dec2026
 supersedes the table's historical graph/checkpoint targets with graph 1.4.21,
 checkpoint 1.1.6 and Postgres saver 1.0.6, plus coherent core 1.3.7 and SDK
 1.12.10. Its local source, installed-consumer, SQLite and disposable Postgres
-checks passed on Node 22.19/26.11. #169 is merged with main acceptance and actual
-new artifacts retaining their separate gates. It does not repair scalar-false resume
-limitation [#168](https://github.com/getrunkite/runkite/issues/168); resolve or
-explicitly defer that defect before freezing the release. The other table
+checks passed on Node 22.19/26.11. #169 has merged-main acceptance. New artifacts
+retain their separate gates. It does not repair scalar-false resume
+limitation [#168](https://github.com/getrunkite/runkite/issues/168). Its separate
+repair now has merged-main acceptance. The other table
 entries remain unchanged by that dependency batch. The subsequent
 [response repair](langgraph-scalar-resume.md) has its own regression and delivery
-record; keep #168 open until its merged-main acceptance.
+record; #168 is closed with its merged-main acceptance linked above.
+The subsequent [tooling candidate](runner-tooling-refresh-dec2026.md) selects
+tsx 4.23.16 and Node types 26.6.12, superseding those historical targets, and
+repairs compiled-command loader registration under #171. Its PR/main gates
+remain separate. Admin/Go groups above still need acceptance or explicit deferral;
+they do not automatically expand this candidate.
 
 Recommend separate compatibility work for foundation Actions and nested Pages
 internals, OTel SDK 3/API 1.10, Helm 4, Admin TypeScript 7/npm 12, TanStack

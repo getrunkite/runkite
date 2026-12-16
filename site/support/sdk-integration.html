@@ -336,6 +336,14 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
         <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/examples/governance_ai_sdk/DEMO.md">complete runnable walkthrough</a> for build commands, the merge template, expected responses, role-specific screens and recovery limits. This demonstration creates no managed Thread/Run or Spend entry. It does not validate an LLM's quality, execute an external write or configure a production multi-replica application store.</p>
 
         <h2 id="managed-langgraph">Managed LangGraph and LangGraph.js</h2>
+        <p class="note"><strong>Unreleased loader candidate:</strong> the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md">bounded TypeScript tooling update</a>
+          selects tsx 4.23.16 and Node declarations 26.6.12 while keeping Node
+          22.19 as the runtime minimum. Its compiled LangGraph command registers
+          the loader for TypeScript agents, including enums and namespaces.
+          Type declarations do not upgrade your Node executable. Public v0.11.0
+          remains unchanged; use matching source-built revisions to evaluate this candidate.
+        </p>
         <p>
           The default Python and TypeScript <code>runkite-runner</code> commands
           execute LangGraph and LangGraph.js in separate workers. Install with
@@ -365,7 +373,7 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           explains the qualified bounds. This does not replace public v0.11.0 packages.
         </p>
         <p id="native-interrupt-responses"><strong>Unreleased response repair:</strong>
-          the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md">#168 fix candidate</a>
+          the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md">accepted source repair for #168</a>
           preserves literal <code>false</code>, zero, empty string and null through
           the saved native interrupt ID. An explicit target must match; otherwise
           only a single pending interrupt can be inferred. Missing responses or

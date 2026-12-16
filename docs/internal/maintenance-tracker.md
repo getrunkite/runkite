@@ -8,6 +8,15 @@ promotions sequential. A second focused PR may qualify while the previous
 merge completes its main checks; publication still needs its exact current-main
 source and separate live acceptance.
 
+## Current batch boundary
+
+#170 has main acceptance and #168 is closed. Accept the bounded runner
+loader/Node declaration batch, including its reproduced CLI defect #171.
+Additional nonblocking findings enter the backlog. Make an explicit release-scope
+choice after this batch instead of automatically starting the next dependency
+group. Remaining Admin/Go updates and major migrations can be deferred through
+that decision; their mere presence is not a pre-release failure.
+
 ## Completed delivery
 
 - **v0.11.0 runtime and Cloudflare publication:** complete within the recorded
@@ -167,9 +176,10 @@ source and separate live acceptance.
    storage family. [PR #169](https://github.com/getrunkite/runkite/pull/169)
    passed all 22 checks with no unresolved review threads and merged normally
    through the personal account as `68c46f37`. Separate main Review HA
-   `49768081484`, audit, milestone, wire and AG-UI runs passed. Main CI
-   `49768081543` was still running during fix preparation; new artifacts retain
-   their own gate. The baseline and dependency candidate both fail bare scalar-false resume,
+   `49768081484`, audit, milestone, wire and AG-UI runs passed. Full main CI
+   `49768081543` also passed. Pages `49774207799` passed source and actual deploy;
+   live-host and Cloudflare acceptance remain separate. New runtime artifacts
+   retain their own gate. The baseline and dependency candidate fail scalar-false resume,
    recorded separately in [#168](https://github.com/getrunkite/runkite/issues/168).
    This dependency update does not repair that pre-existing limitation.
 
@@ -180,7 +190,23 @@ source and separate live acceptance.
    a new false-after-worker-restart case, and direct Postgres true/false resume.
    The full API suite and HTTP/WebSocket queued-envelope checks pass. Engineering,
    API and Try Agent handbook guidance retain graph-owned decision semantics.
-   Keep #168 open until this separate fix has PR and merged-main acceptance.
+   [PR #170](https://github.com/getrunkite/runkite/pull/170) passed all 21 checks
+   with no unresolved threads and merged as `119e6d64`. Full main CI `49788091575`
+   and all nine companion runtime workflows passed on that source. The
+   [acceptance comment](https://github.com/getrunkite/runkite/issues/168#issuecomment-7770338914)
+   records the source and consuming checks; #168 is closed. Pages `49788510115`
+   passed its source guard and skipped deployment. Later `49794540011` passed
+   source and actual deploy jobs; live-host checks, Cloudflare and new artifacts
+   remain separate.
+
+   The bounded [runner tooling candidate](runner-tooling-refresh-dec2026.md)
+   selects tsx 4.23.16/esbuild 0.28.2 and Node declarations 26.6.12, retaining
+   Node 22.19 and the accepted graph/telemetry families. It also registers the
+   loader in the compiled LangGraph command for the independently reproduced
+   [#171](https://github.com/getrunkite/runkite/issues/171) gap. Local native,
+   installed-package, module/factory, CLI and restart checks pass on both Nodes.
+   Keep #171 open for this candidate's PR/main acceptance. Stop expansion here
+   and decide the next release scope before taking another dependency group.
    Keep #53 open until each has qualification or a deliberate deferral.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
    npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.

@@ -86,6 +86,8 @@ async function main(): Promise<void> {
       }),
     });
   } else if (!args.framework || args.framework === "langgraphjs") {
+    const { register } = await import("tsx/esm/api");
+    register();
     await runWorker(opts);
   } else {
     throw new Error(`unsupported framework ${args.framework}; use langgraphjs or ai-sdk`);

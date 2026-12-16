@@ -64,6 +64,9 @@ continuation and Postgres saver checks, and the separate scalar-false limitation
 The subsequent [native response repair](internal/langgraph-scalar-resume.md)
 records exact falsy values, command envelopes, selected interrupts and actual
 worker-restart qualification without changing a graph's response schema.
+The [bounded loader/declaration refresh](internal/runner-tooling-refresh-dec2026.md)
+records the actual compiled CLI, TypeScript graph/factory loading, package
+consumer evidence and the scope boundary before the next release decision.
 The [Admin dependency refresh](internal/admin-dependency-refresh-dec2026.md)
 records coherent UI families, the corrected Node floor, current audit and actual
 Go-served desktop/mobile observations, including a separate Search focus gap.
