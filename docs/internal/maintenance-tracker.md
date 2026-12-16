@@ -1,6 +1,6 @@
 # Ordered maintenance tracker
 
-Updated December 16, 2026 (India). This is the current queue, not a promise that every
+Updated December 17, 2026 (India). This is the current queue, not a promise that every
 historical idea is implemented. Keep each entry linked to its issue, accepted
 scope and evidence. Following the maintainer's later December 15 instruction,
 allow up to two qualification pipelines. Keep merges, main acceptance and live
@@ -10,24 +10,32 @@ source and separate live acceptance.
 
 ## Current batch boundary
 
-#172 passed all 22 PR checks and merged as f19707d7. Full main CI
-49804241646 and the observed companion workflows passed;
-[#171 is closed](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272). Scope is frozen for the
-[v0.11.1 maintenance candidate](release-candidate-v0111.md).
-Defer Admin plugin-react, Admin oxlint, Go keyfunc, Prometheus client and SQLite
-under #53, together with the already separated major migrations. Additional
-nonblocking findings enter the backlog. Qualification, publisher checks and
-both-host website acceptance remain separate ordered stages; public v0.11.0
-is unchanged until a new release passes actual public-artifact verification.
+Runtime scope is frozen. PR #174 merged as
+`d65d7a39da87a72a323bff485c5cd6478868d5ed` after all 13 PR checks passed;
+its main CI `49861686110` and Review HA `49861685984` passed separately.
+The genuine [v0.11.1 publication](release-verification-v0111.md) now has
+actual public archive, package, installed-consumer, provenance and image evidence.
+The runner's replacement npm publisher is Valid after its real OIDC upload.
+Original Release `49868028948` retains its final runner lookup failure;
+successful recovery `49873041900` verified already-matching npm versions and
+original retained PyPI files without a new upload.
 
-#173 then passed all 25 PR checks and merged as `3971406c`. Full main CI
-49842679135 and all eight companion runtime workflows passed. The
-[current checkpoint](release-candidate-v0111.md#browser-and-publisher-checkpoint)
-records the archive-served Chrome and actual Save pass, runner npm Expired and
-governance Valid observations, authenticated PyPI ownership/binding and the
-user-entered runner-only token configuration. Upload authority is untested. Next comes
-publisher readiness, genuine publication/public-payload verification and both
-website hosts. The deferred dependency backlog stays frozen.
+The final preview version `45242150-6bdd-494a-a460-2f2e1fe15784` passed
+197 HTTP checks with all twelve complete archives and actual personal Chrome
+save/hash verification. The remaining order at this checkpoint is:
+
+1. Retain the completed three-version preview and its exact Worker version.
+2. Merge only green website/documentation source, accept its own main checks
+   and actual independent GitHub Pages deployment and downloads.
+3. Promote the exact qualified Cloudflare version, then verify apex and `www`
+   delivery and actual browser file saves. No DNS change is needed.
+4. Close #153 and #48 with the publication and live-site acceptance evidence.
+
+Do not start another dependency batch during this rollout. Admin plugin-react,
+Admin oxlint, Go keyfunc, Prometheus client and SQLite remain deferred under
+#53 with the separately scoped major migrations. #52 still requires an actual
+independent assessment. Maintainer tests, publication and this documentation
+pass do not replace that assessment, customer-provider access or production soak.
 
 ## Completed delivery
 
@@ -238,18 +246,17 @@ website hosts. The deferred dependency backlog stays frozen.
    and actual untested areas. Obtain an actual independent reviewer and their
    findings. Existing maintainer tests and this documentation audit do not
    satisfy external assessment, real customer-provider access or production soak.
-3. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
+3. **Runner npm publication acceptance, [#153](https://github.com/getrunkite/runkite/issues/153)
    and [#48](https://github.com/getrunkite/runkite/issues/48).**
-   A fresh December 16 personal npm Settings read still showed runner Expired.
-   Repository/workflow and direct publishing permission match; its card did not
-   expose connection ID or environment. Governance was separately Valid with
-   its exact binding reviewed. Neither connection changed, and the npm CLI
-   session returned 401. Follow the
-   [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
-   Preflight documentation is merged. Replace the connection immediately before a
-   genuine release is ready, then require an actual new OIDC upload, skipped
-   fallback and matching public bytes/provenance. Keep the issue open until
-   that final acceptance. Do not create a throwaway version or change v0.11.0.
+   The expired connection was replaced with the explicitly reviewed equivalent
+   binding immediately before the genuine v0.11.1 release. Original-run logs
+   show initially absent packages, successful runner and governance OIDC steps
+   and skipped fallbacks. Actual public bytes, cryptographic provenance and
+   installed contracts passed. Fresh personal Settings shows runner Valid.
+   [Publication evidence](release-verification-v0111.md) preserves the original
+   final lookup failure and successful already-matching recovery separately.
+   Close these issues after the linked documentation and both-host rollout
+   acceptance, without a throwaway version or any change to older bytes.
 
 Urgent confirmed defects or advisories can change the order. Record the reason
 and affected scope before starting another change pipeline.
@@ -278,9 +285,9 @@ qualified runtime release.
   A bounded historical pass does not qualify later code, production or a
   long-duration soak.
 - [#48 immutable npm recovery](https://github.com/getrunkite/runkite/issues/48):
-  implementation and matching-existing recovery are complete. Governance has
-  live OIDC evidence, while runner acceptance remains linked to #153. Keep open
-  until that requirement is met.
+  implementation, genuine runner/governance OIDC upload, skipped fallback,
+  public bytes/provenance and installed contracts have v0.11.1 evidence.
+  Final closure is paired with #153 and the public-site acceptance above.
 - [#49 workload identity](https://github.com/getrunkite/runkite/issues/49#issuecomment-7735349653):
   closed with certificate/URI/key/expiry ownership, same-fleet rejection,
   reclaim and deployment/rotation evidence. The public v0.11.0 installed npm

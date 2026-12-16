@@ -14,8 +14,10 @@ Admin UI. Separate Python or Node.js runners execute your agent's SDK loop.
 serves the docs, recorded previews and verified downloads independently of the
 custom domain. Both websites are static; run the control plane yourself.
 
-**Current release: [v0.11.0](https://github.com/getrunkite/runkite/releases/tag/v0.11.0).**
-Upgrading an existing deployment requires stopped writers, restorable backups,
+**Current release: [v0.11.1](https://github.com/getrunkite/runkite/releases/tag/v0.11.1).**
+Upgrading from 0.11.0 to 0.11.1 adds no Runkite-managed SQL migration. Use
+matching planes and runners and preserve backups, approvals and uncertain outcomes.
+Older deployments crossing the 0.11.0 boundary require stopped writers, restorable backups,
 Postgres/SQLite migration 24 or MySQL migration 25, and matching enforcing
 planes, runners and custom integrations. Preserve approvals and reconcile
 uncertain effects. Automatic SQL downgrade is refused. Read the
@@ -59,9 +61,9 @@ for Postgres + Redis, client authentication, runner tokens and TLS.
 **Terminal 1: build the matching release and leave the plane running.**
 
 ```bash
-git clone --branch v0.11.0 --depth 1 \
-  https://github.com/getrunkite/runkite.git runkite-v0.11.0
-cd runkite-v0.11.0
+git clone --branch v0.11.1 --depth 1 \
+  https://github.com/getrunkite/runkite.git runkite-v0.11.1
+cd runkite-v0.11.1
 CGO_ENABLED=0 make build
 ./runkite dev --config examples/echo_agent/langgraph.json \
   --port 2026 --grpc-port 50051
@@ -71,7 +73,7 @@ CGO_ENABLED=0 make build
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "runkite-runner==0.11.0"
+.venv/bin/python -m pip install "runkite-runner==0.11.1"
 .venv/bin/runkite-runner --config examples/echo_agent/langgraph.json \
   --grpc-address 127.0.0.1:50051 --http-address http://127.0.0.1:2026
 ```
@@ -162,7 +164,7 @@ Read [trust and governance](docs/trust-governance.md),
 - **Build:** [Quickstart](docs/quickstart.md), [clients](docs/client-sdk.md), [configuration](docs/configuration.md), [authentication](docs/auth.md).
 - **Operate:** [Admin](docs/admin.md), [connectors](docs/connectors.md), [operations and upgrades](docs/ops-runbook.md), [API reference](docs/api.md).
 - **Understand decisions:** [Engineering notebook](docs/internal/engineering-notebook/README.md), [focused design records](docs/README.md), [release history](CHANGELOG.md).
-- **Verify availability:** [v0.11.0 publication record](docs/internal/release-verification-v0110.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
+- **Verify availability:** [v0.11.1 publication record](docs/internal/release-verification-v0111.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
 
 ## Development
 

@@ -2,11 +2,12 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
-The [v0.11.1 maintenance candidate](internal/release-candidate-v0111.md) freezes
-source scope through #172. Its local artifact and bounded archive-served browser
-checks passed. The [current checkpoint](internal/release-candidate-v0111.md#browser-and-publisher-checkpoint)
-keeps merged-main acceptance and per-project publisher limitations visible.
-Candidate metadata does not make a new public release available.
+The [v0.11.1 publication record](internal/release-verification-v0111.md) binds
+actual public artifacts to tag source d65d7a39. Four archive executions, six
+registry distributions, five installed-consumer contracts, six image variants
+and publisher provenance passed their recorded checks. Website preview and
+live-host acceptance remain separate. The
+[candidate record](internal/release-candidate-v0111.md) preserves earlier evidence.
 
 **v0.11.0 is published and its actual release artifacts are verified.** The
 [publication record](internal/release-verification-v0110.md) binds final source
@@ -19,7 +20,7 @@ Read the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrad
 The [candidate record](internal/release-candidate-v0110.md) preserves dated
 qualification history and each earlier result's measured scope.
 
-Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.11.0 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
+Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.11.1 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 
 | Doc | Topic |
 |-----|-------|

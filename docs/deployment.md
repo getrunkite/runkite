@@ -9,7 +9,12 @@ demo Admin is currently offline; local and self-hosted deployments below are
 independent of that demo. See [public website hosting](site-hosting.md) for the
 custom domain and retained `/admin/` route.
 
-**Current deployment upgrade to v0.11.0:** stop writers, verify restorable
+**Current maintenance upgrade, 0.11.0 to 0.11.1:** use matching planes and
+runners; this patch adds no Runkite-managed SQL migration. Preserve backups,
+approvals and uncertain external outcomes. See the
+[publication record](internal/release-verification-v0111.md).
+
+**Crossing the v0.11.0 policy-authority boundary:** stop writers, verify restorable
 backups, apply Postgres/SQLite migration 24 or MySQL migration 25, and replace
 enforcing planes, runners and custom policy integrations together. Preserve
 approvals and reconcile uncertain effects. Automatic SQL downgrade is refused.

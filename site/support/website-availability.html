@@ -5,7 +5,7 @@
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Website availability · Runkite Docs</title>
-    <meta name="description" content="Runkite's Cloudflare and GitHub Pages websites, verified v0.11.0 and v0.10.0 downloads and separate runtime dependencies." />
+    <meta name="description" content="Runkite static website delivery, original v0.11.1, v0.11.0 and v0.10.0 downloads, and separate runtime dependencies." />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E"
@@ -25,7 +25,7 @@
       <aside class="sidebar">
         <a class="brand" href="../">run<span>kite</span></a>
         <p class="brand-sub">docs</p>
-        <nav aria-label="Page navigation"><a href="../downloads/">Download v0.11.0</a>
+        <nav aria-label="Page navigation"><a href="../downloads/">Download v0.11.1</a>
           <a href="install.html">Installation guide</a>
           <a href="./">Documentation</a>
           <a href="try.html">Demo guide</a>
@@ -34,7 +34,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar"><a href="../">Product</a><a href="./">Documentation</a><a href="../downloads/">Downloads</a></div>
         <h1>Website availability</h1>
-        <p class="lede">The website, docs and original v0.11.0 downloads are available on Cloudflare and GitHub Pages, with v0.10.0 retained. Your self-hosted runtime remains separate.</p>
+        <p class="lede">The static catalog includes original v0.11.1 downloads, with v0.11.0 and v0.10.0 retained. Cloudflare and GitHub Pages are separate publication targets. Your self-hosted runtime remains separate.</p>
         <p>Last reviewed: December 15, 2026. Public GitHub repository access and Actions have recovered operationally. A formal Support clearance decision, the restriction's cause and appeal routing have not been verified. The maintainer authorized proceeding with the release while keeping the appeal separate.</p>
         <h2 id="alternate-website">Keep the alternate address</h2>
         <p>Use <a href="https://getrunkite.github.io/runkite/">getrunkite.github.io/runkite/</a> if the custom domain is unavailable. Its <a href="https://getrunkite.github.io/runkite/support/">documentation</a>, recorded previews and <a href="https://getrunkite.github.io/runkite/downloads/">complete download catalog</a> work without visiting getrunkite.com. The independent address and actual downloaded archive bytes were verified on December 15, 2026. It still depends on GitHub availability.</p>
@@ -42,16 +42,16 @@
         <h2 id="available">Website and download scope</h2>
         <ul>
           <li>The product pages, documentation, engineering pages and recorded Admin previews are static website content.</li>
-          <li>The <a href="../downloads/">download catalog</a> hosts eight original Linux and macOS control-plane archives across v0.11.0 and v0.10.0, two original checksum files and six released OpenAPI documents.</li>
-          <li>Sizes and SHA256 digests were matched to original release metadata before upload and checked again through the deployed download paths. Verify the archive you receive before extracting or running it.</li>
+          <li>The <a href="../downloads/">download catalog</a> contains twelve original Linux/macOS archives across v0.11.1, v0.11.0 and v0.10.0, three original checksum files and nine released OpenAPI documents.</li>
+          <li>Before upload, original file sizes and SHA256 digests must match their release metadata. Each host has a separate complete-download verification step after deployment. Verify the archive you receive before extracting or running it; a source merge alone does not verify a live host.</li>
         </ul>
         <h2 id="github-dependencies">Resources that remain separate</h2>
         <p>The GitHub repository, issues, pull requests, GitHub Releases pages, source checkout instructions, Helm chart, runnable source examples and GHCR images remain dependent on GitHub access. Publishing this website does not restore those resources or establish whether a particular image pull succeeds.</p>
-        <p>npm and PyPI runner and governance packages are separate registry channels. They have not been copied into this mirror. The v0.11.0 publication record includes exact public distribution checks and four installed-consumer contracts. A reachable package page or a website deployment alone is not proof of a successful installation in your environment. Use matching versions and validate your own environment through the <a href="install.html#packages">installation map</a>.</p>
+        <p>npm and PyPI runner and governance packages remain separate registry channels and are not copied into this mirror. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0111.md">v0.11.1 record</a> separates actual public files, installed-consumer checks and publisher authority. Validate your own environment through the <a href="install.html#packages">installation map</a>.</p>
         <h2 id="release-boundary">Release and runtime boundary</h2>
-        <p><strong>v0.11.0 is the verified current runtime release.</strong> The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0110.md">publication record</a> binds eight GitHub files, four archive executions, four registry projects and six container platform variants to immutable source. The original npm jobs failed; a separate package-only recovery passed after personal runner publication. That recovery does not validate the runner's automated OIDC authority. Follow the <a href="ops.html#v0110-policy-authority-upgrade">coordinated upgrade</a>. Earlier download bytes stay unchanged.</p>
+        <p><strong>v0.11.1 is the verified current runtime release.</strong> Its <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0111.md">publication record</a> binds actual artifacts and their qualification limits to immutable source. Use matching components; upgrades from older lines retain the <a href="ops.html#v0110-policy-authority-upgrade">coordinated requirements</a>. Earlier download bytes stay unchanged. A website update does not upgrade an installed runtime.</p>
         <p>The public website does not run your control plane, agents, database or queue. It does not upgrade an installed binary or its embedded Admin. The <a href="../admin/">shared Admin availability page</a> remains separate from the recorded previews and your own <a href="production.html">self-hosted deployment</a>.</p>
-        <p>Help links in the released v0.11.0 self-hosted Admin still open the custom-domain documentation. If that domain is unavailable, open the alternate documentation address above and select the corresponding guide. Publishing a new website does not change those links inside an existing binary.</p>
+        <p>Help links in the released v0.11.0 and v0.11.1 self-hosted Admin still open the custom-domain documentation. If that domain is unavailable, open the alternate documentation address above and select the corresponding guide. Publishing a new website does not change those links inside an existing binary.</p>
       </main>
     </div>
   </body>

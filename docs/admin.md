@@ -23,7 +23,7 @@ elsewhere. Type to filter, use the arrow keys to choose a result and press Enter
 to activate the highlighted result. Matching is fuzzy, so check the highlight.
 Escape, Close and clicking outside dismiss the palette; the shortcut also toggles it.
 
-The unreleased source fix for [#163](https://github.com/getrunkite/runkite/issues/163)
+The v0.11.1 fix for [#163](https://github.com/getrunkite/runkite/issues/163)
 returns focus to the control that opened Search. If that control is unavailable,
 it uses the visible Search button, then the main content anchor. Navigation,
 Docs and sign-out retain their own focus destination. Published v0.11.0 has the

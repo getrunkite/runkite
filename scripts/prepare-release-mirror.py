@@ -19,6 +19,7 @@ BASE_URL = "https://getrunkite.com/downloads/v0.10.0/"
 RELEASES = {
     "0.10.0": "33cf561355e3b7284e1964de4b7f763d2925233b",
     "0.11.0": "836f9b51a55a4858e38728fa5fc6388eeec073a8",
+    "0.11.1": "d65d7a39da87a72a323bff485c5cd6478868d5ed",
 }
 MAX_SIZE = 25 * 1024 * 1024
 

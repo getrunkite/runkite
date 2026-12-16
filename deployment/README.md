@@ -1,5 +1,21 @@
 # Website recovery on Cloudflare
 
+## December 17 v0.11.1 publication
+
+The published v0.11.1 artifacts passed their recorded public-file, runtime,
+installed-consumer, image and provenance checks. The
+[publication record](../docs/internal/release-verification-v0111.md) preserves
+original Release failure and package-only recovery separately. The new website
+bundle includes all three immutable release sets. Preview, exact-version
+promotion and each live host still need their own acceptance; this source
+update alone does not establish deployment. Retain the prior Worker version
+as rollback evidence. The final undeployed version
+`45242150-6bdd-494a-a460-2f2e1fe15784`, from source `94f10a90`, passed 197 HTTP
+checks, all twelve complete archives and the personal Chrome file-save/hash
+check. Production promotion and independent Pages acceptance remain separate;
+the final live results are linked from the publication record and #48.
+
+
 ## December 15 multi-version publication
 
 The actual v0.11.0 release artifacts passed their public/runtime gates. See the
@@ -40,7 +56,7 @@ verified content rollback point. These are dated observations, not a claim
 that a later merge or upload has reached either host.
 
 Current CI and Pages
-hydrate original v0.10.0 and v0.11.0 files from GitHub through `--fetch-github`.
+hydrate original v0.10.0, v0.11.0 and v0.11.1 files from GitHub through `--fetch-github`.
 Pages publishes only qualified current `main` at its separate `/runkite/`
 target. Cloudflare promotion remains manual. The
 [hosting runbook](../docs/site-hosting.md#independent-pages-publication-acceptance-and-recovery)

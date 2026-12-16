@@ -200,7 +200,9 @@ POST   /runs/{runID}/cancel        Cancel run by ID (query params: wait, action 
 
 Create-run accepts an optional `checkpoint_ref` (opaque past-checkpoint id) for time-travel resume. LangGraph runners map it to `configurable.checkpoint_id`; non-LangGraph runners fail the run rather than ignore it. Empty/whitespace values are treated as absent (resume from the thread's latest checkpoint). The control plane does not verify the id exists before dispatch.
 
-### Native interrupt responses (unreleased repair)
+<a id="native-interrupt-responses-unreleased-repair"></a>
+
+### Native interrupt responses (v0.11.1)
 
 The TypeScript LangGraph [#168 repair](internal/langgraph-scalar-resume.md)
 preserves falsy response values. A create-run body, including `/runs/wait`, can
@@ -221,8 +223,8 @@ target selection in every framework, and unsupported runners still reject resume
 
 Graph code interprets the answer. Framework resume is separate from a connector
 approval, and a success result does not prove an external action occurred.
-Public v0.11.0 is unchanged; the source repair needs matching newly released
-server/runner artifacts before being treated as an installed fix.
+Use matching v0.11.1 server/runner artifacts for this repair. Prior immutable
+versions retain their shipped contract.
 
 ### Public MCP agent tools
 

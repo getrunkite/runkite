@@ -4,7 +4,7 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
-## 0.11.1 (candidate, not published)
+## 0.11.1 (published)
 
 Scope is frozen through #172. The [candidate record](docs/internal/release-candidate-v0111.md)
 orders source, artifact, publisher and website acceptance. Deferred #53 groups

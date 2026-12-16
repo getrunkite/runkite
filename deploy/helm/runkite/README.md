@@ -21,7 +21,8 @@ Minimal Kubernetes packaging for a multi-replica Runkite control plane
 
 ## Coordinated upgrade
 
-The current chart source identifies v0.11.0. For an existing installation,
+The current chart source identifies v0.11.1. This patch adds no SQL migration
+over v0.11.0. For older installations,
 follow the [v0.11.0 writer stop, backup and migration procedure](../../../docs/ops-runbook.md#v0110-policy-authority-upgrade)
 before replacing all enforcing planes and matching runners. A chart version
 or successful template render alone does not qualify your cluster rollout.
