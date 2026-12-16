@@ -85,10 +85,9 @@ source and separate live acceptance.
    races, wire and packaged strict-mTLS checks. Separate main CI, Review HA,
    policy/identity races, OTLP wire and all 14 observed source workflows passed,
    including actual Pages source/deploy run 49636856159. Earlier Action checks
-   do not qualify these runtime changes. Bot #134 now targets newer OTLP proto
-   1.12.0 and remains a separate compatibility review, not a superseded 1.11.1
-   proposal. Its mistaken closure was corrected with an explicit reopening;
-   newly triggered runs were cancelled to preserve the planned queue.
+   do not qualify these runtime changes. The later #134 target was newer OTLP
+   proto 1.12.0, not a superseded 1.11.1 proposal. Its mistaken closure was
+   corrected with an explicit reopening; the later acceptance is recorded below.
    The following [TypeScript family](typescript-telemetry-refresh-dec2026.md)
    retains SDK 2/API 1.9 compatibility and patched protobufjs
    7.6.6. Both supported Node versions passed 307 local tests, with two explicit
@@ -136,20 +135,25 @@ source and separate live acceptance.
    Later `49738741873` passed source and actual deploy jobs; live HTTP/browser
    requalification and the Cloudflare support companion remain separate.
 
-   The [OTLP 1.12 follow-up](otlp-proto-112-qualification.md) updates existing
-   [#134](https://github.com/getrunkite/runkite/pull/134) as the second focused set:
+   The [OTLP 1.12 follow-up](otlp-proto-112-qualification.md) qualified existing
+   [#134](https://github.com/getrunkite/runkite/pull/134):
    proto 1.12.0, gateway 2.34.0, gRPC 1.85.1 and the required genproto pair.
    Local graph, checksum/tidy, actual default-gRPC/HTTP export, auth/bridge
    races, API/cmd, full Go build and dated vulnerability checks passed.
-   Its hosted PR/main and eventual runtime publication remain separate gates.
+   Final head `378c4f20` passed all 21 checks and merged normally as `025da688`.
+   Separate Review HA `49744757423` passed; full main CI `49744757387` was
+   still running in the documentation check.
+   Main acceptance and eventual runtime publication remain separate gates.
    Exporter setup is unchanged; the public engineering page links the note
    without rebuilding Admin assets.
    Refresh every proposal's actual current diff before closing or merging it.
-   The original ten-PR inventory is historical. The latest read finds only
-   formatter #107 closed at its older 3.10.1 target and the newer OTLP #134 open.
-   Keep #53 open until accepted scope is complete and remaining major migrations
-   have explicit decisions. Foundation Actions/Pages internals, SDK 3/API 1.10,
-   Helm 4, Admin TypeScript 7 and npm 12 are separate compatibility scopes.
+   The original bot inventories are historical. Formatter #107 and OTLP #134
+   are closed, but that does not complete the original #53 backlog. The
+   [next-release plan](next-release-readiness-dec2026.md#residual-dependency-decisions-under-53)
+   now lists the remaining runner/tooling/Go patch and minor targets explicitly.
+   Keep #53 open until each has qualification or a deliberate deferral.
+   Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
+   npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.
    Retain security gates, immutable Action pins and independent npm version domains.
 2. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    The [reviewer handoff](../security-assessment.md) now targets immutable
@@ -159,7 +163,7 @@ source and separate live acceptance.
    satisfy external assessment, real customer-provider access or production soak.
 3. **Next-release runner npm publication, [#153](https://github.com/getrunkite/runkite/issues/153)
    and [#48](https://github.com/getrunkite/runkite/issues/48).**
-   Current blocker confirmed: the runner Trusted Publisher shows Expired.
+   The last visible check, December 15, showed the runner Trusted Publisher Expired.
    Repository/workflow and direct publishing permission match, but the CLI
    does not expose expiry. Add and follow the
    [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).

@@ -1,5 +1,15 @@
 # Runkite engineering notebook
 
+## December 16 next-release boundary
+
+The [release-readiness record](../next-release-readiness-dec2026.md) follows
+the accepted OTLP proposal through its normal merge and separates remaining
+main acceptance, release-scope decisions, exact artifacts, per-package authority
+and each website host. An empty bot-PR list does not finish an older maintenance
+issue: #53 also contains unqualified patch/minor groups and separate major
+migrations. Keep that residual ledger visible instead of calling every old
+proposal accepted after the last active bot branch merges.
+
 ## December 16 dependency consumers and evidence
 
 The [OTLP 1.12 follow-up](../otlp-proto-112-qualification.md) illustrates a

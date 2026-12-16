@@ -52,6 +52,9 @@ default-protocol export regression, with local and hosted evidence separated.
 The [OTLP proto 1.12 follow-up](internal/otlp-proto-112-qualification.md) qualifies
 the newer Go graph separately, preserving exporter configuration and immutable
 public v0.11.0 artifacts.
+The [next maintenance release plan](internal/next-release-readiness-dec2026.md)
+orders the remaining scope decisions, versioning, artifact qualification,
+publisher checks and independent website delivery.
 The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
 records the paired SDK/exporter family, API peer bound, compatible protobuf
 security patch and actual source/installed-package wire qualification.
