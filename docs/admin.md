@@ -16,6 +16,21 @@ The walkthrough GIF shows an earlier navigation sequence. Try agent and Spend
 are documented below, and Pending now includes app-owned in-process approvals
 as well as connector approvals.
 
+## Search and keyboard navigation
+
+Open **Search** in the header, or press **Cmd+K** on macOS and **Ctrl+K**
+elsewhere. Type to filter, use the arrow keys to choose a result and press Enter
+to activate the highlighted result. Matching is fuzzy, so check the highlight.
+Escape, Close and clicking outside dismiss the palette; the shortcut also toggles it.
+
+The unreleased source fix for [#163](https://github.com/getrunkite/runkite/issues/163)
+returns focus to the control that opened Search. If that control is unavailable,
+it uses the visible Search button, then the main content anchor. Navigation,
+Docs and sign-out retain their own focus destination. Published v0.11.0 has the
+earlier dismissal behavior; updating public documentation alone does not update
+an installed binary. The [engineering record](internal/admin-search-focus.md)
+retains the decision, regression coverage and browser qualification limits.
+
 ```
 runkite serve --config langgraph.json
 # -> Admin UI: http://localhost:2026/admin/

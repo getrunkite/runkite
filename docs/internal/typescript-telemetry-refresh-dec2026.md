@@ -134,7 +134,13 @@ local optional skips did not establish. The separate
 also passed. The local watcher had exited on a GitHub GraphQL read timeout;
 that was not an observed CI failure, and no rerun was used to hide it.
 
-Current-main acceptance is still running at this update. The local Admin branch
+Current-main [CI](https://github.com/getrunkite/runkite/actions/runs/49708787967),
+[Review HA](https://github.com/getrunkite/runkite/actions/runs/49708787844),
+[OTLP wire](https://github.com/getrunkite/runkite/actions/runs/49708788296) and
+all nine observed source runs passed. Actual
+[Pages source/deploy](https://github.com/getrunkite/runkite/actions/runs/49713157504)
+also passed. A fresh read found the superseded #102 closed; this record does not
+attribute who closed it. The local Admin branch
 fast-forwarded to the merge after confirming the complete Git trees were equal
 (`3eb5739dcd1254add6b1e9c3151f6063f747fde0`). That preserves source identity,
 but does not substitute for separate main checks or new public artifacts.

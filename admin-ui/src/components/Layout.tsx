@@ -1,10 +1,22 @@
-import { useEffect, useState } from "react";
-import { Outlet } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router";
+import { createPaletteFocusReturn } from "../lib/paletteFocus";
 import { AppSidebar, NavLinks, SidebarBrand, SignOutButton } from "./app-sidebar";
 import { AppHeader } from "./app-header";
 import { CommandPalette } from "./command-palette";
 import { isPublicDemoHost } from "./common";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+
+function isUsablePaletteTarget(target: HTMLElement): boolean {
+  if (!document.hasFocus()) return false;
+  if (!target.isConnected || target.ownerDocument !== document) return false;
+  if (target.matches(':disabled, [aria-disabled="true"]')) return false;
+  if (target.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+  const style = window.getComputedStyle(target);
+  if (style.visibility === "hidden" || style.visibility === "collapse") return false;
+  if (target.getClientRects().length === 0) return false;
+  return target.tabIndex >= 0 || target.hasAttribute("tabindex") || target.isContentEditable;
+}
 
 function DemoStrip() {
   if (!isPublicDemoHost()) return null;
@@ -22,19 +34,53 @@ function DemoStrip() {
 }
 
 export function Layout() {
+  const location = useLocation();
+  const route = useRef(location.key);
+  route.current = location.key;
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteOpenRef = useRef(false);
+  const [paletteOpening, setPaletteOpening] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  const [focusReturn] = useState(() => createPaletteFocusReturn<HTMLElement>({
+    activeElement: () => document.activeElement instanceof HTMLElement ? document.activeElement : null,
+    isTransientFocus: (target) => !target || target === document.body || target === document.documentElement
+      || Boolean(target.closest('[data-command-palette="true"]')),
+    isUsable: isUsablePaletteTarget,
+    searchFallback: () => Array.from(document.querySelectorAll<HTMLElement>("[data-palette-trigger]"))
+      .find(isUsablePaletteTarget) ?? null,
+    mainFallback: () => main.current,
+    focus: (target) => target.focus({ preventScroll: true }),
+  }));
+  const openPalette = useCallback((opener: HTMLElement | null) => {
+    if (paletteOpenRef.current) return;
+    paletteOpenRef.current = true;
+    setPaletteOpening(focusReturn.open(opener, route.current));
+    setPaletteOpen(true);
+  }, [focusReturn]);
+  const changePaletteOpen = useCallback((open: boolean) => {
+    if (open) {
+      openPalette(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    } else {
+      paletteOpenRef.current = false;
+      setPaletteOpen(false);
+    }
+  }, [openPalette]);
+
+  useEffect(() => () => focusReturn.cancel(), [focusReturn]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setPaletteOpen((v) => !v);
+        if (e.repeat) return;
+        if (paletteOpenRef.current) changePaletteOpen(false);
+        else openPalette(document.activeElement instanceof HTMLElement ? document.activeElement : null);
       }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [changePaletteOpen, openPalette]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
@@ -58,16 +104,24 @@ export function Layout() {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader
-            onOpenCommandPalette={() => setPaletteOpen(true)}
+            onOpenCommandPalette={openPalette}
             onOpenMobileNav={() => setMobileNavOpen(true)}
           />
-          <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+          <main ref={main} tabIndex={-1} className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
             <div className="mx-auto max-w-7xl">
               <Outlet />
             </div>
           </main>
         </div>
-        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={changePaletteOpen}
+          onLeave={() => focusReturn.cancel()}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (!paletteOpenRef.current) focusReturn.restore(paletteOpening, route.current);
+          }}
+        />
       </div>
     </div>
   );

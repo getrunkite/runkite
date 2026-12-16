@@ -13,6 +13,10 @@ PR, main-source and future release acceptance remain separate. The Admin browser
 pass also found a Search focus-restoration gap with unchanged baseline wiring,
 tracked independently as [#163](https://github.com/getrunkite/runkite/issues/163).
 This separates an observed defect from an unproved dependency-regression cause.
+The [focused repair record](../admin-search-focus.md) explains opener ownership,
+delayed Radix close callbacks and why helper tests and actual browser behavior
+are separate evidence. Support instructions distinguish this unreleased UI from
+the immutable public v0.11.0 bundle.
 
 ## December 15 independent website delivery
 

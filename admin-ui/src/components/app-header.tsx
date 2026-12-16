@@ -42,7 +42,7 @@ export function AppHeader({
   onOpenCommandPalette,
   onOpenMobileNav,
 }: {
-  onOpenCommandPalette: () => void;
+  onOpenCommandPalette: (opener: HTMLButtonElement) => void;
   onOpenMobileNav: () => void;
 }) {
   const { pathname } = useLocation();
@@ -76,7 +76,8 @@ export function AppHeader({
         <Button
           variant="outline"
           size="sm"
-          onClick={onOpenCommandPalette}
+          onClick={(event) => onOpenCommandPalette(event.currentTarget)}
+          data-palette-trigger
           className="hidden gap-2 text-muted-foreground sm:flex"
         >
           <Search className="size-3.5" />
@@ -85,7 +86,7 @@ export function AppHeader({
             {shortcutLabel()}
           </kbd>
         </Button>
-        <Button variant="ghost" size="icon" onClick={onOpenCommandPalette} className="sm:hidden" aria-label="Search">
+        <Button variant="ghost" size="icon" onClick={(event) => onOpenCommandPalette(event.currentTarget)} data-palette-trigger className="sm:hidden" aria-label="Search">
           <Search className="size-4" />
         </Button>
         <ModeToggle />
