@@ -62,6 +62,26 @@ Keep #153/#48 open until a genuine runner OIDC upload, skipped fallback and
 matching public bytes/provenance are observed. Keep independent assessment #52
 separate from maintainer qualification. #53 retains the deferred backlog.
 
+## Qualification finding: cached vendor updates
+
+The first local image build used fresh base-image resolution with cached layers.
+Its arm64 scan with the December 16 Trivy database passed the control plane but
+reported HIGH CVE-2026-150246 in the Debian runner images. The Python image had
+shadow packages 1:4.17.4-2+deb13u1; the TypeScript image had
+1:4.13+dfsg1-1+deb12u2. Debian's
+[security tracker](https://security-tracker.debian.org/tracker/CVE-2026-150246)
+identifies fixed versions 1:4.17.5-0+deb13u1 and
+1:4.13.1+dfsg1-0+deb12u1. A disposable Python-image apt-policy read confirmed
+the fixed candidate in trixie-security. No exploit was run.
+
+The existing Dockerfiles already upgrade vendor packages. Their upgrade layers
+were cached, so pulling a base alone did not rerun that step. Release publishing
+now explicitly disables layer cache for all three image families. Qualify fresh
+builds, retain the failed image receipts and repeat runtime/scanner checks on
+the new identities. This is a specific required-gate repair within the freeze,
+not acceptance of the deferred #53 proposals. Fixed-version availability is not
+proof that the rebuilt image contains it; inspect the actual inventory and scan.
+
 ## Upgrade sequence
 
 For 0.11.0 to 0.11.1, use matching plane/runner versions and a normal reviewed

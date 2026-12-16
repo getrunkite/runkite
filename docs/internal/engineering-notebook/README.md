@@ -2,6 +2,12 @@
 
 ## December 16 loader qualification and scope boundary
 
+The [v0.11.1 candidate finding](../release-candidate-v0111.md#qualification-finding-cached-vendor-updates)
+also explains why pulling a container base does not rerun a cached vendor update.
+Record the failed image identity, verify vendor patch availability, then build
+without cache and inspect the actual replacement. A green source job or a fixed
+package in a repository cannot substitute for that replacement-image evidence.
+
 The [bounded tooling record](../runner-tooling-refresh-dec2026.md) keeps two
 dependency updates and the directly reproduced compiled-CLI registration gap
 together. A parent loader can mask missing startup behavior in an installed
