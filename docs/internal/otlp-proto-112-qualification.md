@@ -105,9 +105,9 @@ Relevant accepted PR runs include
 [wire contracts](https://github.com/getrunkite/runkite/actions/runs/49739209530)
 and [milestone](https://github.com/getrunkite/runkite/actions/runs/49739209513).
 
-Separate Review HA 49744757423 passed after the merge; full main CI 49744757387
-was still running in the documentation check. Main acceptance and eventual
-rebuilt artifacts retain separate gates. The
+Separate full main CI 49744757387, Review HA 49744757423 and eight other observed
+runtime qualification runs passed after the merge. Eventual rebuilt artifacts
+retain a separate gate. The
 [next-release readiness plan](next-release-readiness-dec2026.md) identifies
 versioning, publisher preflight, actual artifacts, both website hosts and the
 remaining #53 decisions. The unchanged Go input hashes above also bind the

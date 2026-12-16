@@ -141,9 +141,9 @@ source and separate live acceptance.
    Local graph, checksum/tidy, actual default-gRPC/HTTP export, auth/bridge
    races, API/cmd, full Go build and dated vulnerability checks passed.
    Final head `378c4f20` passed all 21 checks and merged normally as `025da688`.
-   Separate Review HA `49744757423` passed; full main CI `49744757387` was
-   still running in the documentation check.
-   Main acceptance and eventual runtime publication remain separate gates.
+   Separate full main CI `49744757387`, Review HA `49744757423` and eight other
+   observed runtime qualification runs passed. Runtime publication remains a
+   separate gate.
    Exporter setup is unchanged; the public engineering page links the note
    without rebuilding Admin assets.
    Refresh every proposal's actual current diff before closing or merging it.
@@ -151,6 +151,23 @@ source and separate live acceptance.
    are closed, but that does not complete the original #53 backlog. The
    [next-release plan](next-release-readiness-dec2026.md#residual-dependency-decisions-under-53)
    now lists the remaining runner/tooling/Go patch and minor targets explicitly.
+   That documentation follow-up, [PR #167](https://github.com/getrunkite/runkite/pull/167),
+   passed all 13 checks and merged as `e392ac01`. Separate main CI `49752855965`
+   and Review HA `49752855768` passed. Pages `49753236933` skipped deployment;
+   later `49758455369` passed both source and actual deploy jobs. Live HTTP/browser
+   acceptance and the Cloudflare companion remain separate.
+
+   The next [LangGraph/checkpoint family](langgraph-checkpoint-refresh-dec2026.md)
+   candidate selects core 1.3.7, graph 1.4.21, checkpoint 1.1.6, Postgres saver
+   1.0.6 and SDK 1.12.10. Later primary advisories supersede the old backlog's
+   graph/checkpoint targets. Both Node versions passed all 321 current-source
+   native runner cases, actual installed-tarball continuation/wire tests, the
+   four-case SQLite matrix and a disposable PostgreSQL 17.12 saver round-trip.
+   Tilde bounds and the echo graph's own installation preserve the qualified
+   storage family. PR/main acceptance and new artifacts remain pending for this
+   candidate. The baseline and candidate both fail bare scalar-false resume,
+   recorded separately in [#168](https://github.com/getrunkite/runkite/issues/168).
+   This dependency update does not repair that pre-existing limitation.
    Keep #53 open until each has qualification or a deliberate deferral.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
    npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.

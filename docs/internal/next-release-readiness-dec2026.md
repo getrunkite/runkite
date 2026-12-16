@@ -6,7 +6,7 @@ The [maintenance tracker](maintenance-tracker.md) and live
 Public v0.11.0 remains the verified runtime release. This audit creates no
 new runtime version or tag.
 
-## Accepted source and remaining main gate
+## Accepted source and next candidate
 
 [PR #134](https://github.com/getrunkite/runkite/pull/134), head
 `378c4f2040ad8ea1f2fcdeaed82f13c7eb512ca1`, passed all 21 checks and merged
@@ -16,13 +16,15 @@ clean merge state and no unresolved review threads. Head and merge have the
 same Git tree, `ef1e5ca028e99234f425410fde5f286eded8b113`.
 
 This accepts the OTLP proto 1.12.0/gRPC 1.85.1 proposal within its
-[recorded qualification](otlp-proto-112-qualification.md). At preparation,
-separate [main CI 49744757387](https://github.com/getrunkite/runkite/actions/runs/49744757387)
-had started. [Review HA 49744757423](https://github.com/getrunkite/runkite/actions/runs/49744757423)
-passed in the subsequent documentation check, while full main CI was still
-running. Inspect its actual result before recording main acceptance.
-PR success and an identical tree do not substitute for observing those runs.
-Later documentation/version commits need their own appropriate source checks.
+[recorded qualification](otlp-proto-112-qualification.md). Separate
+[main CI 49744757387](https://github.com/getrunkite/runkite/actions/runs/49744757387),
+[Review HA 49744757423](https://github.com/getrunkite/runkite/actions/runs/49744757423)
+and eight other observed runtime qualification runs passed. The documentation
+follow-up [#167](https://github.com/getrunkite/runkite/pull/167) passed all 13
+checks and merged as `e392ac01`. Its separate main CI `49752855965` and Review
+HA `49752855768` passed. Later Pages `49758455369` passed source and actual
+deployment; live-host acceptance remains separate. Later dependency/version
+commits need their own appropriate source checks.
 
 The preceding Action, Go, TypeScript, Admin, Search and formatter batches have
 their own dated records in the tracker. Search #163 is closed after repaired
@@ -30,8 +32,9 @@ main acceptance; its new embedded UI still requires a new runtime release.
 
 ## Work before tagging
 
-1. **Finish source acceptance and freeze scope.** Observe #134's main results
-   and accept the documentation follow-up. Resolve or explicitly defer the
+1. **Finish source acceptance and freeze scope.** #134 and #167 have main
+   acceptance. Qualify the next LangGraph family candidate and resolve or
+   explicitly defer the
    residual #53 groups below. Recommend keeping the listed major migrations
    outside this maintenance release. A newly applicable advisory or compatibility
    failure can change that decision. No security gate or exception is relaxed.
@@ -112,6 +115,16 @@ each remaining scope has qualification or an explicit recorded deferral.
 The old Undici 8.10.2 proposal is superseded by current 8.12.2. The other
 patch/minor groups above need a deliberate release-scope decision; their mere
 existence is not evidence of a vulnerability or a release blocker.
+
+The subsequent [LangGraph family candidate](langgraph-checkpoint-refresh-dec2026.md)
+supersedes the table's historical graph/checkpoint targets with graph 1.4.21,
+checkpoint 1.1.6 and Postgres saver 1.0.6, plus coherent core 1.3.7 and SDK
+1.12.10. Its local source, installed-consumer, SQLite and disposable Postgres
+checks passed on Node 22.19/26.11. Candidate PR/main acceptance and actual new
+artifacts remain separate. It does not repair the baseline scalar-false resume
+limitation [#168](https://github.com/getrunkite/runkite/issues/168); resolve or
+explicitly defer that defect before freezing the release. The other table
+entries remain unchanged by this candidate.
 
 Recommend separate compatibility work for foundation Actions and nested Pages
 internals, OTel SDK 3/API 1.10, Helm 4, Admin TypeScript 7/npm 12, TanStack
