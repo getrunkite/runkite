@@ -9,10 +9,12 @@ command. Test that actual command without inherited hooks, then separately
 verify completed graph/factory execution and worker restart. Node declarations
 do not establish runtime API availability on the oldest supported Node.
 
-Finish this candidate's acceptance and make a release-scope choice. Additional
-nonblocking discoveries belong in the backlog; an older dependency inventory
-does not require an expanding sequence of fixes before every release. Keep
-deferred work visible without describing it as accepted or silently mandatory.
+#172 passed its 22 PR checks and merged as f19707d7; close #171 only after
+separate merged-main acceptance. The [v0.11.1 candidate](../release-candidate-v0111.md)
+now freezes scope and explicitly defers the five residual Admin/Go groups and
+the major migrations in #53. Additional nonblocking discoveries belong in the
+backlog. Qualify new artifacts instead of expanding the dependency inventory.
+Keep candidate, public-package and website acceptance distinct.
 
 #169's main CI passed, then #170 passed all 21 PR checks and merged as
 `119e6d64`. Its full main CI and nine companion runtime workflows passed;

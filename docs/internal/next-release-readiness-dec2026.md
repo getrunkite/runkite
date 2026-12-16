@@ -3,8 +3,9 @@
 December 16, 2026. This is an ordered release plan, not a publication record.
 The [maintenance tracker](maintenance-tracker.md) and live
 [#53 status](https://github.com/getrunkite/runkite/issues/53) retain ownership.
-Public v0.11.0 remains the verified runtime release. This audit creates no
-new runtime version or tag.
+Public v0.11.0 remains the verified runtime release. The
+[v0.11.1 candidate](release-candidate-v0111.md) freezes runtime scope through
+#172 and updates coordinated metadata. No new tag or publication is implied.
 
 ## Accepted source and next candidate
 
@@ -44,22 +45,18 @@ with bounded source acceptance; runtime publication remains separate.
 
 ## Work before tagging
 
-1. **Finish source acceptance and freeze scope.** #134 and #167 have main
-   acceptance, and #170 has main acceptance with #168 closed. Accept the bounded
-   [loader/declaration batch](runner-tooling-refresh-dec2026.md), then resolve or
-   explicitly defer the
-   residual #53 groups below. Recommend keeping the listed major migrations
-   outside this maintenance release. A newly applicable advisory or compatibility
-   failure can change that decision. No security gate or exception is relaxed.
-   Stop automatically adding new maintenance after this batch. Nonblocking
-   discoveries stay in the backlog for an explicit scope decision; exhausting
-   every historical proposal is not required before choosing a release candidate.
-2. **Choose a genuine next version.** VERSION, the two Python projects, two npm
-   packages and Helm chart/appVersion still say 0.11.0. Update coordinated
-   fields, owned lock entries and changelog together, then run the
-   [version consistency gate](../releasing.md#version-consistency-gate) with
-   the intended new tag. Private Admin/example versions and framework pins
-   remain independent. Review package READMEs before building immutable packages.
+1. **Accept merged main and retain the freeze.** #172 passed all 22 PR checks
+   and merged as f19707d7. Main CI 49804241646 must pass before #171 closes.
+   Runtime scope ends there. Explicitly defer the five residual Admin/Go groups
+   below and the already separated major migrations. Nonblocking discoveries
+   stay in the backlog; a required gate failure needs a specific blocking
+   decision. No security gate or exception is relaxed.
+2. **Prepare v0.11.1 metadata and package documentation.** Align VERSION, both
+   Python projects, both npm projects/owned locks and Helm chart/appVersion.
+   Preserve private Admin/example versions, protocol and framework pins. Run
+   the version gate with --tag v0.11.1. Write immutable package documentation
+   for the contents that will ship, without treating candidate metadata as a
+   public availability claim.
 3. **Qualify the final candidate.** Run current security and regression gates
    on the exact frozen source. Build and inspect four Darwin/Linux archives,
    both npm tarballs, both Python wheel/sdist pairs, four installed-consumer
@@ -146,8 +143,8 @@ record; #168 is closed with its merged-main acceptance linked above.
 The subsequent [tooling candidate](runner-tooling-refresh-dec2026.md) selects
 tsx 4.23.16 and Node types 26.6.12, superseding those historical targets, and
 repairs compiled-command loader registration under #171. Its PR/main gates
-remain separate. Admin/Go groups above still need acceptance or explicit deferral;
-they do not automatically expand this candidate.
+remain separate. The five residual Admin/Go groups above are explicitly deferred for v0.11.1.
+Keep #53 open as their backlog; they do not expand this frozen candidate.
 
 Recommend separate compatibility work for foundation Actions and nested Pages
 internals, OTel SDK 3/API 1.10, Helm 4, Admin TypeScript 7/npm 12, TanStack

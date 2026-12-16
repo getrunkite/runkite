@@ -27,16 +27,16 @@ optional Postgres checkpoints. `runner_kind`: `typescript-langgraphjs`.
 
 Requires Node.js 22.19 or newer, matching the locked Undici HTTP client.
 
-The unreleased tooling candidate selects tsx 4.23.16 and Node declarations
+Version 0.11.1 selects tsx 4.23.16 and Node declarations
 26.6.12 while retaining that runtime floor. The compiled LangGraph CLI now
 registers its loader before importing TypeScript agents, including enums and
 namespaces. Node declaration versions do not upgrade your Node executable or
 runtime fetch implementation. See the
 [loader qualification](https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md).
 
-## Native interrupt responses (unreleased source repair)
+## Native interrupt responses (v0.11.1)
 
-The source repair for [#168](https://github.com/getrunkite/runkite/issues/168)
+The repair for [#168](https://github.com/getrunkite/runkite/issues/168)
 preserves false, zero, empty string and null without changing the graph's
 response schema. An explicit resume_command.interrupt_id must match a saved
 native interrupt. Otherwise a falsy answer requires one pending interrupt;
@@ -44,9 +44,9 @@ missing or ambiguous saved state fails before graph execution. Missing response
 is distinct from null. Existing native response maps remain supported.
 
 Admin Boolean buttons supply an answer to graph code, which decides what runs
-next. They are separate from connector approval. Use matching source-built
-plane/runner revisions for this repair and inspect the actual run result.
-Public v0.11.0 is unchanged. See the
+next. They are separate from connector approval. Use matching 0.11.1
+plane/runner builds for this repair and inspect the actual run result.
+Older v0.11.0 packages do not include it. See the
 [runner guide](https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source)
 and [qualification record](https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md).
 

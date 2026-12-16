@@ -4,6 +4,13 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+## 0.11.1 (candidate, not published)
+
+Scope is frozen through #172. The [candidate record](docs/internal/release-candidate-v0111.md)
+orders source, artifact, publisher and website acceptance. Deferred #53 groups
+remain in the backlog. This patch adds no Runkite-managed SQL migration;
+upgrades from older lines still require the existing coordinated sequence.
+
 - Refresh the runner's bounded tsx 4.23.16/esbuild 0.28.2 and Node declaration
   26.6.12 family while preserving the Node 22.19 runtime floor. Register the
   existing loader in the compiled LangGraph CLI so normal TypeScript enums and
@@ -25,7 +32,7 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
   consumer, SQLite and Postgres qualification in the
   [engineering note](docs/internal/langgraph-checkpoint-refresh-dec2026.md).
   Its separate pre-existing scalar-false limitation is addressed by the
-  subsequent unreleased [#168](https://github.com/getrunkite/runkite/issues/168) repair above.
+  subsequent [#168](https://github.com/getrunkite/runkite/issues/168) repair above.
 
 - Refresh Go OTLP proto to 1.12.0 with its coordinated gateway/genproto graph
   and patched gRPC 1.85.1. Preserve the Go compiler, OTel SDK family, exporter

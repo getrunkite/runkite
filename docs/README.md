@@ -2,6 +2,10 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
+The [v0.11.1 maintenance candidate](internal/release-candidate-v0111.md) freezes
+source scope through #172 and begins separate artifact qualification. Candidate
+metadata does not make a new public release available.
+
 **v0.11.0 is published and its actual release artifacts are verified.** The
 [publication record](internal/release-verification-v0110.md) binds final source
 `836f9b51` to eight GitHub files, all four executable archives, four registry

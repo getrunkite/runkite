@@ -10,12 +10,14 @@ source and separate live acceptance.
 
 ## Current batch boundary
 
-#170 has main acceptance and #168 is closed. Accept the bounded runner
-loader/Node declaration batch, including its reproduced CLI defect #171.
-Additional nonblocking findings enter the backlog. Make an explicit release-scope
-choice after this batch instead of automatically starting the next dependency
-group. Remaining Admin/Go updates and major migrations can be deferred through
-that decision; their mere presence is not a pre-release failure.
+#172 passed all 22 PR checks and merged as f19707d7. Its separate main
+acceptance must pass before closing #171. Scope is frozen for the
+[v0.11.1 maintenance candidate](release-candidate-v0111.md).
+Defer Admin plugin-react, Admin oxlint, Go keyfunc, Prometheus client and SQLite
+under #53, together with the already separated major migrations. Additional
+nonblocking findings enter the backlog. Qualification, publisher checks and
+both-host website acceptance remain separate ordered stages; public v0.11.0
+is unchanged until a new release passes actual public-artifact verification.
 
 ## Completed delivery
 
@@ -205,9 +207,10 @@ that decision; their mere presence is not a pre-release failure.
    loader in the compiled LangGraph command for the independently reproduced
    [#171](https://github.com/getrunkite/runkite/issues/171) gap. Local native,
    installed-package, module/factory, CLI and restart checks pass on both Nodes.
-   Keep #171 open for this candidate's PR/main acceptance. Stop expansion here
-   and decide the next release scope before taking another dependency group.
-   Keep #53 open until each has qualification or a deliberate deferral.
+   PR #172 passed all 22 checks and merged as `f19707d7`. Its main CI
+   `49804241646` must pass before #171 closes. Scope is frozen for v0.11.1;
+   defer the five residual Admin/Go groups and the major migrations below.
+   Keep #53 open as the deferred dependency backlog.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
    npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.
    Retain security gates, immutable Action pins and independent npm version domains.

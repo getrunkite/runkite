@@ -1,7 +1,7 @@
 # runkite-runner
 
 
-## Per-agent crash recovery (unreleased)
+## Per-agent crash recovery (v0.11.0 and later)
 
 The matching plane captures operator configuration such as
 `"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.

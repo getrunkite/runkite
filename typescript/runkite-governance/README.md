@@ -96,7 +96,7 @@ License: Apache-2.0. See `LICENSE` and `NOTICE`. Third-party dependencies retain
 their own licenses.
 
 
-### Unreleased server-side approval revision fence
+### Server-side approval revision fence (v0.11.0 and later)
 
 CPH-04B1 control-plane source binds app-owned approvals to the configured policy
 revision that produced pending. No helper argument or package API changes.
