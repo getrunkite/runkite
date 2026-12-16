@@ -15,6 +15,11 @@ export interface RunnableGraph {
     stream(input: unknown, config?: unknown): Promise<AsyncIterable<unknown>>;
     getState?(config: unknown): Promise<{
         values: unknown;
+        tasks?: ReadonlyArray<{
+            interrupts?: ReadonlyArray<{
+                id?: string;
+            }>;
+        }>;
     } | undefined>;
 }
 export declare class LangGraphAdapter {

@@ -11,6 +11,8 @@ interface Message {
 }
 
 const State = Annotation.Root({
+  approved: Annotation<boolean>(),
+  preparations: Annotation<number>({ reducer: (a, b) => a + b, default: () => 0 }),
   messages: Annotation<Message[]>({
     reducer: (a, b) => a.concat(b),
     default: () => [],
@@ -19,7 +21,7 @@ const State = Annotation.Root({
 
 function proposeAction(state: typeof State.State) {
   const approved = interrupt({ action: "send_email", to: "alice@example.com" });
-  return { messages: [{ role: "ai", content: `Action approved: ${approved}` }] };
+  return { approved: approved === true, messages: [{ role: "ai", content: `Action approved: ${approved}` }] };
 }
 
 function executeAction(state: typeof State.State) {
@@ -27,10 +29,12 @@ function executeAction(state: typeof State.State) {
 }
 
 const builder = new StateGraph(State)
+  .addNode("prepare_action", () => ({ preparations: 1 }))
   .addNode("propose_action", proposeAction)
   .addNode("execute_action", executeAction)
-  .addEdge(START, "propose_action")
-  .addEdge("propose_action", "execute_action")
+  .addEdge(START, "prepare_action")
+  .addEdge("prepare_action", "propose_action")
+  .addConditionalEdges("propose_action", (state) => (state.approved ? "execute_action" : END))
   .addEdge("execute_action", END);
 
 export const graph = builder.compile();

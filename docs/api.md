@@ -200,6 +200,30 @@ POST   /runs/{runID}/cancel        Cancel run by ID (query params: wait, action 
 
 Create-run accepts an optional `checkpoint_ref` (opaque past-checkpoint id) for time-travel resume. LangGraph runners map it to `configurable.checkpoint_id`; non-LangGraph runners fail the run rather than ignore it. Empty/whitespace values are treated as absent (resume from the thread's latest checkpoint). The control plane does not verify the id exists before dispatch.
 
+### Native interrupt responses (unreleased repair)
+
+The TypeScript LangGraph [#168 repair](internal/langgraph-scalar-resume.md)
+preserves falsy response values. A create-run body, including `/runs/wait`, can
+use the SDK alias `{"agent_id":"approval_agent_ts","command":{"resume":false}}`.
+For an explicit target, use
+`{"agent_id":"approval_agent_ts","resume_command":{"interrupt_id":"<saved-id>","response":false}}`.
+Copy the actual ID from the native `input.requested` event. Without an explicit
+target, a falsy response requires exactly one saved native interrupt. Compatible
+native ID maps can address several interrupts; Try Agent provides no selector.
+
+HTTP `POST /threads/{id}/commands` and WebSocket `input.respond` accept
+`{"id":1,"method":"input.respond","params":{"interrupt_id":"<saved-id>","response":false}}`.
+The server builds the worker envelope; put the actual answer in params.response
+without wrapping it a second time. Null is an explicit response; a missing
+response returns a command error without creating a new run. Existing thread
+claim/retry guards still apply. These enqueue checks do not qualify native
+target selection in every framework, and unsupported runners still reject resume.
+
+Graph code interprets the answer. Framework resume is separate from a connector
+approval, and a success result does not prove an external action occurred.
+Public v0.11.0 is unchanged; the source repair needs matching newly released
+server/runner artifacts before being treated as an installed fix.
+
 ### Public MCP agent tools
 
 `POST`, `GET` and `DELETE /mcp` serve the existing session-based Streamable HTTP

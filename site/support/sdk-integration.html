@@ -364,11 +364,20 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source">source compatibility guide</a>
           explains the qualified bounds. This does not replace public v0.11.0 packages.
         </p>
-        <p>Confirm the actual run result after an interrupt response. Bare scalar
-          <code>false</code> fails to resume in a reproduced baseline and candidate
-          path, tracked in <a href="https://github.com/getrunkite/runkite/issues/168">#168</a>.
-          Object-shaped decisions pass when the graph explicitly expects that
-          schema; changing an arbitrary graph's response shape is not a universal fix.
+        <p id="native-interrupt-responses"><strong>Unreleased response repair:</strong>
+          the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md">#168 fix candidate</a>
+          preserves literal <code>false</code>, zero, empty string and null through
+          the saved native interrupt ID. An explicit target must match; otherwise
+          only a single pending interrupt can be inferred. Missing responses or
+          ambiguous saved state fail explicitly. The
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#native-interrupt-responses-unreleased-repair">API guide</a>
+          shows create-run and HTTP/WebSocket response shapes. Public v0.11.0 remains unchanged.
+        </p>
+        <p>Try Agent sends a Boolean answer to graph code. The graph determines
+          whether an action proceeds; these buttons are separate from connector
+          approvals in Pending. Match the graph's response schema, use an API
+          client to select among parallel interrupts, and inspect the actual run
+          result. A framework resume is not proof that an external action occurred.
         </p>
 
         <h2 id="managed">Managed Vercel AI SDK runs</h2>

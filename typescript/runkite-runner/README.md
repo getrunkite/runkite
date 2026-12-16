@@ -27,6 +27,22 @@ optional Postgres checkpoints. `runner_kind`: `typescript-langgraphjs`.
 
 Requires Node.js 22.19 or newer, matching the locked Undici HTTP client.
 
+## Native interrupt responses (unreleased source repair)
+
+The source repair for [#168](https://github.com/getrunkite/runkite/issues/168)
+preserves false, zero, empty string and null without changing the graph's
+response schema. An explicit resume_command.interrupt_id must match a saved
+native interrupt. Otherwise a falsy answer requires one pending interrupt;
+missing or ambiguous saved state fails before graph execution. Missing response
+is distinct from null. Existing native response maps remain supported.
+
+Admin Boolean buttons supply an answer to graph code, which decides what runs
+next. They are separate from connector approval. Use matching source-built
+plane/runner revisions for this repair and inspect the actual run result.
+Public v0.11.0 is unchanged. See the
+[runner guide](https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source)
+and [qualification record](https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md).
+
 The 0.10.0 package contract requires matching record-aware planes and workers.
 Version 0.9.0 packages do not implement that contract. For source development,
 build the plane from the same checkout and run this package with

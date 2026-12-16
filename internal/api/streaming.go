@@ -262,8 +262,18 @@ func (s *Server) runStartCommandCore(r *http.Request, threadID string, cmd *mode
 // case: a respond that arrives (whether concurrently or much later)
 // once the interrupt it was answering no longer exists.
 func (s *Server) inputRespondCommandCore(r *http.Request, threadID string, cmd *models.StreamingCommand) (*models.Run, error) {
-	response := cmd.Params["response"]
-	responseJSON, _ := json.Marshal(response)
+	response, present := cmd.Params["response"]
+	if !present {
+		return nil, fmt.Errorf("input.respond requires response; null is an explicit response")
+	}
+	resume := map[string]any{"response": response}
+	if interruptID, present := cmd.Params["interrupt_id"]; present {
+		resume["interrupt_id"] = interruptID
+	}
+	responseJSON, err := json.Marshal(resume)
+	if err != nil {
+		return nil, fmt.Errorf("encode input.respond response: %w", err)
+	}
 
 	// Find the agent_id from the interrupted run
 	runs, _ := s.store.SearchRuns(r.Context(), &models.RunSearchRequest{

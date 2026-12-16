@@ -203,6 +203,10 @@ func scenarioHITL(t *testing.T, c *cell) NormalizedRun {
 // mode -- runnerLaunchEnv blanks every backend DSN). This is the P2a-4
 // proof: multi-turn LangGraph on SQLite/MySQL CP with no runner Postgres.
 func scenarioHITLRestart(t *testing.T, c *cell) NormalizedRun {
+	return scenarioHITLRestartResponse(t, c, true)
+}
+
+func scenarioHITLRestartResponse(t *testing.T, c *cell, approved bool) NormalizedRun {
 	t.Helper()
 	threadID := c.createThread(t)
 	resp := c.postJSON(t, "/threads/"+threadID+"/runs/stream", map[string]any{
@@ -236,7 +240,7 @@ func scenarioHITLRestart(t *testing.T, c *cell) NormalizedRun {
 
 	resumeResp := c.postJSON(t, "/threads/"+threadID+"/runs/wait", map[string]any{
 		"agent_id": c.runner.ApprovalAgent,
-		"command":  map[string]any{"resume": true},
+		"command":  map[string]any{"resume": approved},
 	})
 	var result map[string]any
 	c.decodeJSON(t, resumeResp, &result)
@@ -244,6 +248,20 @@ func scenarioHITLRestart(t *testing.T, c *cell) NormalizedRun {
 	finalStatus, _ := resumedRun["status"].(string)
 	if finalStatus != "success" {
 		t.Fatalf("expected resume after runner restart to succeed, got %v\n%s", result, c.diagnostics())
+	}
+	if !approved {
+		values, _ := result["values"].(map[string]any)
+		if values["approved"] != false || values["preparations"] != float64(1) {
+			t.Fatalf("decision or completed preparation changed after restart: %v", result)
+		}
+		messages, _ := values["messages"].([]any)
+		if len(messages) != 2 {
+			t.Fatalf("denial must keep the original input and one decision message: %v", values)
+		}
+		last, _ := messages[1].(map[string]any)
+		if last["content"] != "Action approved: false" {
+			t.Fatalf("denial reached an unexpected graph result: %v", values)
+		}
 	}
 
 	// runner_restarted / resume_via_wait are scenario metadata baked into

@@ -114,13 +114,19 @@ in both installations. Graph 1.5+, checkpoint 1.2 and Postgres saver 1.1+ requir
 separate replay/storage qualification. This source profile does not update
 published v0.11.0 packages or migrate existing native history.
 
-Normal object-shaped approval and denial responses pass when the graph's
-interrupt explicitly expects that schema. Bare scalar `false` resume fails on
-both the baseline and candidate in the reproduced path; track
-[#168](https://github.com/getrunkite/runkite/issues/168). Do not treat approval
-submission as successful continuation without checking the actual run result,
-or wrap another graph's response without matching its expected schema. See the
-[qualification record and limits](internal/langgraph-checkpoint-refresh-dec2026.md).
+The subsequent unreleased [#168 repair](internal/langgraph-scalar-resume.md)
+preserves literal `false`, `0`, `""` and `null` using the actual saved interrupt
+ID. Supply a matching `resume_command.interrupt_id`, or omit it only when one
+native interrupt is pending. Ambiguous or unavailable saved state fails before
+graph execution. Existing native response maps remain supported; a missing
+response is distinct from null. See [API shapes](api.md#native-interrupt-responses-unreleased-repair).
+The earlier dependency-only baseline retains its reproduced scalar-false bug.
+
+Admin Try Agent already sends Boolean decisions. The graph must implement the
+meaning of that answer; the runner does not turn false into approval or enforce
+a denial branch in arbitrary application code. The stock TypeScript approval
+example now explicitly stops its synthetic action for false. Match each graph's
+expected response schema and inspect the actual run result after resuming.
 
 The published Python and TypeScript runner runtimes implement the same Runner
 Protocol. The install commands above describe their LangGraph defaults. The

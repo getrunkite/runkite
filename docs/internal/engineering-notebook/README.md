@@ -1,5 +1,20 @@
 # Runkite engineering notebook
 
+## December 16 response values and consuming boundaries
+
+The [native response repair](../langgraph-scalar-resume.md) separates three
+problems: a valid false value dropped by an upstream truthiness check, a server
+command envelope not matching either worker's contract, and an example that
+did not branch on its decision. Preserve the application value with the public
+saved-interrupt map rather than replacing its schema with an approved wrapper.
+Missing response and explicit null require separate treatment.
+
+A successful command acknowledgement proves neither the queued shape nor native
+continuation. Inspect the actual assignment, installed runner and restored
+worker result. Completed preparation and the absence of the example's synthetic
+action are checked separately from the terminal success status. UI Boolean
+buttons provide graph data; arbitrary graph code still owns its decision branch.
+
 ## December 16 graph dependencies and real continuation
 
 The [LangGraph/checkpoint record](../langgraph-checkpoint-refresh-dec2026.md)

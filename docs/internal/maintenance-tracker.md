@@ -157,17 +157,30 @@ source and separate live acceptance.
    later `49758455369` passed both source and actual deploy jobs. Live HTTP/browser
    acceptance and the Cloudflare companion remain separate.
 
-   The next [LangGraph/checkpoint family](langgraph-checkpoint-refresh-dec2026.md)
-   candidate selects core 1.3.7, graph 1.4.21, checkpoint 1.1.6, Postgres saver
+   The [LangGraph/checkpoint family](langgraph-checkpoint-refresh-dec2026.md)
+   selects core 1.3.7, graph 1.4.21, checkpoint 1.1.6, Postgres saver
    1.0.6 and SDK 1.12.10. Later primary advisories supersede the old backlog's
    graph/checkpoint targets. Both Node versions passed all 321 current-source
    native runner cases, actual installed-tarball continuation/wire tests, the
    four-case SQLite matrix and a disposable PostgreSQL 17.12 saver round-trip.
    Tilde bounds and the echo graph's own installation preserve the qualified
-   storage family. PR/main acceptance and new artifacts remain pending for this
-   candidate. The baseline and candidate both fail bare scalar-false resume,
+   storage family. [PR #169](https://github.com/getrunkite/runkite/pull/169)
+   passed all 22 checks with no unresolved review threads and merged normally
+   through the personal account as `68c46f37`. Separate main Review HA
+   `49768081484`, audit, milestone, wire and AG-UI runs passed. Main CI
+   `49768081543` was still running during fix preparation; new artifacts retain
+   their own gate. The baseline and dependency candidate both fail bare scalar-false resume,
    recorded separately in [#168](https://github.com/getrunkite/runkite/issues/168).
    This dependency update does not repair that pre-existing limitation.
+
+   The next [#168 repair](langgraph-scalar-resume.md) preserves falsy responses
+   through actual saved interrupt IDs, corrects the input.respond envelope and
+   makes the stock example branch on its decision. Both Nodes pass 27 actual
+   graph cases, installed-tarball checks, the native SQLite/proxy matrix with
+   a new false-after-worker-restart case, and direct Postgres true/false resume.
+   The full API suite and HTTP/WebSocket queued-envelope checks pass. Engineering,
+   API and Try Agent handbook guidance retain graph-owned decision semantics.
+   Keep #168 open until this separate fix has PR and merged-main acceptance.
    Keep #53 open until each has qualification or a deliberate deferral.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,
    npm 12, TanStack Table 9 and Admin Node 26 types are separate compatibility scopes.

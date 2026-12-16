@@ -511,7 +511,11 @@ func TestJSONNumbersCommandsPreserveInputAndResume(t *testing.T) {
 			if err != nil || resumeJob == nil || resumeJob.RunID != resumed {
 				t.Fatalf("resume dispatch: job=%+v err=%v", resumeJob, err)
 			}
-			assertNumberResult(t, numberJSON(t, resumeJob.ResumeCommand))
+			var resumeEnvelope map[string]json.RawMessage
+			if err := json.Unmarshal(resumeJob.ResumeCommand, &resumeEnvelope); err != nil {
+				t.Fatal(err)
+			}
+			assertNumberResult(t, numberJSON(t, resumeEnvelope["response"]))
 		})
 	}
 }
