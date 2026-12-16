@@ -43,7 +43,7 @@
         <ul>
           <li>The product pages, documentation, engineering pages and recorded Admin previews are static website content.</li>
           <li>The <a href="../downloads/">download catalog</a> contains twelve original Linux/macOS archives across v0.11.1, v0.11.0 and v0.10.0, three original checksum files and nine released OpenAPI documents.</li>
-          <li>Sizes and SHA256 digests were matched to original release metadata before upload and checked again through the deployed download paths. Verify the archive you receive before extracting or running it.</li>
+          <li>Before upload, original file sizes and SHA256 digests must match their release metadata. Each host has a separate complete-download verification step after deployment. Verify the archive you receive before extracting or running it; a source merge alone does not verify a live host.</li>
         </ul>
         <h2 id="github-dependencies">Resources that remain separate</h2>
         <p>The GitHub repository, issues, pull requests, GitHub Releases pages, source checkout instructions, Helm chart, runnable source examples and GHCR images remain dependent on GitHub access. Publishing this website does not restore those resources or establish whether a particular image pull succeeds.</p>
