@@ -117,6 +117,9 @@ limitation in [#168](https://github.com/getrunkite/runkite/issues/168).
 The accepted fixture's graph explicitly reads an approved field from its
 response object; that is not a universal wrapper workaround for other graphs.
 This dependency update does not fix scalar-false continuation.
+The subsequent [response-repair candidate](langgraph-scalar-resume.md) preserves
+the original scalar through saved interrupt IDs and fixes the command envelope;
+its tests and acceptance are separate from this dependency qualification.
 
 An initial matrix attempt exceeded macOS's Unix-socket path limit under the
 long workspace TMPDIR. After permission for a short owned temporary directory,
@@ -146,6 +149,12 @@ account as `e392ac01`. Separate main CI 49752855965 and Review HA 49752855768
 passed. Pages 49753236933 skipped deployment; later 49758455369 passed both
 source and deploy jobs. Neither observation establishes Cloudflare promotion
 or live browser acceptance for this candidate.
+
+The dependency [PR #169](https://github.com/getrunkite/runkite/pull/169) later
+passed all 22 checks with no unresolved review threads and merged normally as
+`68c46f37`. Its separate main Review HA 49768081484, audit, milestone, wire and
+AG-UI runs passed; full main CI 49768081543 was still running at response-fix
+preparation. New artifacts and each live host retain their own acceptance.
 
 This batch updates engineering rationale, the package/echo installation profile
 and support compatibility guidance. It adds no Admin runtime behavior and

@@ -34,7 +34,7 @@ export interface RunAssignment {
   config?: Record<string, unknown>;
   stream_modes?: string[];
   checkpoint_ref?: string | null;
-  resume_command?: { response?: unknown } | null;
+  resume_command?: { response?: unknown; interrupt_id?: string } | null;
   // The identity that authenticated this run's originating HTTP
   // request, if any (internal/transport.UserContext's flat wire shape:
   // identity/is_authenticated/display_name?/permissions?, plus any
@@ -253,10 +253,18 @@ export async function executeRun(
     // accepted, before the first real token, needs this ordering.
     await emit(makeEvent("lifecycle", { event: "running" }));
 
-    if (resumeCommand != null) {
-      const { Command } = await import("@langchain/langgraph");
-      inputData = new Command({ resume: resumeCommand.response });
+    if (
+      resumeCommand != null &&
+      (!Object.prototype.hasOwnProperty.call(resumeCommand, "response") || resumeCommand.response === undefined)
+    ) {
+      throw new Error("resume_command requires a response value; null is an explicit response");
     }
+    // The qualified LangGraph version drops falsy scalar resume writes. Its
+    // public interrupt-ID map retains each value without changing the graph's
+    // response schema. Explicit targets use that same public mechanism.
+    const targetResume =
+      resumeCommand != null &&
+      (Object.prototype.hasOwnProperty.call(resumeCommand, "interrupt_id") || !resumeCommand.response);
 
     const streamMode = streamModesReq.filter((m) => m === "values" || m === "updates" || m === "messages");
     const lgStreamMode = streamMode.length > 0 ? streamMode : ["values"];
@@ -292,8 +300,9 @@ export async function executeRun(
       // messages on top of its own new ones. See accumulateUsage's
       // docstring for the full failure mode. Best-effort: a fresh thread
       // has no checkpoint yet, which correctly yields an empty skip set.
+      let priorState: Awaited<ReturnType<NonNullable<RunnableGraph["getState"]>>>;
       try {
-        const priorState = await graph.getState?.(config);
+        priorState = await graph.getState?.(config);
         const priorValues = priorState?.values;
         if (priorValues && typeof priorValues === "object") {
           const msgs = (priorValues as Record<string, unknown>).messages;
@@ -306,7 +315,26 @@ export async function executeRun(
           }
         }
       } catch (err) {
+        if (targetResume) throw new Error("Cannot resume: saved native interrupt state is unavailable", { cause: err });
         logger.debug("could not snapshot prior state for usage dedup", err);
+      }
+
+      if (resumeCommand != null) {
+        let resume = resumeCommand.response;
+        if (targetResume) {
+          const pending = priorState?.tasks?.flatMap((task) => task.interrupts ?? []) ?? [];
+          const ids = new Set(pending.map((item) => item.id));
+          const explicit = Object.prototype.hasOwnProperty.call(resumeCommand, "interrupt_id");
+          const id = explicit ? resumeCommand.interrupt_id : ids.size === 1 ? [...ids][0] : undefined;
+          // LangGraph 1.4.21 recognizes native ID maps only for its 32-hex
+          // interrupt IDs. Never substitute task IDs or emitted fallback IDs.
+          if (typeof id !== "string" || !/^[0-9a-f]{32}$/.test(id) || !ids.has(id)) {
+            throw new Error("Cannot resume: provide a matching interrupt_id or exactly one saved native interrupt");
+          }
+          resume = { [id]: resume };
+        }
+        const { Command } = await import("@langchain/langgraph");
+        inputData = new Command({ resume });
       }
 
       const stream = await graph.stream(inputData, { ...config, streamMode: lgStreamMode });

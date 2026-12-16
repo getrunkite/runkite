@@ -40,7 +40,9 @@ export interface RunnableGraph {
   // snapshot which message ids already existed before this run started
   // (see executeRun.ts's usage-dedup comment). Optional because minimal
   // test doubles for RunnableGraph in unit tests need not implement it.
-  getState?(config: unknown): Promise<{ values: unknown } | undefined>;
+  getState?(
+    config: unknown,
+  ): Promise<{ values: unknown; tasks?: ReadonlyArray<{ interrupts?: ReadonlyArray<{ id?: string }> }> } | undefined>;
 }
 
 interface LangGraphJsonConfig {

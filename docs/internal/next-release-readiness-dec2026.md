@@ -30,10 +30,18 @@ The preceding Action, Go, TypeScript, Admin, Search and formatter batches have
 their own dated records in the tracker. Search #163 is closed after repaired
 main acceptance; its new embedded UI still requires a new runtime release.
 
+The [LangGraph family](langgraph-checkpoint-refresh-dec2026.md) then passed
+all 22 PR checks and merged through [#169](https://github.com/getrunkite/runkite/pull/169)
+as `68c46f37`. Separate main Review HA, audit, milestone, wire and AG-UI runs
+passed; full main CI `49768081543` was still running at fix preparation.
+The subsequent [#168 response repair](langgraph-scalar-resume.md) has local
+source, installed-consumer, worker-restart, API and direct saver qualification.
+Its own PR/main acceptance and runtime publication remain separate.
+
 ## Work before tagging
 
 1. **Finish source acceptance and freeze scope.** #134 and #167 have main
-   acceptance. Qualify the next LangGraph family candidate and resolve or
+   acceptance. Observe #169's main result, accept the #168 repair and resolve or
    explicitly defer the
    residual #53 groups below. Recommend keeping the listed major migrations
    outside this maintenance release. A newly applicable advisory or compatibility
@@ -120,11 +128,13 @@ The subsequent [LangGraph family candidate](langgraph-checkpoint-refresh-dec2026
 supersedes the table's historical graph/checkpoint targets with graph 1.4.21,
 checkpoint 1.1.6 and Postgres saver 1.0.6, plus coherent core 1.3.7 and SDK
 1.12.10. Its local source, installed-consumer, SQLite and disposable Postgres
-checks passed on Node 22.19/26.11. Candidate PR/main acceptance and actual new
-artifacts remain separate. It does not repair the baseline scalar-false resume
+checks passed on Node 22.19/26.11. #169 is merged with main acceptance and actual
+new artifacts retaining their separate gates. It does not repair scalar-false resume
 limitation [#168](https://github.com/getrunkite/runkite/issues/168); resolve or
 explicitly defer that defect before freezing the release. The other table
-entries remain unchanged by this candidate.
+entries remain unchanged by that dependency batch. The subsequent
+[response repair](langgraph-scalar-resume.md) has its own regression and delivery
+record; keep #168 open until its merged-main acceptance.
 
 Recommend separate compatibility work for foundation Actions and nested Pages
 internals, OTel SDK 3/API 1.10, Helm 4, Admin TypeScript 7/npm 12, TanStack

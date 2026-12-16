@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 	"github.com/getrunkite/runkite/internal/models"
 )
 
@@ -86,6 +88,73 @@ func TestInputRespond_ResumesInterruptedRun_Succeeds(t *testing.T) {
 	newRun, err := env.store.GetRun(context.Background(), newRunID)
 	if err != nil || newRun.Status != models.RunStatusPending {
 		t.Fatalf("expected a new pending run, got run=%+v err=%v", newRun, err)
+	}
+}
+
+func TestInputRespond_PreservesResponseEnvelope(t *testing.T) {
+	for _, mode := range []string{"http", "websocket"} {
+		for _, value := range []string{`false`, `true`, `0`, `""`, `null`, `"no"`, `{"approved":false}`, `[]`} {
+			t.Run(mode+"/"+value, func(t *testing.T) {
+				env := newTestEnv(t)
+				registerAgent(t, env, "test")
+				const threadID = "response-envelope"
+				postJSON(env.srv.URL+"/threads", map[string]interface{}{"thread_id": threadID})
+				interruptThread(t, env, threadID, "test")
+				cmd := models.StreamingCommand{ID: 3, Method: "input.respond", Params: map[string]interface{}{
+					"response": json.RawMessage(value), "interrupt_id": "saved-interrupt",
+				}}
+				var ack models.StreamingCommandResponse
+				if mode == "http" {
+					ack = postCommand(t, env, threadID, cmd)
+				} else {
+					ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+					defer cancel()
+					conn, _, err := websocket.Dial(ctx, wsURL(env.srv.URL)+"/threads/"+threadID+"/websocket", nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer conn.CloseNow()
+					if err := wsjson.Write(ctx, conn, cmd); err != nil {
+						t.Fatal(err)
+					}
+					if err := wsjson.Read(ctx, conn, &ack); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if ack.Type != "success" {
+					t.Fatalf("response rejected: %+v", ack)
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				defer cancel()
+				job, err := env.queue.Dequeue(ctx, "python-langgraph", time.Second)
+				if err != nil || job == nil || job.RunID != ack.Result["run_id"] {
+					t.Fatalf("resume dispatch: job=%+v err=%v", job, err)
+				}
+				var envelope map[string]json.RawMessage
+				if err := json.Unmarshal(job.ResumeCommand, &envelope); err != nil {
+					t.Fatalf("resume command must be an envelope: %s (%v)", job.ResumeCommand, err)
+				}
+				if string(envelope["response"]) != value || string(envelope["interrupt_id"]) != `"saved-interrupt"` {
+					t.Fatalf("response or target changed: %s", job.ResumeCommand)
+				}
+			})
+		}
+	}
+}
+
+func TestInputRespond_MissingResponseDoesNotCreateRun(t *testing.T) {
+	env := newTestEnv(t)
+	registerAgent(t, env, "test")
+	const threadID = "missing-response"
+	postJSON(env.srv.URL+"/threads", map[string]interface{}{"thread_id": threadID})
+	oldRunID := interruptThread(t, env, threadID, "test")
+	ack := postCommand(t, env, threadID, models.StreamingCommand{ID: 3, Method: "input.respond"})
+	if ack.Type != "error" || ack.Error != "resume_failed" {
+		t.Fatalf("missing response accepted: %+v", ack)
+	}
+	runs, err := env.store.SearchRuns(context.Background(), &models.RunSearchRequest{ThreadID: threadID})
+	if err != nil || len(runs) != 1 || runs[0].RunID != oldRunID || runs[0].Status != models.RunStatusInterrupted {
+		t.Fatalf("missing response changed interrupted work: runs=%+v err=%v", runs, err)
 	}
 }
 

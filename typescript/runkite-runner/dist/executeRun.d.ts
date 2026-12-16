@@ -32,6 +32,7 @@ export interface RunAssignment {
     checkpoint_ref?: string | null;
     resume_command?: {
         response?: unknown;
+        interrupt_id?: string;
     } | null;
     user?: Record<string, unknown>;
     generation?: number;

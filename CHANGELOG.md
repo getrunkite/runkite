@@ -4,14 +4,22 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Preserve falsy native TypeScript interrupt responses without changing the
+  graph's response schema. Resolve actual saved interrupt IDs, honor explicit
+  targets and fail ambiguous/missing state before execution. Correct the
+  HTTP/WebSocket input.respond worker envelope and distinguish missing response
+  from null. Make the stock approval example branch on its decision, and add
+  actual graph, command-envelope and worker-restart regressions. See the
+  [#168 repair record](docs/internal/langgraph-scalar-resume.md).
+
 - Refresh the TypeScript LangGraph/checkpoint family to graph 1.4.21,
   checkpoint 1.1.6, Postgres saver 1.0.6, core 1.3.7 and compatible SDK 1.12.10.
   Bound direct ranges and align the stock echo graph's own installation.
   Add actual saved-state approval/denial continuation coverage; record installed
   consumer, SQLite and Postgres qualification in the
   [engineering note](docs/internal/langgraph-checkpoint-refresh-dec2026.md).
-  Bare scalar-false resume remains a separate pre-existing limitation in
-  [#168](https://github.com/getrunkite/runkite/issues/168).
+  Its separate pre-existing scalar-false limitation is addressed by the
+  subsequent unreleased [#168](https://github.com/getrunkite/runkite/issues/168) repair above.
 
 - Refresh Go OTLP proto to 1.12.0 with its coordinated gateway/genproto graph
   and patched gRPC 1.85.1. Preserve the Go compiler, OTel SDK family, exporter

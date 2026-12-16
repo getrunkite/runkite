@@ -61,6 +61,9 @@ security patch and actual source/installed-package wire qualification.
 The [LangGraph/checkpoint refresh](internal/langgraph-checkpoint-refresh-dec2026.md)
 records the coherent patched family, bounded graph installations, actual
 continuation and Postgres saver checks, and the separate scalar-false limitation.
+The subsequent [native response repair](internal/langgraph-scalar-resume.md)
+records exact falsy values, command envelopes, selected interrupts and actual
+worker-restart qualification without changing a graph's response schema.
 The [Admin dependency refresh](internal/admin-dependency-refresh-dec2026.md)
 records coherent UI families, the corrected Node floor, current audit and actual
 Go-served desktop/mobile observations, including a separate Search focus gap.
