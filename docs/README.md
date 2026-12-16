@@ -55,6 +55,8 @@ security patch and actual source/installed-package wire qualification.
 The [Admin dependency refresh](internal/admin-dependency-refresh-dec2026.md)
 records coherent UI families, the corrected Node floor, current audit and actual
 Go-served desktop/mobile observations, including a separate Search focus gap.
+The [Search focus repair](internal/admin-search-focus.md) follows that finding
+through lifecycle regressions, responsive fallback and the rebuilt Go-served UI.
 
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the

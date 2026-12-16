@@ -48,6 +48,12 @@ durable-run reconciliation and tool-authorization hop state. Copy-only edits nor
 existing checks, not new snapshots of the same text. To inspect a production
 bundle locally, use `npm run preview` or serve the rebuilt Go plane.
 
+Search focus lifecycle regressions live in `src/lib/paletteFocus.test.ts`.
+The DOM eligibility adapter stays in Layout, outside the Node-only test project.
+The [focus engineering record](../docs/internal/admin-search-focus.md) explains
+why actual Go-served browser checks are also needed for Radix close timing,
+keyboard invocation and responsive trigger fallback.
+
 ## Dependency audits
 
 The independent `Admin dependency audit` requires a complete, consistent npm

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import type { ComponentProps } from "react";
 import { BookOpen, Home, LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "./theme-provider";
@@ -27,18 +28,24 @@ import {
  * header's own visible "Search ⌘K" button and the global keyboard
  * shortcut control the exact same dialog instance instead of each
  * needing their own. */
-export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CommandPalette({ open, onOpenChange, onCloseAutoFocus, onLeave }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus: ComponentProps<typeof CommandDialog>["onCloseAutoFocus"];
+  onLeave: () => void;
+}) {
   const navigate = useNavigate();
   const { logout, authRequired } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   function go(to: string) {
+    onLeave();
     onOpenChange(false);
     navigate(to);
   }
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <CommandDialog open={open} onOpenChange={onOpenChange} onCloseAutoFocus={onCloseAutoFocus}>
       <CommandInput placeholder="Search pages, or run an action..." />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
@@ -57,6 +64,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           {isPublicDemoHost() && (
             <CommandItem
               onSelect={() => {
+                onLeave();
                 onOpenChange(false);
                 window.location.href = productHomeHref();
               }}
@@ -67,6 +75,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           )}
           <CommandItem
             onSelect={() => {
+              onLeave();
               onOpenChange(false);
               window.open(supportBase(), "_blank", "noopener,noreferrer");
             }}
@@ -89,6 +98,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           {authRequired && (
             <CommandItem
               onSelect={() => {
+                onLeave();
                 onOpenChange(false);
                 logout();
               }}

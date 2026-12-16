@@ -4,6 +4,13 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Restore Admin Search focus to its invoking control after dismissal, including
+  shortcut toggling and responsive trigger fallback. Preserve newer focus and
+  navigation/sign-out destinations, and fence delayed close callbacks to their
+  owning opening. Add lifecycle regressions and actual Go-served browser checks
+  under [#163](https://github.com/getrunkite/runkite/issues/163); see the
+  [engineering record](docs/internal/admin-search-focus.md).
+
 - Refresh the Admin React/DOM/types, Tailwind compiler, Separator and Sonner
   families, correct the Node build floor and rebuild the Go-embedded bundle.
   Preserve npm 10 and the current Vite/TypeScript tools. Record actual native

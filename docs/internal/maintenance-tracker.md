@@ -95,24 +95,30 @@ source and separate live acceptance.
    integration skips each, plus an actual installed-tarball gRPC wire case.
    Its LOW-threshold audit reports zero findings. [PR #162](https://github.com/getrunkite/runkite/pull/162)
    passed all 22 checks and merged as `21fd2d72`, including its hosted full suite
-   and installed real-plane/strict-mTLS gates. Current-main acceptance is running;
-   keep #102 open until replacement acceptance.
+   and installed real-plane/strict-mTLS gates. Main CI, Review HA, OTLP wire and
+   all nine observed source runs passed, including actual Pages source/deploy
+   `49713157504`. A fresh read found superseded #102 closed.
 
    The [Admin candidate](admin-dependency-refresh-dec2026.md) updates paired
    React/DOM/types, Tailwind with its compiler family, Separator and Sonner,
    corrects the Node 22.12 floor and dated README language, and rebuilds the
    Go-embedded bundle. Each Node version passed 283 tests and a production build;
    Node 22 lint and the LOW-threshold audit passed with zero findings. Actual loopback Go serving and bounded desktop/mobile
-   browser checks passed within the note's limits. Hosted acceptance remains
-   pending. Start it as the second planned set beside TypeScript main acceptance.
+   browser checks passed within the note's limits. [PR #164](https://github.com/getrunkite/runkite/pull/164)
+   passed all 19 checks and merged as `0380a12e`. Separate main CI `49719007874`
+   is running. A fresh read found #105, #108, #135 and #136 closed; no closure
+   actor is attributed here.
 
-   After Admin acceptance, fix [Search focus restoration, #163](https://github.com/getrunkite/runkite/issues/163)
-   in a focused UI change, then qualify the formatter separately. The observed
-   focus gap has unchanged baseline wiring; a dependency regression is not proved.
+   The focused [Search repair, #163](admin-search-focus.md) is locally qualified:
+   nine new lifecycle cases, 292 native tests on each Node version, both builds,
+   Node 22 lint and actual Go-served desktop/mobile focus checks passed. Keep
+   its hosted qualification as the second set beside Admin main acceptance.
+   Keep #163 open until its merged main acceptance. The original gap had unchanged
+   baseline wiring; a dependency regression is not proved. Qualify the formatter next.
    Review the newer OTLP #134 target as its own coordinated compatibility batch.
    Refresh every proposal's actual current diff before closing or merging it.
-   The original ten-PR inventory is historical: #101, #103 and #104 are already
-   closed; the latest read finds #102, #105, #107, #108 and #134 through #136 open.
+   The original ten-PR inventory is historical. The latest read finds only
+   formatter #107 and the newer OTLP #134 open among those bot proposals.
    Keep #53 open until accepted scope is complete and remaining major migrations
    have explicit decisions. Foundation Actions/Pages internals, SDK 3/API 1.10,
    Helm 4, Admin TypeScript 7 and npm 12 are separate compatibility scopes.
