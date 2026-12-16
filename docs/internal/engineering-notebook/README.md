@@ -2,6 +2,12 @@
 
 ## December 16 loader qualification and scope boundary
 
+The [v0.11.1 candidate finding](../release-candidate-v0111.md#qualification-finding-cached-vendor-updates)
+also explains why pulling a container base does not rerun a cached vendor update.
+Record the failed image identity, verify vendor patch availability, then build
+without cache and inspect the actual replacement. A green source job or a fixed
+package in a repository cannot substitute for that replacement-image evidence.
+
 The [bounded tooling record](../runner-tooling-refresh-dec2026.md) keeps two
 dependency updates and the directly reproduced compiled-CLI registration gap
 together. A parent loader can mask missing startup behavior in an installed
@@ -9,10 +15,12 @@ command. Test that actual command without inherited hooks, then separately
 verify completed graph/factory execution and worker restart. Node declarations
 do not establish runtime API availability on the oldest supported Node.
 
-Finish this candidate's acceptance and make a release-scope choice. Additional
-nonblocking discoveries belong in the backlog; an older dependency inventory
-does not require an expanding sequence of fixes before every release. Keep
-deferred work visible without describing it as accepted or silently mandatory.
+#172 passed its 22 PR checks and merged as f19707d7. Full main CI and
+companion workflows passed, and [#171 closed](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272). The [v0.11.1 candidate](../release-candidate-v0111.md)
+now freezes scope and explicitly defers the five residual Admin/Go groups and
+the major migrations in #53. Additional nonblocking discoveries belong in the
+backlog. Qualify new artifacts instead of expanding the dependency inventory.
+Keep candidate, public-package and website acceptance distinct.
 
 #169's main CI passed, then #170 passed all 21 PR checks and merged as
 `119e6d64`. Its full main CI and nine companion runtime workflows passed;

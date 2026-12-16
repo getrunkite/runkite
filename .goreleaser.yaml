@@ -131,6 +131,20 @@ release:
     and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/ops-runbook.md).
 
     {{ end }}
+    {{ if eq .Version "0.11.1" }}
+    ## Maintenance upgrade guidance
+
+    v0.11.1 contains maintenance fixes and bounded dependency updates. It adds
+    no SQL migration relative to v0.11.0. Use matching plane and runner builds,
+    preserve backups and reconcile uncertain external outcomes before new work.
+
+    Upgrading from v0.10.x or earlier still requires the v0.11.0 coordinated
+    policy-ledger and matching-replica upgrade. Follow the
+    [complete upgrade sequence](https://github.com/getrunkite/runkite/blob/v0.11.1/docs/internal/release-candidate-v0111.md#upgrade-sequence)
+    and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.1/docs/ops-runbook.md#v0110-policy-authority-upgrade).
+    Automatic SQL downgrade remains refused.
+
+    {{ end }}
     ## Downloads
 
     | Platform | Archive |

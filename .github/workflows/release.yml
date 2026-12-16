@@ -120,6 +120,8 @@ jobs:
           context: .
           file: Dockerfile
           platforms: linux/amd64,linux/arm64
+          # Re-run vendor security updates even when a builder has warm layers.
+          no-cache: true
           push: true
           build-args: |
             VERSION=${{ steps.ver.outputs.version }}
@@ -132,6 +134,7 @@ jobs:
           context: .
           file: Dockerfile.runner
           platforms: linux/amd64,linux/arm64
+          no-cache: true
           push: true
           tags: ${{ steps.ver.outputs.tags_py }}
 
@@ -141,6 +144,7 @@ jobs:
           context: .
           file: Dockerfile.runner-ts
           platforms: linux/amd64,linux/arm64
+          no-cache: true
           push: true
           tags: ${{ steps.ver.outputs.tags_ts }}
 

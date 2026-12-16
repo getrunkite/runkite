@@ -3,8 +3,9 @@
 December 16, 2026. This is an ordered release plan, not a publication record.
 The [maintenance tracker](maintenance-tracker.md) and live
 [#53 status](https://github.com/getrunkite/runkite/issues/53) retain ownership.
-Public v0.11.0 remains the verified runtime release. This audit creates no
-new runtime version or tag.
+Public v0.11.0 remains the verified runtime release. The
+[v0.11.1 candidate](release-candidate-v0111.md) freezes runtime scope through
+#172 and updates coordinated metadata. No new tag or publication is implied.
 
 ## Accepted source and next candidate
 
@@ -44,28 +45,23 @@ with bounded source acceptance; runtime publication remains separate.
 
 ## Work before tagging
 
-1. **Finish source acceptance and freeze scope.** #134 and #167 have main
-   acceptance, and #170 has main acceptance with #168 closed. Accept the bounded
-   [loader/declaration batch](runner-tooling-refresh-dec2026.md), then resolve or
-   explicitly defer the
-   residual #53 groups below. Recommend keeping the listed major migrations
-   outside this maintenance release. A newly applicable advisory or compatibility
-   failure can change that decision. No security gate or exception is relaxed.
-   Stop automatically adding new maintenance after this batch. Nonblocking
-   discoveries stay in the backlog for an explicit scope decision; exhausting
-   every historical proposal is not required before choosing a release candidate.
-2. **Choose a genuine next version.** VERSION, the two Python projects, two npm
-   packages and Helm chart/appVersion still say 0.11.0. Update coordinated
-   fields, owned lock entries and changelog together, then run the
-   [version consistency gate](../releasing.md#version-consistency-gate) with
-   the intended new tag. Private Admin/example versions and framework pins
-   remain independent. Review package READMEs before building immutable packages.
-3. **Qualify the final candidate.** Run current security and regression gates
-   on the exact frozen source. Build and inspect four Darwin/Linux archives,
-   both npm tarballs, both Python wheel/sdist pairs, four installed-consumer
-   contracts and six image platform variants. Verify the actual embedded Admin
-   bundle and Search behavior. Record native versus emulated execution.
-   Old v0.11.0 artifacts and source-stage passes do not qualify rebuilt files.
+1. **Accepted source is frozen.** #172 passed all 22 PR checks and merged as
+   f19707d7. Full main CI 49804241646 and observed companions passed; #171
+   is closed. Defer the five residual Admin/Go groups below and the separated
+   major migrations. Nonblocking discoveries stay in the backlog. A concrete
+   cached vendor-layer security gate failure was addressed within qualification
+   without accepting another dependency group; no scanner rule was relaxed.
+2. **v0.11.1 metadata and package documentation are prepared.** The coordinated
+   version gate and its seven regressions pass. Private Admin/example, protocol
+   and framework versions remain independent. Package READMEs describe actual
+   contents; reproducible public install pins stay at verified v0.11.0.
+3. **Local candidate artifact checkpoint passed.** The
+   [dated record](release-candidate-v0111.md#dated-local-artifact-checkpoint)
+   binds source b76297a9 to four executed archives, six distributions, installed
+   consumer contracts and all six image variants. Fresh replacement images pass
+   the existing vulnerability/runtime gates after the cached vendor-layer
+   finding. Current PR/merged-main CI and final served UI/browser qualification
+   remain before tagging. Local bytes do not qualify later public payloads.
 4. **Complete publisher preflight when publication is ready.** Inspect runner
    and governance independently under the
    [publisher lifecycle preflight](../releasing.md#npm-publisher-lifecycle-preflight).
@@ -109,69 +105,46 @@ The existing Cloudflare Search-support companion can be qualified separately
 before a new runtime release. It updates the handbook, not installed Admin
 code. Static website delivery also does not start a public control-plane backend.
 
-## Residual dependency decisions under #53
+<a id="residual-dependency-decisions-under-53"></a>
 
-These are source resolutions at the #134 merge versus the original November
-backlog targets, not a claim that either column is today's latest release.
-They were not accepted by the recent OTLP qualification. Keep #53 open until
-each remaining scope has qualification or an explicit recorded deferral.
+## Deferred dependency work under #53
 
-| Package | Current source | Original target |
-| --- | --- | --- |
-| Runner tsx | 4.23.1 | 4.23.13 |
-| Runner @langchain/langgraph | 1.4.8 | 1.4.14 |
-| Runner @types/node | 26.1.1 | 26.5.0 |
-| Runner @langchain/langgraph-checkpoint | 1.1.3 | 1.1.5 |
-| Admin @vitejs/plugin-react | 6.0.4 | 6.0.5 |
-| Admin oxlint | 1.75.0 | 1.81.0 |
-| Go keyfunc/v3 | 3.8.0 | 3.8.1 |
-| Go prometheus/client_golang | 1.24.0 | 1.24.1 |
-| Go modernc.org/sqlite | 1.54.0 | 1.57.0 |
+These five groups are explicitly deferred for v0.11.1. Keep #53 open as their
+backlog. Versions below are the frozen source versus the original November
+targets, not today's latest registry claims or evidence of a vulnerability.
 
-The old Undici 8.10.2 proposal is superseded by current 8.12.2. The other
-patch/minor groups above need a deliberate release-scope decision; their mere
-existence is not evidence of a vulnerability or a release blocker.
+| Package | Frozen source | Original target | v0.11.1 decision |
+| --- | --- | --- | --- |
+| Admin @vitejs/plugin-react | 6.0.4 | 6.0.5 | Deferred |
+| Admin oxlint | 1.75.0 | 1.81.0 | Deferred |
+| Go keyfunc/v3 | 3.8.0 | 3.8.1 | Deferred |
+| Go prometheus/client_golang | 1.24.0 | 1.24.1 | Deferred |
+| Go modernc.org/sqlite | 1.54.0 | 1.57.0 | Deferred |
 
-The subsequent [LangGraph family candidate](langgraph-checkpoint-refresh-dec2026.md)
-supersedes the table's historical graph/checkpoint targets with graph 1.4.21,
-checkpoint 1.1.6 and Postgres saver 1.0.6, plus coherent core 1.3.7 and SDK
-1.12.10. Its local source, installed-consumer, SQLite and disposable Postgres
-checks passed on Node 22.19/26.11. #169 has merged-main acceptance. New artifacts
-retain their separate gates. It does not repair scalar-false resume
-limitation [#168](https://github.com/getrunkite/runkite/issues/168). Its separate
-repair now has merged-main acceptance. The other table
-entries remain unchanged by that dependency batch. The subsequent
-[response repair](langgraph-scalar-resume.md) has its own regression and delivery
-record; #168 is closed with its merged-main acceptance linked above.
-The subsequent [tooling candidate](runner-tooling-refresh-dec2026.md) selects
-tsx 4.23.16 and Node types 26.6.12, superseding those historical targets, and
-repairs compiled-command loader registration under #171. Its PR/main gates
-remain separate. Admin/Go groups above still need acceptance or explicit deferral;
-they do not automatically expand this candidate.
-
-Recommend separate compatibility work for foundation Actions and nested Pages
-internals, OTel SDK 3/API 1.10, Helm 4, Admin TypeScript 7/npm 12, TanStack
-Table 9 and Admin Node 26 types. Preserve the tested immutable Action pins,
-Helm 3.16.4 and Admin TS 6/npm 10 contract meanwhile. The current runner's SDK
-2.12.1 peers require API below 1.10, so its API bump cannot be an isolated edit.
-These deferrals do not declare those migrations implemented or close #53.
+The accepted LangGraph/checkpoint and loader/declaration families supersede
+their older inventory targets. Their source and consuming evidence remain in
+the linked records above. Foundation Actions/Pages internals, SDK 3/API 1.10,
+Helm 4, Admin TypeScript 7/npm 12, TanStack Table 9 and Admin Node 26 types retain
+their separate compatibility decisions. None is silently added to this release.
 
 ## Separate external work
 
 Independent assessment #52 still requires an actual independent reviewer.
-Current maintainer tests and this audit do not supply that review or production
-soak. It is not specified as a blanket pre-tag gate in the current maintainer
-checklist, but support/security claims must preserve that limitation.
+Maintainer tests and candidate artifact checks do not supply that review or
+production soak. It is not a blanket pre-tag gate in the current checklist;
+support/security claims must retain the limitation.
 
-Foundation applications, upstream integration acceptance and formal GitHub
-support clearance remain their own external follow-ups. None is proof of a
-new runtime publication. Keep the existing dated evidence in the tracker.
+Foundation applications, upstream integration acceptance and the dated GitHub
+support/appeal follow-ups remain in the [maintenance tracker](maintenance-tracker.md).
+Their current external status was not rechecked by this artifact qualification.
+None proves a new runtime publication.
 
 ## Documentation and UI boundary
 
-This plan updates engineering rationale, the notebook/index, release guidance
-and two stale support labels. Search's existing unreleased-source guidance
-stays in place until actual new artifacts are verified. No Admin runtime logic,
-package version or embedded asset is changed by this documentation follow-up.
-Local link/copy checks and the follow-up PR's actual CI results remain separate
-from runtime release and live-host acceptance.
+The candidate prepares coordinated 0.11.1 package/chart versions, immutable
+package content guidance and release image cache policy. Engineering notes and
+the support handbook record qualification separately from public availability.
+The final delivery update changes documentation only; it does not rebuild Admin
+logic or assets. Search guidance retains its source-versus-public-release
+boundary until new published artifacts pass verification. Local links, exact
+PR/main CI and both live-host deployments keep separate acceptance evidence.

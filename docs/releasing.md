@@ -14,6 +14,15 @@ check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
+## v0.11.1 frozen maintenance candidate
+
+The [candidate record](internal/release-candidate-v0111.md) fixes the source
+boundary through #172, defers the remaining #53 proposals and orders source,
+artifact, publisher and deployment acceptance. `VERSION` identifies preparation;
+public v0.11.0 remains the verified release until new public bytes pass their own
+checks. Preserve the older coordinated upgrade guidance for users skipping
+directly to 0.11.1. There is no new 0.11.0-to-0.11.1 SQL migration.
+
 <a id="v0110-candidate-qualification-unpublished"></a>
 
 ## v0.11.0 publication verification
