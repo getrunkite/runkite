@@ -4,6 +4,15 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the TypeScript LangGraph/checkpoint family to graph 1.4.21,
+  checkpoint 1.1.6, Postgres saver 1.0.6, core 1.3.7 and compatible SDK 1.12.10.
+  Bound direct ranges and align the stock echo graph's own installation.
+  Add actual saved-state approval/denial continuation coverage; record installed
+  consumer, SQLite and Postgres qualification in the
+  [engineering note](docs/internal/langgraph-checkpoint-refresh-dec2026.md).
+  Bare scalar-false resume remains a separate pre-existing limitation in
+  [#168](https://github.com/getrunkite/runkite/issues/168).
+
 - Refresh Go OTLP proto to 1.12.0 with its coordinated gateway/genproto graph
   and patched gRPC 1.85.1. Preserve the Go compiler, OTel SDK family, exporter
   configuration and public v0.11.0 artifacts. See the

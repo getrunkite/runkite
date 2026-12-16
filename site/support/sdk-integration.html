@@ -356,6 +356,21 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           checkout-only integrations.
         </p>
 
+        <p class="note"><strong>Unreleased TypeScript source profile:</strong>
+          the current candidate qualifies core 1.3.7, LangGraph.js 1.4.21,
+          checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
+          Keep the graph project's own installation compatible with the runner;
+          its local package resolution can differ. The
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source">source compatibility guide</a>
+          explains the qualified bounds. This does not replace public v0.11.0 packages.
+        </p>
+        <p>Confirm the actual run result after an interrupt response. Bare scalar
+          <code>false</code> fails to resume in a reproduced baseline and candidate
+          path, tracked in <a href="https://github.com/getrunkite/runkite/issues/168">#168</a>.
+          Object-shaped decisions pass when the graph explicitly expects that
+          schema; changing an arbitrary graph's response shape is not a universal fix.
+        </p>
+
         <h2 id="managed">Managed Vercel AI SDK runs</h2>
         <p>
           The new TypeScript backend executes public AI SDK <code>ToolLoopAgent</code>

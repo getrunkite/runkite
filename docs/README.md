@@ -58,6 +58,9 @@ publisher checks and independent website delivery.
 The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
 records the paired SDK/exporter family, API peer bound, compatible protobuf
 security patch and actual source/installed-package wire qualification.
+The [LangGraph/checkpoint refresh](internal/langgraph-checkpoint-refresh-dec2026.md)
+records the coherent patched family, bounded graph installations, actual
+continuation and Postgres saver checks, and the separate scalar-false limitation.
 The [Admin dependency refresh](internal/admin-dependency-refresh-dec2026.md)
 records coherent UI families, the corrected Node floor, current audit and actual
 Go-served desktop/mobile observations, including a separate Search focus gap.

@@ -1,5 +1,21 @@
 # Runkite engineering notebook
 
+## December 16 graph dependencies and real continuation
+
+The [LangGraph/checkpoint record](../langgraph-checkpoint-refresh-dec2026.md)
+explains why a nominal patch batch also needs a compatible core peer and a
+bounded SDK/checkpoint closure. The graph application's own module resolution
+matters, including the stock echo graph in the image. A matching runner lock
+alone cannot qualify a separately installed graph.
+
+Primary advisory ranges and npm audit's zero-finding reports are distinct
+evidence; their disagreement has no established cause here. Actual normal-flow
+continuation tests verify saved state, fresh attempt identity and denied-path
+behavior. Memory continuity, process restart and fresh Postgres connections each
+need their own fixture. A bare false response failed on both baseline and
+candidate, so [#168](https://github.com/getrunkite/runkite/issues/168) retains
+that pre-existing defect rather than attributing it to the dependency update.
+
 ## December 16 next-release boundary
 
 The [release-readiness record](../next-release-readiness-dec2026.md) follows

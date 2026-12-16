@@ -101,6 +101,27 @@ described below. Each has its own command and documented native-feature subset.
 
 The plane does not proxy model HTTP and does not pick models. Put an LLM gateway in front of the runner if you want per-call model routing.
 
+### TypeScript graph compatibility (unreleased source)
+
+The current source candidate qualifies core 1.3.7, LangGraph.js 1.4.21,
+checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
+Direct LangChain family declarations use tilde bounds. Keep the graph project's
+own installation and lock compatible too; loading a graph can resolve its local
+packages independently from a globally installed runner. The stock echo example
+has its own qualified lock. Inspect actual selections with
+`npm ls @langchain/core @langchain/langgraph @langchain/langgraph-checkpoint`
+in both installations. Graph 1.5+, checkpoint 1.2 and Postgres saver 1.1+ require
+separate replay/storage qualification. This source profile does not update
+published v0.11.0 packages or migrate existing native history.
+
+Normal object-shaped approval and denial responses pass when the graph's
+interrupt explicitly expects that schema. Bare scalar `false` resume fails on
+both the baseline and candidate in the reproduced path; track
+[#168](https://github.com/getrunkite/runkite/issues/168). Do not treat approval
+submission as successful continuation without checking the actual run result,
+or wrap another graph's response without matching its expected schema. See the
+[qualification record and limits](internal/langgraph-checkpoint-refresh-dec2026.md).
+
 The published Python and TypeScript runner runtimes implement the same Runner
 Protocol. The install commands above describe their LangGraph defaults. The
 managed AI SDK backend described below ships in `runkite-runner` from `v0.5.8`
