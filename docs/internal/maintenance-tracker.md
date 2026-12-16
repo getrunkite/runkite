@@ -101,8 +101,8 @@ source and separate live acceptance.
    The [Admin candidate](admin-dependency-refresh-dec2026.md) updates paired
    React/DOM/types, Tailwind with its compiler family, Separator and Sonner,
    corrects the Node 22.12 floor and dated README language, and rebuilds the
-   Go-embedded bundle. Both Node versions passed 283 native tests, lint/builds
-   and a zero-finding audit. Actual loopback Go serving and bounded desktop/mobile
+   Go-embedded bundle. Each Node version passed 283 tests and a production build;
+   Node 22 lint and the LOW-threshold audit passed with zero findings. Actual loopback Go serving and bounded desktop/mobile
    browser checks passed within the note's limits. Hosted acceptance remains
    pending. Start it as the second planned set beside TypeScript main acceptance.
 

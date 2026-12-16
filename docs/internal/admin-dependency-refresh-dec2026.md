@@ -1,6 +1,7 @@
 # Admin dependency refresh, December 2026
 
-Recorded December 16, 2026 in India. Local receipts use December 15 UTC.
+Recorded December 16, 2026 in India. Build/test receipts use December 15 UTC;
+the retained browser record was written December 16 UTC.
 The [maintenance tracker](maintenance-tracker.md) owns sequencing under
 [#53](https://github.com/getrunkite/runkite/issues/53).
 
