@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Refresh the Admin React/DOM/types, Tailwind compiler, Separator and Sonner
+  families, correct the Node build floor and rebuild the Go-embedded bundle.
+  Preserve npm 10 and the current Vite/TypeScript tools. Record actual native
+  tests, served assets and bounded browser checks in the
+  [engineering note](docs/internal/admin-dependency-refresh-dec2026.md).
+
 - Refresh the TypeScript runner's coordinated OpenTelemetry family while
   retaining API 1.9 compatibility, and select patched protobufjs 7.6.6 through
   its existing range. Add an actual default-gRPC exporter regression and keep

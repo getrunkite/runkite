@@ -121,3 +121,20 @@ backend compatibility was established. Private evidence is retained under
 `outputs/runkite-documentation-audit-20261215/ts-otel-preflight/` and
 `ts-qualification/` in the maintainer workspace. Actual hosted CI, publication
 and installed real-plane qualification remain their own gates.
+
+## Hosted PR acceptance
+
+[PR #162](https://github.com/getrunkite/runkite/pull/162), head `7cbf0a2cf1656f7df75a8c49a11fa59bbe5637d3`,
+passed all 22 observed checks and merged as
+`21fd2d72289cd6a9b414260ca0ab0c47e793e2b4`. A fresh pre-merge read found
+no review comments or unresolved threads. Its [full CI](https://github.com/getrunkite/runkite/actions/runs/49629875697)
+passed, including the installed real-plane and packaged strict-mTLS jobs that
+local optional skips did not establish. The separate
+[wire workflow](https://github.com/getrunkite/runkite/actions/runs/49629875388)
+also passed. The local watcher had exited on a GitHub GraphQL read timeout;
+that was not an observed CI failure, and no rerun was used to hide it.
+
+Current-main acceptance is still running at this update. The local Admin branch
+fast-forwarded to the merge after confirming the complete Git trees were equal
+(`3eb5739dcd1254add6b1e9c3151f6063f747fde0`). That preserves source identity,
+but does not substitute for separate main checks or new public artifacts.

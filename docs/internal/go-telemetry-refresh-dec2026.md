@@ -157,8 +157,19 @@ versions, image scans and native integration checks passed. Relevant runs:
 [OTLP wire](https://github.com/getrunkite/runkite/actions/runs/49621308576),
 [policy/identity races](https://github.com/getrunkite/runkite/actions/runs/49621308615).
 Retain the existing Python/TypeScript wire scope separately from the new Go
-fixture. The separate main acceptance and any future runtime release remain
-pending at this update. Earlier Action-only checks do not qualify this graph.
+fixture. Separate main-source acceptance also passed: [CI](https://github.com/getrunkite/runkite/actions/runs/49629240681),
+[Review HA](https://github.com/getrunkite/runkite/actions/runs/49629240639),
+[policy/identity races](https://github.com/getrunkite/runkite/actions/runs/49629240656)
+and [OTLP wire](https://github.com/getrunkite/runkite/actions/runs/49629240749).
+All 14 runs in the recorded main-source lookup completed successfully, including
+the actual [Pages source and deploy jobs](https://github.com/getrunkite/runkite/actions/runs/49636856159).
+No new Cloudflare promotion was needed for this unchanged website payload.
+Any future runtime release remains a separate gate. Earlier Action-only checks
+do not qualify this graph.
+
+The newer target in bot PR #134 is OTLP proto 1.12.0, not this accepted 1.11.1.
+It remains a separate compatibility proposal. A mistaken superseded closure was
+corrected by reopening it with an explicit comment; do not treat it as accepted.
 
 The existing HTTP protobuf wire and actual-run span tests remain separate
 coverage. The gRPC fixture creates no model call, external provider request,

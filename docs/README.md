@@ -45,13 +45,16 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 
 The [focused Action runtime refresh](internal/action-runtime-refresh-dec2026.md)
 records the three reviewed Node24 client updates, preserved artifact/Helm
-contracts and pending hosted qualification.
+contracts and completed bounded PR/main/Pages acceptance.
 The [Go telemetry and transport refresh](internal/go-telemetry-refresh-dec2026.md)
 records the coordinated module graph, the patched gRPC selection and the actual
 default-protocol export regression, with local and hosted evidence separated.
 The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
 records the paired SDK/exporter family, API peer bound, compatible protobuf
 security patch and actual source/installed-package wire qualification.
+The [Admin dependency refresh](internal/admin-dependency-refresh-dec2026.md)
+records coherent UI families, the corrected Node floor, current audit and actual
+Go-served desktop/mobile observations, including a separate Search focus gap.
 
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the
