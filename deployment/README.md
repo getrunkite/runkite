@@ -9,7 +9,11 @@ original Release failure and package-only recovery separately. The new website
 bundle includes all three immutable release sets. Preview, exact-version
 promotion and each live host still need their own acceptance; this source
 update alone does not establish deployment. Retain the prior Worker version
-as rollback evidence. Final preview/deployment IDs are recorded after acceptance.
+as rollback evidence. The final undeployed version
+`45242150-6bdd-494a-a460-2f2e1fe15784`, from source `94f10a90`, passed 197 HTTP
+checks, all twelve complete archives and the personal Chrome file-save/hash
+check. Production promotion and independent Pages acceptance remain separate;
+the final live results are linked from the publication record and #48.
 
 
 ## December 15 multi-version publication

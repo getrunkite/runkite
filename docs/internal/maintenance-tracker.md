@@ -20,9 +20,11 @@ Original Release `49868028948` retains its final runner lookup failure;
 successful recovery `49873041900` verified already-matching npm versions and
 original retained PyPI files without a new upload.
 
-The remaining order for this batch is:
+The final preview version `45242150-6bdd-494a-a460-2f2e1fe15784` passed
+197 HTTP checks with all twelve complete archives and actual personal Chrome
+save/hash verification. The remaining order at this checkpoint is:
 
-1. Qualify the three-version website preview and record the exact Worker version.
+1. Retain the completed three-version preview and its exact Worker version.
 2. Merge only green website/documentation source, accept its own main checks
    and actual independent GitHub Pages deployment and downloads.
 3. Promote the exact qualified Cloudflare version, then verify apex and `www`

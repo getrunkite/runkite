@@ -42,13 +42,37 @@ The [v0.11.1 download manifest](../../site/downloads/v0.11.1/manifest.json)
 records actual original asset IDs, sizes and digests. Prior v0.11.0 and v0.10.0
 files remain immutable.
 
-## Website acceptance remains separate
+## Website preview acceptance and rollout
 
-The new catalog and documentation are prepared in source. Cloudflare's returned
-immutable preview, actual browser download, exact-version promotion, apex and
-www acceptance, and independent GitHub Pages deployment/browser checks remain
-pending at this checkpoint. No production website upgrade is claimed here.
-Record their final IDs, receipts and observed scope after each succeeds.
+Website source `94f10a90f4a4e351ec2ed7d1495b20c57fe5c6fa` was uploaded as
+undeployed Worker version `45242150-6bdd-494a-a460-2f2e1fe15784`.
+Its [immutable preview](https://45242150-runkite-website.sharanharsoor.workers.dev/)
+passed 197 HTTP checks, including all twelve complete archives across v0.10.0,
+v0.11.0 and v0.11.1. Both local host bundles passed link/help validation. The
+site suite passed 154 cases; all 60 literal embedded Admin help targets passed.
+
+Personal Sharan Chrome checked the final preview's desktop download catalog,
+keyboard installation navigation and 400x850 responsive catalog/install pages.
+It saved a new 16,147,585-byte Darwin arm64 archive whose SHA256 was
+`6b0af704ea47960fda7c330f85055118174987383d84add8f1a5e2897038a69b`,
+matching the original public release. Device emulation and DevTools were reset
+and the owned test tabs were closed. This is a bounded browser check, not every
+device or every site interaction.
+
+The initial preview `98cec539-e230-47ae-8fc9-93974093fcd8` also passed HTTP
+checks, then review corrected offline three-version preparation instructions
+and premature delivery wording. It is superseded by the final version above.
+Production remained on `60240ca7-d688-4da8-ab96-0d25128008f9` throughout preview
+qualification. No DNS or route change was made.
+
+At this checkpoint, exact-source PR/main acceptance, actual independent Pages
+deployment and browser save, exact tested Cloudflare promotion and apex/www
+acceptance remain gates. Their final observed results and closure state are
+maintained in [#48](https://github.com/getrunkite/runkite/issues/48) and
+[#153](https://github.com/getrunkite/runkite/issues/153), linked to this record.
+Only Markdown outside the uploaded site changes after the final preview; the
+promotion guard must compare all tracked website/config bytes against that
+qualified bundle again before promotion.
 
 The patch adds no Runkite-managed SQL migration. Upgrades from older lines retain
 the existing coordinated migration, backup and matching-component requirements.
