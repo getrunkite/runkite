@@ -99,7 +99,7 @@ the maintainer workspace. No package upload or provider access was performed.
 Local documentation checks passed: 79 HTML pages, 4,575 local references and
 60 literal Admin help targets had no broken targets. All nine checker tests,
 17 site interaction cases and the 189-file heuristic Markdown inventory passed.
-Release metadata still matches 0.11.0. These checks do not verify external links
+At this batch's qualification, release metadata matched 0.11.0. These checks do not verify external links
 or a live website deployment.
 
 ## Delivery boundaries
@@ -114,6 +114,16 @@ checks and Cloudflare promotion remain separate.
 Engineering, package/runner instructions and UI handbook guidance are updated.
 Admin runtime behavior is unchanged and needs no asset rebuild for this batch.
 Keep PR, merged-main, actual artifacts, Pages deployment and Cloudflare promotion
-as separate acceptance steps. #171 stays open until this fix's PR and main pass.
+as separate acceptance steps. #171's source acceptance is recorded below.
 #53 remains open for explicit residual decisions; completing every historical
 proposal is not a prerequisite to choosing a bounded release scope.
+
+
+## Merged-source acceptance
+
+PR #172 passed all 22 checks and merged as f19707d7d63b5791bcfdf34004213e188f14b586.
+Full [main CI 49804241646](https://github.com/getrunkite/runkite/actions/runs/49804241646)
+and all observed companion source workflows passed. [#171 closed](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272)
+with bounded source acceptance. The separate
+[v0.11.1 candidate](release-candidate-v0111.md) freezes further dependency scope
+and records private package/image qualification. Public v0.11.0 is unchanged.

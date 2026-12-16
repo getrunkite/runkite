@@ -10,8 +10,9 @@ source and separate live acceptance.
 
 ## Current batch boundary
 
-#172 passed all 22 PR checks and merged as f19707d7. Its separate main
-acceptance must pass before closing #171. Scope is frozen for the
+#172 passed all 22 PR checks and merged as f19707d7. Full main CI
+49804241646 and the observed companion workflows passed;
+[#171 is closed](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272). Scope is frozen for the
 [v0.11.1 maintenance candidate](release-candidate-v0111.md).
 Defer Admin plugin-react, Admin oxlint, Go keyfunc, Prometheus client and SQLite
 under #53, together with the already separated major migrations. Additional
@@ -207,8 +208,8 @@ is unchanged until a new release passes actual public-artifact verification.
    loader in the compiled LangGraph command for the independently reproduced
    [#171](https://github.com/getrunkite/runkite/issues/171) gap. Local native,
    installed-package, module/factory, CLI and restart checks pass on both Nodes.
-   PR #172 passed all 22 checks and merged as `f19707d7`. Its main CI
-   `49804241646` must pass before #171 closes. Scope is frozen for v0.11.1;
+   PR #172 passed all 22 checks and merged as `f19707d7`. Full main CI
+   `49804241646` and companion workflows passed; #171 is closed. Scope is frozen for v0.11.1;
    defer the five residual Admin/Go groups and the major migrations below.
    Keep #53 open as the deferred dependency backlog.
    Foundation Actions/Pages internals, SDK 3/API 1.10, Helm 4, Admin TypeScript 7,

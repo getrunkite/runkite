@@ -11,8 +11,9 @@ The runtime baseline is the #172 merge, `f19707d7d63b5791bcfdf34004213e188f14b58
 That PR passed all 22 checks with no unresolved review threads before the
 personal-account merge. Its separate main CI is
 [49804241646](https://github.com/getrunkite/runkite/actions/runs/49804241646).
-Close [#171](https://github.com/getrunkite/runkite/issues/171) only after that
-main acceptance. Qualification status belongs with the exact source it checked.
+That full main CI and all observed companion source workflows passed, and
+[#171 is closed with its acceptance record](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272).
+Qualification status belongs with the exact source it checked.
 
 Choose a patch release because this scope repairs existing behavior and updates
 bounded dependencies. It includes Admin Search focus, coordinated Go/TypeScript
@@ -61,6 +62,75 @@ under tsx cannot replace the installed tarball's bare compiled CLI test.
 Keep #153/#48 open until a genuine runner OIDC upload, skipped fallback and
 matching public bytes/provenance are observed. Keep independent assessment #52
 separate from maintainer qualification. #53 retains the deferred backlog.
+
+## Dated local artifact checkpoint
+
+The December 16 local candidate checkpoint passed on source
+b76297a9cc26f891a0b77fd6fa595cc3478a52a3, tree
+dd728b65a8b4b0369d6d21e5bd12853544bd2c99. This later documentation-only delivery
+record does not change the runtime, package metadata or image build policy that
+was qualified. A new tag/publication still needs its exact-source checks and
+actual public-payload verification.
+
+- Coordinated version gate and seven version regressions passed. Documentation
+  checks covered 79 HTML pages, local links and 60 literal Admin help targets;
+  all 17 site tests and release-workflow Actionlint passed.
+- Four fresh GoReleaser archives passed format, checksum, version/commit/build,
+  legal and embedded Admin byte checks. All four archived binaries executed
+  their version command. Darwin arm64 was native; Darwin amd64 used Rosetta.
+  Linux used a local arm64 VM, with amd64 userspace emulation.
+- Six npm/PyPI distributions passed build/member/hash checks. Python runner
+  wheels rebuilt from the sdist matched members; both forms installed outside
+  the checkout with correct import/version/CLI origin. The independent Python
+  governance wheel/sdist contracts passed, including its optional SDK fixture.
+- The installed npm governance helper passed HTTP/security and pinned AI SDK
+  contracts. The actual runner tarball passed 32 scalar/module/factory/compiled
+  CLI cases with zero skips on each of Node 22.19 and 26.11. Packaged strict mTLS
+  passed on both against the candidate archive plane, including durable output,
+  conversation restore and rejection of a different peer key. Its fresh
+  installed dependency closure passed the LOW-threshold audit.
+- All three image families for both Linux architectures were rebuilt with
+  pulled bases and no layer cache. Actual identities, non-root runtime, legal
+  content and existing offline probes passed. Trivy 0.72.0 with its December 16
+  07:07 UTC database reported no fixed HIGH/CRITICAL findings in those six
+  actual image archives under the existing policy. This is neither a claim of
+  no vulnerabilities nor a production dispatch/provider attestation.
+
+Build tools were Go 1.26.12, GoReleaser 2.20.2, Node 26.11.0, npm 12.2.2,
+TypeScript 7.0.2 and Python 3.12.15 with build 1.6.1, setuptools 84.2.1 and
+wheel 0.48.0. Node 22.19 is the tested consumer runtime floor, not the npm 12
+build runtime. Original setup failures and the failed cached-image scan remain
+separate from the selected passing receipts.
+
+### Candidate package identities
+
+These are private candidate hashes, not published registry evidence.
+
+| Ecosystem | Distribution | SHA256 |
+| --- | --- | --- |
+| npm | runkite-runner-0.11.1.tgz | f7d607454059f278222e2f04bc33febadda6c7647e8a2bcc48603571884210b3 |
+| npm | runkite-governance-0.11.1.tgz | 337e6303cd6b10c79ab3df1459ab842566bc31a1b51b245ccef1249cc0eae6ed |
+| pypi | runkite_runner-0.11.1-py3-none-any.whl | 96fd2361e9a3b913c33b9cf80bf03fa771d373d57e2f6c613bd4a1ff5532dad8 |
+| pypi | runkite_runner-0.11.1.tar.gz | 68867c572b1abcf16af839a4fc8a44b2067fd651814f153633931e610bce9cc6 |
+| pypi | runkite_governance-0.11.1-py3-none-any.whl | 8e7b0beec559b134ff41468f1de5de3e1d228d0ddc4d9953cb6c89b793944a45 |
+| pypi | runkite_governance-0.11.1.tar.gz | 54cb0cdc8cb0dddfb7ed91971fa763bd7e936f8550fd905125e9ca3d360d5576 |
+
+### Remaining release gates
+
+1. Review the candidate PR and accept its exact merged main CI. Finish the
+   served UI/browser qualification; byte presence alone does not prove browser
+   behavior or a saved download.
+2. Perform per-project publisher preflight when the genuine release is ready.
+   Keep #153/#48 open until actual runner OIDC upload, skipped fallback and
+   matching public bytes/provenance pass.
+3. Tag/publish only the reviewed source, verify public archives, registry
+   payloads, installed contracts, image digests and latest pointers, then
+   update reproducible onboarding pins and the real download catalog.
+4. Test and promote the versioned Cloudflare bundle and independent Pages
+   bundle separately, including full archives and an actual saved browser file.
+
+Public v0.11.0 remains unchanged. The five deferred #53 groups and independent
+assessment #52 are outside this candidate's completed local checkpoint.
 
 ## Qualification finding: cached vendor updates
 

@@ -15,8 +15,8 @@ command. Test that actual command without inherited hooks, then separately
 verify completed graph/factory execution and worker restart. Node declarations
 do not establish runtime API availability on the oldest supported Node.
 
-#172 passed its 22 PR checks and merged as f19707d7; close #171 only after
-separate merged-main acceptance. The [v0.11.1 candidate](../release-candidate-v0111.md)
+#172 passed its 22 PR checks and merged as f19707d7. Full main CI and
+companion workflows passed, and [#171 closed](https://github.com/getrunkite/runkite/issues/171#issuecomment-7772624272). The [v0.11.1 candidate](../release-candidate-v0111.md)
 now freezes scope and explicitly defers the five residual Admin/Go groups and
 the major migrations in #53. Additional nonblocking discoveries belong in the
 backlog. Qualify new artifacts instead of expanding the dependency inventory.
