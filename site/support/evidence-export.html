@@ -107,6 +107,12 @@
           That is one browser/source fixture, not a general browser compatibility or deployment attestation.
           Read the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/browser-evidence-save-qualification.md">RFE #144 engineering evidence and limits</a>.
           Its repository checker is fixed to synthetic maintainer data and is not an operator tool for production exports.</p>
+        <p>A separate December 16 check used a private v0.11.1 archive in Chrome 158.0.8127.108 arm64,
+          including a responsive mobile-size viewport. The new 2,837-byte app-owned collection matched the exact
+          browser response, with three records, zero managed attempts/events and history complete false.
+          This qualifies that fixture's Save path, not physical mobile browsers or a public v0.11.1 release.
+          The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/browser-evidence-save-qualification.md#december-16-v0111-archive-checkpoint">dated archive checkpoint</a>
+          records identities and limits.</p>
 
         <h2 id="complete">Collection complete does not mean history complete</h2>
         <p>The NDJSON file begins with a manifest and investigation metadata, carries typed source/event records, and must end with exactly one terminal completeness record. The terminal states counts, limitations, collection completeness and the SHA-256 of the exact preceding bytes. <code>history_complete</code> remains false.</p>
