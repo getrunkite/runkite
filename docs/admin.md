@@ -671,3 +671,12 @@ Use the [engineering record](internal/control-plane-milestone-qualification.md)
 for exact source, artifact versions, executed cases and remaining checks. Do not
 infer your own worker, provider, fleet rollout or published availability from an
 earlier fixture result.
+
+### Source development tooling after v0.11.1
+
+The Admin development dependency repair updates Vite and its Rolldown closure;
+it adds no operator control or UI setting. Go continues to serve embedded static
+assets. The immutable v0.11.1 checkout retains its original development tooling.
+Use the updated source branch for Admin development and keep the development
+server on loopback. See the [toolchain record](internal/release-verification-v0111.md#later-source-gate-admin-build-dependency)
+and [Admin development guide](../admin-ui/README.md) for tested versions and scope.

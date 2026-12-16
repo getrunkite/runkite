@@ -25,13 +25,17 @@ The final preview version `45242150-6bdd-494a-a460-2f2e1fe15784` passed
 save/hash verification. The remaining order at this checkpoint is:
 
 1. Retain the completed three-version preview and its exact Worker version.
-2. Merge only green website/documentation source, accept its own main checks
-   and actual independent GitHub Pages deployment and downloads.
+2. Repair the critical Admin Vite audit found on #175 main CI. The maintainer
+   approved one direct fast-forward main push for this focused patch, followed
+   by fresh main CI/Review HA and actual independent Pages deployment/downloads.
 3. Promote the exact qualified Cloudflare version, then verify apex and `www`
    delivery and actual browser file saves. No DNS change is needed.
-4. Close #153 and #48 with the publication and live-site acceptance evidence.
+4. Attach live-site acceptance and close #48. #153 is already closed with
+   [actual OIDC/public-artifact evidence](https://github.com/getrunkite/runkite/issues/153#issuecomment-7783080827).
 
-Do not start another dependency batch during this rollout. Admin plugin-react,
+The [Vite repair record](release-verification-v0111.md#later-source-gate-admin-build-dependency)
+is a narrow exception required by the critical main audit failure. Do not
+start another dependency batch during this rollout. Admin plugin-react,
 Admin oxlint, Go keyfunc, Prometheus client and SQLite remain deferred under
 #53 with the separately scoped major migrations. #52 still requires an actual
 independent assessment. Maintainer tests, publication and this documentation

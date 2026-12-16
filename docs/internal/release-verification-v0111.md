@@ -70,11 +70,50 @@ deployment and browser save, exact tested Cloudflare promotion and apex/www
 acceptance remain gates. Their final observed results and closure state are
 maintained in [#48](https://github.com/getrunkite/runkite/issues/48) and
 [#153](https://github.com/getrunkite/runkite/issues/153), linked to this record.
-Only Markdown outside the uploaded site changes after the final preview; the
-promotion guard must compare all tracked website/config bytes against that
-qualified bundle again before promotion.
+Before promotion, compare all tracked website/config bytes against that
+qualified bundle again. If any differ, preserve the prior receipt and qualify
+a fresh version before promotion.
 
 The patch adds no Runkite-managed SQL migration. Upgrades from older lines retain
 the existing coordinated migration, backup and matching-component requirements.
 #53's five residual groups and major migrations remain deferred; #52's independent
 assessment is separate from maintainer qualification.
+
+## Later source gate: Admin build dependency
+
+After #175 merged, [main CI 49883375920](https://github.com/getrunkite/runkite/actions/runs/49883375920)
+failed the independent Admin dependency audit. Its Full test suite and separate
+[Review HA 49883375804](https://github.com/getrunkite/runkite/actions/runs/49883375804)
+passed. Those results do not complete source acceptance while the audit fails.
+
+The captured report identifies critical
+[GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7),
+concerning a network-exposed Vite development server, with affected range
+`>=8.2.0 <8.2.5`. Admin locked Vite 8.2.4. Registry inspection did not offer
+8.2.5; the selected same-branch repair is Vite 8.2.6, resolving Rolldown 1.2.19
+and matching native bindings. No cause for the registry absence is established.
+
+Local qualification used npm 10.9.2 and separate Node 22.19.0/26.11.0 profiles.
+Both ran all 292 Admin tests without skips and produced identical 19-asset
+bundles. Lint, TypeScript/build and a complete fresh audit passed, with zero
+reported findings. The unchanged repository audit policy accepted that report.
+A Go 1.26.12 loopback harness embedded the rebuilt assets, verified all 19
+served hashes and passed personal Chrome login, populated Overview, Search
+keyboard navigation to Agents, Escape focus return, linked Docs and logout.
+This owned SQLite fixture had no runner or external provider. Responsive,
+production fleet and exploitability checks were not performed in this repair.
+
+The maintainer explicitly approved a direct, ordinary fast-forward push of this
+focused patch to main to avoid duplicate full PR/main pipelines. It is a
+one-change exception to the documented PR process, not a branch-rule change.
+Fresh exact-main CI and Review HA, actual Pages deployment/downloads and exact
+Cloudflare promotion remain required. No audit waiver or threshold reduction
+is introduced. Other #53 dependency groups remain deferred.
+
+Go serves prebuilt static Admin assets. The inspected production packaging and
+retained public archive/image inventories did not include Vite's development
+server package. The immutable v0.11.1 tag, source checkout and published files
+retain their original bytes, including the checkout's older development
+dependency. This source repair and its rebuilt UI apply to later source builds;
+they do not retroactively change the published v0.11.1 runtime. Website preview
+receipts remain bound to their recorded bytes. Production is not yet promoted.

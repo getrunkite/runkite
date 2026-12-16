@@ -274,6 +274,25 @@ v0.11.0. Three-release fixtures test no-write failure and preservation of older
 file inodes. Pages remains independently mounted; Cloudflare still requires
 an exact immutable-preview promotion and separate live acceptance.
 
+## A later advisory can block the next source gate
+
+Main CI for #175 failed its Admin audit while its full suite and Review HA
+passed. Preserve those distinct results in the
+[publication record](../release-verification-v0111.md#later-source-gate-admin-build-dependency).
+A functional pass does not override a failed required dependency gate.
+
+The focused repair moves Vite 8.2.4 to available 8.2.6 and its Rolldown closure
+to 1.2.19. Both qualified Node profiles pass 292 tests and produce identical
+rebuilt UI bytes; the consuming Go-served browser fixture and unchanged audit
+policy also pass. The original published release stays immutable. The older
+tagged checkout still contains its original development tooling.
+
+The maintainer approved a direct fast-forward main push for this specific
+repair to avoid duplicate full CI. That exception does not weaken the main,
+Pages or promotion gates or authorize other dependency batches. Qualification
+and delivery remain different conclusions. Record actual main acceptance and
+live host delivery before closing the rollout issue.
+
 ## Questions to revisit
 
 - Which failures can interrupt development, documentation and installation at

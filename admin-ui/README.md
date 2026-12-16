@@ -66,6 +66,15 @@ records exact source/tool versions, current audit results, native tests and
 the rebuilt embedded bundle's browser acceptance. A successful dependency
 resolution alone does not establish that the consuming UI works.
 
+### December 17 source tooling repair
+
+Current main tooling uses Vite 8.2.6 and locked Rolldown 1.2.19 after
+[GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7)
+affected the prior Vite 8.2.4 development server. Keep development servers on
+loopback. The [qualification and runtime boundary](../docs/internal/release-verification-v0111.md#later-source-gate-admin-build-dependency)
+separate this source repair from immutable v0.11.1 artifacts. Users running
+the published Go server consume embedded static assets, not a Vite server.
+
 <a id="current-dependency-audit-blocker-november-18-2026"></a>
 
 ### Historical exception, November 18, 2026

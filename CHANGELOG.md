@@ -4,6 +4,11 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Repair the Admin development toolchain with Vite 8.2.6 and Rolldown 1.2.19,
+  rebuild the embedded UI and retain the required dependency audit gate. See
+  the [source qualification](docs/internal/release-verification-v0111.md#later-source-gate-admin-build-dependency).
+  Published v0.11.1 files and its tagged source remain unchanged.
+
 ## 0.11.1 (published)
 
 Scope is frozen through #172. The [candidate record](docs/internal/release-candidate-v0111.md)
