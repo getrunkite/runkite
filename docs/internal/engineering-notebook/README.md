@@ -2,6 +2,12 @@
 
 ## December 16 dependency consumers and evidence
 
+The [formatter follow-up](../formatter-refresh-dec2026.md) shows why a clean
+format check, a supplemental diagnostic and compiled byte equality are different
+observations. Its BigInt debug failure is retained for both tool versions.
+The same follow-up reproduces an ordinary promptfoo test's short durability
+budget failure and separates that fixture correction from production deadlines.
+
 The focused [Action](../action-runtime-refresh-dec2026.md),
 [Go transport](../go-telemetry-refresh-dec2026.md),
 [TypeScript tracing](../typescript-telemetry-refresh-dec2026.md) and

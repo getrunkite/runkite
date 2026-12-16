@@ -57,6 +57,9 @@ records coherent UI families, the corrected Node floor, current audit and actual
 Go-served desktop/mobile observations, including a separate Search focus gap.
 The [Search focus repair](internal/admin-search-focus.md) follows that finding
 through lifecycle regressions, responsive fallback and the rebuilt Go-served UI.
+The [formatter and provider-fixture qualification](internal/formatter-refresh-dec2026.md)
+records the exact contributor-tool pin, unchanged source/output bytes and the
+reproduced persistence-budget correction in the ordinary promptfoo fixture.
 
 Public HTML walkthroughs live in [site/support](../site/support/), including the
 [SDK integration guide](../site/support/sdk-integration.html). Start the

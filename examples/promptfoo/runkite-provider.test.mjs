@@ -25,7 +25,9 @@ async function fixture(t, options = {}) {
     if (options.respond) return options.respond({ call, calls, run, values, json });
     return call.pathname.endsWith('/wait') ? json({ run: { ...run, status: 'success' }, values }, options.reference) : json(run, options.reference);
   };
-  const provider = new RunkiteProvider({ config: { baseUrl: 'https://runkite.invalid', agentId: 'fixture-agent', receiptDirectory: directory, timeoutMs: 500, requestTimeoutMs: 100, pollIntervalMs: 1, ...options.config }, env: { RUNKITE_API_KEY: KEY } }, { fetch: fetcher });
+  // Ordinary identity cases include real fsyncs. Match the native qualification
+  // budget; deadline-specific cases below retain their explicit short timers.
+  const provider = new RunkiteProvider({ config: { baseUrl: 'https://runkite.invalid', agentId: 'fixture-agent', receiptDirectory: directory, timeoutMs: 5000, requestTimeoutMs: 1000, pollIntervalMs: 1, ...options.config }, env: { RUNKITE_API_KEY: KEY } }, { fetch: fetcher });
   return { root, directory, provider, calls, setValues(value) { values = value; } };
 }
 
@@ -60,6 +62,7 @@ test('public managed create, get and wait preserve prompt and durable private bi
   const f = await fixture(t, { reference: REF });
   const prompt = 'raw prompt\nwith whitespace  ';
   const result = await f.provider.callApi(prompt);
+  assert.equal(result.error, undefined);
   assert.equal(result.output, 'fixture answer');
   assert.equal(result.cached, false);
   assert.equal(f.provider.handlesOwnRetries, true);

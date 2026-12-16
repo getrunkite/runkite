@@ -131,10 +131,14 @@ audit, both Node builds/test runs, full embedded-file hashes and served response
 `b8c55ebf81e3295526bfff3c5f50f2d881efe921`, passed all 19 observed checks,
 including [full CI](https://github.com/getrunkite/runkite/actions/runs/49709676197),
 and merged as `0380a12ef916fafcac261b0ba3b4e042dcf76828`. Fresh review and
-thread reads found no comments or unresolved threads. Separate main CI
-`49719007874` is still running at this update; PR success does not replace it.
+thread reads found no comments or unresolved threads. Separate main
+[CI](https://github.com/getrunkite/runkite/actions/runs/49719007874),
+[Review HA](https://github.com/getrunkite/runkite/actions/runs/49719007929) and
+all 14 observed source runs passed, including actual
+[Pages source/deploy](https://github.com/getrunkite/runkite/actions/runs/49723024679).
 A fresh lookup found #105, #108, #135 and #136 closed. This is an observed state,
-not attribution of the closure actor or a claim that main acceptance finished.
+not attribution of the closure actor. This later lookup completes the bounded
+main-source acceptance; future runtime artifacts remain separate.
 
 The [Search focus repair](admin-search-focus.md) now has its own source, nine
 lifecycle regressions and bounded Go-served browser qualification. Its hosted

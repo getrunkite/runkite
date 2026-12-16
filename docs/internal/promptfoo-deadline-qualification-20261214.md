@@ -89,6 +89,17 @@ arbitrary promptfoo strategies. Private diagnostic logs are retained under
 
 The [API fixture follow-up](api-fixture-qualification-20261214.md) records the repeated hosted package-budget failure, measured setup repair and client-transport race found during the broader local qualification. No timeout, assertion or race gate is relaxed.
 
+## December 16 ordinary identity fixture follow-up
+
+The controlled 60/20 ms deadline cases above remain unchanged. A later main
+run failed the ordinary happy-path identity case, which still imposed a 500 ms
+total budget on real durability barriers. The
+[formatter/provider-fixture record](formatter-refresh-dec2026.md#promptfoo-ordinary-fixture-budget)
+retains that failure, the same missing-output assertion reproduced under
+controlled sync latency and the test-only budget correction matching native
+qualification. The original deadline cases also passed under that latency.
+This later result does not identify the hosted machine's exact latency source.
+
 ## Lessons to revisit
 
 A matching source tree does not promise a repeatable wall-clock test result.

@@ -94,3 +94,19 @@ served bytes are under
 maintainer workspace. Hosted PR/main acceptance and release remain separate.
 This source fix does not replace public v0.11.0 or promote a Cloudflare payload.
 Keep #163 open until its replacement is merged and current-main acceptance passes.
+
+## Hosted follow-up
+
+[PR #165](https://github.com/getrunkite/runkite/pull/165), head
+`a8ac0998199afe657448fbc113d1350c79315140`, passed all 19 checks and merged as
+`b8b460346ef58a3c295d997ad2d38928c1bb7d39`. A fresh pre-merge read found
+no review comments or unresolved threads. Its own
+[full CI](https://github.com/getrunkite/runkite/actions/runs/49721051877) passed.
+
+Main qualification is incomplete. The separate
+[promptfoo job](https://github.com/getrunkite/runkite/actions/runs/49725972407)
+failed the unchanged happy-path fixture after about 514 ms. The
+[formatter/provider-fixture follow-up](formatter-refresh-dec2026.md#promptfoo-ordinary-fixture-budget)
+retains that run and a controlled slow-fsync reproduction. Main CI is still
+running at this snapshot. Keep #163 open until corrected merged source passes
+the relevant main gates. The PR pass alone does not complete that acceptance.
