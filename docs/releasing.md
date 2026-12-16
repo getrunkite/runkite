@@ -14,20 +14,23 @@ check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
-## v0.11.1 frozen maintenance candidate
+## v0.11.1 publication verification
 
-The [candidate record](internal/release-candidate-v0111.md) fixes the source
-boundary through #172, defers the remaining #53 proposals and orders source,
-artifact, publisher and deployment acceptance. `VERSION` identifies preparation;
-public v0.11.0 remains the verified release until new public bytes pass their own
-checks. Preserve the older coordinated upgrade guidance for users skipping
-directly to 0.11.1. There is no new 0.11.0-to-0.11.1 SQL migration.
+The [publication record](internal/release-verification-v0111.md) binds tag
+`v0.11.1` to source `d65d7a39da87a72a323bff485c5cd6478868d5ed` and records
+actual public archives, registry files, installed consumers, images and publisher
+provenance. Original Release failure and successful package-only recovery retain
+separate evidence. Website preview, promotion and live-host acceptance are later
+stages. The [candidate record](internal/release-candidate-v0111.md) preserves its
+prepublication observations and the frozen/deferred dependency decisions.
+There is no new 0.11.0-to-0.11.1 SQL migration. Older upgrades retain the existing
+coordinated migration, matching-component and backup/restore requirements.
 
 <a id="v0110-candidate-qualification-unpublished"></a>
 
 ## v0.11.0 publication verification
 
-v0.11.0 is the current coordinated runtime release. Its [publication verification record](internal/release-verification-v0110.md)
+v0.11.0 is the preceding coordinated runtime release. Its [publication verification record](internal/release-verification-v0110.md)
 binds immutable source, actual public archives/images, all four registry projects,
 installed-consumer contracts and the authentication path exercised by each
 publisher. The [candidate record](internal/release-candidate-v0110.md) and older

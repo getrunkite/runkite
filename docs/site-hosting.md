@@ -17,8 +17,8 @@ images and animations are sample-data captures, not live backend activity.
 
 ## Publish the website
 
-1. Prepare the eight original files for each supported version, v0.10.0 and
-   v0.11.0, against their tracked manifests.
+1. Prepare the eight original files for each supported version, v0.10.0,
+   v0.11.0 and v0.11.1, against their tracked manifests.
    Run `make test-site`; it prepares missing verified GitHub originals with
    `--fetch-github` before the link and UI checks. For offline preparation, use
    the runbook's `--assets-dir` command with an explicit `--version` first.
@@ -45,8 +45,8 @@ never place credentials in this repository or the static upload.
 
 ```bash
 wrangler versions upload --config wrangler.jsonc --name runkite-website \
-  --preview-alias v0110 --tag v0.11.0 --keep-vars --strict \
-  --message "Verified v0.11.0 website and original downloads"
+  --preview-alias v0111 --tag v0.11.1 --keep-vars --strict \
+  --message "Verified v0.11.1 website and original downloads"
 
 python3 scripts/check-cloudflare-deployment.py \
   --base-url https://RETURNED-VERSION-HOSTNAME \
@@ -69,7 +69,7 @@ result. Manage any future trigger changes separately after reviewing their diff.
 Use the actual returned version URL and full version ID. These placeholders
 are not executable deployment values. Check desktop/mobile presentation and
 save a real browser download with a matching hash before promotion. The HTTP
-checker validates both manifests, all sixteen original files, all eight full
+checker validates all three manifests, all twenty-four original files, all twelve full
 archive responses and negative routes. Repeat it on apex and `www` after
 promotion. Keep the prior version ID for a version rollback without changing
 DNS. Versions commands do not replace the deliberate route-management process.

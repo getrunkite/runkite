@@ -146,8 +146,9 @@ class MountedReleaseAcceptanceTests(unittest.TestCase):
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
         _, source, _, _ = self.fixture.second_release()
+        _, third_source, _, _ = self.fixture.second_release("0.11.1", 2000)
         fixture_module.mirror.prepare_versions(self.fixture.site, fixture_module.mirror.RELEASES,
-                                              {"0.10.0": self.fixture.source, "0.11.0": source})
+                                              {"0.10.0": self.fixture.source, "0.11.0": source, "0.11.1": third_source})
         (self.fixture.site / "index.html").write_text('<a href="downloads/">Downloads</a>')
         (self.fixture.site / "downloads/index.html").write_text("<h1>Downloads</h1>")
         self.report = self.fixture.root / "pages-acceptance.json"
@@ -167,10 +168,12 @@ class MountedReleaseAcceptanceTests(unittest.TestCase):
 
         self.assertEqual(self.run_checker(checked), 0)
         report = json.loads(self.report.read_text())
-        self.assertEqual(report["summary"]["complete_archives"], 8)
-        self.assertEqual(report["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4})
+        self.assertEqual(report["summary"]["complete_archives"], 12)
+        self.assertEqual(report["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4, "0.11.1": 4})
         self.assertTrue(all(checker.urlsplit(task["url"]).path.startswith("/runkite/") for task in tasks))
         self.assertTrue(any("/runkite/healthz" in task["url"] and task["kind"] == "negative" for task in tasks))
+        self.assertTrue(any(task["url"].endswith("/runkite/downloads/v0.11.1/missing-file.tar.gz")
+                            and task["kind"] == "negative" for task in tasks))
         self.assertTrue(all("/runkite/runkite/" not in task["url"] for task in tasks))
 
     def test_canonical_dependency_or_root_escape_fails_before_http(self):

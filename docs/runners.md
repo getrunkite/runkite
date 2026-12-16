@@ -101,9 +101,11 @@ described below. Each has its own command and documented native-feature subset.
 
 The plane does not proxy model HTTP and does not pick models. Put an LLM gateway in front of the runner if you want per-call model routing.
 
-### TypeScript graph compatibility (unreleased source)
+<a id="typescript-graph-compatibility-unreleased-source"></a>
 
-The subsequent [bounded tooling candidate](internal/runner-tooling-refresh-dec2026.md)
+### TypeScript graph compatibility (v0.11.1)
+
+The v0.11.1 [bounded tooling update](internal/runner-tooling-refresh-dec2026.md)
 selects tsx 4.23.16 and Node types 26.6.12. The runtime minimum remains Node
 22.19. Its compiled LangGraph command registers the loader before importing
 TypeScript agents, including enums and namespaces; no parent tsx command is
@@ -111,7 +113,7 @@ required for that source-built CLI. Keep the graph project's dependencies
 installed separately. A declaration update does not add newer Node APIs to an
 older runtime. Public v0.11.0 retains its original compiled CLI behavior.
 
-The current source candidate qualifies core 1.3.7, LangGraph.js 1.4.21,
+The v0.11.1 profile qualifies core 1.3.7, LangGraph.js 1.4.21,
 checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
 Direct LangChain family declarations use tilde bounds. Keep the graph project's
 own installation and lock compatible too; loading a graph can resolve its local
@@ -122,7 +124,7 @@ in both installations. Graph 1.5+, checkpoint 1.2 and Postgres saver 1.1+ requir
 separate replay/storage qualification. This source profile does not update
 published v0.11.0 packages or migrate existing native history.
 
-The subsequent unreleased [#168 repair](internal/langgraph-scalar-resume.md)
+The v0.11.1 [#168 repair](internal/langgraph-scalar-resume.md)
 preserves literal `false`, `0`, `""` and `null` using the actual saved interrupt
 ID. Supply a matching `resume_command.interrupt_id`, or omit it only when one
 native interrupt is pending. Ambiguous or unavailable saved state fails before

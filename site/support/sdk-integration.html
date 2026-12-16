@@ -93,7 +93,8 @@
           your caller needs. The frontend can remain in Next, Nuxt or another app.
         </p>
         <p class="note">
-          <strong>Release overview:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0">v0.11.0</a>
+          <strong>Current release: v0.11.1.</strong> Use matching published components. This patch adds no SQL migration; older upgrades retain their coordinated requirements. See <a href="engineering.html#v0111-publication">publication evidence</a>.</p>
+        <p class="note"><strong>v0.11.0 feature baseline:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0">v0.11.0</a>
           requires matching protocol-1 planes and runners plus a
           <a href="ops.html#v0110-policy-authority-upgrade">coordinated SQL upgrade</a>.
           It adds policy synchronization, destination controls, effective protection, conditional publication/history/rollback, per-agent recovery, credential health, operation investigation and scoped evidence export. Scoped specialist observation, advisory discovery and operator
@@ -110,7 +111,7 @@
           before selecting a package version.
         </p>
         <p class="note">
-          <strong>Python profiles:</strong> the v0.11.0
+          <strong>Python profiles:</strong> the v0.11.1
           <code>runkite-runner</code> wheel retains managed Microsoft Agent Framework,
           OpenAI Agents SDK, Pydantic AI and Google ADK adapters, installed through
           optional extras with dedicated commands. The stock Python image keeps its
@@ -336,13 +337,12 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
         <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/examples/governance_ai_sdk/DEMO.md">complete runnable walkthrough</a> for build commands, the merge template, expected responses, role-specific screens and recovery limits. This demonstration creates no managed Thread/Run or Spend entry. It does not validate an LLM's quality, execute an external write or configure a production multi-replica application store.</p>
 
         <h2 id="managed-langgraph">Managed LangGraph and LangGraph.js</h2>
-        <p class="note"><strong>v0.11.1 maintenance candidate:</strong> the
+        <p class="note"><strong>v0.11.1 TypeScript tooling:</strong> the
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md">bounded TypeScript tooling update</a>
           selects tsx 4.23.16 and Node declarations 26.6.12 while keeping Node
           22.19 as the runtime minimum. Its compiled LangGraph command registers
           the loader for TypeScript agents, including enums and namespaces.
-          Type declarations do not upgrade your Node executable. Public v0.11.0
-          remains unchanged; use matching source-built revisions to evaluate this candidate. Follow the <a href="engineering.html#v0111-candidate">qualification status</a> before choosing new registry versions.
+          Type declarations do not upgrade your Node executable. Use matching published v0.11.1 components. Follow the <a href="engineering.html#v0111-candidate">qualification status</a> before choosing new registry versions.
         </p>
         <p>
           The default Python and TypeScript <code>runkite-runner</code> commands
@@ -364,15 +364,15 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           checkout-only integrations.
         </p>
 
-        <p class="note"><strong>Unreleased TypeScript source profile:</strong>
-          the current candidate qualifies core 1.3.7, LangGraph.js 1.4.21,
+        <p class="note"><strong>v0.11.1 TypeScript profile:</strong>
+          the v0.11.1 profile qualifies core 1.3.7, LangGraph.js 1.4.21,
           checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
           Keep the graph project's own installation compatible with the runner;
           its local package resolution can differ. The
           <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source">source compatibility guide</a>
-          explains the qualified bounds. This does not replace public v0.11.0 packages.
+          explains the qualified bounds. Keep the graph project compatible with the v0.11.1 runner.
         </p>
-        <p id="native-interrupt-responses"><strong>Unreleased response repair:</strong>
+        <p id="native-interrupt-responses"><strong>v0.11.1 response repair:</strong>
           the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md">accepted source repair for #168</a>
           preserves literal <code>false</code>, zero, empty string and null through
           the saved native interrupt ID. An explicit target must match; otherwise

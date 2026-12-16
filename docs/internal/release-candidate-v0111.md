@@ -1,5 +1,12 @@
 # v0.11.1 maintenance release candidate
 
+Current status, December 17, 2026 (India): v0.11.1 has been published from
+`d65d7a39da87a72a323bff485c5cd6478868d5ed`. The
+[publication record](release-verification-v0111.md) supersedes the candidate's
+pending artifact and publisher gates below. The remaining website rollout is
+tracked in [the ordered queue](maintenance-tracker.md#current-batch-boundary).
+Keep the dated preparation observations and failed attempts as history.
+
 December 16, 2026. Candidate preparation only. No v0.11.1 tag, registry upload,
 image publication or website promotion is established by this record.
 Public v0.11.0 remains the verified install target until actual publication

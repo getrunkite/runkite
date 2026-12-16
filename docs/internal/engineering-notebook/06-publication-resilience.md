@@ -247,6 +247,33 @@ backends remain separate services. Cloudflare promotion remains manual. Use the
 [current hosting procedure](../../site-hosting.md), not the historical
 December 10 cutover steps, for the next website change.
 
+## v0.11.1: distinguish upload, observation and recovery
+
+The [December 17 publication record](../release-verification-v0111.md) records
+why three separate conclusions were necessary. The runner's original OIDC
+upload succeeded and its fallback was skipped. A later download lookup returned
+HTTP 404, so the job correctly stayed red. Later actual public bytes matched
+the original retained distribution, and the existing-version recovery passed.
+That recovery skipped uploads; it is not a second OIDC authorization test.
+
+Renewing the expired connection was timed immediately before a genuine planned
+release. A fresh Settings observation changed from Pending validation before
+publication to Valid after the successful upload. Configuration, lifecycle,
+authorization, public availability, signatures and installed behavior are
+different evidence. None alone establishes all the others or future success.
+
+Local verification also exposed an offline dependency-cache miss and temporary
+public dependency metadata/tarball failures. The cache was populated from exact
+tagged locks without lifecycle scripts. A later fresh unrestricted registry
+install and signature check passed without an override. No runtime payload,
+immutable release or security gate was changed to obtain that result. The
+remote causes of those earlier lookup failures are unconfirmed.
+
+The website rollout adds original v0.11.1 bytes while preserving v0.10.0 and
+v0.11.0. Three-release fixtures test no-write failure and preservation of older
+file inodes. Pages remains independently mounted; Cloudflare still requires
+an exact immutable-preview promotion and separate live acceptance.
+
 ## Questions to revisit
 
 - Which failures can interrupt development, documentation and installation at

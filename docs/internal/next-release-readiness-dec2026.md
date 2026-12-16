@@ -1,5 +1,12 @@
 # Next maintenance release readiness
 
+Current status, December 17, 2026 (India): v0.11.1 has been published from
+`d65d7a39da87a72a323bff485c5cd6478868d5ed`. The
+[publication record](release-verification-v0111.md) supersedes the candidate's
+pending artifact and publisher gates below. The remaining website rollout is
+tracked in [the ordered queue](maintenance-tracker.md#current-batch-boundary).
+Keep the dated preparation observations and failed attempts as history.
+
 December 16, 2026. This is an ordered release plan, not a publication record.
 The [maintenance tracker](maintenance-tracker.md) and live
 [#53 status](https://github.com/getrunkite/runkite/issues/53) retain ownership.

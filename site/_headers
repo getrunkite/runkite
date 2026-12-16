@@ -65,3 +65,35 @@
   Content-Type: application/gzip
   Content-Disposition: attachment; filename="runkite_0.11.0_Linux_x86_64.tar.gz"
   Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/checksums.txt
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/openapi-admin.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/openapi-internal.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/openapi.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/runkite_0.11.1_Darwin_arm64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.11.1_Darwin_arm64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/runkite_0.11.1_Darwin_x86_64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.11.1_Darwin_x86_64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/runkite_0.11.1_Linux_arm64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.11.1_Linux_arm64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
+
+/downloads/v0.11.1/runkite_0.11.1_Linux_x86_64.tar.gz
+  Content-Type: application/gzip
+  Content-Disposition: attachment; filename="runkite_0.11.1_Linux_x86_64.tar.gz"
+  Cache-Control: public, max-age=31536000, immutable
