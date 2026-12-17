@@ -22,6 +22,11 @@ Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` and `/readyz` t
 with your intended configuration and runners. In local development,
 `runkite dev --config examples/all_agents/langgraph.json` provides demo agents.
 
+**Playground > Coding activity** is a local exercise. Try the example,
+clear it, then count a check manually. Verify that the counters cause
+no network or storage writes. The [evaluation](../docs/internal/coding-activity.md)
+covers the consent boundary, expiry and browser procedure.
+
 In **Investigate operation**, Admin and tenant Review share the
 [operator timeline](../docs/internal/operator-timeline.md). See the
 engineering notes for timestamp rules and the embedded browser fixture.

@@ -4,6 +4,7 @@ import {
   Eye,
   Bot,
   Clock,
+  CodeXml,
   KeyRound,
   Send,
   LayoutDashboard,
@@ -77,7 +78,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Playground",
-    items: [{ to: "/admin/try", label: "Try agent", icon: FlaskConical }],
+    items: [
+      { to: "/admin/try", label: "Try agent", icon: FlaskConical },
+      { to: "/admin/coding-activity", label: "Coding activity", icon: CodeXml },
+    ],
   },
 ];
 

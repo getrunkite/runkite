@@ -105,13 +105,10 @@
         <div class="card">
           <strong>How this page is organized</strong>
           <p style="margin-top: 8px">
-            The Admin dashboard screens are grouped the same way as the left-hand nav inside
-            Admin groups them: <strong>Overview</strong>, then <strong>Resources</strong> (agents,
-            registry, threads, runs), <strong>Platform</strong> (connectors through spend and
-            governance), and <strong>Playground</strong> (Try agent, exercise a registered graph,
-            not inventory). For each screen below you get four things: <strong>what it's for</strong> in plain
-            language, <strong>what you'll actually see</strong> on the page, <strong>how to use
-            it</strong> step by step, and <strong>things that trip people up</strong>.
+            Admin groups screens under <strong>Overview</strong>, <strong>Resources</strong>,
+            <strong>Platform</strong> and <strong>Playground</strong>. Open Try agent to exercise
+            a registered graph. Source builds after v0.11.1 also offer a separate
+            <a href="#coding-activity">Coding activity preview</a> in Playground.
           </p>
         </div>
 
@@ -349,6 +346,27 @@
           <div class="cap">Admin → Try agent: chat, live protocol, and usage</div>
           <img src="../assets/ui-try-agent.png?v=20260905" alt="Runkite Admin Try agent playground" width="960" height="600" />
         </figure>
+
+        <h3 id="coding-activity">Coding activity preview</h3>
+        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Coding activity</strong>.
+          Use it to decide whether a few counts would help you review coding work. It starts off.
+          The published v0.11.1 images and starter projects do not include this screen.</p>
+        <ol>
+          <li>Select <strong>View example</strong>. The six sample tasks include three checks.
+            One completed, one failed and one has an unknown result. You still need the original results
+            to know which change each check covered.</li>
+          <li>Select <strong>Stop and clear</strong>, then <strong>Start local preview</strong>.
+            Each press in the table adds one read, edit or check. Select <strong>Unknown</strong>
+            when the outcome is missing. The example stays separate.</li>
+          <li>Open <strong>Inspect report fields</strong> to see the mode and nine counts.
+            At 100 tasks the buttons stop. To correct a mistake or begin again, stop and clear.</li>
+        </ol>
+        <p>The counts stay in this tab. They clear after 15 minutes, when you leave the page or when you reload.
+          The preview reads no editor activity, source, prompts or commands and sends no report.
+          Admin still loads its assets and checks its session.</p>
+        <p>Looking for a real execution? Use <a href="#3-try-agent">Try agent</a>.
+          The preview creates no run, approval, spend or audit entry.
+          See <a href="engineering.html#coding-activity">why we kept the preview local</a>.</p>
 
         <h2 id="4-registry">4. Registry</h2>
         <p>

@@ -598,6 +598,32 @@ at the hold and recording a decision does not execute the refund.
 **Refresh checks** reads existing records. It never resubmits the message.
 See the [engineering record](internal/first-run-guide.md) for scope and limits.
 
+### Coding activity
+
+Source builds after v0.11.1 include **Playground > Coding activity**
+(`/admin/coding-activity`). This is an optional exercise to see whether
+counts alone help you decide what to check. It starts off. It has no
+connection to an editor, runner or coding assistant.
+
+1. Choose **View example** for six read-only sample tasks. One check
+   completed, one failed and one has an unknown result. The counts cannot
+   tell you which came last or whether they covered the same change.
+2. **Stop and clear**, then **Start local preview** for a blank table.
+   Select a cell once per task. Count a read, edit or check as completed,
+   failed or unknown. If you lack a result, keep it unknown.
+3. Open **Inspect report fields**. The preview shows the mode and nine
+   counts. It accepts no text, files, commands, paths or credentials.
+   No count goes to an API, telemetry exporter, saved file or browser storage.
+   The normal Admin session and page requests still apply.
+4. At 100 tasks the table stops accepting entries. **Stop and clear**
+   discards all counts. Leaving the page, reloading or reaching 15 minutes
+   also ends the preview. To correct a mistake, clear and start again.
+
+For a real execution, open **Try agent**. For evidence, inspect the
+original run, approval or tool result. The preview cannot establish
+identity, enforcement, cost or work quality. Read the
+[evaluation and pilot questions](internal/coding-activity.md).
+
 ## Operator flow
 
 ```mermaid

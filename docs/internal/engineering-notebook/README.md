@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 18 coding activity without a collector
+
+[What can task counts tell us?](../coding-activity.md) compares local
+counters with tool hooks and existing run telemetry. It records why
+collection is deferred, how to verify the browser boundary and which
+pilot decisions would justify revisiting it.
+
 ## December 18 one operation across approvals and attempts
 
 [Operator timeline](../operator-timeline.md) records the choice to reuse

@@ -31,6 +31,7 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 | [Trust & governance](trust-governance.md) | Trust boundary, run-binding, non-goals; `make smoke-governance` |
 | [Fixture replay](sim.md) | `runkite sim`: YAML against a live plane; spend/daily skip, policy kept |
 | [Admin UI](admin.md) | Embedded ops + SQL governance pages (grants, HITL, kill, audit, …) |
+| [Coding activity preview](admin.md#coding-activity) | Local count exercise in Admin source after v0.11.1 and [design decisions](internal/coding-activity.md) |
 | [Factory Graphs](factory-graphs.md) | LangGraph SDK factory-graph compatibility |
 | [Vector Store](vector-store.md) | Vector store backends and APIs |
 | [Connectors](connectors.md) | Connectors, MCP proxy, optional payload shrink |

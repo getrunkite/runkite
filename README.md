@@ -53,6 +53,8 @@ use its README to verify the reply and open Try agent. Docker pulls the
 matching images from GHCR. The demo is local, unauthenticated and disposable.
 Source builds after v0.11.1 add [Run checks](docs/admin.md#playground) in
 Try agent to show when a successful run left a tool waiting for approval.
+The optional [Coding activity preview](docs/admin.md#coding-activity)
+in those source builds uses manual counts and never connects to an editor.
 
 Run a local echo agent without a model API key. This source-build walkthrough
 uses **Git, Make, Go 1.26.12+ and Python 3.12+** (`python3`). Prebuilt Linux/macOS
