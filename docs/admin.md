@@ -554,9 +554,28 @@ deploying this source to existing SQL databases.
 
 ## Playground
 
-| Route | Purpose |
+Open **Playground > Try agent** (`/admin/try`) to send a real message to a
+registered agent. Choose the tenant and agent carefully. The run can spend
+budget and call tools. Model keys belong on the runner. To create a local
+Python or TypeScript project first, use the [setup builder](../site/setup/index.html).
+
+**Run checks** is available in source builds after v0.11.1. In the
+[local Compose demo](../site/support/try.html#local-compose), send `hello`
+to `echo_agent` to confirm the plane can reach the runner. Then switch to
+`pending_agent` and send `Refund $500 to the vendor`. A successful run can
+leave the tool held. **Review hold** opens its approval. This example ends
+at the hold and recording a decision does not execute the refund.
+
+| If you see | What to check |
 | --- | --- |
-| `/admin/try` | Built-in client: create a thread + stream a run against any registered agent. Shows live protocol events and per-turn usage. Not an agent builder; LLM/API keys are configured on the **runner** process, not in Admin. Which agents exist is defined by the control plane's `langgraph.json` **`graphs`** keys at boot (production: your agents only; `docker-compose.dev.yml` uses `examples/all_agents` for local demos). The dropdown can include stale rows if the DB outlived a config change — align CP + runner config and avoid multiple stray runners on the same queue. |
+| Ready, but the run fails | Match the plane's `langgraph.json` registrations to the runner's loaded graphs. Check the runner's connection to the plane and look for stale registrations or other consumers on the queue. |
+| Stale or unknown policy | Open the policy link to inspect this process and the latest synchronization. Confirm the run's decision separately. |
+| Unverified access | Check the tenant's leases and the intended provider separately. Recorded lease state alone cannot establish access. |
+| No confirmed run or partial evidence | Inspect the original thread, Runs and action history before retrying. The guide samples up to five actions and five approvals for the run. |
+| Unresolved dispatch | Investigate the action and check the external system before repeating it. |
+
+**Refresh checks** reads existing records. It never resubmits the message.
+See the [engineering record](internal/first-run-guide.md) for scope and limits.
 
 ## Operator flow
 

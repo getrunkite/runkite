@@ -17,10 +17,14 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` to the plane at
+Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` and `/readyz` to the plane at
 `http://localhost:2026` without rewriting the prefix. Start that plane separately
 with your intended configuration and runners. In local development,
 `runkite dev --config examples/all_agents/langgraph.json` provides demo agents.
+
+In **Try agent**, compare an echo with a held demo tool and refresh the
+stored result without sending a second turn. See [Run checks](../docs/internal/first-run-guide.md)
+for the evidence rules and a repeatable browser test.
 
 The production shell is public, while `/admin-api/*` requires the configured
 Admin credential. The login flow uses an HTTP-only session cookie; mutations

@@ -18,6 +18,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      '/readyz': { target: 'http://localhost:2026' },
       '/review-api': {
         target: 'http://localhost:2026',
       },

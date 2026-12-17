@@ -1,4 +1,7 @@
-import { adminRunPath } from "../lib/adminPaths";
+import { FirstRunGuide } from "../components/first-run-guide";
+import { initialAgent, openingRunId } from "../lib/firstRun";
+import { adminAgentPath } from "../lib/adminPaths";
+import { investigationIdentifier, investigationTenant } from "../lib/operationInvestigationPaths";
 import { eventPreview } from "../lib/eventPreview";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -16,7 +19,7 @@ import {
   parseSseData,
   parseSseMethod,
 } from "../lib/agentMessages";
-import { parseToolAuth } from "../lib/runHop";
+import { parseToolAuth, pendingPageHref } from "../lib/runHop";
 import { selectedAgentProfile } from "../lib/agentCapabilities";
 import { AgentCapabilities } from "../components/agent-capabilities";
 
@@ -25,6 +28,11 @@ type RawLine = { ts: string; event: string; preview: string };
 
 export function TryAgent() {
   const [searchParams] = useSearchParams();
+  return <Playground key={searchParams.toString()} searchParams={searchParams} />;
+}
+
+function Playground({ searchParams }: { searchParams: URLSearchParams }) {
+  const [attempted, setAttempted] = useState(false);
   const [agents, setAgents] = useState<AdminAgent[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tenantId, setTenantId] = useState("default");
@@ -47,22 +55,22 @@ export function TryAgent() {
     let cancelled = false;
     (async () => {
       try {
-        const rows = await api.get<AdminAgent[]>("/agents?limit=200");
+        const { data, nextCursor } = await api.getWithMeta<AdminAgent[]>("/agents?limit=200");
         if (cancelled) return;
-        setAgents(rows ?? []);
-        const urlTenant = searchParams.get("tenant_id");
-        const urlAgent = searchParams.get("agent_id");
-        if (urlTenant) setTenantId(urlTenant);
-        if (urlAgent) {
-          setAgentId(urlAgent);
-        } else if (!agentId && rows?.length) {
-          const pending = rows.find((a) => a.agent_id === "pending_agent");
-          const pick = pending ?? rows[0];
+        const rows = data ?? [];
+        let pick = initialAgent(rows, searchParams, !!nextCursor);
+        const agent = searchParams.get("agent_id");
+        const tenant = searchParams.get("tenant_id");
+        if (!pick && nextCursor && investigationIdentifier(agent) && investigationTenant(tenant)) {
+          const exact = await api.get<AdminAgent>(adminAgentPath(agent, tenant));
+          if (cancelled) return;
+          pick = initialAgent([exact], searchParams);
+          if (pick) rows.push(exact);
+        }
+        setAgents(rows);
+        if (pick) {
           setAgentId(pick.agent_id);
-          setTenantId(urlTenant || pick.tenant_id || "default");
-        } else if (urlTenant && !urlAgent && rows?.length) {
-          const match = rows.find((a) => a.tenant_id === urlTenant);
-          if (match) setAgentId(match.agent_id);
+          setTenantId(pick.tenant_id);
         }
       } catch (e) {
         if (!cancelled) setLoadError(e instanceof ApiError ? e.message : String(e));
@@ -99,20 +107,36 @@ export function TryAgent() {
 
   const runStream = useCallback(
     async (body: Record<string, unknown>) => {
-      const tid = await ensureThread();
       setBusy(true);
+      setAttempted(true);
+      setRunId(null);
+      setUsage(null);
+      setRaw([]);
       setHitl(false);
       setConnectorPending(false);
       setAuthConnector(null);
       setAuthTool(null);
       setAuthEffect(null);
+      // A late thread creation must not start a run after leaving this page.
+      let cancelled = false;
+      abortRef.current = () => { cancelled = true; };
+      let tid: string;
+      try {
+        tid = await ensureThread();
+        if (cancelled) return;
+      } catch (error) {
+        setBusy(false);
+        setChat((c) => [...c, { role: "system", text: error instanceof ApiError ? error.message : "Thread unavailable." }]);
+        return;
+      }
+      let frame = 0;
       let lastAi = "";
       return new Promise<void>((resolve) => {
-        abortRef.current?.();
         abortRef.current = streamSSEPost(
           `/threads/${encodeURIComponent(tid)}/runs/stream?tenant_id=${encodeURIComponent(tenantId)}`,
           body,
           (ev: SseEvent) => {
+            const index = frame++;
             let payload: Record<string, unknown> = {};
             try {
               payload = JSON.parse(ev.data) as Record<string, unknown>;
@@ -122,10 +146,8 @@ export function TryAgent() {
             }
             const method = parseSseMethod(ev.event, payload);
             const data = parseSseData(payload);
-            if (payload.run_id) setRunId(String(payload.run_id));
-            if (data && typeof data === "object" && "run_id" in data && (data as { run_id?: string }).run_id) {
-              setRunId(String((data as { run_id: string }).run_id));
-            }
+            const id = openingRunId(index, ev.event, payload);
+            if (id) setRunId(id);
             appendRaw(method || ev.event, data);
 
             if (method === "values" || method === "messages/partial" || method === "messages/complete") {
@@ -215,6 +237,8 @@ export function TryAgent() {
   const onNewThread = () => {
     abortRef.current?.();
     setThreadId(null);
+    setAttempted(false);
+    setPrompt("");
     setRunId(null);
     setChat([]);
     setRaw([]);
@@ -241,42 +265,19 @@ export function TryAgent() {
     <div>
       <PageHeader
         title="Try agent"
-        subtitle="Run a registered agent through managed execution. The pending_agent demo records approval requests for refunds of $100 or more."
+        subtitle="Send a message through your runner and inspect the recorded result."
         actions={<>
           <DocsLink href={supportPage("admin-guide.html#3-try-agent")}>Docs: try agent →</DocsLink>
           <DocsLink href={supportPage("sdk-integration.html")}>SDK integration →</DocsLink>
         </>}
       />
 
-      <div className="mb-4 rounded-sm border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-        <p>
-          <strong className="font-medium text-foreground">LLM keys live on the runner, not here.</strong>{" "}
-          Try agent is a client. It dispatches to an agent loaded by the matching runner. Demo agents
-          (pending_agent, echo, react, approval) come from <code>examples/all_agents</code> in
-          <code>docker-compose.dev.yml</code>, not from Admin itself; production uses your own{" "}
-          <code>langgraph.json</code> <code>graphs</code> keys only. Real models need{" "}
-          <code className="text-xs text-foreground">GOOGLE_API_KEY</code> /{" "}
-          <code className="text-xs text-foreground">OPENAI_API_KEY</code> (etc.) in the runner
-          process before you start it. The dropdown lists every agent the control plane knows about;
-          if you see <code className="text-xs">Graph not found</code>, pick one your runner actually
-          loaded or align CP + runner config.{" "}
-          <a
-            href={supportPage("credentials.html")}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-primary hover:underline"
-          >
-            Credentials map →
-          </a>
-        </p>
-      </div>
-
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="text-sm">
           <span className="mb-1 block text-xs text-muted-foreground">Agent</span>
           <select
-            className="h-9 min-w-[16rem] rounded-sm border border-border bg-background px-2 font-mono text-xs"
-            value={`${tenantId}\t${agentId}`}
+            className="h-9 w-full max-w-[min(28rem,70vw)] rounded-sm border border-border bg-background px-2 font-mono text-xs"
+            value={agentId ? `${tenantId}\t${agentId}` : ""}
             onChange={(e) => {
               const [t, a] = e.target.value.split("\t");
               setTenantId(t || "default");
@@ -285,6 +286,7 @@ export function TryAgent() {
             }}
             disabled={busy}
           >
+            {!agentId && <option value="" disabled>Choose a registered agent</option>}
             {agentOptions.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -296,18 +298,12 @@ export function TryAgent() {
           New thread
         </Button>
         <div className="text-xs text-muted-foreground">
-          thread {threadId ? <code className="text-foreground">{threadId.slice(0, 8)}…</code> : "—"}
-          {" · "}
-          run{" "}
-          {runId ? (
-            <Link className="font-mono text-primary hover:underline" to={`/admin${adminRunPath(runId)}`}>
-              {runId.slice(0, 8)}…
-            </Link>
-          ) : (
-            "—"
-          )}
+          {threadId && <span>Thread <code>{threadId.slice(0, 8)}…</code></span>}
+          {runId && <span> · Run <code>{runId.slice(0, 8)}…</code></span>}
         </div>
       </div>
+      <FirstRunGuide key={JSON.stringify([tenantId, agentId, busy ? null : runId])}
+        tenant={tenantId} agent={agentId} thread={threadId} runId={runId} busy={busy} attempted={attempted} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex min-h-[28rem] flex-col rounded-sm border border-border bg-card">
@@ -330,8 +326,8 @@ export function TryAgent() {
           </div>
           {connectorPending && (
             <div className="flex flex-wrap items-center gap-2 border-t border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
-              <span className="text-muted-foreground">Held for a human on the plane (not a graph interrupt).</span>
-              <Link className="font-medium text-primary hover:underline" to="/admin/pending">
+              <span className="text-muted-foreground">The stream reported a hold. Check its current decision.</span>
+              <Link className="font-medium text-primary hover:underline" to={pendingPageHref({ tenantId, runId })}>
                 Open Pending →
               </Link>
             </div>

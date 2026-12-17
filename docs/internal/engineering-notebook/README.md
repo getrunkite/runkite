@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 17 first-run evidence in Try agent
+
+[From a reply to a recorded policy decision](../first-run-guide.md)
+explains why Admin checks the stored run, what a hold proves and how to
+diagnose a ready plane with a disconnected runner. It includes the local
+browser checks and the limits of each observation.
+
 ## December 17 local starter projects
 
 The [setup builder decision and qualification record](../setup-builder.md)

@@ -316,52 +316,33 @@
         <p class="note">If an agent you just deployed is missing here, check the runner's logs for a config parse error before assuming Admin is broken, this list mirrors the <code>graphs</code> keys bootstrapped from your control plane's <code>langgraph.json</code>. Removing a graph from config does not delete its row from the database; restart with a fresh store (<code>docker compose … down -v</code> in dev) or deploy only the agents you want in prod. If multiple runners are connected, Try agent can fail with <code>Graph not found</code> when a job lands on a runner that did not load that graph, keep CP + runner configs aligned and stop stray local runners.</p>
 
         <h2 id="3-try-agent">3. Try agent</h2>
-        <p>
-          <strong>What it's for:</strong> a built-in playground to exercise any registered agent
-          through the real control plane, same create/stream path a production client uses, without writing a curl command or standing up your own test harness.
-        </p>
-        <p>
-          <strong>What you'll see:</strong> a chat panel on the left, a raw <strong>Live
-          protocol</strong> feed and per-turn <strong>Usage</strong> panel on the right. The raw
-          feed exists on purpose, not as a debug leftover, it's the exact sequence of Agent
-          Protocol events (<code>metadata</code>, <code>running</code>, <code>values</code>,
-          <code>end</code>, and interrupt events) your agent emitted for that turn, so you can
-          see precisely what a client SDK would have received instead of only the rendered
-          text.
-        </p>
-        <p><strong>How to use it:</strong></p>
+        <p>Have a registered agent? Open <strong>Playground → Try agent</strong>, choose the agent and tenant, and send a message.
+          This starts a real run that can consume budget and call tools. Watch the reply, live protocol events and reported usage.
+          Keep <a href="credentials.html">model keys on the runner</a>.</p>
+        <p>Need a project first? The <a href="../setup/">setup builder</a> creates a Python or TypeScript starter in your browser.
+          Start it locally and follow its README to try the included echo. To change the agent, <a href="first-agent.html">edit its graph</a> and restart the runner.</p>
+
+        <h3 id="run-checks">What did the run prove?</h3>
+        <p class="note"><strong>Source builds after v0.11.1</strong> include <strong>Run checks</strong> in Try agent.
+          The v0.11.1 starter images and binaries still use the earlier view. You can inspect Runs and Pending there.</p>
         <ol class="steps">
-          <li>Pick an agent from the dropdown, only agents the plane already knows about show up here; you cannot author a new one from this page.</li>
-          <li>Type a prompt and send it. A real thread and run are created against that agent's tenant, and the reply streams in as it's produced.</li>
-          <li>
-            If the agent is <code>pending_agent</code>, a refund at or over $100 is held on the
-            <strong>Pending</strong> page (connector policy). The hop strip on the right
-            (agent, plane, tool) turns amber on that hold; click the tool hop to open Pending
-            filtered to the run. This example ends its run after receiving pending.
-            Approval records the decision; it does not execute the refund or let a new run
-            consume the old approval. A connector retry needs the original active run and
-            generation. See <a href="try.html">Try a governed tool call</a> and the
-            <a href="sdk-integration.html#app-owned">app-owned continuation</a> alternative.
-            Graph interrupt (<code>approval_agent</code>) uses the in-chat Approve / Deny
-            buttons, which resume the framework through a separate path.
-          </li>
-          <li>The <strong>Usage</strong> panel shows provider usage that the runner reported and the plane persisted. Missing or late cancellation usage is not a complete spend record; <strong>Spend</strong> shows the recorded tenant-wide rollup and alerts.</li>
-          <li>Every run you start here is a real run, it shows up in Threads/Runs like any other, counts toward FinOps budgets, and is subject to the same kill switches and policy grants as a production call.</li>
+          <li>In the <a href="try.html#local-compose">local Compose demo</a>, select <code>echo_agent</code> and send <code>hello</code>.
+            A successful echo confirms the runner handled a message. It exercises no protected tool.</li>
+          <li>In that demo, choose <code>pending_agent</code> and send <code>Refund $500 to the vendor</code>.
+            The run can succeed while the refund stays on hold. Select <strong>Review hold</strong> to open the matching approval.
+            This example stops at the hold. Approving it records the decision without executing a refund.</li>
+          <li>Use <strong>Inspect run</strong> for the stored result. <strong>Refresh checks</strong> reads it again without sending a new message.
+            The guide highlights one finding from up to five actions and five approvals. For partial evidence or an unresolved dispatch,
+            check the action history and downstream records before retrying.</li>
         </ol>
-        <p class="note">This is deliberately not an agent builder: it runs whatever graph is already deployed. To change what the agent does, edit and redeploy the graph itself, see <a href="first-agent.html">First agent</a>.</p>
-        <p class="note">
-          <strong>Nav:</strong> Try agent lives under <strong>Playground</strong> in the sidebar (last
-          group), it's an action, not inventory like Agents/Registry/Threads/Runs.
-          <strong>LLM keys:</strong> Admin does not accept API keys; put
-          <code>GOOGLE_API_KEY</code> / <code>OPENAI_API_KEY</code> (etc.) in the runner process
-          before you start it, see <a href="credentials.html">Credentials map</a> and
-          <code>examples/gemini/</code>. Demo agents (echo, react) need no key; scripted replies like
-          “The answer is 42” mean you picked a fake-LLM test graph, not a live model.
-          <strong>Graph not found:</strong> the dropdown lists every agent the control plane has ever
-          registered; your connected runner may only load a subset, pick one that appears in the
-          runner's startup logs or align CP + runner <code>langgraph.json</code>. Stop other local
-          runners (e.g. Gemini dogfood on the same port) if they steal jobs.
-        </p>
+        <p><strong>Ready, but no reply?</strong> Readiness covers plane dependencies. Confirm that the runner loaded the selected graph
+          and can reach the plane. Check for old registrations or other runners consuming the same queue.</p>
+        <p>The policy sample describes the responding process. Follow its link for synchronization details.
+          Credential access stays unverified because a lease record alone cannot establish provider access.
+          See <a href="engineering.html#first-run-guide">how Run checks matches records</a>.</p>
+        <p>For an <code>approval_agent</code> graph interrupt, use the in-chat Approve or Deny buttons to resume the framework.
+          For connector continuation, see <a href="sdk-integration.html#app-owned">the caller-owned flow</a>.
+          A new run cannot reuse the original approval.</p>
         <figure class="shot">
           <div class="cap">Admin → Try agent: chat, live protocol, and usage</div>
           <img src="../assets/ui-try-agent.png?v=20260905" alt="Runkite Admin Try agent playground" width="960" height="600" />
