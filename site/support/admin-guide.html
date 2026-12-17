@@ -327,7 +327,8 @@
           The v0.11.1 starter images and binaries still use the earlier view. You can inspect Runs and Pending there.</p>
         <ol class="steps">
           <li>In the <a href="try.html#local-compose">local Compose demo</a>, select <code>echo_agent</code> and send <code>hello</code>.
-            A successful echo confirms the runner handled a message. It exercises no protected tool.</li>
+            A successful echo confirms the runner handled a message. It exercises no protected tool.
+            The setup builder’s echo starters have no policy configured. Seeing <strong>Disabled</strong> there is expected.</li>
           <li>In that demo, choose <code>pending_agent</code> and send <code>Refund $500 to the vendor</code>.
             The run can succeed while the refund stays on hold. Select <strong>Review hold</strong> to open the matching approval.
             This example stops at the hold. Approving it records the decision without executing a refund.</li>

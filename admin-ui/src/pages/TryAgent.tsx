@@ -305,8 +305,8 @@ function Playground({ searchParams }: { searchParams: URLSearchParams }) {
       <FirstRunGuide key={JSON.stringify([tenantId, agentId, busy ? null : runId])}
         tenant={tenantId} agent={agentId} thread={threadId} runId={runId} busy={busy} attempted={attempted} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="flex min-h-[28rem] flex-col rounded-sm border border-border bg-card">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="flex min-h-[28rem] min-w-0 flex-col rounded-sm border border-border bg-card">
           <div className="flex-1 space-y-3 overflow-y-auto p-3">
             {chat.length === 0 && (
               <p className="text-sm text-muted-foreground">
@@ -320,7 +320,7 @@ function Playground({ searchParams }: { searchParams: URLSearchParams }) {
                 <p className="mb-0.5 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
                   {m.role}
                 </p>
-                <p className="whitespace-pre-wrap text-foreground">{m.text}</p>
+                <p className="whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">{m.text}</p>
               </div>
             ))}
           </div>
@@ -333,7 +333,7 @@ function Playground({ searchParams }: { searchParams: URLSearchParams }) {
             </div>
           )}
           {hitl && !connectorPending && (
-            <div className="flex items-center gap-2 border-t border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 border-t border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
               <span className="text-muted-foreground">Framework interrupt (resume support depends on the runner)</span>
               <Button type="button" size="sm" onClick={() => void onResume(true)} disabled={busy}>
                 Approve
@@ -362,7 +362,7 @@ function Playground({ searchParams }: { searchParams: URLSearchParams }) {
           </form>
         </div>
 
-        <div className="flex min-h-[28rem] flex-col gap-3">
+        <div className="flex min-h-[28rem] min-w-0 flex-col gap-3">
           <div className="rounded-sm border border-border bg-card px-3 py-3">
             <AgentCapabilities profile={selectedAgentProfile(agents, tenantId, agentId)} compact />
           </div>

@@ -559,7 +559,9 @@ registered agent. Choose the tenant and agent carefully. The run can spend
 budget and call tools. Model keys belong on the runner. To create a local
 Python or TypeScript project first, use the [setup builder](../site/setup/index.html).
 
-**Run checks** is available in source builds after v0.11.1. In the
+**Run checks** is available in source builds after v0.11.1. The generated
+echo starters have no policy configured. A successful echo there can show
+**Disabled** for policy. Long events scroll within Live protocol. In the
 [local Compose demo](../site/support/try.html#local-compose), send `hello`
 to `echo_agent` to confirm the plane can reach the runner. Then switch to
 `pending_agent` and send `Refund $500 to the vendor`. A successful run can

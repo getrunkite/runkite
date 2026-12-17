@@ -73,6 +73,29 @@ record-matching, stale sample, replay, pagination and decision cases.
 These checks do not establish live provider access, multi-replica agreement
 or interoperability with every runner.
 
+## Small-screen regression check
+
+After sending a message, a long, unbroken protocol event widened the implicit
+grid column. At a 375 px viewport the document still measured 375 px,
+but the inner `main` scrolled across 1,869 px and moved **Send** out of
+view. Use an explicit single column below the desktop breakpoint, allow
+both panels to shrink and wrap long chat tokens. Keep the original protocol
+lines horizontally scrollable inside their own panel.
+
+To reproduce, send a message, wait for the protocol log, then resize the
+same session through 320, 375, 768, 1023, 1024 and 1440 px and back to 375.
+Verify `main.scrollWidth === main.clientWidth`, the right edge of the form
+button stays inside the viewport and long protocol lines can still scroll
+inside the log. Checking the outer document alone missed the bug.
+
+Chromium passed that sequence with the held demo and with both browser
+starter ZIPs. For the starter checks, the Compose fixture mounted the new
+Linux arm64 plane and changed the host port. It kept the starter graphs,
+checks and pinned v0.11.1 runners. Both included checks returned the expected
+echo. Each Admin turn also opened its run detail with the tenant and
+instance guards. Policy read **Disabled** for those echo starters. The
+separate policy-enabled Python demo produced the hold.
+
 The next operator improvement is a chronological view connecting the
 decision, effective policy revision, dispatch and reconciliation. Preserve
 these identity and uncertainty rules when expanding beyond one finding.
