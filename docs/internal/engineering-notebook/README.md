@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 17 local starter projects
+
+The [setup builder decision and qualification record](../setup-builder.md)
+explains why the site generates files locally, how the two runners resolve
+their graphs and why a ready control plane can still leave the first run
+unverified. Reproduce with the actual saved ZIP and its included check.
+
 ## December 16 browser bytes and publisher lifecycle
 
 The [v0.11.1 browser checkpoint](../browser-evidence-save-qualification.md#december-16-v0111-archive-checkpoint)

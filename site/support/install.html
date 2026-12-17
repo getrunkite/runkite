@@ -93,6 +93,16 @@
           allowlists, TLS and your normal operational controls.
         </p>
 
+        <h2 id="starter">Try a local agent without a checkout</h2>
+        <p><a href="../setup/">Build a starter project</a> for Python with LangGraph or TypeScript with LangGraph.js. Choose an agent ID and a free HTTP port. Your browser prepares an editable ZIP. It needs no credentials and sends no settings to a server.</p>
+        <ol class="steps">
+          <li>Extract into a fresh directory. Open a terminal beside <code>compose.yaml</code>. You need Docker with Compose supporting <code>--wait</code> and Linux containers. The first launch needs access to <code>ghcr.io</code> for both pinned images.</li>
+          <li>Run <code>docker compose up -d --wait</code>. Then use the check command from the included README. A successful check prints a real run ID and <code>Echo: Hello, Runkite!</code>. A healthy plane alone does not verify your runner.</li>
+          <li>Open the local Try agent link from the README to send your own message. Inspect Runs in Admin. Edit the graph under <code>agent/</code> and restart the runner to try changes.</li>
+        </ol>
+        <p>If the check fails, use <code>docker compose ps</code> and <code>docker compose logs runner plane</code>. Check the port, registry access and runner connection. If you see a permission error, confirm that Docker can share the extracted directory and both containers can read <code>agent/</code> and its files. Each check submits a fresh run. If the editor no longer matches your download, use that archive’s README.</p>
+        <p class="note">Use a trusted local machine. The demo has no authentication or model calls. The HTTP port binds to loopback and gRPC stays inside Compose. Removing or replacing the plane, including with <code>docker compose down</code>, discards local SQLite history. For approvals, continue to the <a href="try.html#local-compose">governed tool demo</a>.</p>
+
         <h2 id="packages">Choose the component you need</h2>
         <p class="note"><strong>Current release: v0.11.1.</strong> Use the <a href="../downloads/">verified binary and OpenAPI mirror</a>, with v0.11.0 and v0.10.0 retained separately. The release record includes public registry and image checks; a successful maintainer check does not attest to your deployment. Source, Compose, Helm and GHCR remain separate GitHub resources. Read <a href="website-availability.html">availability and download scope</a>.</p>
         <p class="note"><strong>0.11.0 to 0.11.1:</strong> this patch adds no Runkite-managed SQL migration. Use matching components, retain backups and reconcile uncertain effects. Older upgrades must still follow the coordinated requirements below.</p>

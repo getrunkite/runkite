@@ -13,6 +13,7 @@ Visuals live in `assets/`.
 **Routes (uniform multi-page nav):**
 
 - [`/`](./index.html), product landing
+- [`/setup/`](./setup/), browser-only Python and TypeScript starter projects. See the [design and qualification notes](../docs/internal/setup-builder.md).
 - [`/support/try.html`](./support/try.html), try path
 - [`/support/`](./support/). Docs handbook (catalog + feature guides + chapters + decisions)
 - [`/support/integrations.html`](./support/integrations.html), ecosystem use cases, setup paths and tested scope

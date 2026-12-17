@@ -46,6 +46,12 @@ helper. Choose binaries, images or registry packages through the
 
 ## Quick start
 
+**Using Docker Compose?** [Build a local starter](https://getrunkite.com/setup/)
+([GitHub Pages mirror](https://getrunkite.github.io/runkite/setup/)) for Python
+or TypeScript. Extract the project, run `docker compose up -d --wait`, then
+use its README to verify the reply and open Try agent. Docker pulls the
+matching images from GHCR. The demo is local, unauthenticated and disposable.
+
 Run a local echo agent without a model API key. This source-build walkthrough
 uses **Git, Make, Go 1.26.12+ and Python 3.12+** (`python3`). Prebuilt Linux/macOS
 [binaries](https://getrunkite.com/downloads/) and [container setup](docs/deployment.md)

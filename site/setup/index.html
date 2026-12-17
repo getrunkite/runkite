@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build a local agent · Runkite</title>
+    <meta name="description" content="Create a Python or TypeScript echo agent and download a runnable Docker Compose project. Try your first managed run locally without a model key." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href="https://getrunkite.com/setup/" />
+    <link rel="icon" href="../assets/runkite-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../brand.css?v=20260925" />
+    <link rel="stylesheet" href="./setup.css" />
+    <script type="module" src="./setup.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="site-logo" href="../" aria-label="Runkite home">~/ <span>runkite</span></a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./" aria-current="page">Setup</a>
+        <a href="../support/">Docs</a>
+        <a href="../downloads/">Downloads</a>
+      </nav>
+    </header>
+    <main class="wrap" id="main" tabindex="-1">
+      <p class="kicker">Setup builder · Docker Compose</p>
+      <h1>Build your first <em>local agent.</em></h1>
+      <p class="intro">Pick a runtime and download an editable echo agent. Your browser creates the files. Docker runs them on your machine. No API key needed.</p>
+      <p id="fallback">The builder needs JavaScript. You can also follow the <a href="../support/install.html">manual installation guide</a>.</p>
+      <div id="builder" hidden>
+        <div class="workspace">
+          <section class="settings" aria-labelledby="settings-title">
+            <div class="heading"><h2 id="settings-title">Project settings</h2><button type="button" id="reset">Reset</button></div>
+            <fieldset>
+              <legend>Runner</legend>
+              <div class="choices">
+                <label><input type="radio" name="runtime" value="python" checked />
+                  <span><strong>Python</strong><small>LangGraph</small></span>
+                </label>
+                <label><input type="radio" name="runtime" value="typescript" />
+                  <span><strong>TypeScript</strong><small>LangGraph.js</small></span>
+                </label>
+              </div>
+            </fieldset>
+            <label class="field" for="agent">Agent ID</label>
+            <input type="text" id="agent" value="echo_agent" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="id-error" />
+            <small id="id-error" role="alert" class="error" hidden></small>
+            <label class="field" for="port">Local HTTP port</label>
+            <input type="text" id="port" value="2026" inputmode="numeric" autocomplete="off" aria-describedby="port-error" />
+            <small id="port-error" role="alert" class="error" hidden></small>
+            <p class="hint">Admin and the API share this port on 127.0.0.1. Choose another if it’s in use.</p>
+            <button class="btn btn-primary" type="button" id="download">Download project <span aria-hidden="true">↓</span></button>
+            <div class="filename" id="filename"></div>
+          </section>
+          <section class="preview" aria-labelledby="preview-title">
+            <div class="heading"><h2 id="preview-title">Project preview</h2><span class="version" id="release"></span></div>
+            <p id="invalid" hidden>Correct the highlighted settings to preview and download your project.</p>
+            <div id="project">
+              <div class="topology" role="group" aria-label="Select a component to view its file">
+                <button type="button" data-part="README.md" title="View launch instructions">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h1M6 13l2 2-2 2m5 0h5"/></svg>
+                  <strong>Admin</strong><small id="endpoint"></small>
+                </button>
+                <span aria-hidden="true">⇄</span>
+                <button type="button" data-part="agent/langgraph.json" title="View graph registration">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h2M7 17.5h2"/></svg>
+                  <strong>Control plane</strong><small>SQLite</small>
+                </button>
+                <span aria-hidden="true">⇄</span>
+                <button type="button" data-part="graph" title="View agent code">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l-5 6 5 6m10-12 5 6-5 6m-3-15-4 18"/></svg>
+                  <strong id="runner"></strong><small id="framework"></small>
+                </button>
+              </div>
+              <div class="file-bar">
+                <label for="file">File</label><select id="file"></select>
+                <button type="button" data-copy="source">Copy file</button>
+              </div>
+              <pre tabindex="0" aria-label="File contents"><code id="source"></code></pre>
+            </div>
+          </section>
+        </div>
+        <div role="status" id="status"></div>
+        <section id="instructions" aria-labelledby="run-title">
+          <p class="kicker">After download</p>
+          <h2 id="run-title">See your agent reply</h2>
+          <p>Unzip the archive and open a terminal in <code id="folder"></code>, beside <code>compose.yaml</code>. Use Docker with Compose v2 or later and support for <code>--wait</code>.</p>
+          <ol>
+            <li>Start the plane and runner. The first start downloads both images from GitHub Container Registry.
+              <div class="command"><code id="start"></code><button type="button" data-copy="start" aria-label="Copy start command">Copy</button></div>
+            </li>
+            <li>Run the included check. Look for a successful run ID and <samp>Echo: Hello, Runkite!</samp>
+              <div class="command"><code id="check"></code><button type="button" data-copy="check" aria-label="Copy check command">Copy</button></div>
+            </li>
+            <li><a id="admin" target="_blank" rel="noopener noreferrer">Open Try agent in your local Admin ↗</a>. Send a message and inspect its history under Runs.</li>
+          </ol>
+          <details>
+            <summary>How to edit, troubleshoot or stop the demo</summary>
+            <p>Edit <code id="graph"></code> and run <code>docker compose restart runner</code>. Update the example check if you change the expected reply.</p>
+            <p>If startup fails, check the port and run <code>docker compose ps</code> and <code>docker compose logs runner plane</code>. Wait for the runner to connect before repeating the check. Each attempt creates a run.</p>
+            <p>Run <code>docker compose down</code> to remove both containers. Removing or recreating the plane clears its SQLite history.</p>
+          </details>
+        </section>
+      </div>
+      <aside><strong>Local demo only.</strong> This setup has no login, model calls or tool approvals. Keep it on a trusted machine. For other setups, see <a href="../support/install.html#starter">installation help</a> and the <a href="../support/production.html">production guide</a>.</aside>
+    </main>
+  </body>
+</html>
