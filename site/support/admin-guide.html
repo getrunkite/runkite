@@ -165,6 +165,7 @@
           A website update does not change the UI embedded in your installed binary.</p>
 
         <h2 id="operation-investigation">Operation investigation (v0.11.0)</h2>
+        <p>Source builds after v0.11.1 add the <a href="operation-investigation.html#timeline">operator timeline</a>. Use the selected record to follow approval, independent attempts, recorded policy and recovery.</p>
         <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
         <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
 

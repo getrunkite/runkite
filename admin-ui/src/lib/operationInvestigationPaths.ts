@@ -39,3 +39,35 @@ export function investigationSourceHref(reference: InvestigationReference, works
   const kind = reference.kind === "pending-actions" ? "pending" : "connector-actions";
   return `${base}/${kind}/${encodeURIComponent(reference.id)}${workspace === "admin" ? `?${new URLSearchParams({ tenant_id: reference.tenant })}` : ""}`;
 }
+
+export interface AdminRecordScope {
+  id: string;
+  tenant?: string;
+}
+
+// List links can omit tenant_id. An explicit tenant must be unambiguous.
+export function adminRecordScope(id: string | undefined, params: URLSearchParams): AdminRecordScope | null {
+  if (!investigationIdentifier(id)) return null;
+  const tenants = params.getAll("tenant_id");
+  if (!tenants.length) return { id };
+  return tenants.length === 1 && investigationTenant(tenants[0]) ? { id, tenant: tenants[0] } : null;
+}
+
+export function adminApprovalMatches(scope: AdminRecordScope, approval: {
+  id: string; tenant_id: string; approvals?: { pending_action_id: string }[];
+}): boolean {
+  return approval?.id === scope.id && investigationTenant(approval.tenant_id)
+    && (scope.tenant === undefined || approval.tenant_id === scope.tenant)
+    && (approval.approvals === undefined || (Array.isArray(approval.approvals)
+      && approval.approvals.every((vote) => vote?.pending_action_id === scope.id)));
+}
+
+export function adminConnectorRecordMatches(scope: AdminRecordScope, record: {
+  action: { action_id: string; tenant_id: string }; events: { action_id: string; tenant_id: string }[];
+}): boolean {
+  const action = record?.action;
+  return action?.action_id === scope.id && investigationTenant(action.tenant_id)
+    && (scope.tenant === undefined || action.tenant_id === scope.tenant)
+    && Array.isArray(record.events)
+    && record.events.every((event) => event?.action_id === scope.id && event.tenant_id === action.tenant_id);
+}

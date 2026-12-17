@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 18 one operation across approvals and attempts
+
+[Operator timeline](../operator-timeline.md) records the choice to reuse
+the bounded investigation summary, preserve uncertain outcomes and keep
+runtime policy revisions distinct from SQL publication IDs. It includes
+the local browser procedure and scope checks for Admin and tenant Review.
+
 ## December 17 first-run evidence in Try agent
 
 [From a reply to a recorded policy decision](../first-run-guide.md)

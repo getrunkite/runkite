@@ -1,5 +1,6 @@
+import { adminConnectorRecordMatches, adminRecordScope, investigationIdentifier, investigationSourceHref, type AdminRecordScope } from "../lib/operationInvestigationPaths";
 import { ConnectorActionRecord } from "../components/connector-action-record";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import type { AdminConnectorActionDetail } from "../api/types";
 import { useConnectorEvidence } from "../api/useConnectorEvidence";
 import {
@@ -11,21 +12,19 @@ import {
 import { EvidenceRefresh } from "../components/connector-action-evidence";
 import { DocsLink, ErrorState, PageHeader, supportPage } from "../components/common";
 import { Skeleton } from "../components/ui/skeleton";
-import { adminPendingActionHref } from "../lib/adminPaths";
+import { adminTenantQuery } from "../lib/adminPaths";
 import { OperationInvestigationLink } from "../components/operation-investigation-link";
 
 export function ConnectorActionDetail() {
   const { actionId } = useParams<{ actionId: string }>();
-  return actionId ? (
-    <ActionDetail key={actionId} actionId={actionId} />
-  ) : (
-    <ErrorState message="No connector action ID was provided." />
-  );
+  const [params] = useSearchParams();
+  const scope = adminRecordScope(actionId, params);
+  return scope ? <ActionDetail key={JSON.stringify(scope)} scope={scope} /> : <ErrorState message="Invalid connector action ID or tenant selection." />;
 }
 
-
-function ActionDetail({ actionId }: { actionId: string }) {
-  const history = useConnectorEvidence<AdminConnectorActionDetail>(connectorActionPath(actionId));
+function ActionDetail({ scope }: { scope: AdminRecordScope }) {
+  const actionId = scope.id;
+  const history = useConnectorEvidence<AdminConnectorActionDetail>(connectorActionPath(actionId) + adminTenantQuery(scope.tenant));
   if (history.loading && !history.data)
     return (
       <div className="space-y-4">
@@ -33,20 +32,23 @@ function ActionDetail({ actionId }: { actionId: string }) {
         <Skeleton className="h-64 w-full" />
       </div>
     );
-  if (!history.data)
+  const mismatch = history.data && !adminConnectorRecordMatches(scope, history.data);
+  if (!history.data || mismatch || history.error)
     return (
       <div className="space-y-4">
         <Link to="/admin/connector-actions" className="text-primary hover:underline">
           ← Connector actions
         </Link>
-        <ErrorState message={history.error || "No connector action was returned."} />
+        <ErrorState message={mismatch ? "The returned action does not match the selected record or tenant." : history.error || "No connector action was returned."} />
         <EvidenceRefresh refresh={history.reload} loading={history.loading} />
       </div>
     );
   const { action, run_available } = history.data;
   const runHref = connectorActionRunHref(action, run_available);
   const pendingQueueHref = connectorApprovalQueueHref(action.tenant_id, action.run_id);
-  const pendingHref = action.pending_action_id ? adminPendingActionHref(action.pending_action_id) : pendingQueueHref;
+  const pendingHref = investigationIdentifier(action.pending_action_id)
+    ? investigationSourceHref({ kind: "pending-actions", id: action.pending_action_id, tenant: action.tenant_id }, "admin")
+    : pendingQueueHref;
   return (
     <div className="space-y-4">
       <PageHeader

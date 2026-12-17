@@ -29,7 +29,7 @@ before replacing a component.
 - **Govern connector calls:** apply grants, destination rules, credential resolution and human approval where calls use Runkite's gate.
 - **Review policy changes:** on SQL backends, preview declared cases, publish against explicit preconditions, inspect revision history and restore content as a fresh generation.
 - **Choose recovery per agent:** retry with `reclaim`, or hold uncertain dispatched work for reconciliation with `reconcile`.
-- **Investigate an operation:** follow decisions, managed attempts and unknown outcomes; export a bounded, redacted evidence collection.
+- [Investigate an operation](docs/admin.md#operator-timeline) across approvals, attempts and unknown outcomes. Export bounded, redacted evidence.
 - **Interpret credential health:** separate registration, lifecycle and explicit provider observations from actual service access.
 - **Operate your agents:** inspect runs in Admin, track reported usage and estimated cost, and export operational traces to your own backend.
 

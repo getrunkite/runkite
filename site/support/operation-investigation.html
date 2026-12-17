@@ -83,8 +83,8 @@
 
         <p class="kicker">Govern</p>
         <h1>Operation investigation</h1>
-        <p class="lede">See the approval, related managed attempts and original-run observations together, with the limits of each source visible.</p>
-        <p class="note"><strong>Available in v0.11.0.</strong> <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a>, CPH-07, introduced this view. Published v0.10.0 does not include this view. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; the <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts. This is a metadata read, not execution, approval or recovery authority.</p>
+        <p class="lede">Find out what was approved, which attempts might have reached the target and who should follow up.</p>
+        <p class="note">Operation investigation is available from v0.11.0. The <a href="#timeline">operator timeline</a> is in source builds after v0.11.1. Earlier installations show the same underlying records in separate sections.</p>
 
         <h2 id="open">Start with an exact record</h2>
         <ol class="steps">
@@ -94,6 +94,29 @@
           <li>Use manual <strong>Refresh</strong> for another observation. Keep the tenant and anchor ID when reporting an incident.</li>
         </ol>
         <p>Admin requires verified explicit Admin authority and an explicit selected tenant, even if older Admin pages allow legacy open reads. Tenant Review stays within its verified authenticated tenant with governance read authority. Both investigation views omit arguments, free-form reasons, requester identity, conversations and global credential leases. Existing detail pages keep their own access rules.</p>
+
+        <h2 id="timeline">Read the operator timeline</h2>
+        <p><strong>Example.</strong> A reviewer approved a refund. The first attempt lost its response.
+          A later attempt returned HTTP 200. The first refund could still have reached the provider.
+          Before repeating the operation, check both attempts against the provider’s receipts.</p>
+        <ol class="steps">
+          <li>Confirm the tenant, connector, tool and <strong>Selected</strong> record.
+            Read from oldest to newest in UTC. Open an approval or attempt ID to inspect its own history.</li>
+          <li>Use <strong>Unresolved only</strong> to isolate attempts with a dispatch intent or an unknown outcome.
+            The count is the number of affected attempts. <strong>Show all records</strong> restores the other rows.</li>
+          <li>Read <strong>At evaluation</strong> for the effective approval, next owner and recovery status.
+            On a narrow screen, select <strong>Next step</strong> to jump there. The assessment still covers every returned record.</li>
+          <li>In Admin, <strong>Inspect run and recovery</strong> opens a matched managed run with its original tenant and instance.
+            For an application-owned operation, inspect the application’s own execution records.
+            Tenant Review links stay inside Review.</li>
+        </ol>
+        <p><strong>Times describe stored records.</strong> Creation and last update can differ from the time a reviewer voted or a provider received a request.
+          Grouped timestamps do not establish an order. Missing or inconsistent times appear separately.
+          Refresh reads the records again without submitting a tool call.</p>
+        <p><strong>Policy history.</strong> Use the recorded runtime revision as evidence.
+          In Admin, <strong>Browse recorded changes</strong> opens the full SQL history.
+          Its publication IDs cannot identify an exact match from the runtime revision alone.
+          See <a href="engineering.html#operator-timeline">how the timeline handles incomplete evidence</a>.</p>
 
         <h2 id="approval">Approval does not execute</h2>
         <p>A pending approval is a permission record. An action ID identifies one managed attempt. An older attempt can still say <strong>Approval required</strong> after a later attempt consumes the linked approval. Read the approval state and every attempt independently.</p>
@@ -125,7 +148,7 @@
 
         <h2 id="completeness">Read the limits before drawing a conclusion</h2>
         <p>The projection is bounded and nontransactional. It scans at most 100 candidate attempts plus one lookahead and retains at most 20 matching attempts, including a connector-action anchor. Exact matching happens after the scan, so unrelated candidates can hide later matches. Capped means incomplete, not that the displayed list is the complete history.</p>
-        <p>A secondary source can be unavailable or unsupported while other evidence remains readable. A missing record, failed read, unsupported store and confirmed negative are different observations. No event timeline is embedded; use the existing action detail for that separate bounded history. Approval, attempt and run reads can see different instants. Refresh does not create a transaction or prove the absence of an external effect.</p>
+        <p>A secondary source can be unavailable or unsupported while other evidence remains readable. A missing record, failed read, unsupported store and confirmed negative are different observations. The timeline uses record timestamps. Open an action for its separate, bounded event history. Approval, attempt and run reads can see different instants. Refresh does not create a transaction or prove the absence of an external effect.</p>
         <p class="note">Do not repeat an uncertain payment, deletion or other write just to make the timeline look complete. Preserve the anchor and target-side correlation, inspect the downstream system, and use your application's reconciliation and idempotency rules. Bounded evidence downloads have a separate <a href="evidence-export.html">Admin-only CPH-08 collection contract</a>; collection completeness never establishes complete history.</p>
 
         <h2 id="export">Prepare a scoped file (v0.11.0)</h2>

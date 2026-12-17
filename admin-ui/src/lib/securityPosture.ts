@@ -84,7 +84,7 @@ export function postureOverlayState(section: unknown, policy: unknown, sampledAt
 
 // Preserve Go's nanosecond ordering when checking provenance. Display dates
 // use milliseconds, but a sub-millisecond future observation is still future.
-function postureInstant(value: unknown): bigint | null {
+export function postureInstant(value: unknown): bigint | null {
   if (typeof value !== "string" || !postureTime(value)) return null;
   const fraction = /\.(\d{1,9})(?:Z|[+-]\d\d:\d\d)$/.exec(value)?.[1] ?? "";
   return BigInt(Date.parse(value)) * 1_000_000n + BigInt(fraction.padEnd(9, "0").slice(3));

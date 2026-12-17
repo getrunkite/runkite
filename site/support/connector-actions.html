@@ -108,6 +108,7 @@
         <p>Admin remains globally privileged. Filters are not tenant-scoped reviewer permissions. Archived actions remain readable when their run is pruned; run navigation is offered only for a verified matching incarnation. An incomplete event list is labeled. Background refresh is bounded; use Refresh when it stops.</p>
 
         <h2 id="operation-investigation">Investigate the related operation (v0.11.0)</h2>
+        <p>Source builds after v0.11.1 add the <a href="operation-investigation.html#timeline">operator timeline</a>. Compare attempts, isolate unresolved dispatches and return to an action ID for its individual event history.</p>
         <p>Source builds under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> add <strong>Investigate operation</strong> on action and approval detail. The bounded metadata summary keeps the approval's later state separate from every attempt, including a historical approval-required attempt. Exact identities prevent a replacement run lending its state to old evidence. Partial sources and caps stay visible; no event history or execution is manufactured. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. See <a href="operation-investigation.html">Operation investigation</a>.</p>
 
 

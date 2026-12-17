@@ -1,5 +1,6 @@
+import { adminApprovalMatches, adminRecordScope, type AdminRecordScope } from "../lib/operationInvestigationPaths";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api, ApiError } from "../api/client";
 import { useApi } from "../api/useApi";
@@ -15,18 +16,28 @@ import { OperationInvestigationLink } from "../components/operation-investigatio
 
 export function PendingActionDetail() {
   const { pendingId } = useParams<{ pendingId: string }>();
-  return pendingId ? <PendingRecord key={pendingId} id={pendingId} /> : <ErrorState message="No approval ID provided." />;
+  const [params] = useSearchParams();
+  const scope = adminRecordScope(pendingId, params);
+  return scope ? <PendingRecord key={JSON.stringify(scope)} scope={scope} /> : <ErrorState message="Invalid approval ID or tenant selection." />;
 }
-function PendingRecord({ id }: { id: string }) {
+function PendingRecord({ scope }: { scope: AdminRecordScope }) {
+  const { id } = scope;
   const history = useApi<AdminPendingAction>(`/pending-actions/${encodeURIComponent(id)}`);
   const [busy, setBusy] = useState(false);
-  const action = history.data;
+  const mismatch = history.data && !adminApprovalMatches(scope, history.data);
+  const action = history.error || history.loading || mismatch ? null : history.data;
   const expired = action?.expires_at != null && (!Number.isFinite(Date.parse(action.expires_at)) || Date.parse(action.expires_at) <= Date.now());
   const blocked = action ? (expired ? "Approval expired. Resubmit for fresh review." : pendingApprovalBlockReason(action)) : null;
   const resolve = async (verb: "approve" | "deny") => {
+    if (!action || busy) return;
     setBusy(true);
     try {
       const updated = await api.post<AdminPendingAction>(`/pending-actions/${encodeURIComponent(id)}/${verb}`);
+      if (!adminApprovalMatches({ id, tenant: action.tenant_id }, updated)) {
+        toast.error("Decision response did not match the selected approval. Check the record before retrying.");
+        history.reload();
+        return;
+      }
       const feedback = pendingDecisionFeedback(updated, verb);
       toast.success(feedback.title, { description: feedback.description });
       history.reload();
@@ -36,6 +47,7 @@ function PendingRecord({ id }: { id: string }) {
   return <div className="space-y-4">
     <Link to="/admin/pending" className="text-sm text-primary hover:underline">← Pending actions</Link>
     <PageHeader title="Approval record" subtitle={<code className="break-all text-xs">{id}</code>} actions={<>{action && <OperationInvestigationLink kind="pending-actions" id={action.id} tenant={action.tenant_id} />}<Button variant="outline" disabled={history.loading || busy} onClick={history.reload}>Refresh</Button></>} />
+    {mismatch && <ErrorState message="The returned approval does not match the selected record or tenant." />}
     {history.error && <ErrorState message={history.error} />}
     {history.loading && !action && <p className="text-sm text-muted-foreground">Loading approval...</p>}
     {action && <><Card><CardHeader><CardTitle>{action.connector}.{action.tool}</CardTitle></CardHeader><CardContent><dl className="space-y-3 text-sm">

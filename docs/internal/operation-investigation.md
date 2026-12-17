@@ -1,5 +1,9 @@
 # Investigate one operation without inventing execution
 
+[Operator timeline](operator-timeline.md) adds a chronological view of
+the existing record timestamps in source builds after v0.11.1. The API
+and evidence limits below still apply.
+
 Current availability, December 15, 2026: these controls ship in v0.11.0.
 The [publication record](release-verification-v0110.md) identifies the actual
 public artifacts and final checks. The source/fixture observations below retain
@@ -106,8 +110,8 @@ SQL investigation support through a UI link.
 
 Coverage distinguishes `complete`, `partial`, `not_found`, `unavailable`,
 `unsupported`, `not_applicable` and `not_checked` as applicable to each source.
-The summary embeds no event timeline; existing action detail is the separate
-bounded event reader. Generations and record versions use exact decimal strings,
+The summary supplies record timestamps. Action detail is the separate
+bounded reader for individual events. Generations and record versions use exact decimal strings,
 so large values do not round through JavaScript numbers.
 
 The assembled response is a sampled, nontransactional metadata snapshot. Approval,

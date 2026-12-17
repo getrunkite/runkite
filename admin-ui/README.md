@@ -22,6 +22,10 @@ Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` and `/readyz` t
 with your intended configuration and runners. In local development,
 `runkite dev --config examples/all_agents/langgraph.json` provides demo agents.
 
+In **Investigate operation**, Admin and tenant Review share the
+[operator timeline](../docs/internal/operator-timeline.md). See the
+engineering notes for timestamp rules and the embedded browser fixture.
+
 In **Try agent**, compare an echo with a held demo tool and refresh the
 stored result without sending a second turn. See [Run checks](../docs/internal/first-run-guide.md)
 for the evidence rules and a repeatable browser test.

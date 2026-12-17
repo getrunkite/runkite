@@ -125,8 +125,12 @@ export function parseOperationInvestigation(value: unknown, expected: Investigat
   } catch { return null; }
 }
 
+export function unresolvedAttempt(a: OperationInvestigation["attempts"][number]): boolean {
+  return a.evidence_state === "outcome_unknown" || a.evidence_state === "dispatch_recorded"
+    || a.recorded_state === "outcome_unknown" || a.recorded_state === "dispatch_intent";
+}
 export function investigationHasUnknownOutcome(value: OperationInvestigation): boolean {
-  return value.attempts.some((a) => a.evidence_state === "outcome_unknown" || a.evidence_state === "dispatch_recorded");
+  return value.attempts.some(unresolvedAttempt);
 }
 export function investigationHasPartialReads(value: OperationInvestigation): boolean {
   return [value.coverage.approval, value.coverage.attempts, value.coverage.original_run, value.coverage.current_policy, value.coverage.current_target].some((v) => v !== "complete" && v !== "not_applicable");

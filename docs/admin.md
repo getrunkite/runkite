@@ -507,6 +507,25 @@ operator workflow, states, retry guidance and independent retention.
 
 <a id="operation-investigation-unreleased"></a>
 
+## Operator timeline
+
+Source builds after v0.11.1 add this view to **Investigate operation**.
+Open an approval or connector action and check the tenant and selected
+record. Read the timeline from oldest to newest. Open an ID for the
+underlying record. **Unresolved only** isolates attempts with a dispatch
+intent or unknown outcome. A later HTTP 200 cannot clear an earlier
+uncertain write.
+
+**At evaluation** shows the effective approval, who owns the next step,
+the recorded runtime policy revision and the available recovery evidence.
+On narrow screens, **Next step** moves directly there. In Admin, use
+**Inspect run and recovery** for a matched managed run. **Browse recorded
+changes** opens the whole SQL publication ledger. Review keeps the
+investigation within its authenticated tenant.
+
+See the [operator walkthrough](../site/support/operation-investigation.html#timeline)
+and [engineering rationale](internal/operator-timeline.md).
+
 ## Operation investigation (v0.11.0)
 
 v0.11.0 includes **Investigate operation**, introduced by
