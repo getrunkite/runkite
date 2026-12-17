@@ -293,6 +293,33 @@ Pages or promotion gates or authorize other dependency batches. Qualification
 and delivery remain different conclusions. Record actual main acceptance and
 live host delivery before closing the rollout issue.
 
+## Named-client coverage can miss download compatibility
+
+The December 17 v0.11.1 reports passed 197 checks using a descriptive
+application user agent. Default Python later returned production 403/1010,
+while curl and the named client passed and default Python reached independent
+Pages. The earlier hash evidence remains valid for its recorded client.
+
+The [compatibility record](../python-download-compatibility.md) records a
+per-path BIC exception for public download GET/HEAD only. Edge rejection occurs
+before Worker execution, so asset JavaScript cannot repair it. Keep actual
+default-client production qualification separate from named-client preview
+content checks, without identity fallback on failure.
+
+The maintainer reported deploying the supplied rule. Actual default Python
+3.14.8 subsequently passed 198 checks on each production host, including twelve
+complete original archives. Independent Pages passed its download checks;
+one unrelated stylesheet 503 and a later exact-byte successful retry remain
+separate receipts. New loopback regressions preserve default identity even
+after redirects and keep real 403 failures failed without another identity.
+
+Personal OAuth still cannot read Config Rules. The template's narrow scope and
+the user's deployment report do not independently prove deployed rule order
+or global-setting preservation. Application responses outside the download
+namespace likewise cannot establish which edge rules matched. A HEAD response
+need not contain Content-Length. Record those limits instead of inventing an
+expected security rejection or weakening the complete GET/hash acceptance.
+
 ## Questions to revisit
 
 - Which failures can interrupt development, documentation and installation at

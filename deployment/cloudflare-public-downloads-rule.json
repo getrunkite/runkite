@@ -1,0 +1,10 @@
+{
+  "ref": "runkite_public_downloads_python_v1",
+  "description": "Allow Python clients to read public release downloads",
+  "expression": "(http.host in {\"getrunkite.com\" \"www.getrunkite.com\"} and http.request.method in {\"GET\" \"HEAD\"} and (http.request.uri.path eq \"/downloads\" or starts_with(http.request.uri.path, \"/downloads/\")))",
+  "action": "set_config",
+  "action_parameters": {
+    "bic": false
+  },
+  "enabled": true
+}

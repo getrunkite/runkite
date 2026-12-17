@@ -328,7 +328,9 @@ class ReleaseMirrorTest(unittest.TestCase):
 
         def checked(task, allowed_origin, limiter):
             tasks.append(task)
-            return {"kind": task["kind"], "version": task.get("version"), "passed": True, "errors": []}
+            return {"kind": task["kind"], "version": task.get("version"), "passed": True, "errors": [],
+                    "client_profile": checker.request_client(task["url"], task["mount"],
+                                                            task.get("preview_content_only", False))}
 
         argv = ["checker", "--base-url", "https://preview.invalid", "--site-root", str(self.site), "--report", str(report)]
         with patch.object(sys, "argv", argv), patch.object(checker, "fetch", side_effect=checked), redirect_stdout(io.StringIO()):

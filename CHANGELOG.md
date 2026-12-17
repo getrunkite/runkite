@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Qualify public website downloads with actual default Python urllib, preserve
+  client identity through redirects and record the scoped Cloudflare delivery
+  repair, live checks and configuration read-back limits. Original release
+  files and runtime versions stay unchanged. See the
+  [engineering record](docs/internal/python-download-compatibility.md).
+
 - Repair the Admin development toolchain with Vite 8.2.6 and Rolldown 1.2.19,
   rebuild the embedded UI and retain the required dependency audit gate. See
   the [source qualification](docs/internal/release-verification-v0111.md#later-source-gate-admin-build-dependency).

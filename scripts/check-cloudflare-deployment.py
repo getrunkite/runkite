@@ -16,17 +16,31 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import platform
 import re
 import sys
 import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urldefrag, urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, OpenerDirector, Request, build_opener
 
 
 CONTROL_FILES = {"_headers", "_redirects", "_worker.js", "CNAME", ".deploy-stamp"}
 CANONICAL_HOSTS = {"getrunkite.com", "www.getrunkite.com"}
+
+NAMED_USER_AGENT = "Runkite-Cloudflare-acceptance/1.0"
+DEFAULT_USER_AGENT = next(value for name, value in OpenerDirector().addheaders
+                          if name.lower() == "user-agent")
+
+
+def request_client(url, mount="/", preview_content_only=False):
+    """Select once per logical request, before following any redirects."""
+    root = mount.rstrip("/") + "/downloads"
+    path = urlsplit(url).path
+    if preview_content_only:
+        return "runkite-acceptance"
+    return "python-urllib-default" if path == root or path.startswith(root + "/") else "runkite-acceptance"
 
 
 def digest(data):
@@ -38,7 +52,7 @@ def origin(url):
     return parsed.scheme.lower(), parsed.hostname, parsed.port
 
 
-def deployment_base(url, profile):
+def deployment_base(url, profile, preview_content_only=False):
     parsed = urlsplit(url)
     if (parsed.scheme not in {"http", "https"} or not parsed.hostname
             or parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment):
@@ -53,6 +67,9 @@ def deployment_base(url, profile):
         raise ValueError("Pages base URL must be independent of the custom domain")
     if profile not in {"cloudflare", "pages"}:
         raise ValueError("unsupported hosting profile")
+    if preview_content_only and (profile != "cloudflare" or parsed.scheme != "https"
+                                 or not parsed.hostname.endswith(".workers.dev")):
+        raise ValueError("preview-content-only requires an HTTPS workers.dev Cloudflare preview")
     mount = path.rstrip("/") + "/"
     return url.rstrip("/"), mount
 
@@ -182,19 +199,30 @@ def fetch(task, allowed_origin, limiter):
     opener, current, redirects = build_opener(NoRedirect()), task["url"], []
     expected = task.get("file")
     profile, mount = task.get("profile", "cloudflare"), task.get("mount", "/")
+    client = request_client(current, mount, task.get("preview_content_only", False))
+    headers = {"Accept-Encoding": "identity"}
+    if client == "runkite-acceptance":
+        headers["User-Agent"] = NAMED_USER_AGENT
+    # Omitting User-Agent exercises urllib's actual default on download URLs.
+    # Keep that identity across redirects; a 403 never selects another client.
+    result.update(client_profile=client, python_version=platform.python_version(),
+                  user_agent=DEFAULT_USER_AGENT if client == "python-urllib-default" else NAMED_USER_AGENT,
+                  request_hops=[])
     max_bytes = expected.stat().st_size + 1 if expected else 2 * 1024 * 1024
     try:
         for _ in range(6):
             if not confined(current, allowed_origin, mount):
                 raise ValueError("request would leave the allowed origin or mount")
             limiter.wait()
-            request = Request(current, headers={"User-Agent": "Runkite-Cloudflare-acceptance/1.0", "Accept-Encoding": "identity"})
+            request = Request(current, headers=headers)
             try:
                 response = opener.open(request, timeout=30)
             except HTTPError as exc:
                 response = exc
             with response:
                 status = response.code
+                result["request_hops"].append({"path": urlsplit(current).path, "status": status,
+                                               "client_profile": client})
                 if status in (301, 302, 303, 307, 308):
                     location = response.headers.get("Location")
                     if not location:
@@ -206,6 +234,9 @@ def fetch(task, allowed_origin, limiter):
                     current = target
                     continue
                 result.update(status=status, content_type=response.headers.get_content_type())
+                expected_status = 404 if task["kind"] == "negative" else 200
+                if status != expected_status:
+                    result["errors"].append("expected HTTP %s, got %s" % (expected_status, status))
                 total, hasher, prefix = 0, hashlib.sha256(), bytearray()
                 while True:
                     chunk = response.read(min(1024 * 1024, max_bytes - total + 1))
@@ -218,9 +249,6 @@ def fetch(task, allowed_origin, limiter):
                     if len(prefix) < 2048:
                         prefix.extend(chunk[:2048 - len(prefix)])
                 result.update(bytes=total, sha256=hasher.hexdigest())
-                expected_status = 404 if task["kind"] == "negative" else 200
-                if status != expected_status:
-                    result["errors"].append("expected HTTP %s, got %s" % (expected_status, status))
                 if expected:
                     if total != expected.stat().st_size or result["sha256"] != task["sha256"]:
                         result["errors"].append("response bytes differ from verified local file")
@@ -254,9 +282,11 @@ def main():
     parser.add_argument("--profile", choices=("cloudflare", "pages"), default="cloudflare")
     parser.add_argument("--site-root", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--preview-content-only", action="store_true",
+                        help="Check named-client content on an HTTPS workers.dev preview; does not qualify default Python downloads")
     args = parser.parse_args()
     try:
-        base, mount = deployment_base(args.base_url, args.profile)
+        base, mount = deployment_base(args.base_url, args.profile, args.preview_content_only)
     except ValueError as exc:
         parser.error(str(exc))
     site = args.site_root.resolve()
@@ -266,6 +296,11 @@ def main():
     local = doc_links.check(site, mount_prefix=mount) if args.profile == "pages" else doc_links.check(site)
     report = {"checked_at": datetime.now(timezone.utc).isoformat(), "base_url": base, "scope": "Static HTTP delivery, exact bytes, documentation links and fragments, all twelve complete archive downloads across v0.10.0, v0.11.0 and v0.11.1, and negative routes. Browser and external dependencies are separate checks.", "local_check": local, "errors": list(local["errors"]), "remapped_canonical_references": 0, "external_dependencies": {}}
     report.update(profile=args.profile, mount=mount, metadata_references=0,
+                  content_only_preview=args.preview_content_only,
+                  request_clients={"python-urllib-default": {"user_agent": DEFAULT_USER_AGENT,
+                                   "python_version": platform.python_version(), "explicit_user_agent": False},
+                                   "runkite-acceptance": {"user_agent": NAMED_USER_AGENT,
+                                   "explicit_user_agent": True}},
                   independence_limits="Static HTML/CSS and literal JavaScript inspection; generated navigation and file-save behavior require browser checks.")
     tasks, hashes, references = {}, {}, []
     for file in sorted(site.rglob("*")):
@@ -352,10 +387,14 @@ def main():
             continue
         url = link._replace(fragment="").geturl() if origin(link.geturl()) == origin(base) else base + (link.path or "/") + ("?" + link.query if link.query else "")
         tasks.setdefault(url, {"url": url, "file": target, "sha256": hashes[target], "kind": "reference"})
+    catalog = site / "downloads/index.html"
+    if catalog in hashes:
+        tasks.setdefault(base + "/downloads", {"url": base + "/downloads", "file": catalog,
+                         "sha256": hashes[catalog], "kind": "reference"})
     for path in ("/__runkite_acceptance_missing_6c36a726", "/archive/", "/healthz", "/downloads/v0.10.0/missing-file.tar.gz", "/downloads/v0.11.0/", "/downloads/v0.11.0/missing-file.tar.gz", "/downloads/v0.11.1/", "/downloads/v0.11.1/missing-file.tar.gz", "/downloads/v0.99.0/runkite_0.99.0_Linux_x86_64.tar.gz"):
         tasks[base + path] = {"url": base + path, "kind": "negative"}
     for task in tasks.values():
-        task.update(profile=args.profile, mount=mount)
+        task.update(profile=args.profile, mount=mount, preview_content_only=args.preview_content_only)
     if len(tasks) > 3000:
         raise ValueError("HTTP check budget exceeded")
     limiter = RateLimit()
@@ -366,7 +405,17 @@ def main():
             checks = list(pool.map(lambda task: fetch(task, origin(base), limiter), tasks.values()))
     report["checks"] = checks
     report["summary"] = {"http_checks": len(checks), "failed_http_checks": sum(not c["passed"] for c in checks), "local_errors": len(report["errors"]), "complete_archives": sum(c["kind"] == "archive" and c["passed"] for c in checks), "complete_archives_by_version": {version: sum(c["kind"] == "archive" and c.get("version") == version and c["passed"] for c in checks) for version in release.RELEASES}, "canonical_references_remapped": report["remapped_canonical_references"], "external_hosts_not_tested": sorted(report["external_dependencies"])}
-    report["passed"] = not report["errors"] and all(c["passed"] for c in checks)
+    required_downloads = sum(request_client(task["url"], mount) == "python-urllib-default"
+                             for task in tasks.values())
+    download_checks = [check for check in checks
+                       if check.get("client_profile") == "python-urllib-default"]
+    report["default_python_downloads_verified"] = (
+        not args.preview_content_only and bool(required_downloads)
+        and len(download_checks) == required_downloads
+        and all(check["passed"] for check in download_checks))
+    report["summary"]["default_python_download_checks"] = len(download_checks)
+    report["passed"] = (not report["errors"] and all(c["passed"] for c in checks)
+                        and (args.preview_content_only or report["default_python_downloads_verified"]))
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"passed": report["passed"], "report": str(args.report), **report["summary"]}, indent=2))

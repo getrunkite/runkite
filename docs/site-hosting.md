@@ -50,6 +50,7 @@ wrangler versions upload --config wrangler.jsonc --name runkite-website \
 
 python3 scripts/check-cloudflare-deployment.py \
   --base-url https://RETURNED-VERSION-HOSTNAME \
+  --preview-content-only \
   --site-root site --report /path/outside/site/preview-report.json
 
 wrangler versions deploy FULL_TESTED_VERSION_ID@100% \
@@ -97,6 +98,30 @@ restriction, so this rollback does not guarantee an available website.
 Neither static host runs the Go binary, Postgres, Redis or runners, or provides
 their SSE, WebSocket or gRPC backend services. Keep the existing
 [self-hosted deployment instructions](deployment.md) for those processes.
+
+### Public Python downloads
+
+The December 17 default-urllib check exposed a client boundary: production
+returned 403/1010 while curl and the named acceptance client returned 200.
+Earlier named-client reports did not qualify default Python delivery. The
+[engineering record](internal/python-download-compatibility.md) retains that
+observation, remediation and live evidence.
+
+The reviewed [Configuration Rule](../deployment/cloudflare-public-downloads-rule.json)
+changes only Browser Integrity Check for apex/`www` GET/HEAD requests to
+`/downloads` and `/downloads/...`. It requires Zone > Config Rules > Edit.
+The maintainer reported deploying it. Default Python 3.14.8 subsequently passed
+198 checks on each production host, including twelve complete original archives.
+This session could not independently read back its settings or rule order.
+Preserve existing rules, global settings, Worker routes and original release bytes.
+
+Normal production and Pages acceptance uses default Python for downloads,
+including allowed redirects, manifests, checksums, OpenAPI and complete
+archives. Other website paths retain the named content client. Failures remain
+failed without switching identities. Managed `workers.dev` previews require
+explicit `--preview-content-only`; this verifies their content but leaves
+default Python delivery unqualified. Run normal mode on apex and `www` after
+applying the rule, with separate HEAD and missing-download checks.
 
 ### Independent Pages publication, acceptance and recovery
 

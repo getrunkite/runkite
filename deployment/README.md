@@ -1,5 +1,24 @@
 # Website recovery on Cloudflare
 
+## December 17 Python download compatibility
+
+The [v0.11.1 delivery record](https://github.com/getrunkite/runkite/issues/48#issuecomment-7795024315)
+retains its descriptive-client scope. Default Python urllib initially returned
+403/1010 for the production catalog, manifest, checksums and archive, while the
+same independent Pages requests succeeded. The reviewed
+[download rule](cloudflare-public-downloads-rule.json) changes only BIC for
+public download GET/HEAD requests. The maintainer reported deploying it.
+Actual Python 3.14.8 then passed 198 checks on each production host, including
+36 default-Python download checks and twelve complete original archives.
+The inspected OAuth scopes do not permit independent Config Rules read-back;
+HTTP results do not prove surrounding security-setting preservation.
+
+The [application and rollback record](../docs/internal/python-download-compatibility.md)
+contains exact fields, live evidence and limits. Keep Worker/DNS, existing rules
+and immutable files unchanged. Production acceptance must exercise actual
+default Python. Explicit `--preview-content-only` on managed Workers previews
+verifies named-client content and leaves Python compatibility unverified.
+
 ## December 17 v0.11.1 publication
 
 The published v0.11.1 artifacts passed their recorded public-file, runtime,
