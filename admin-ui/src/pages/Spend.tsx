@@ -52,7 +52,7 @@ function reasonLabel(code: string | undefined): string {
     case "usage_unpriced":
       return "Unpriced model";
     case "usage_unmetered":
-      return "Unmetered reply";
+      return "Unmetered run";
     case "budget_soft":
       return "Soft budget";
     case "budget_exceeded":
@@ -75,8 +75,8 @@ function alertDetail(e: AdminAuditEvent): string {
   }
   if (e.reason_code === "usage_unmetered") {
     return attrs.model
-      ? `${String(attrs.model)} replied but reported no usage — check that framework/provider's usage_metadata shape`
-      : "A run replied but reported no usage at all — check that adapter's usage extraction";
+      ? `No usable counts for ${String(attrs.model)}. Check streaming usage and the adapter.`
+      : "No usable counts. Check the run outcome and gateway response first.";
   }
   if (attrs.model) return `model ${String(attrs.model)}`;
   if (attrs.cap_kind) return `cap ${String(attrs.cap_kind)}`;
@@ -278,24 +278,21 @@ export function Spend() {
         <p className="font-medium">How USD gets here</p>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted-foreground">
           <li>
-            Runner finishes a run (or HITL pause) with token usage on the output.
+            Inspect usage on the finished run or approval pause. A successful stream can still lack token counts.
           </li>
           <li>
-            Control plane multiplies tokens by <code className="text-foreground">finops.pricebook</code> for that{" "}
-            <em>exact model id</em>, or uses reported <code className="text-foreground">cost_usd</code> when present.
+            A positive runner-reported <code className="text-foreground">cost_usd</code> takes precedence.
+            Otherwise the pricebook checks the reported model ID first, then the part after the last slash.
+            Isolated reports can also specify a zero cost.
           </li>
           <li>
-            Missing pricebook row → tokens still show, Est. USD stays <code className="text-foreground">$0</code>, and an
-            Unpriced model alert fires. Add the model in{" "}
-            <strong className="font-medium text-foreground">Live FinOps config</strong> below (takes effect immediately)
-            or under <code className="text-foreground">finops.pricebook</code> in{" "}
-            <code className="text-foreground">langgraph.json</code> (file baseline; restart only if you skip the live editor).
+            <strong>Unpriced model</strong> means counts arrived without a matching rate in a populated pricebook.
+            Check the reported ID, which may be a gateway alias. Add the rate under Live FinOps config and verify a new run.
           </li>
           <li>
-            A reply came back but the runner found <em>no</em> token/cost data in any shape it recognizes (a brand-new
-            provider, or a framework integration that has not adopted LangChain's standard{" "}
-            <code className="text-foreground">usage_metadata</code>) raises an Unmetered reply alert.
-            A zero estimate alone does not establish that no model activity occurred.
+            <strong>Unmetered run</strong> means usage is unknown. Check for a rejected request or missing stream usage
+            before interpreting a zero estimate.{" "}
+            <ExternalDocLink href={supportPage("finops.html#model-gateway")}>Gateway checks</ExternalDocLink>
           </li>
         </ol>
         <p className="mt-3 text-muted-foreground">
@@ -364,7 +361,7 @@ export function Spend() {
           <p className="font-mono text-lg font-semibold tabular-nums">{totals.tout.toLocaleString()}</p>
         </div>
         <div className="rounded-sm border border-border bg-card px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Metered runs</p>
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Runs with usage records</p>
           <p className="font-mono text-lg font-semibold tabular-nums">{totals.runs.toLocaleString()}</p>
         </div>
         <div className="rounded-sm border border-border bg-card px-3 py-2">

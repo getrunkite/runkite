@@ -1,0 +1,63 @@
+[
+  {
+    "id": "priced",
+    "tenant": "A",
+    "alias": "pilot-priced",
+    "includeUsage": true,
+    "gatewayStatus": 200,
+    "upstream": "fixture-a",
+    "tokens": [
+      10,
+      4
+    ],
+    "usd": 0.018,
+    "alert": null
+  },
+  {
+    "id": "defaults",
+    "tenant": "B",
+    "alias": "pilot-priced",
+    "includeUsage": false,
+    "gatewayStatus": 200,
+    "upstream": "fixture-a",
+    "tokens": null,
+    "usd": null,
+    "alert": "usage_unmetered"
+  },
+  {
+    "id": "unpriced",
+    "tenant": "B",
+    "alias": "pilot-unpriced",
+    "includeUsage": true,
+    "gatewayStatus": 200,
+    "upstream": "fixture-b",
+    "tokens": [
+      10,
+      4
+    ],
+    "usd": null,
+    "alert": "usage_unpriced"
+  },
+  {
+    "id": "budget",
+    "tenant": "A",
+    "alias": null,
+    "includeUsage": null,
+    "gatewayStatus": null,
+    "upstream": null,
+    "tokens": null,
+    "usd": null,
+    "alert": "budget_exceeded"
+  },
+  {
+    "id": "unknown",
+    "tenant": "B",
+    "alias": "pilot-missing",
+    "includeUsage": true,
+    "gatewayStatus": 400,
+    "upstream": null,
+    "tokens": null,
+    "usd": null,
+    "alert": "usage_unmetered"
+  }
+]

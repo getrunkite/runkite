@@ -91,9 +91,10 @@
         </p>
         <h2>Configure USD (pricebook)</h2>
         <p>
-          Tokens show up automatically from the model response. Dollars do not, you must map each <em>model id string the runner reports</em> in
-          <code>finops.pricebook</code> (or use a gateway that inlines
-          <code>usage.cost</code> / <code>cost_usd</code>).
+          First check that token counts reached the finished run. To estimate dollars,
+          map the reported model ID in <code>finops.pricebook</code>.
+          A positive <code>cost_usd</code> reported by the runner takes precedence.
+          For streaming clients, see <a href="#model-gateway">model gateway checks</a>.
         </p>
         <pre class="mono-block">{
   "finops": {
@@ -108,9 +109,9 @@
         <p>
           If Admin Spend shows tokens but <strong>$0</strong> and an
           <code>usage_unpriced</code> alert, the model id in the alert attrs is
-          missing from the pricebook, add that exact string, restart the control
-          plane, and new runs will price. Full field list:
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/configuration.md">docs/configuration.md</a>.
+          missing from the pricebook. Add the rate under Live FinOps config,
+          verify the effective value, then inspect a new run. See the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/configuration.md">configuration reference</a>.
         </p>
         <p class="note">
           <strong>v0.6.0 cache accounting fix:</strong> a whole-run cache hit retains
@@ -120,6 +121,28 @@
           state and checkpoint atomically, so a failed write no longer reports partial
           success. See <a href="ops.html#identity-upgrade">the upgrade notes</a>.
         </p>
+        <h2 id="model-gateway">Check a model gateway</h2>
+        <p><strong>Did text arrive with no usable counts?</strong> In our local LiteLLM 1.109.5
+          pilot, the managed Python OpenAI Agents 0.24.0 client received the same text
+          with and without an explicit usage request. For Chat Completions, set
+          <code>model_settings=ModelSettings(include_usage=True)</code> on the agent
+          and repeat a small test. Inspect the finished run's <code>output.usage</code>
+          and the matching tenant and agent in Spend. Other SDKs and routes need their own checks.</p>
+        <p><strong>Do tokens appear with a zero estimate?</strong> Look for
+          <code>usage_unpriced</code>. The upstream served <code>fixture-a</code>,
+          but Runkite stored <code>pilot-priced</code>, the gateway alias.
+          With fictional rates of $1 and $2 per 1,000 tokens, 10 input and 4 output tokens
+          gave a $0.018 estimate. Confirm the rate and compare with provider billing separately.</p>
+        <p><strong>Where did a request stop?</strong> Check the run ID, outcome and alerts.
+          The first run exceeded its $0.010 daily cap. Runkite blocked the next run at admission
+          (HTTP 403). The worker sent no request. In a different test, LiteLLM rejected an
+          unknown alias (HTTP 400) after admission. The failed run left an
+          <code>usage_unmetered</code> alert even though the model received no request.
+          These outcomes depend on the tested configuration.</p>
+        <p>Explore <a href="admin-guide.html#model-gateway">five recorded examples in Admin</a>
+          or <a href="engineering.html#model-gateway">repeat the local pilot</a>. The examples
+          use a simulated upstream. Keep access controls and limits on the gateway itself.</p>
+
         <h2>What ships now</h2>
         <ul>
           <li>
@@ -136,20 +159,12 @@
             Webhook event <code>budget_alert</code> + Admin alerts strip (approach alerts deduped once per UTC day per process).
           </li>
           <li>
-            Admin <code>/admin/spend</code> labels dollars <strong>Estimated USD</strong>, not
-            "Cost": token counts use recognized provider-reported fields; dollars are tokens ×
-            your <code>finops.pricebook</code> rate, unless the runner is talking to an LLM
-            gateway that reports cost inline with usage (OpenRouter's <code>usage.cost</code>,
-            and OpenAI-compatible gateways following the same convention), in which case that
-            reported figure is used instead and the pricebook is skipped for that run. With a
-            non-empty pricebook, a terminal run with real tokens, no reported cost, and a model
-            id missing from the book raises a <code>usage_unpriced</code> alert instead of
-            silently looking free (empty pricebook = tokens-only, no alert; a present
-            <code>$0</code>-rate row is intentional free tier). If a run's reply carries
-            <strong>no</strong> token data in any shape the runner recognizes at all (a brand-new
-            provider, or an integration that has not adopted LangChain's standardized
-            <code>usage_metadata</code> fields), that raises a <code>usage_unmetered</code> alert
-            instead, the one failure mode worse than under-pricing a run is making it invisible.
+            Admin <code>/admin/spend</code> labels dollars <strong>Estimated USD</strong>.
+            The pricebook looks up the reported model ID, then the suffix after the last slash.
+            A populated book with no matching rate can raise <code>usage_unpriced</code>.
+            An empty book tracks tokens only. An explicit zero rate is a configured price.
+            A runner can also flag a run as <code>usage_unmetered</code> when it cannot
+            report usable counts. Check whether the run succeeded or failed before interpreting it.
             APIs: <code>/admin-api/usage/{summary,alerts,holds,export}</code>.
           </li>
           <li>
@@ -174,7 +189,8 @@
         <ul>
           <li>Streaming mid-run token metering (kill of inflight is opt-in via <code>on_hard_breach: cancel_inflight</code>, not continuous spend tracking), usage is still only recorded once a run reaches a terminal or interrupted status.</li>
           <li>Reconciling against a provider's account-level billing API (OpenAI/Anthropic Costs/Usage endpoints) after the fact; multi-currency / warehouse BI.</li>
-          <li>Reading cost from gateways that report it out-of-band instead of inline on the response (Portkey response headers, Helicone's async dashboard), routing calls through one works today (it's a plain client <code>base_url</code> change, nothing Runkite-specific), but its cost won't reach Runkite unless it inlines cost the way OpenRouter does; those runs price from tokens × pricebook like any direct-provider run.</li>
+          <li>Automatic import of costs from response headers or external dashboards.
+            Check what your SDK and runner actually put into terminal usage.</li>
           <li>Automatic model-catalog shopping (routing only uses configured <code>routing.aliases</code>).</li>
           <li>When recognized model output has no reported token/cost data, runners emit an explicit unmetered marker instead of presenting missing usage as free. Arbitrary work inside a tool can still be outside the SDK's reported usage.</li>
           <li>Decision-only <code>/governance/decide</code> calls create no managed usage record and do not enforce spend caps.</li>

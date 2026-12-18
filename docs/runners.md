@@ -99,7 +99,16 @@ own dependencies. Python packages from v0.6.1 also provide the optional
 `agent-framework`, `openai-agents`, `pydantic-ai` and `google-adk` install profiles
 described below. Each has its own command and documented native-feature subset.
 
-The plane does not proxy model HTTP and does not pick models. Put an LLM gateway in front of the runner if you want per-call model routing.
+Configure the model gateway in the agent's SDK client. The control plane
+assigns the run to a worker. The worker calls the gateway, which chooses the
+upstream model. Runkite's agent aliases and the gateway's model aliases are separate.
+
+In the [local LiteLLM pilot](internal/model-gateway.md), the managed Python
+OpenAI Agents Chat Completions client needed `ModelSettings(include_usage=True)`
+for usable streaming counts. The model ID in terminal usage was the gateway
+alias. Check that ID and its pricebook rate in a finished test run before
+relying on USD budgets. [Example agent](../scripts/model-gateway/agent.py)
+uses a disposable test service and synthetic input only.
 
 <a id="typescript-graph-compatibility-unreleased-source"></a>
 

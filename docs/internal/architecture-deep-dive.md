@@ -5419,7 +5419,13 @@ The name is deliberately narrow. This is **cost governance for a self-hosted con
 
 ## The four moving pieces
 
-**1. The pricebook** (`internal/finops/pricebook.go`). A map from model id to USD-per-1000-tokens (input and output priced separately, since output tokens are typically 3-5x more expensive across providers). `EstimateUSD(model, tokensIn, tokensOut, costUSD)` has one deliberate rule that resolves the "how accurate can this actually be" question: **if the runner or gateway reported a real `cost_usd` (LiteLLM, Portkey, and similar gateways return this on the response), that number wins outright — the pricebook is only a fallback for when nobody reported a real cost.** This matters because a static per-1k-token pricebook cannot know about provider-side prompt caching discounts, batch-API pricing, or a model's actual list price changing after your pricebook was written. Where a real reported cost exists, use it; where it doesn't, estimate from tokens and be honest that it's an estimate.
+**1. The pricebook** (`internal/finops/pricebook.go`). For managed model usage,
+`EstimateUSD` prefers a positive `cost_usd` normalized by the runner.
+Otherwise, it prices input and output tokens separately per thousand tokens
+using the reported model ID, then its suffix after the last slash if needed.
+An isolated report that explicitly declares zero cost keeps that zero at
+settlement. The [gateway pilot](model-gateway.md) shows why the reported
+ID may be an alias and why a successful stream can lack counts.
 
 `HasModel()` exists for a specific UX reason (see the Spend page below): a model with a $0/$0 row in the pricebook (intentionally free-tier) needs to be distinguishable from a model that's simply MISSING from the pricebook (an admin forgot to price it). Same numeric result — $0 estimated cost — completely different meaning.
 
@@ -5459,7 +5465,7 @@ Three admin operations, each behind a proper confirmation `Dialog` rather than a
 
 A natural question when reviewing this system: can FinOps report "100% accurate" cost? No, and understanding exactly why is more useful than pretending otherwise:
 
-- **When a gateway reports real cost** (LiteLLM, Portkey, similar), that number is used directly — this IS accurate, to the precision the gateway itself reports.
+- **When the runner reports a positive cost**, the estimate inherits the reporting path's precision and omissions. Headers, missing usage frames and SDK normalization can change what reaches the plane. Only reconciliation against the provider can check actual charges.
 - **When nothing reports a real cost**, the pricebook estimates from token counts using a static per-1k rate. This is necessarily an approximation: it can't reflect prompt-caching discounts, batch-pricing tiers, or a provider changing list prices after the pricebook was last updated. The system is honest about this being an estimate — the field is called `usd_estimate`, not `usd_actual`, in the underlying data.
 - **Recursive/nested calls (tool calls, A2A sub-runs, MCP round-trips) are attributed at the level where usage was actually reported** — each run's own usage event captures its own tokens; a parent run's cost figure is its own LLM calls, not an automatic roll-up of every child run's cost. If you want total cost for a multi-agent tree, you sum the tree yourself from the audit/usage trail rather than the platform silently rolling it up (rolling up silently would hide exactly which layer of a deep call tree drove the spend, which defeats the point of a governance tool).
 - **Pricebook staleness is a real, acknowledged limitation**, not a bug: providers change prices; a self-hosted pricebook you configure once doesn't auto-update. This is why the Spend page's "$0 because pricing did not match" warning exists — it's the system's way of surfacing exactly this staleness the moment it would otherwise produce a silently wrong number, rather than hiding it behind a confident-looking $0.00.

@@ -101,6 +101,17 @@
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
+        <h2 id="model-gateway">Why did a reply arrive without a price?</h2>
+        <p>We ran a managed Python agent against a local LiteLLM proxy and a simulated
+          model. Two text chunks reached the caller before the model finished. Only the
+          client that explicitly requested usage received usable counts on that route.
+          The pricebook matched the gateway alias.</p>
+        <p>We kept routing in the agent's model client. The gateway and Runkite make
+          different decisions, and either can stop a request. Try the
+          <a href="admin-guide.html#model-gateway">five recorded cases</a> or
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/model-gateway.md">repeat the pilot</a>
+          to check the stream, alerts and stored usage together.</p>
+
         <h2 id="approval-evidence">What does an approval signature cover?</h2>
         <p>Consider a reviewer who approved one action. Someone later changes a partial collection
           to say it was complete. The original vote can still verify. A separate signed checkpoint

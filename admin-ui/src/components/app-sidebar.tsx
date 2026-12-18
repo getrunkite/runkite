@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessagesSquare,
+  Network,
   Package,
   Plug,
   Shield,
@@ -81,6 +82,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Playground",
     items: [
       { to: "/admin/try", label: "Try agent", icon: FlaskConical },
+      { to: "/admin/model-gateway", label: "Model gateway", icon: Network },
       { to: "/admin/approval-evidence", label: "Approval evidence", icon: FileCheck },
       { to: "/admin/coding-activity", label: "Coding activity", icon: CodeXml },
     ],

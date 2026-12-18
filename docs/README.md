@@ -31,6 +31,7 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 | [Trust & governance](trust-governance.md) | Trust boundary, run-binding, non-goals; `make smoke-governance` |
 | [Fixture replay](sim.md) | `runkite sim`: YAML against a live plane; spend/daily skip, policy kept |
 | [Admin UI](admin.md) | Embedded ops + SQL governance pages (grants, HITL, kill, audit, …) |
+| [Model gateway](admin.md#model-gateway) | Trace a managed Python call through LiteLLM and distinguish missing counts, missing prices and two rejection paths. [Reproduce the pilot](internal/model-gateway.md) |
 | [Approval evidence exercise](admin.md#approval-evidence) | Compare a virtual WebAuthn vote and two signed test receipts in Admin source after v0.11.1. [Engineering evaluation](internal/approval-evidence.md) |
 | [Coding activity preview](admin.md#coding-activity) | Local count exercise in Admin source after v0.11.1 and [design decisions](internal/coding-activity.md) |
 | [Factory Graphs](factory-graphs.md) | LangGraph SDK factory-graph compatibility |

@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 18 model gateway interoperability
+
+[Why did a streamed reply leave no usable token counts?](../model-gateway.md)
+follows the same text through a local LiteLLM proxy with two SDK settings.
+It records which model ID reached SQLite, when the daily cap took effect
+and why the gateway stays in the application's model client.
+
 ## December 18 approval signatures and evidence anchoring
 
 [Who signed, and what evidence survived?](../approval-evidence.md)

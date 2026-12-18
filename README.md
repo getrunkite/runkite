@@ -54,9 +54,10 @@ matching images from GHCR. The demo is local, unauthenticated and disposable.
 Source builds after v0.11.1 add [Run checks](docs/admin.md#playground) in
 Try agent to show when a successful run left a tool waiting for approval.
 The same source builds include local Playground exercises for
+[model gateway usage](docs/admin.md#model-gateway),
 [approval signatures and evidence](docs/admin.md#approval-evidence)
 and [manual coding activity counts](docs/admin.md#coding-activity).
-Neither exercise changes live approvals or connects to your editor.
+These examples work without a model key, a live approval or an editor connection.
 
 Run a local echo agent without a model API key. This source-build walkthrough
 uses **Git, Make, Go 1.26.12+ and Python 3.12+** (`python3`). Prebuilt Linux/macOS

@@ -598,6 +598,21 @@ at the hold and recording a decision does not execute the refund.
 **Refresh checks** reads existing records. It never resubmits the message.
 See the [engineering record](internal/first-run-guide.md) for scope and limits.
 
+### Model gateway
+
+In source builds after v0.11.1, open **Playground > Model gateway**
+(`/admin/model-gateway`). Compare **Usage requested** and **SDK defaults**
+first. Both show the same two text fragments. Only one has measured counts.
+**Missing price** shows what happens when counts arrive without a rate.
+Compare **Budget reached** and **Unknown alias** to find which service
+stopped the request.
+
+The page reads five bundled examples from a local LiteLLM test. It takes
+no API key, sends no model traffic and cannot change the live pricebook.
+To investigate real requests, inspect the finished run and **Spend**.
+See the [operator checks](../site/support/finops.html#model-gateway) and
+[reproducible pilot](internal/model-gateway.md).
+
 ### Approval evidence
 
 In an Admin source build after v0.11.1, open **Playground > Approval evidence**

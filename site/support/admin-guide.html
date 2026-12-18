@@ -108,7 +108,8 @@
             Admin groups screens under <strong>Overview</strong>, <strong>Resources</strong>,
             <strong>Platform</strong> and <strong>Playground</strong>. Open Try agent to exercise
             a registered graph. In source builds after v0.11.1, Playground
-            also includes <a href="#approval-evidence">Approval evidence</a> and
+            also includes <a href="#model-gateway">Model gateway</a>,
+            <a href="#approval-evidence">Approval evidence</a> and
             <a href="#coding-activity">Coding activity</a>.
           </p>
         </div>
@@ -347,6 +348,17 @@
           <div class="cap">Admin → Try agent: chat, live protocol, and usage</div>
           <img src="../assets/ui-try-agent.png?v=20260905" alt="Runkite Admin Try agent playground" width="960" height="600" />
         </figure>
+
+        <h3 id="model-gateway">Compare model gateway results</h3>
+        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Model gateway</strong>.
+          Choose <strong>Usage requested</strong>, then <strong>SDK defaults</strong>. Both runs
+          received the same reply. Only the first recorded usable token counts.
+          <strong>Missing price</strong> shows a different problem. The counts arrived, but the
+          pricebook had no rate for the model ID.</p>
+        <p>Compare <strong>Budget reached</strong> with <strong>Unknown alias</strong>
+          to see where each request stopped. The page displays recorded examples without
+          contacting a model or changing any settings. For a real deployment, follow the
+          <a href="finops.html#model-gateway">gateway checks in Spend</a>.</p>
 
         <h3 id="approval-evidence">Approval evidence exercise</h3>
         <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Approval evidence</strong>.

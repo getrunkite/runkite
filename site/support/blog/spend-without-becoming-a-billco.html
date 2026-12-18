@@ -140,31 +140,20 @@
 
         <h2>The estimate is honest about being an estimate</h2>
         <p>
-          Here's the part that's easy to get wrong, and where a lot of "cost tracking"
-          features quietly start lying to you: the dollar figure Admin shows is
-          <strong>labeled</strong> Estimated USD, not Cost, and that label is load-bearing,
-          not decoration. Token counts are exact, they come straight from the model
-          provider's own response metadata, the same numbers the provider itself would use
-          to bill you. Dollars are a separate calculation: your own configured price-per-
-          thousand-tokens for that specific model ID, multiplied against those exact token
-          counts, unless the runner happens to be talking through a gateway that reports
-          cost inline with usage (OpenRouter's <code>usage.cost</code> is the concrete
-          example this codebase actually handles), in which case that reported figure is
-          used instead and the local pricebook is skipped for that one run.
+          Admin labels the amount <strong>Estimated USD</strong>. The runner can
+          report the usage its SDK exposes. A positive cost on that report takes
+          precedence. Otherwise, the pricebook estimates the cost from input and
+          output tokens at the rate for the reported model. Compare that estimate
+          with your provider bill, particularly if several models share a gateway alias.
         </p>
         <p>
-          What happens when a model gets swapped and nobody remembers to add its price to
-          the pricebook? The honest answer is: the token count still gets recorded
-          correctly, the dollar figure resolves to zero, and the plane raises an alert about
-          it. <code>usage_unpriced</code>: instead of silently showing a low number that
-          looks fine at a glance but is quietly wrong. And if a reply comes back from a
-          provider or framework integration the plane has never seen the shape of before,
-          so it can't find token data anywhere it knows to look, that raises a different
-          alert. <code>usage_unmetered</code>: because the one outcome worse than
-          under-pricing a run is making it invisible to the whole system, indistinguishable
-          from an agent that made no LLM call at all. Both of those are the plane telling
-          you "I don't actually know the answer here" instead of guessing and presenting
-          the guess as fact.
+          Two runs can show zero dollars for different reasons. With a populated
+          pricebook, <code>usage_unpriced</code> points to counts without a matching
+          rate. An <code>usage_unmetered</code> alert means the runner flagged
+          missing measurements. A gateway can reject a request before the model
+          receives it. A stream can also deliver text without usable counts.
+          Our <a href="../finops.html#model-gateway">local gateway test</a>
+          reproduced both cases.
         </p>
 
         <h2>What this deliberately doesn't try to be</h2>
