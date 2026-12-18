@@ -1,5 +1,13 @@
 # Runkite engineering notebook
 
+## December 18 approval signatures and evidence anchoring
+
+[Who signed, and what evidence survived?](../approval-evidence.md)
+examines a virtual authenticator vote, reviewer and key lifecycle,
+and a separately signed checkpoint. It explains why a later edit can
+preserve a valid vote and why an older receipt can still verify.
+Live approvals and exports retain their existing contracts.
+
 ## December 18 coding activity without a collector
 
 [What can task counts tell us?](../coding-activity.md) compares local

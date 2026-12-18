@@ -107,8 +107,9 @@
           <p style="margin-top: 8px">
             Admin groups screens under <strong>Overview</strong>, <strong>Resources</strong>,
             <strong>Platform</strong> and <strong>Playground</strong>. Open Try agent to exercise
-            a registered graph. Source builds after v0.11.1 also offer a separate
-            <a href="#coding-activity">Coding activity preview</a> in Playground.
+            a registered graph. In source builds after v0.11.1, Playground
+            also includes <a href="#approval-evidence">Approval evidence</a> and
+            <a href="#coding-activity">Coding activity</a>.
           </p>
         </div>
 
@@ -346,6 +347,27 @@
           <div class="cap">Admin → Try agent: chat, live protocol, and usage</div>
           <img src="../assets/ui-try-agent.png?v=20260905" alt="Runkite Admin Try agent playground" width="960" height="600" />
         </figure>
+
+        <h3 id="approval-evidence">Approval evidence exercise</h3>
+        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Approval evidence</strong>.
+          Open it in your own Admin and choose <strong>Run local checks</strong>. The example uses a virtual
+          authenticator and test receipts. It never requests a personal passkey, opens an export or submits a vote.</p>
+        <ol>
+          <li>Start with <strong>Original</strong>. One reviewer voted to publish a document. Two are required.
+            Open <strong>Inspect vote and checkpoint</strong> to compare the recorded and calculated digests.</li>
+          <li>Choose <strong>Changed vote</strong>. Both checks detect the change.
+            Then choose <strong>Changed evidence</strong>. Changing the later collection flag leaves the vote
+            intact, but the checkpoint detects the edit.</li>
+          <li>Try <strong>Revoked key</strong>, <strong>Reused challenge</strong> and <strong>Expired challenge</strong>.
+            These simulate why a matching signature alone cannot authorize a new vote.</li>
+          <li>Compare <strong>Older checkpoint</strong> and <strong>Missing checkpoint</strong>.
+            An older signed receipt can match the same bytes. Without a receipt there is nothing to compare.</li>
+        </ol>
+        <p>Select <strong>Reset example</strong> to clear the results. If checks are unavailable,
+          use HTTPS or localhost with Web Crypto and confirm the Admin build.
+          The published v0.11.1 artifacts do not include this screen.</p>
+        <p>This example has no independent archive. Read <a href="engineering.html#approval-evidence">what the test proves</a>
+          and <a href="evidence-export.html#complete">what an actual export covers</a>.</p>
 
         <h3 id="coding-activity">Coding activity preview</h3>
         <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Coding activity</strong>.

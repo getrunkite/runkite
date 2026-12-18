@@ -119,6 +119,10 @@
         <p>A successful HTTP response or first manifest is insufficient. Missing or duplicate terminal records, trailing records, byte/count mismatches and interrupted downloads fail validation and cannot enable Save. Partial or capped collections are not evidence that no other action occurred.</p>
         <p>The digest checks bytes against the terminal in the same unsigned file. It is not a signature, independent attestation or proof of downstream business success. An approved operation is not a dispatch, and a response can contain a tool or RPC error. Unknown outcomes still need target-side investigation.</p>
 
+        <p>To see how a signed vote differs from a separate checkpoint, try the
+          <a href="admin-guide.html#approval-evidence">Approval evidence exercise</a> in Admin source after v0.11.1.
+          It uses synthetic data only. It cannot sign or verify your download.</p>
+
         <h2 id="limits">Fixed bounds and a sampled window</h2>
         <p>One request has a five-second source-read deadline, a 1 MiB decoded NDJSON file cap, at most 1,000 retained event records, 200 retained events per action and 20 action sources. The investigation scans at most 100 candidate attempts plus a lookahead and retains at most 20 matching attempts. The file records truncation and incomplete sources.</p>
         <p>The 1,000-event cap is for the saved file. Each of up to 20 sources can return 201 rows including lookahead, giving at most 4,020 returned source event rows. A discarded changed or pruned source can consume read work without contributing retained events. Each source's <code>rows_read</code> counts known returned rows, not database-internal scans or locks. This is not a fixed database-cost promise.</p>

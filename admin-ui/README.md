@@ -22,6 +22,11 @@ Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` and `/readyz` t
 with your intended configuration and runners. In local development,
 `runkite dev --config examples/all_agents/langgraph.json` provides demo agents.
 
+**Playground > Approval evidence** verifies a public synthetic example.
+It never requests a credential. See the [evaluation](../docs/internal/approval-evidence.md)
+to reproduce the virtual authenticator fixture and check the expected
+signature, key status and checkpoint results.
+
 **Playground > Coding activity** is a local exercise. Try the example,
 clear it, then count a check manually. Verify that the counters cause
 no network or storage writes. The [evaluation](../docs/internal/coding-activity.md)

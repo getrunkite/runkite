@@ -36,6 +36,7 @@ import { ConnectorActions } from "./pages/ConnectorActions";
 import { ConnectorActionDetail } from "./pages/ConnectorActionDetail";
 import { OperationInvestigation } from "./pages/OperationInvestigation";
 import { Spend } from "./pages/Spend";
+import { ApprovalEvidence } from "./pages/ApprovalEvidence";
 import { CodingActivity } from "./pages/CodingActivity";
 import { TryAgent } from "./pages/TryAgent";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -97,6 +98,7 @@ function Gate() {
         <Route path="operation-investigations/:subjectKind/:subjectId" element={<OperationInvestigation />} />
         <Route path="spend" element={<Spend />} />
         <Route path="try" element={<TryAgent />} />
+        <Route path="approval-evidence" element={<ApprovalEvidence />} />
         <Route path="coding-activity" element={<CodingActivity />} />
       </Route>
       <Route path="*" element={<Navigate to="/admin" replace />} />

@@ -598,6 +598,35 @@ at the hold and recording a decision does not execute the refund.
 **Refresh checks** reads existing records. It never resubmits the message.
 See the [engineering record](internal/first-run-guide.md) for scope and limits.
 
+### Approval evidence
+
+In an Admin source build after v0.11.1, open **Playground > Approval evidence**
+(`/admin/approval-evidence`) and choose **Run local checks**. Compare a
+recorded WebAuthn assertion from a virtual authenticator with two signed
+test receipts. Everything needed to replay the example ships in the UI.
+The exercise accepts no personal key, live action or evidence file.
+
+1. **Original** shows a vote to publish a document. Only one of the two
+   required reviewers has voted. Inspect the vote and checkpoint to
+   compare the calculated and recorded SHA-256 values.
+2. **Changed vote** flips the decision. Both the binding and the receipt
+   comparison fail. **Changed evidence** changes only the later collection
+   flag, so the vote still matches and the checkpoint detects the change.
+3. **Revoked key**, **Reused challenge** and **Expired challenge** simulate
+   current restrictions. Historical signatures can still verify.
+4. **Older checkpoint** shows identical evidence with a genuine older
+   test receipt. The saved reference identifies a newer receipt.
+   **Missing checkpoint** leaves that comparison unavailable.
+5. **Reset example** clears the results. For **Checks unavailable**, try
+   HTTPS or localhost with Web Crypto and check the build. No live
+   authorization or fallback approval is attempted.
+
+The test keys have no independent custodian. Live votes still use the
+[existing approval rules](internal/approval-authority-and-quorum.md).
+[Scoped exports](internal/scoped-evidence-export.md) remain unsigned.
+See the [engineering evaluation](internal/approval-evidence.md) for the
+device and archive requirements before a production pilot.
+
 ### Coding activity
 
 Source builds after v0.11.1 include **Playground > Coding activity**

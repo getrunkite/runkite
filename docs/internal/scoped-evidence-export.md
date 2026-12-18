@@ -80,6 +80,11 @@ unsigned file. A party able to rewrite the file can recompute its digest.
 Therefore the digest is an integrity check, not independent attestation,
 signature, provenance proof or proof of downstream business success.
 
+The [approval evidence exercise](approval-evidence.md) compares a virtual
+reviewer's assertion with a separate signed checkpoint over synthetic
+data. It cannot verify an exported file. The NDJSON format and scope
+remain unchanged.
+
 ## The time window is not a snapshot
 
 `window_start` is null because this first slice accepts no user-selected lower

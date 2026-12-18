@@ -205,6 +205,9 @@ these digests pins upstream implementation. Optional
 [registered database credential leases](internal/credential-lifecycle.md) and a
 [durable action-event outbox](internal/action-delivery-outbox.md) are available
 in current source. They are not enabled merely by turning on action capture.
+The [Approval evidence exercise](admin.md#approval-evidence) uses public
+fixtures only. Live approvals have no device signature and the control
+plane issues no independently witnessed export receipts.
 Tamper-evident external archives remain an operator responsibility. Run pruning
 does not remove action history. Resolved-record retention
 is separate and leaves pending/unknown attempts, including earlier pending

@@ -101,6 +101,18 @@
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
+        <h2 id="approval-evidence">What does an approval signature cover?</h2>
+        <p>Consider a reviewer who approved one action. Someone later changes a partial collection
+          to say it was complete. The original vote can still verify. A separate signed checkpoint
+          over the evidence can reveal that edit. Even a valid receipt can be older than the latest one.</p>
+        <p>Try the <a href="admin-guide.html#approval-evidence">Approval evidence exercise</a> in Admin
+          source after v0.11.1. It verifies a recorded virtual authenticator assertion and two test receipts.
+          The same bundle supplies both public keys and the latest reference. Independent custody,
+          device identity and human intent remain unproven.</p>
+        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/approval-evidence.md">engineering evaluation</a>
+          covers enrollment, loss, revocation, recovery and how an external witness would be checked.
+          Live approvals and <a href="evidence-export.html#complete">unsigned evidence exports</a> are unchanged.</p>
+
         <h2 id="coding-activity">What can coding task counts tell us?</h2>
         <p>A failed check and a missing result both warrant follow-up. A count alone cannot identify
           the affected change or establish that a later check resolved it. Use the
