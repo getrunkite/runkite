@@ -584,7 +584,10 @@ echo starters have no policy configured. A successful echo there can show
 [local Compose demo](../site/support/try.html#local-compose), send `hello`
 to `echo_agent` to confirm the plane can reach the runner. Then switch to
 `pending_agent` and send `Refund $500 to the vendor`. A successful run can
-leave the tool held. **Review hold** opens its approval. This example ends
+leave the tool held. **Review hold** and **View decision** preserve the matched tenant in
+`tenant_id`. Before deciding, check the tenant, run and action against
+the original turn. If they disagree, stop and reopen the record from the
+correct tenant's Pending list. This example ends
 at the hold and recording a decision does not execute the refund.
 
 | If you see | What to check |

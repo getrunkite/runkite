@@ -4,6 +4,18 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+### v0.12.0 candidate
+
+- Build local Python and TypeScript starters in the browser. The generated
+  Compose projects still use verified v0.11.1 images.
+- Inspect a turn in Try agent, follow a hold or decision with its tenant
+  intact and trace attempts in the Admin and Review operator timeline.
+- Compare manual coding activity counts, synthetic approval signatures and
+  model gateway outcomes in three local Playground exercises. These examples
+  add no editor collection, signing requirement or model proxy.
+- See the [qualification record](docs/internal/release-candidate-v0120.md)
+  for the test boundaries and upgrade order.
+
 - Qualify public website downloads with actual default Python urllib, preserve
   client identity through redirects and record the scoped Cloudflare delivery
   repair, live checks and configuration read-back limits. Original release

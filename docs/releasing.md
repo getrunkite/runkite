@@ -1,5 +1,10 @@
 # Releasing Runkite
 
+Follow the [v0.12.0 candidate gates](internal/release-candidate-v0120.md)
+for the five operator priorities. The candidate version drives builds.
+The download mirror and generated Compose projects stay on the last
+verified release until the published payloads pass independent checks.
+
 Version lives in [`VERSION`](../VERSION). Keep Python (`pyproject.toml` /
 `__version__`), npm (`package.json` and owned lockfile entries), Helm chart
 version and `appVersion`, and the git tag
@@ -474,10 +479,10 @@ for the otherwise correctly bound `getrunkite/runkite`, `release.yml`
 connection. npm 12.2.2's `trust list` still listed that connection and its
 publishing permissions without exposing the expiry status. See the
 [confirmed observation in #153](https://github.com/getrunkite/runkite/issues/153#issuecomment-7732603926).
-That dated observation establishes a preflight blocker until a fresh lifecycle
-check and any required replacement. No later working connection is established
-by this record; the exact historical expiry time and original exchange response
-remain unknown.
+The later [v0.11.1 publication record](internal/release-verification-v0111.md)
+confirms the original runner upload succeeded with OIDC. The recovery run
+verified existing bytes. Neither observation establishes current publisher
+readiness. Repeat the two package checks before the next tag.
 
 The [December 16 candidate checkpoint](internal/release-candidate-v0111.md#browser-and-publisher-checkpoint)
 records a fresh runner Expired observation and an independently inspected

@@ -2,6 +2,10 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
+The [v0.12.0 qualification record](internal/release-candidate-v0120.md)
+covers five priorities. Use it to distinguish the public starter, features
+in the candidate Admin build and exercises that use sample data.
+
 The [v0.11.1 publication record](internal/release-verification-v0111.md) binds
 actual public artifacts to tag source d65d7a39. Four archive executions, six
 registry distributions, five installed-consumer contracts, six image variants

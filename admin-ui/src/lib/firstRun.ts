@@ -1,7 +1,7 @@
 import type { AdminAgent, AdminConnectorAction, AdminPendingAction, AdminRun, AdminSecurityPosture, CredentialLease } from "../api/types.ts";
-import { adminPendingActionHref, adminRetainedRunHref, adminRunViewPaths } from "./adminPaths.ts";
+import { adminRetainedRunHref, adminRunViewPaths } from "./adminPaths.ts";
 import { connectorActionMatchesRun, connectorActionsPath, connectorActionsHref, connectorActionState } from "./connectorActions.ts";
-import { investigationIdentifier, investigationTenant, operationInvestigationHref } from "./operationInvestigationPaths.ts";
+import { investigationIdentifier, investigationSourceHref, investigationTenant, operationInvestigationHref } from "./operationInvestigationPaths.ts";
 import { postureObject, postureOverlayState, posturePolicyState, postureReportAge } from "./securityPosture.ts";
 import { BINDING_REGISTRATION_LABELS, parseCredentialLeaseHealth, RECORDED_TTL_LABELS } from "./credentialHealth.ts";
 import { credentialLeaseHref, credentialLeasePath } from "./securityRecords.ts";
@@ -120,18 +120,19 @@ export async function readTurn(turn: Turn, read: Read, signal: AbortSignal, pinn
     && a.run_id === runId && a.agent_id === agent && a.run_incarnation_id === run.incarnation_id && revision(a.policy_revision));
   result.partial = !Array.isArray(actions?.data) || !Array.isArray(approvals?.data) || !!actions?.nextCursor
     || !!approvals?.nextCursor || rows.length !== matches.length || pending.length !== holds.length;
+  const approvalHref = (id: string) => investigationSourceHref({ kind: "pending-actions", id, tenant }, "admin");
   const uncertain = matches.find((a) => a.state === "outcome_unknown" || a.state === "dispatch_intent");
   const held = holds.find((a) => a.status === "pending");
   const action = uncertain ?? matches.find((a) => a.state === "blocked") ?? matches[0];
   if (!uncertain && held) {
     result.message = "Approval requested. Review the held tool in Pending. Approval alone does not execute it.";
-    result.link = { to: adminPendingActionHref(held.id), label: "Review hold" };
+    result.link = { to: approvalHref(held.id), label: "Review hold" };
   } else if (action?.state === "approval_required") {
     const decision = holds.find((a) => a.id === action.pending_action_id);
     result.message = decision?.status === "denied" ? "The requested approval was denied. Inspect the decision."
       : decision?.status === "approved" ? "Approval recorded. Check the caller for execution evidence."
       : "An approval was requested. Inspect the latest decision before taking action.";
-    result.link = decision ? { to: adminPendingActionHref(decision.id), label: "View decision" }
+    result.link = decision ? { to: approvalHref(decision.id), label: "View decision" }
       : { to: operationInvestigationHref({ kind: "connector-actions", id: action.action_id, tenant }), label: "Investigate action" };
   } else if (action) {
     result.link = { to: operationInvestigationHref({ kind: "connector-actions", id: action.action_id, tenant }), label: "Investigate action" };
@@ -142,7 +143,7 @@ export async function readTurn(turn: Turn, read: Read, signal: AbortSignal, pinn
     result.credential = await credential(action, read, signal);
   } else if (holds.length) {
     result.message = "An approval record exists. Check its decision and the caller’s execution separately.";
-    result.link = { to: adminPendingActionHref(holds[0].id), label: "View decision" };
+    result.link = { to: approvalHref(holds[0].id), label: "View decision" };
   } else {
     result.message = status === "success" ? "No matching policy decision confirmed. A plain echo only tests execution."
       : status === "interrupted" ? "Check the framework interrupt and resume support in Runs."

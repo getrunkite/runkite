@@ -131,6 +131,18 @@ release:
     and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/ops-runbook.md).
 
     {{ end }}
+    {{ if eq .Version "0.12.0" }}
+    ## First runs and operation investigation
+
+    Try agent now separates run success from a held tool. Follow the tenant
+    into an approval and inspect attempts in the operator timeline. Playground
+    includes local examples for coding activity, approval signatures and
+    gateway usage. No production collection, signing or proxy is enabled.
+
+    Read the [upgrade sequence](https://github.com/getrunkite/runkite/blob/v0.12.0/docs/internal/release-candidate-v0120.md#upgrade-sequence).
+    For versions before v0.11.0, follow the [policy authority migration](https://github.com/getrunkite/runkite/blob/v0.12.0/docs/ops-runbook.md#v0110-policy-authority-upgrade)
+    before restarting writers.
+    {{ end }}
     {{ if eq .Version "0.11.1" }}
     ## Maintenance upgrade guidance
 

@@ -22,6 +22,10 @@ Open `http://localhost:5173/admin/`. Vite proxies `/admin-api/*` and `/readyz` t
 with your intended configuration and runners. In local development,
 `runkite dev --config examples/all_agents/langgraph.json` provides demo agents.
 
+**Playground > Model gateway** replays local examples. Compare the same
+reply with and without usage counts. Follow the [gateway pilot](../docs/internal/model-gateway.md)
+to test the Python client, proxy and recorded usage independently.
+
 **Playground > Approval evidence** verifies a public synthetic example.
 It never requests a credential. See the [evaluation](../docs/internal/approval-evidence.md)
 to reproduce the virtual authenticator fixture and check the expected

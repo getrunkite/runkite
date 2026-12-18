@@ -100,13 +100,16 @@ test("reused IDs, simulation, cached and unscoped runs cannot borrow protected e
 
 test("approval and execution are independent, with unresolved dispatch taking priority", async () => {
   const result = await check({ approvals: [hold] });
-  assert.equal(result.link?.to, "/admin/pending/pending-v2-hold");
+  assert.equal(result.link?.to, "/admin/pending/pending-v2-hold?tenant_id=tenant+1");
   assert.equal(result.status, "Run succeeded");
   assert.ok(!JSON.stringify(result).includes("private"));
   assert.equal((await check({ approvals: [{ ...hold, policy_revision: "bad" }] })).partial, true);
   const denied = await check({ approvals: [{ ...hold, status: "denied" }],
     actions: [{ ...action, state: "approval_required", pending_action_id: hold.id }] });
   assert.match(denied.message, /denied/);
+  assert.equal(denied.link?.to, result.link?.to);
+  const approved = await check({ approvals: [{ ...hold, status: "approved" }] });
+  assert.equal(approved.link?.to, result.link?.to);
   const unknown = await check({ actions: [action, { ...action, action_id: "other", state: "outcome_unknown" }], approvals: [hold] });
   assert.match(unknown.message, /before any retry/);
   assert.match(unknown.link!.to, /connector-actions\/other\?tenant_id=tenant\+1/);

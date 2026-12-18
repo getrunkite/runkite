@@ -331,6 +331,9 @@
             The setup builder’s echo starters have no policy configured. Seeing <strong>Disabled</strong> there is expected.</li>
           <li>In that demo, choose <code>pending_agent</code> and send <code>Refund $500 to the vendor</code>.
             The run can succeed while the refund stays on hold. Select <strong>Review hold</strong> to open the matching approval.
+            In the v0.12.0 candidate, <strong>Review hold</strong> and <strong>View decision</strong> carry
+            <code>tenant_id</code> into Pending. Match the tenant, run and action before deciding. If they differ,
+            stop and reopen the record from that tenant’s Pending list.
             This example stops at the hold. Approving it records the decision without executing a refund.</li>
           <li>Use <strong>Inspect run</strong> for the stored result. <strong>Refresh checks</strong> reads it again without sending a new message.
             The guide highlights one finding from up to five actions and five approvals. For partial evidence or an unresolved dispatch,

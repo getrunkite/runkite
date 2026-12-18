@@ -101,6 +101,16 @@
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
+        <h2 id="candidate-v0120">Why does the starter still use v0.11.1?</h2>
+        <p>We are testing the <a href="feature-map.html#candidate-v0120">v0.12.0 candidate</a>.
+          A working ZIP proves the project can start with its pinned images. To test the new Admin UI,
+          run the candidate plane separately. Check that a hold opens under the original tenant and
+          that the timeline keeps an uncertain attempt visible even if another attempt succeeds.</p>
+        <p>Playground checks cover local examples. A sample vote cannot approve a live action,
+          manual counts cannot describe editor activity and a gateway example cannot verify a provider bill.
+          The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-candidate-v0120.md">engineering record</a>
+          lists the separate release gates for binaries, packages, images and downloads.</p>
+
         <h2 id="model-gateway">Why did a reply arrive without a price?</h2>
         <p>We ran a managed Python agent against a local LiteLLM proxy and a simulated
           model. Two text chunks reached the caller before the model finished. Only the

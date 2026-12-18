@@ -1,6 +1,6 @@
 {
   "name": "runkite-governance",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "Decide and poll helper for Runkite embedded governance. Not the full client SDK.",
   "type": "module",
   "exports": {

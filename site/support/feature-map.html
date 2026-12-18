@@ -86,6 +86,18 @@
         <p class="note" id="installed-help-fallback"><strong>Installed v0.11.0/v0.11.1 help links:</strong> self-hosted Admin Docs links open <code>getrunkite.com/support/</code> and do not switch domains automatically. If that host is unavailable, open the <a href="https://getrunkite.github.io/runkite/support/">GitHub Pages handbook</a> and keep the same guide filename and fragment after <code>/support/</code>. The static handbook does not host your Admin session or control-plane data. Updating this website does not change links compiled into existing binaries. Read <a href="website-availability.html">website availability and fallback limits</a>.</p>
 
         <p class="note"><strong>Current verified runtime release: v0.11.1.</strong> Deploy matching planes and runners through the <a href="ops.html#v0110-candidate-upgrade">coordinated policy-ledger upgrade</a>. Checkout examples and provider qualifications retain their documented boundaries.</p>
+        <h2 id="candidate-v0120">What can I try while v0.12.0 is being tested?</h2>
+        <p>The <a href="../setup/">setup builder</a> is available now. Its Python and TypeScript
+          projects use verified v0.11.1 images. The following Admin features need a build from the candidate source.</p>
+        <ul>
+          <li>In <a href="admin-guide.html#run-checks">Try agent</a>, check whether a successful run left a tool on hold.</li>
+          <li>Use the <a href="operation-investigation.html#timeline">operator timeline</a> to identify which attempt received a response.</li>
+          <li>In Playground, <a href="admin-guide.html#coding-activity">count coding tasks by hand</a>,
+            <a href="admin-guide.html#approval-evidence">check a sample signature</a> or
+            <a href="admin-guide.html#model-gateway">compare gateway usage</a>. These exercises use local examples.
+            They enable no tracking, signing requirements or model routing.</li>
+        </ul>
+        <p>Read <a href="engineering.html#candidate-v0120">how we check the five priorities</a>.</p>
         <h2 id="candidate-v0111">v0.11.1 maintenance</h2>
         <p>Search restores dismissal focus, the TypeScript runner preserves native response values and loads compiled CLI graphs, and telemetry/dependency updates retain their documented compatibility bounds. See the <a href="engineering.html#v0111-publication">publication evidence and limits</a>. This patch adds no Runkite-managed SQL migration; the earlier coordinated upgrade requirements still apply when crossing those boundaries.</p>
         <h2 id="candidate-v0110">v0.11.0 security and operator controls</h2>

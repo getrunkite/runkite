@@ -51,7 +51,8 @@ helper. Choose binaries, images or registry packages through the
 or TypeScript. Extract the project, run `docker compose up -d --wait`, then
 use its README to verify the reply and open Try agent. Docker pulls the
 matching images from GHCR. The demo is local, unauthenticated and disposable.
-Source builds after v0.11.1 add [Run checks](docs/admin.md#playground) in
+The [v0.12.0 candidate](docs/internal/release-candidate-v0120.md) is under
+test. Source builds after v0.11.1 add [Run checks](docs/admin.md#playground) in
 Try agent to show when a successful run left a tool waiting for approval.
 The same source builds include local Playground exercises for
 [model gateway usage](docs/admin.md#model-gateway),

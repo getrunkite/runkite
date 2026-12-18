@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 18 release qualification
+
+[What can a v0.12.0 operator rely on?](../release-candidate-v0120.md)
+separates the public setup builder, live run records and local exercises.
+It explains why a link must retain the tenant after a successful lookup
+and why source qualification leaves published download pins unchanged.
+
 ## December 18 model gateway interoperability
 
 [Why did a streamed reply leave no usable token counts?](../model-gateway.md)
