@@ -1,6 +1,53 @@
 # v0.12.0 release qualification
 
-December 18, 2026 | Candidate under test | Last verified release [v0.11.1](release-verification-v0111.md)
+December 18, 2026 | Publication on hold | Last verified release [v0.11.1](release-verification-v0111.md)
+
+## Linux arm64 image recheck
+
+**Decision on December 18 at 15:45 UTC.** Hold the coordinated release.
+[Main CI](https://github.com/getrunkite/runkite/actions/runs/50311456049)
+passed for [51fe381](https://github.com/getrunkite/runkite/commit/51fe381cdfd7a1c5b47c1a4b21e562958f24e0b3).
+A separate local build of the same source failed the Linux arm64
+control-plane image scan. A passing scan on one architecture cannot
+qualify the other. Keep downloads and generated projects on v0.11.1.
+
+We pulled the pinned bases and rebuilt all three arm64 images with no
+layer cache. The plane's existing `apk upgrade` advanced the BusyBox
+family from `1.37.0-r31` to `1.37.0-r32`. The Alpine 3.24 indexes we
+checked offered r32 on aarch64 and r35 on x86_64. A simulated upgrade
+inside a disposable arm64 container offered no newer version.
+
+| Local Linux arm64 image ID | Runtime checks | Trivy result |
+| --- | --- | --- |
+| Control plane `e3a31073b9ac` | Passed | Six HIGH findings |
+| Python runner `bc65d8d19a40` | Passed | Passed |
+| TypeScript runner `7eb2d8b0f2c0` | Passed | Passed |
+
+Trivy 0.72.0 used a freshly downloaded database dated December 18 at
+13:11 UTC and the existing policy for fixable HIGH and CRITICAL findings.
+Two advisories affected each of `busybox`, `busybox-binsh` and
+`ssl_client`. The [Alpine v3.24 security database](https://secdb.alpinelinux.org/v3.24/main.json)
+lists `1.37.0-r33` for CVE-2026-38754 and `1.37.0-r35` for
+CVE-2026-124747. The database identifies fixes. The architecture's
+package index determines what a build can install.
+
+The rebuilt images completed Python and TypeScript echo runs on isolated
+Docker networks. Try agent opened the held action under the original
+tenant. These results cover function only. The scan applies to the
+candidate images above and does not assess the published v0.11.1 images.
+
+### When to retry
+
+1. Run `apk --no-cache policy busybox busybox-binsh ssl_client` in a
+   disposable arm64 container using the plane's pinned Alpine branch.
+   Look for r35 or a later fixed package for all three.
+2. Rebuild from the intended release commit with fresh bases and without
+   layer cache. Record the installed versions and image ID. Scan that ID
+   against a fresh database with the existing thresholds. Keep both the
+   failed and replacement receipts.
+3. Repeat the runtime and scoped approval checks, then complete the
+   [final commit gates](#gates-to-repeat-on-the-final-commit). The index
+   changing alone cannot clear the hold.
 
 ## What belongs in this release
 
