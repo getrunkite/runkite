@@ -1,6 +1,13 @@
 # v0.12.0 release qualification
 
-December 18, 2026 | Publication on hold | Last verified release [v0.11.1](release-verification-v0111.md)
+December 19, 2026 | Candidate under qualification | Last verified release [v0.11.1](release-verification-v0111.md)
+
+## Distroless runtime qualification
+
+The new [control-plane build and probe](distroless-control-plane.md)
+replace the runtime that failed the December 18 check. Repeat the checks
+against both image IDs and the exact release commit. Keep v0.11.1 public
+until the candidate passes and published artifacts are independently verified.
 
 ## Linux arm64 image recheck
 
@@ -36,18 +43,9 @@ Docker networks. Try agent opened the held action under the original
 tenant. These results cover function only. The scan applies to the
 candidate images above and does not assess the published v0.11.1 images.
 
-### When to retry
-
-1. Run `apk --no-cache policy busybox busybox-binsh ssl_client` in a
-   disposable arm64 container using the plane's pinned Alpine branch.
-   Look for r35 or a later fixed package for all three.
-2. Rebuild from the intended release commit with fresh bases and without
-   layer cache. Record the installed versions and image ID. Scan that ID
-   against a fresh database with the existing thresholds. Keep both the
-   failed and replacement receipts.
-3. Repeat the runtime and scoped approval checks, then complete the
-   [final commit gates](#gates-to-repeat-on-the-final-commit). The index
-   changing alone cannot clear the hold.
+This is historical evidence for the Alpine candidate. The replacement
+uses the [final commit gates](#gates-to-repeat-on-the-final-commit)
+and keeps the same scanner thresholds.
 
 ## What belongs in this release
 
@@ -134,6 +132,11 @@ Relative to v0.11.1 the candidate adds no SQL migration or runner protocol
 change. Keep the current plane and runners pinned while qualification is
 open. Before v0.11.0, follow the [policy authority upgrade](../ops-runbook.md#v0110-policy-authority-upgrade)
 including writer shutdown, verified backup and migration.
+
+For custom Compose stacks, replace shell probes and wrappers with the
+[native readiness check](../deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)
+when replacing the plane. Restore the original probe with the old image
+on rollback. Kubernetes HTTP probes remain unchanged.
 
 For a verified release, drain work, preserve state and configuration and
 deploy matching plane and runner versions. Check readiness, a disposable

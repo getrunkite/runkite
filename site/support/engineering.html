@@ -102,12 +102,14 @@
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
         <h2 id="candidate-v0120">Why does the starter still use v0.11.1?</h2>
-        <p class="note"><strong>December 18 qualification update.</strong> We paused publication of the
-          <a href="feature-map.html#candidate-v0120">v0.12.0 candidate</a>. The Linux arm64 control plane
-          failed its image scan after a fresh build. Alpine offered the fixed BusyBox packages for amd64,
-          while the arm64 build still installed the earlier packages. Both arm64 runners passed their scans.</p>
-        <p>We will check the installed versions and scan a rebuilt arm64 image before releasing.
-          This result covers the candidate image only.</p>
+        <p class="note"><strong>December 19 qualification update.</strong> The earlier Linux arm64 build
+          of the <a href="feature-map.html#candidate-v0120">v0.12.0 candidate</a> passed an echo test but
+          failed the image scan. We moved the control plane to a distroless runtime and now check
+          both arm64 and amd64 before publishing.</p>
+        <p>When upgrading a custom Compose service to this build, use
+          <code>test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]</code>.
+          The plane has no shell or wget. The probe reads <code>HTTP_PORT</code> and checks
+          <code>/readyz</code> inside the container. Keep the original check on v0.11.1.</p>
         <p>The starter’s echo check exercises its pinned v0.11.1 images. To test the new Admin UI,
           run the candidate plane separately. Check that a hold opens under the original tenant and
           that the timeline keeps an uncertain attempt visible even if another attempt succeeds.</p>

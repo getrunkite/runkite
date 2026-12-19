@@ -6,6 +6,10 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ### v0.12.0 candidate
 
+- The control plane uses a digest-pinned distroless runtime. Replace custom
+  shell or `wget` checks with [the native Compose probe](docs/deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)
+  when upgrading. The two runner images and Helm HTTP probes retain their existing contracts.
+
 - Build local Python and TypeScript starters in the browser. The generated
   Compose projects still use verified v0.11.1 images.
 - Inspect a turn in Try agent, follow a hold or decision with its tenant

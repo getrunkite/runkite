@@ -670,9 +670,9 @@ jobs:
       - name: Build ${{ matrix.image }} image
         run: docker build -t runkite:ci -f "${{ matrix.dockerfile }}" .
 
-      - name: Smoke control-plane image
+      - name: Verify distroless control plane and readiness
         if: matrix.image == 'control-plane'
-        run: docker run --rm runkite:ci version
+        run: python3 scripts/qualify-plane-image.py --image runkite:ci
 
       - name: Smoke Python runner image
         if: matrix.image == 'python-runner'

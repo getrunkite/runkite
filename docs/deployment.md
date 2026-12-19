@@ -33,6 +33,28 @@ before traffic resumes. A partial or mixed-version image rollout is unsupported.
 
 Control-plane and runner images (`Dockerfile`, `Dockerfile.runner`, `Dockerfile.runner-ts`) run as a non-root user (`uid 65532`). The control-plane image sets `DATABASE_PATH=/tmp/runkite.db` so SQLite-backed compose profiles can create the DB file without root. Every HTTP response also carries security headers (CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) -- see Known Limitations for Admin credential storage, which is a separate concern.
 
+### Moving a custom Compose service to the v0.12.0 control plane
+
+The distroless runtime has no shell, `wget` or package manager. Change the
+image and probe together. Replace any shell wrapper around the server
+with an argument list such as `command: ["serve"]`. Keep the image entrypoint.
+
+```yaml
+healthcheck:
+  test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]
+  interval: 5s
+  timeout: 3s
+  retries: 12
+```
+
+The check reads the container's `HTTP_PORT` (default 2026). If you set the
+server port only on its command line, add `"--port", "2027"` to the probe
+for port 2027. A host port mapping does not change the container port.
+On a read-only root, mount writable storage for SQLite and its journal.
+Use persistent storage if state must survive a restart. Keep the original
+probe with a v0.11.1 image, including when rolling back. The Helm HTTP
+probes work with both versions. See [health diagnostics](ops-runbook.md#health).
+
 ### Full-stack deployment
 
 `docker-compose.yml` runs five services: Postgres, Redis, the control plane, a Python runner and the pending-approval demo MCP server. Application images are built from `Dockerfile` and `Dockerfile.runner`:

@@ -143,7 +143,7 @@ services:
     # other two should stop receiving traffic without the whole stack
     # needing to fail.
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:2026/readyz"]
+      test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 5

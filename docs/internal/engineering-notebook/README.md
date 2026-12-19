@@ -1,5 +1,11 @@
 # Runkite engineering notebook
 
+## December 19 control-plane runtime
+
+[Why did a passing arm64 echo still block publication?](../distroless-control-plane.md)
+covers the base image decision, how to migrate a Compose probe, and which
+checks catch missing runtime files or a misleadingly clean scan.
+
 ## December 18 release qualification
 
 [What can a v0.12.0 operator rely on?](../release-candidate-v0120.md)
