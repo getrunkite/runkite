@@ -292,6 +292,10 @@ async def main():
 asyncio.run(main())
 ```
 
+[Try a $500 refund in the browser](https://getrunkite.com/#refund-demo)
+to see what happens when a run ends while a tool call awaits review.
+The simulation leaves your local instance untouched.
+
 Connector pending is a different path. `pending_agent` calls a fake bank
 `refund` through the plane; amounts at or over 100 land in Admin Pending.
 This demo ends after reporting the hold. Approval updates the record and audit

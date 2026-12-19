@@ -25,6 +25,9 @@ p { overflow-wrap: anywhere; }
 h1 em, .demo-section h2 em { color: var(--accent-2); font-weight: 500; }
 .hero-lede { font-size: 1.025rem; line-height: 1.7; color: #b5b3b1; max-width: 28rem; margin: 0 0 1.7rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+/* Offer the jump when the refund panel stacks below the introduction. */
+@media (min-width: 801px) { .hero-actions a[href="#refund-demo"] { display: none; } }
+@media (max-width: 800px) { .hero-actions a[href="#operations"] { display: none; } }
 .btn { padding: .8rem 1.15rem; font-size: .88rem; border-radius: 3px; }
 .btn-primary { gap: 1.3rem; }
 .hero-footnote { font: .65rem/1.7 var(--font-mono); color: #979492; margin: 1.2rem 0 0; max-width: 26rem; }
@@ -204,10 +207,9 @@ h2 { font: 500 clamp(2.05rem, 3.4vw, 3rem)/1.15 var(--font-display); letter-spac
 .developer-start pre { grid-column: 1 / -1; min-width: 0; max-width: 100%; padding: 1.2rem; background: #12110f; border: 1px solid #302c25; color: #d3c4a7; margin: .3rem 0 0; overflow-x: auto; font-size: .82rem; line-height: 1.8; }
 .developer-start .quickstart-note { grid-column: 1 / -1; font-size: .74rem; color: #8e8a83; margin: 0; }
 .demo-section { border-top: 1px solid #443723; background: linear-gradient(100deg, #2c220f66, #11100e 75%); }
-.demo-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 4rem; align-items: center; }
+.demo-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 3rem; align-items: center; }
 .demo-grid p:not(.eyebrow) { max-width: 39rem; color: #b0aaa0; line-height: 1.75; font-size: .94rem; }
-.demo-grid .demo-boundary { color: #a39479; font-size: .79rem; }
-.demo-actions { display: grid; justify-content: end; gap: .8rem; }
+.demo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
 .demo-actions .text-link { text-align: center; font-size: .8rem; margin-top: .3rem; text-decoration: none; color: #b6a78e; }
 .site-footer { padding-block: 2.3rem; font-size: .8rem; }
 .site-footer p { color: #898680; font-size: .72rem; margin: .7rem 0 0; }

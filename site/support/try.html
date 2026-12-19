@@ -86,7 +86,11 @@
         </div>
 
         <h1 class="one-line">Compose → refund → Pending</h1>
-        <p class="lede">Run the demo locally, cause a hold, approve it and inspect the audit row. The recorded Admin preview is also available.</p>
+        <p class="lede">Run the demo locally, trigger a hold, review it and inspect the audit row.</p>
+        <p>Short on time? <a href="../#refund-demo">Try the $500 refund in your browser</a>.
+          Select <strong>Approve</strong> or <strong>Deny</strong>, then <strong>Replay</strong>
+          to try the other choice. This simulation uses sample data and leaves no audit record.
+          With JavaScript off, you can still read the outcome and follow the steps below.</p>
 
         <div class="callout" style="border:1px solid rgba(244,244,245,0.18);padding:1rem 1.15rem;margin:0 0 1.75rem;background:#121214">
           <p><strong>Public sandbox availability</strong>:
@@ -101,7 +105,7 @@
           <div class="flow-grid">
             <div class="flow-card"><span class="n">01</span><h3>Compose is up</h3><p>Plane on :2026. Fake bank MCP. Admin opens with <em>no login</em> (auth off).</p></div>
             <div class="flow-card"><span class="n">02</span><h3>Refund $500</h3><p>Try agent → <code>pending_agent</code>. The plane holds the call.</p></div>
-            <div class="flow-card"><span class="n">03</span><h3>Pending</h3><p>Admin → Pending. Approve. Same arguments only; a different amount is a new row.</p></div>
+            <div class="flow-card"><span class="n">03</span><h3>Pending</h3><p>Admin → Pending. Review the request. A new request is evaluated separately.</p></div>
             <div class="flow-card"><span class="n">04</span><h3>Audit</h3><p>Inspect the held call and approval row. Approval alone does not execute the fake refund.</p></div>
           </div>
           <figure class="try-admin">
@@ -124,7 +128,7 @@ docker compose -f docker-compose.dev.yml up -d --build
 curl -sf http://localhost:2026/readyz && echo OK
 # Admin → http://localhost:2026/admin/</pre>
         <p>
-          Dev compose is SQLite + in-memory transport plus a fake bank MCP.
+          Use a trusted development machine. This stack runs without authentication and uses SQLite, in-memory transport and a fake bank MCP.
           First build takes a few minutes. SQLite is enough for Pending.
         </p>
 
@@ -136,8 +140,10 @@ curl -sf http://localhost:2026/readyz && echo OK
         <h2 id="approval">3. Refund that needs a human</h2>
         <p>
           Fastest: Admin → Try agent → <code>pending_agent</code> → send
-          <code>Refund $500 to the vendor</code>. Then Admin → Pending → approve.
-          Or curl:
+          <code>Refund $500 to the vendor</code>. The sample holds refunds of $100 or more.
+          In <strong>Pending</strong>, match the tenant, run and amount. Choose
+          <strong>Approve</strong> to record permission or <strong>Deny</strong> to reject
+          this request. Neither sends money. You can also start the same example with curl.
         </p>
         <pre class="mono-block">BASE=http://localhost:2026
 THREAD=$(curl -sf -X POST "$BASE/threads" -H 'Content-Type: application/json' -d '{}' \
@@ -161,7 +167,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
         <ul>
           <li>A completed echo run with the message you sent.</li>
           <li>A held call that never reached the fake bank. Approval changes the row without performing the refund.</li>
-          <li>Pending bound to the argument digest (a different amount is a new row).</li>
+          <li>A decision bound to this run and these arguments. The same request in a new run needs another review.</li>
           <li>An audit row you can screenshot.</li>
         </ul>
         <h2>Next steps</h2>

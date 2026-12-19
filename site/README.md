@@ -123,7 +123,14 @@ before changing both versions. See the
 [presentation design record](../docs/internal/product-presentation.md) for
 the source references and rationale.
 
-The homepage uses the real `ui-runs.png` Admin capture, explicitly labeled as
+The homepage opens with a [browser-only refund example](index.html#refund-demo).
+The HTML explains the hold even if the script fails. `refund-demo.js`
+enables Approve, Deny and Replay. A decision changes only the review.
+Keep the link to [local Compose](support/try.html#local-compose) relative
+so visitors can inspect a real Pending row from either host. See the
+[design and verification notes](../docs/internal/homepage-refund-demo.md).
+
+The Admin walkthrough further down uses the real `ui-runs.png` capture, labeled as
 demo data. `landing.js` starts the existing walkthrough GIF automatically unless
 the visitor requests reduced motion. Pause restores the still; Play restarts the
 walkthrough. A load failure restores the still and marks the control unavailable.

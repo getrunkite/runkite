@@ -97,6 +97,14 @@
           the code that closes them. Not a second architecture overview.
         </p>
 
+        <h2 id="refund-demo">Why can an approved refund stay unsent?</h2>
+        <p>In the <a href="../#refund-demo">$500 refund simulation</a>, the agent finishes after it reports the hold.
+          A reviewer can record permission, but the finished run cannot call the bank.
+          A new run gets its own policy check. The simulation changes only the page.</p>
+        <p>Use the <a href="try.html#local-compose">local Compose example</a> to inspect the actual Pending row
+          and audit history. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/homepage-refund-demo.md">engineering notes</a>
+          explain the policy, the browser boundary and the tests.</p>
+
         <h2 id="setup-builder">From download to a verified first run</h2>
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>

@@ -578,6 +578,10 @@ registered agent. Choose the tenant and agent carefully. The run can spend
 budget and call tools. Model keys belong on the runner. To create a local
 Python or TypeScript project first, use the [setup builder](../site/setup/index.html).
 
+The [homepage refund simulation](https://getrunkite.com/#refund-demo)
+lets you compare both decisions without starting a run. It creates no Pending
+row or audit event. To inspect those records, use the local Compose steps below.
+
 **Run checks** is available in v0.12.0. The generated
 echo starters have no policy configured. A successful echo there can show
 **Disabled** for policy. Long events scroll within Live protocol. In the

@@ -1,0 +1,110 @@
+/* Keep the decision and the tool outcome readable as separate facts. */
+.refund {
+  --review-color: var(--accent-2);
+  min-width: 0;
+  color: var(--ink);
+  background: #121214;
+  border: 1px solid #484135;
+  border-radius: 6px;
+  box-shadow: 0 18px 56px #0005;
+  overflow-wrap: anywhere;
+}
+.refund[data-review="approved"] { --review-color: var(--ok); }
+.refund[data-review="denied"] { --review-color: #ff9992; }
+.refund-bar, .refund-footer, .refund-review-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+}
+.refund-bar, .refund-footer { padding: .85rem 1.4rem; color: #bbb7b2; }
+.refund-bar {
+  border-bottom: 1px solid #34302a;
+  font: 500 .69rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.refund-bar span:first-child { display: flex; align-items: center; gap: .6rem; color: var(--accent-2); }
+.refund-bar span:first-child::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.refund-body { padding: clamp(1rem, 2vw, 1.75rem); }
+.refund h2 { font-size: clamp(1.65rem, 2.35vw, 2.15rem); margin-bottom: .65rem; }
+.refund h2 em { color: var(--accent-2); }
+.refund p { margin: 0; }
+.refund-request { font-size: .9rem; color: #bcbcc4; }
+.refund-request code { color: #e0d9cd; font: .92em var(--font-mono); }
+.refund-trail { margin: 1.5rem 0; padding: 0; list-style: none; }
+.refund-trail li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: .15rem 1rem;
+  padding-left: 1.9rem;
+  line-height: 1.5;
+  font-size: .9rem;
+}
+.refund-trail li + li { margin-top: 1.1rem; }
+.refund-trail strong { font-weight: 600; }
+.refund-trail li::before {
+  content: "";
+  position: absolute;
+  top: .28rem;
+  left: .12rem;
+  width: .6rem;
+  height: .6rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.refund-trail li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: .42rem;
+  top: 1.15rem;
+  bottom: -1.12rem;
+  border-left: 1px solid #555550;
+}
+.refund-run { color: var(--ok); }
+.refund-review { color: var(--review-color); }
+.refund-trail span { color: #bcbcc4; }
+.refund-review-box {
+  padding: .95rem 1rem;
+  background: #1c1b18;
+  border-left: 3px solid var(--review-color);
+  font-size: .93rem;
+  line-height: 1.5;
+}
+#refund-result { flex: 1 1 13rem; }
+.refund-choices { display: flex; gap: .55rem; flex-wrap: wrap; }
+.refund button {
+  padding: .55rem .95rem;
+  min-height: 44px;
+  border: 1px solid #73716d;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 .91rem var(--font-sans);
+}
+.refund button:hover { background: #363530; }
+#refund-approve { color: #181309; background: var(--accent-2); border-color: var(--accent-2); }
+#refund-approve:hover { background: #ffdb8a; }
+.refund-footer { border-top: 1px solid #34302a; font-size: .8rem; }
+.refund-footer a { color: var(--accent-2); text-decoration: none; }
+.refund-footer a:hover, .refund-footer a:focus-visible { text-decoration: underline; }
+@media (max-width: 1100px) {
+  .refund-trail li { grid-template-columns: 1fr; }
+  .refund-trail li + li { margin-top: .9rem; }
+  .refund-trail li:not(:last-child)::after { bottom: -.92rem; }
+}
+@media (max-width: 560px) {
+  .refund-bar, .refund-footer { padding: .8rem 1rem; }
+  .refund-bar { font-size: .61rem; }
+  .refund-choices { width: 100%; }
+  .refund-choices button { flex: 1; }
+}

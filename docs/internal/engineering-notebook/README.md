@@ -1,5 +1,11 @@
 # Runkite engineering notebook
 
+## December 19 homepage refund demo
+
+[Why can an approved refund stay unsent?](../homepage-refund-demo.md)
+connects the browser example to the sample policy and the end of the graph.
+It explains which outcome changes on review and how to verify both hosts.
+
 ## December 19 release verification
 
 [How do we know the public files match the release?](../release-verification-v0120.md)
