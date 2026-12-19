@@ -101,22 +101,19 @@
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
-        <h2 id="candidate-v0120">Why does the starter still use v0.11.1?</h2>
-        <p class="note"><strong>December 19 qualification update.</strong> The earlier Linux arm64 build
-          of the <a href="feature-map.html#candidate-v0120">v0.12.0 candidate</a> passed an echo test but
-          failed the image scan. We moved the control plane to a distroless runtime and now check
-          both arm64 and amd64 before publishing.</p>
-        <p>When upgrading a custom Compose service to this build, use
-          <code>test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]</code>.
-          The plane has no shell or wget. The probe reads <code>HTTP_PORT</code> and checks
-          <code>/readyz</code> inside the container. Keep the original check on v0.11.1.</p>
-        <p>The starter’s echo check exercises its pinned v0.11.1 images. To test the new Admin UI,
-          run the candidate plane separately. Check that a hold opens under the original tenant and
-          that the timeline keeps an uncertain attempt visible even if another attempt succeeds.</p>
-        <p>Playground checks cover local examples. A sample vote cannot approve a live action,
-          manual counts cannot describe editor activity and a gateway example cannot verify a provider bill.
-          The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-candidate-v0120.md#linux-arm64-image-recheck">engineering record</a>
-          lists the separate release gates for binaries, packages, images and downloads.</p>
+        <h2 id="candidate-v0120">How do I check readiness on v0.12.0?</h2>
+        <p id="v0120-publication">The original arm64 candidate ran an echo but failed its image scan. The released
+          control plane uses a distroless runtime on arm64 and amd64. See the
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0120.md">publication record</a>
+          for artifact and runtime checks.</p>
+        <p>For custom Compose files, use <code>test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]</code>.
+          This calls <code>/readyz</code> on the local HTTP port, without a shell or wget.
+          For a custom port, match the plane's internal listener using <code>HTTP_PORT</code>
+          or pass <code>--port</code> and the port as separate arguments to the probe.
+          Keep the older probe with a v0.11.1 image on rollback. Kubernetes HTTP probes stay the same.</p>
+        <p>Run the starter echo to verify that a runner can load the graph. To check a held action,
+          open Try agent under the original tenant. The <a href="feature-map.html#candidate-v0120">operator workflows</a>
+          explain what the timeline records and which Playground exercises use sample data.</p>
 
         <h2 id="model-gateway">Why did a reply arrive without a price?</h2>
         <p>We ran a managed Python agent against a local LiteLLM proxy and a simulated
@@ -134,7 +131,7 @@
           to say it was complete. The original vote can still verify. A separate signed checkpoint
           over the evidence can reveal that edit. Even a valid receipt can be older than the latest one.</p>
         <p>Try the <a href="admin-guide.html#approval-evidence">Approval evidence exercise</a> in Admin
-          source after v0.11.1. It verifies a recorded virtual authenticator assertion and two test receipts.
+          v0.12.0. It verifies a recorded virtual authenticator assertion and two test receipts.
           The same bundle supplies both public keys and the latest reference. Independent custody,
           device identity and human intent remain unproven.</p>
         <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/approval-evidence.md">engineering evaluation</a>
@@ -144,7 +141,7 @@
         <h2 id="coding-activity">What can coding task counts tell us?</h2>
         <p>A failed check and a missing result both warrant follow-up. A count alone cannot identify
           the affected change or establish that a later check resolved it. Use the
-          <a href="admin-guide.html#coding-activity">local preview</a> in Admin source after v0.11.1
+          <a href="admin-guide.html#coding-activity">local preview</a> in Admin v0.12.0
           to try that decision with sample data or a manual tally.</p>
         <p>Tool hooks could expose prompts, paths and commands before filtering. We left them out.
           The table keeps nine counters in memory with no reporting destination. See the
@@ -152,11 +149,11 @@
           for the limits, consent model and checks required before considering live collection.</p>
 
         <h2 id="operator-timeline">Why a later response leaves an earlier attempt unresolved</h2>
-        <p>The <a href="operation-investigation.html#timeline">operator timeline</a> in source builds after v0.11.1 orders creation and last update times across a single operation’s approval and attempts. It preserves the original selected record, groups equal timestamps and keeps uncertain outcomes visible across attempts. The browser uses the same bounded response in Admin and tenant Review.</p>
+        <p>The <a href="operation-investigation.html#timeline">operator timeline</a> in v0.12.0 orders creation and last update times across a single operation’s approval and attempts. It preserves the original selected record, groups equal timestamps and keeps uncertain outcomes visible across attempts. The browser uses the same bounded response in Admin and tenant Review.</p>
         <p>Read the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/operator-timeline.md">decision and qualification notes</a> for clock precision, original-run checks, the difference between runtime policy and SQL history, and how to reproduce the local browser checks.</p>
 
         <h2 id="first-run-guide">Why a successful run can leave a tool on hold</h2>
-        <p>In source builds after v0.11.1, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> separates the current plane and policy samples from the outcome of a specific run. Admin reads the opening stream ID, checks the stored tenant, agent and thread, then matches tool records to the same run instance. An unanswered dispatch takes precedence over a pending approval.</p>
+        <p>In v0.12.0, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> separates the current plane and policy samples from the outcome of a specific run. Admin reads the opening stream ID, checks the stored tenant, agent and thread, then matches tool records to the same run instance. An unanswered dispatch takes precedence over a pending approval.</p>
         <p>Refresh reads the records without repeating the action. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/first-run-guide.md">engineering record</a> covers partial results, lease metadata and the local echo and hold checks.</p>
 
         <h2 id="v0110-candidate">v0.11.0 publication and qualification</h2>

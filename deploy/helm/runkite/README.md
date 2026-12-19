@@ -21,9 +21,9 @@ Minimal Kubernetes packaging for a multi-replica Runkite control plane
 
 ## Coordinated upgrade
 
-The chart source identifies the [v0.12.0 candidate](../../../docs/internal/release-candidate-v0120.md#upgrade-sequence).
-Keep image tags pinned to a verified release until publication checks pass.
-The candidate adds no SQL migration over v0.11.1. For versions before v0.11.0,
+The chart source identifies the [v0.12.0 upgrade](../../../docs/internal/release-candidate-v0120.md#upgrade-sequence).
+Keep the chart HTTP probes and deploy matching image versions.
+The release adds no SQL migration over v0.11.1. For versions before v0.11.0,
 follow the [v0.11.0 writer stop, backup and migration procedure](../../../docs/ops-runbook.md#v0110-policy-authority-upgrade)
 before replacing all enforcing planes and matching runners. A chart version
 or successful template render alone does not qualify your cluster rollout.

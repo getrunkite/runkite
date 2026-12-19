@@ -294,7 +294,7 @@ def main():
     doc_links = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(doc_links)
     local = doc_links.check(site, mount_prefix=mount) if args.profile == "pages" else doc_links.check(site)
-    report = {"checked_at": datetime.now(timezone.utc).isoformat(), "base_url": base, "scope": "Static HTTP delivery, exact bytes, documentation links and fragments, all twelve complete archive downloads across v0.10.0, v0.11.0 and v0.11.1, and negative routes. Browser and external dependencies are separate checks.", "local_check": local, "errors": list(local["errors"]), "remapped_canonical_references": 0, "external_dependencies": {}}
+    report = {"checked_at": datetime.now(timezone.utc).isoformat(), "base_url": base, "scope": "Static HTTP delivery, exact bytes, documentation links and fragments, complete archive downloads across all mirrored releases, and negative routes. Browser and external dependencies are separate checks.", "local_check": local, "errors": list(local["errors"]), "remapped_canonical_references": 0, "external_dependencies": {}}
     report.update(profile=args.profile, mount=mount, metadata_references=0,
                   content_only_preview=args.preview_content_only,
                   request_clients={"python-urllib-default": {"user_agent": DEFAULT_USER_AGENT,
@@ -391,7 +391,7 @@ def main():
     if catalog in hashes:
         tasks.setdefault(base + "/downloads", {"url": base + "/downloads", "file": catalog,
                          "sha256": hashes[catalog], "kind": "reference"})
-    for path in ("/__runkite_acceptance_missing_6c36a726", "/archive/", "/healthz", "/downloads/v0.10.0/missing-file.tar.gz", "/downloads/v0.11.0/", "/downloads/v0.11.0/missing-file.tar.gz", "/downloads/v0.11.1/", "/downloads/v0.11.1/missing-file.tar.gz", "/downloads/v0.99.0/runkite_0.99.0_Linux_x86_64.tar.gz"):
+    for path in ("/__runkite_acceptance_missing_6c36a726", "/archive/", "/healthz", "/downloads/v0.10.0/missing-file.tar.gz", "/downloads/v0.11.0/", "/downloads/v0.11.0/missing-file.tar.gz", "/downloads/v0.11.1/", "/downloads/v0.11.1/missing-file.tar.gz", "/downloads/v0.12.0/", "/downloads/v0.12.0/missing-file.tar.gz", "/downloads/v0.99.0/runkite_0.99.0_Linux_x86_64.tar.gz"):
         tasks[base + path] = {"url": base + path, "kind": "negative"}
     for task in tasks.values():
         task.update(profile=args.profile, mount=mount, preview_content_only=args.preview_content_only)

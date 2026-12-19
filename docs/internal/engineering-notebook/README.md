@@ -1,5 +1,11 @@
 # Runkite engineering notebook
 
+## December 19 release verification
+
+[How do we know the public files match the release?](../release-verification-v0120.md)
+traces the tag to the archives, packages and multi-platform images. It also
+explains why the setup builder changes its probe and image pins together.
+
 ## December 19 control-plane runtime
 
 [Why did a passing arm64 echo still block publication?](../distroless-control-plane.md)

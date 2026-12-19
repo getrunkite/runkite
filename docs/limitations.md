@@ -8,15 +8,15 @@ Honest gaps, not hidden ones. Use the **Release summary** below in GitHub Releas
 
 <a id="current-release-boundaries-v0110"></a>
 
-## Current release boundaries (v0.11.1)
+## Current release boundaries (v0.12.0)
 
 The [integration guide](integrations.md#unreleased-current-source) distinguishes
-v0.11.1 runtime features from checkout-only examples and qualification tools.
-Use matching planes and runners. This patch adds no SQL migration over v0.11.0.
+v0.12.0 runtime features from checkout-only examples and qualification tools.
+Use matching planes and runners. This release adds no SQL migration over v0.11.1.
 Older upgrades retain the [v0.11.0 upgrade procedure](ops-runbook.md#v0110-policy-authority-upgrade),
 including Postgres/SQLite migration 24 or MySQL migration 25. Versioned
 descriptions below retain their original introduction and tested boundaries.
-The [publication verification record](internal/release-verification-v0111.md) records actual published artifacts;
+The [publication verification record](internal/release-verification-v0120.md) records actual published artifacts;
 a runtime release does not turn checkout assets into registry packages.
 
 - Assignment identity protocol 1 is available in v0.10.0 and requires
@@ -185,7 +185,7 @@ What to expect on the **Supported** profile (`POSTGRES_DSN` + `REDIS_URL` + auth
 
 <a id="managed-connector-action-evidence-unreleased"></a>
 
-## Model gateways in source after v0.11.1
+## Model gateways in v0.12.0
 
 The [Admin exercise](admin.md#model-gateway) shows a local Python Chat
 Completions pilot using a synthetic upstream. It cannot test your gateway.

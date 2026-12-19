@@ -1,6 +1,8 @@
 # v0.12.0 release qualification
 
-December 19, 2026 | Candidate under qualification | Last verified release [v0.11.1](release-verification-v0111.md)
+[Publication evidence](release-verification-v0120.md) supersedes the candidate checkpoints below.
+
+December 19, 2026 | Candidate qualification | Previous release [v0.11.1](release-verification-v0111.md)
 
 ## Distroless runtime qualification
 

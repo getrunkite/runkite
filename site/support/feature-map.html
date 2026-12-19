@@ -85,10 +85,12 @@
 
         <p class="note" id="installed-help-fallback"><strong>Installed v0.11.0/v0.11.1 help links:</strong> self-hosted Admin Docs links open <code>getrunkite.com/support/</code> and do not switch domains automatically. If that host is unavailable, open the <a href="https://getrunkite.github.io/runkite/support/">GitHub Pages handbook</a> and keep the same guide filename and fragment after <code>/support/</code>. The static handbook does not host your Admin session or control-plane data. Updating this website does not change links compiled into existing binaries. Read <a href="website-availability.html">website availability and fallback limits</a>.</p>
 
-        <p class="note"><strong>Current verified runtime release: v0.11.1.</strong> Deploy matching planes and runners through the <a href="ops.html#v0110-candidate-upgrade">coordinated policy-ledger upgrade</a>. Checkout examples and provider qualifications retain their documented boundaries.</p>
-        <h2 id="candidate-v0120">What can I try while v0.12.0 is being tested?</h2>
+        <p class="note"><strong>Current verified runtime release: v0.12.0.</strong> Deploy matching planes and runners through the <a href="ops.html#v0110-candidate-upgrade">coordinated policy-ledger upgrade</a>. Checkout examples and provider qualifications retain their documented boundaries.</p>
+        <h2 id="candidate-v0120">What can I try in v0.12.0?</h2>
         <p>The <a href="../setup/">setup builder</a> is available now. Its Python and TypeScript
-          projects use verified v0.11.1 images. The following Admin features need a build from the candidate source.</p>
+          projects use verified v0.12.0 images. The echo tests dispatch and the reply.
+          To see a hold, use an agent with a tool that requires approval. The timeline
+          needs an existing approval or connector record.</p>
         <ul>
           <li>In <a href="admin-guide.html#run-checks">Try agent</a>, check whether a successful run left a tool on hold.</li>
           <li>Use the <a href="operation-investigation.html#timeline">operator timeline</a> to identify which attempt received a response.</li>
@@ -97,9 +99,9 @@
             <a href="admin-guide.html#model-gateway">compare gateway usage</a>. These exercises use local examples.
             They enable no tracking, signing requirements or model routing.</li>
         </ul>
-        <p><strong>Release qualification is in progress.</strong> Keep using v0.11.1 for installations.
+        <p><strong>Upgrading from v0.11.1?</strong> The control plane now runs without a shell.
           See <a href="engineering.html#candidate-v0120">how to change a custom Compose health check</a>
-          before we publish v0.12.0.</p>
+          when you upgrade the image.</p>
         <h2 id="candidate-v0111">v0.11.1 maintenance</h2>
         <p>Search restores dismissal focus, the TypeScript runner preserves native response values and loads compiled CLI graphs, and telemetry/dependency updates retain their documented compatibility bounds. See the <a href="engineering.html#v0111-publication">publication evidence and limits</a>. This patch adds no Runkite-managed SQL migration; the earlier coordinated upgrade requirements still apply when crossing those boundaries.</p>
         <h2 id="candidate-v0110">v0.11.0 security and operator controls</h2>
@@ -116,9 +118,9 @@
               <tr><td>Platform → Policy preview (v0.11.0)</td><td><a href="policy.html#policy-preview">Compare a detached candidate</a></td><td>Read-only evaluation. Does not gate immediate Grants/HITL saves or authorize execution.</td></tr>
               <tr><td>Platform → Policy publication / Recorded policy changes (v0.11.0)</td><td><a href="policy.html#policy-publication">Conditional publication and restore</a> · <a href="policy.html#recorded-policy-changes">Recorded history</a></td><td>Verified Admin, SQL head conditions and exact-operation recovery. Restore creates a new generation; SQL history does not prove fleet application.</td></tr>
               <tr><td>Agents</td><td><a href="./agents.html">Agents</a> · <a href="./admin-guide.html#2-agents">Admin guide</a> · <a href="./first-agent.html">First agent</a></td><td>Detail page: schema + version history</td></tr>
-              <tr><td>Model gateway</td><td><a href="./admin-guide.html#model-gateway">Trace a streamed reply</a></td><td>Admin source after v0.11.1. Five recorded LiteLLM cases with a simulated model. <a href="./finops.html#model-gateway">Check live usage separately</a>.</td></tr>
-              <tr><td>Approval evidence exercise</td><td><a href="./admin-guide.html#approval-evidence">Compare a vote and checkpoint</a></td><td>Admin source after v0.11.1. Synthetic signatures only. Live approvals and exports are unchanged.</td></tr>
-              <tr><td>Coding activity preview</td><td><a href="./admin-guide.html#coding-activity">Local task counts</a></td><td>Admin source after v0.11.1. Example or manual counts only. No editor connection or report upload.</td></tr>
+              <tr><td>Model gateway</td><td><a href="./admin-guide.html#model-gateway">Trace a streamed reply</a></td><td>Admin v0.12.0. Five recorded LiteLLM cases with a simulated model. <a href="./finops.html#model-gateway">Check live usage separately</a>.</td></tr>
+              <tr><td>Approval evidence exercise</td><td><a href="./admin-guide.html#approval-evidence">Compare a vote and checkpoint</a></td><td>Admin v0.12.0. Synthetic signatures only. Live approvals and exports are unchanged.</td></tr>
+              <tr><td>Coding activity preview</td><td><a href="./admin-guide.html#coding-activity">Local task counts</a></td><td>Admin v0.12.0. Example or manual counts only. No editor connection or report upload.</td></tr>
               <tr><td>Try agent</td><td><a href="./admin-guide.html#3-try-agent">Admin UI guide → Try agent</a></td><td>Playground; <code>pending_agent</code> lands in Pending</td></tr>
               <tr><td>Registry</td><td><a href="./registry.html">Registry</a></td><td>Publish/edit/delete in Admin; catalog, not deploy</td></tr>
               <tr><td>Threads / Runs</td><td><a href="./runs.html">Runs &amp; threads</a> · <a href="./run-manifest.html">Run manifest</a> · <a href="./sdk-integration.html">SDK integration paths</a></td><td>Managed runs only. App-owned decision calls do not appear here. All published managed SDK profiles create these records. Run Detail includes durable output, including structured results.</td></tr>

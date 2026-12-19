@@ -14,8 +14,11 @@ Admin UI. Separate Python or Node.js runners execute your agent's SDK loop.
 serves the docs, recorded previews and verified downloads independently of the
 custom domain. Both websites are static; run the control plane yourself.
 
-**Current release: [v0.11.1](https://github.com/getrunkite/runkite/releases/tag/v0.11.1).**
-Upgrading from 0.11.0 to 0.11.1 adds no Runkite-managed SQL migration. Use
+**Current release: [v0.12.0](https://github.com/getrunkite/runkite/releases/tag/v0.12.0).**
+Upgrading from 0.11.1 to 0.12.0 adds no Runkite-managed SQL migration.
+For custom Compose services, switch from wget to the
+[native readiness check](docs/deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)
+with the control-plane image. Use
 matching planes and runners and preserve backups, approvals and uncertain outcomes.
 Older deployments crossing the 0.11.0 boundary require stopped writers, restorable backups,
 Postgres/SQLite migration 24 or MySQL migration 25, and matching enforcing
@@ -51,10 +54,9 @@ helper. Choose binaries, images or registry packages through the
 or TypeScript. Extract the project, run `docker compose up -d --wait`, then
 use its README to verify the reply and open Try agent. Docker pulls the
 matching images from GHCR. The demo is local, unauthenticated and disposable.
-The [v0.12.0 candidate](docs/internal/release-candidate-v0120.md) is under
-test. Source builds after v0.11.1 add [Run checks](docs/admin.md#playground) in
+Runkite v0.12.0 adds [Run checks](docs/admin.md#playground) in
 Try agent to show when a successful run left a tool waiting for approval.
-The same source builds include local Playground exercises for
+The Admin UI includes local Playground exercises for
 [model gateway usage](docs/admin.md#model-gateway),
 [approval signatures and evidence](docs/admin.md#approval-evidence)
 and [manual coding activity counts](docs/admin.md#coding-activity).
@@ -75,9 +77,9 @@ for Postgres + Redis, client authentication, runner tokens and TLS.
 **Terminal 1: build the matching release and leave the plane running.**
 
 ```bash
-git clone --branch v0.11.1 --depth 1 \
-  https://github.com/getrunkite/runkite.git runkite-v0.11.1
-cd runkite-v0.11.1
+git clone --branch v0.12.0 --depth 1 \
+  https://github.com/getrunkite/runkite.git runkite-v0.12.0
+cd runkite-v0.12.0
 CGO_ENABLED=0 make build
 ./runkite dev --config examples/echo_agent/langgraph.json \
   --port 2026 --grpc-port 50051
@@ -87,7 +89,7 @@ CGO_ENABLED=0 make build
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "runkite-runner==0.11.1"
+.venv/bin/python -m pip install "runkite-runner==0.12.0"
 .venv/bin/runkite-runner --config examples/echo_agent/langgraph.json \
   --grpc-address 127.0.0.1:50051 --http-address http://127.0.0.1:2026
 ```
@@ -178,7 +180,7 @@ Read [trust and governance](docs/trust-governance.md),
 - **Build:** [Quickstart](docs/quickstart.md), [clients](docs/client-sdk.md), [configuration](docs/configuration.md), [authentication](docs/auth.md).
 - **Operate:** [Admin](docs/admin.md), [connectors](docs/connectors.md), [operations and upgrades](docs/ops-runbook.md), [API reference](docs/api.md).
 - **Understand decisions:** [Engineering notebook](docs/internal/engineering-notebook/README.md), [focused design records](docs/README.md), [release history](CHANGELOG.md).
-- **Verify availability:** [v0.11.1 publication record](docs/internal/release-verification-v0111.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
+- **Verify availability:** [v0.12.0 publication record](docs/internal/release-verification-v0120.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
 
 ## Development
 

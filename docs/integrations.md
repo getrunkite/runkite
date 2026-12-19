@@ -14,13 +14,13 @@ records the underlying contracts and qualification evidence.
 
 ## Current runtime and integration scope
 
-Use matching v0.11.1 plane and runner artifacts for the current release. This
-patch adds no SQL migration over v0.11.0. Older upgrades retain the
+Use matching v0.12.0 plane and runner artifacts for the current release. This
+release adds no SQL migration over v0.11.1. Older upgrades retain the
 [coordinated upgrade](ops-runbook.md#v0110-policy-authority-upgrade).
 The foundations below were introduced in v0.10.0. The later policy authority,
 recovery, credential evidence and investigation controls are mapped in the
 [support feature guide](../site/support/feature-map.html#candidate-v0110) and
-[publication record](internal/release-verification-v0111.md).
+[publication record](internal/release-verification-v0120.md).
 
 Caller recipes, UI bridges and qualification tools remain checkout assets where
 their guides say so; upgrading a package does not install them. Use each linked

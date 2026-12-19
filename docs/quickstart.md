@@ -5,14 +5,15 @@ own SDK loop, use the [decision-only helper](client-sdk.md#embedded-governance-h
 instead; it does not create Threads/Runs. For managed Vercel AI SDK execution,
 the [managed AI SDK example](../examples/managed_ai_sdk/README.md) includes
 the runner factory and app-side UI stream bridge. That TypeScript backend ships
-from v0.5.8. Current v0.11.1 packages also include optional managed Microsoft,
+from v0.5.8. Current v0.12.0 packages also include optional managed Microsoft,
 OpenAI Agents, Pydantic AI and Google ADK Python profiles. Compare their install
 commands and execution boundaries in
 [client integration guidance](client-sdk.md#choose-who-owns-execution).
 
-**Upgrading from 0.11.0 to 0.11.1:** no new Runkite-managed SQL migration is
+**Upgrading from 0.11.1 to 0.12.0:** no new Runkite-managed SQL migration is
 added. Use matching components and retain backups and uncertain-outcome evidence.
-See the [publication record](internal/release-verification-v0111.md).
+For a custom Compose stack, [update the probe with the plane](deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane).
+See the [publication record](internal/release-verification-v0120.md).
 
 **Crossing the v0.11.0 policy-authority boundary:** pause affected traffic and app-owned continuations,
 drain work, stop all policy/database and queue writers, and verify restorable
@@ -21,7 +22,8 @@ plane. Upgrade all enforcing replicas, runners and custom integrations together;
 preserve prior approvals and reconcile uncertain effects. Automatic SQL downgrade
 is refused; software rollback requires a reviewed backup restore. Follow the
 [coordinated upgrade](ops-runbook.md#v0110-policy-authority-upgrade), including
-older releases' prerequisites. See the [publication record](internal/release-verification-v0110.md).
+older releases' prerequisites.
+See the [publication record](internal/release-verification-v0110.md).
 
 End-to-end walkthrough: build the control plane, run an agent, stream results via SDK. Short path: [root README](../README.md#quick-start).
 
@@ -29,13 +31,13 @@ End-to-end walkthrough: build the control plane, run an agent, stream results vi
 
 | Piece | Command |
 |-------|---------|
-| Control plane (binary) | [v0.11.1 binaries](https://github.com/getrunkite/runkite/releases/tag/v0.11.1) · or `make build` below |
-| Control plane (Docker) | `docker pull ghcr.io/getrunkite/runkite:0.11.1` |
-| Python runner | `pip install runkite-runner==0.11.1` · [PyPI](https://pypi.org/project/runkite-runner/) |
-| TypeScript runner | `npm install -g runkite-runner@0.11.1` · [npm](https://www.npmjs.com/package/runkite-runner) |
+| Control plane (binary) | [v0.12.0 binaries](https://github.com/getrunkite/runkite/releases/tag/v0.12.0) · or `make build` below |
+| Control plane (Docker) | `docker pull ghcr.io/getrunkite/runkite:0.12.0` |
+| Python runner | `pip install runkite-runner==0.12.0` · [PyPI](https://pypi.org/project/runkite-runner/) |
+| TypeScript runner | `npm install -g runkite-runner@0.12.0` · [npm](https://www.npmjs.com/package/runkite-runner) |
 | Helm | Chart in-repo [`deploy/helm/runkite`](../deploy/helm/runkite) (defaults to GHCR images) |
 
-The walkthrough pins source and runner to v0.11.1. Use matching versioned binaries or image tags when selecting another installation form. Binaries and GHCR images publish through the Release workflow, separately from a source push.
+The walkthrough pins source and runner to v0.12.0. Use matching versioned binaries or image tags when selecting another installation form. Binaries and GHCR images publish through the Release workflow, separately from a source push.
 
 ## Prerequisites
 
@@ -52,9 +54,9 @@ older than 3.12, use an installed newer executable such as `python3.14` for
 ## 1. Clone and Build
 
 ```bash
-git clone --branch v0.11.1 --depth 1 \
-  https://github.com/getrunkite/runkite.git runkite-v0.11.1
-cd runkite-v0.11.1
+git clone --branch v0.12.0 --depth 1 \
+  https://github.com/getrunkite/runkite.git runkite-v0.12.0
+cd runkite-v0.12.0
 CGO_ENABLED=0 make build
 python3 -m venv .venv
 ```
@@ -150,8 +152,8 @@ curl -s http://localhost:2026/agents/echo_agent | .venv/bin/python -m json.tool
 In a second terminal:
 
 ```bash
-# From the same runkite-v0.11.1 checkout used in terminal 1
-.venv/bin/python -m pip install "runkite-runner==0.11.1"
+# From the same runkite-v0.12.0 checkout used in terminal 1
+.venv/bin/python -m pip install "runkite-runner==0.12.0"
 .venv/bin/runkite-runner --config langgraph.json \
   --grpc-address 127.0.0.1:50051 --http-address http://127.0.0.1:2026
 ```

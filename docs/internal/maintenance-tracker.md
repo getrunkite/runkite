@@ -1,14 +1,24 @@
 # Ordered maintenance tracker
 
-Updated December 17, 2026 (India). This is the current queue, not a promise that every
-historical idea is implemented. Keep each entry linked to its issue, accepted
-scope and evidence. Following the maintainer's later December 15 instruction,
-allow up to two qualification pipelines. Keep merges, main acceptance and live
-promotions sequential. A second focused PR may qualify while the previous
-merge completes its main checks; publication still needs its exact current-main
-source and separate live acceptance.
+Updated December 19, 2026 (India). Run one pipeline at a time. Keep each
+release tied to its tested commit and verify the public files before changing
+the website or project generator.
 
-## Current batch boundary
+## v0.12.0
+
+The [five-priority qualification record](release-candidate-v0120.md) covers
+the setup builder, operator timeline and three Playground evaluations.
+The [runtime decision](distroless-control-plane.md) explains the Alpine arm64
+failure and the replacement probe. The [publication record](release-verification-v0120.md)
+tracks the release artifacts and evidence boundaries. Earlier maintenance
+ideas are outside this release.
+
+Deployment follows publication. Check Pages first, then the Cloudflare
+preview. After promotion, compare the live downloads and generated projects
+on both hosts using the [delivery procedure](../site-hosting.md). Keep the
+previous deployment available for rollback.
+
+## December 17 checkpoint for v0.11.1
 
 Runtime scope is frozen. PR #174 merged as
 `d65d7a39da87a72a323bff485c5cd6478868d5ed` after all 13 PR checks passed;

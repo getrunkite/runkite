@@ -107,7 +107,7 @@
           <p style="margin-top: 8px">
             Admin groups screens under <strong>Overview</strong>, <strong>Resources</strong>,
             <strong>Platform</strong> and <strong>Playground</strong>. Open Try agent to exercise
-            a registered graph. In source builds after v0.11.1, Playground
+            a registered graph. In v0.12.0, Playground
             also includes <a href="#model-gateway">Model gateway</a>,
             <a href="#approval-evidence">Approval evidence</a> and
             <a href="#coding-activity">Coding activity</a>.
@@ -164,7 +164,7 @@
           A website update does not change the UI embedded in your installed binary.</p>
 
         <h2 id="operation-investigation">Operation investigation (v0.11.0)</h2>
-        <p>Source builds after v0.11.1 add the <a href="operation-investigation.html#timeline">operator timeline</a>. Use the selected record to follow approval, independent attempts, recorded policy and recovery.</p>
+        <p>Runkite v0.12.0 adds the <a href="operation-investigation.html#timeline">operator timeline</a>. Use the selected record to follow approval, independent attempts, recorded policy and recovery.</p>
         <p><a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> adds <strong>Investigate operation</strong> to pending and connector-action detail in Admin and tenant Review. Admin requires verified explicit Admin plus a selected tenant; Review retains its verified tenant and governance read boundary. Both summaries exclude arguments, free-form reason, requester identity, conversations and global leases.</p>
         <p>The read-only page keeps approval separate from each attempt and requires exact original identity before showing run/recovery evidence. Binding matches are local observations, not current authority. Partial/capped sources and the nontransactional sample stay explicit. Use manual <strong>Refresh</strong>; there is no Resume or automatic execution. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0. Follow the <a href="operation-investigation.html">operator walkthrough</a>.</p>
 
@@ -323,7 +323,7 @@
           Start it locally and follow its README to try the included echo. To change the agent, <a href="first-agent.html">edit its graph</a> and restart the runner.</p>
 
         <h3 id="run-checks">What did the run prove?</h3>
-        <p class="note"><strong>Source builds after v0.11.1</strong> include <strong>Run checks</strong> in Try agent.
+        <p class="note"><strong>Runkite v0.12.0</strong> includes <strong>Run checks</strong> in Try agent.
           The v0.11.1 starter images and binaries still use the earlier view. You can inspect Runs and Pending there.</p>
         <ol class="steps">
           <li>In the <a href="try.html#local-compose">local Compose demo</a>, select <code>echo_agent</code> and send <code>hello</code>.
@@ -331,7 +331,7 @@
             The setup builder’s echo starters have no policy configured. Seeing <strong>Disabled</strong> there is expected.</li>
           <li>In that demo, choose <code>pending_agent</code> and send <code>Refund $500 to the vendor</code>.
             The run can succeed while the refund stays on hold. Select <strong>Review hold</strong> to open the matching approval.
-            In the v0.12.0 candidate, <strong>Review hold</strong> and <strong>View decision</strong> carry
+            In v0.12.0, <strong>Review hold</strong> and <strong>View decision</strong> carry
             <code>tenant_id</code> into Pending. Match the tenant, run and action before deciding. If they differ,
             stop and reopen the record from that tenant’s Pending list.
             This example stops at the hold. Approving it records the decision without executing a refund.</li>
@@ -353,7 +353,7 @@
         </figure>
 
         <h3 id="model-gateway">Compare model gateway results</h3>
-        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Model gateway</strong>.
+        <p><strong>Runkite v0.12.0</strong> includes <strong>Playground → Model gateway</strong>.
           Choose <strong>Usage requested</strong>, then <strong>SDK defaults</strong>. Both runs
           received the same reply. Only the first recorded usable token counts.
           <strong>Missing price</strong> shows a different problem. The counts arrived, but the
@@ -364,7 +364,7 @@
           <a href="finops.html#model-gateway">gateway checks in Spend</a>.</p>
 
         <h3 id="approval-evidence">Approval evidence exercise</h3>
-        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Approval evidence</strong>.
+        <p><strong>Runkite v0.12.0</strong> includes <strong>Playground → Approval evidence</strong>.
           Open it in your own Admin and choose <strong>Run local checks</strong>. The example uses a virtual
           authenticator and test receipts. It never requests a personal passkey, opens an export or submits a vote.</p>
         <ol>
@@ -385,7 +385,7 @@
           and <a href="evidence-export.html#complete">what an actual export covers</a>.</p>
 
         <h3 id="coding-activity">Coding activity preview</h3>
-        <p><strong>Source builds after v0.11.1</strong> include <strong>Playground → Coding activity</strong>.
+        <p><strong>Runkite v0.12.0</strong> includes <strong>Playground → Coding activity</strong>.
           Use it to decide whether a few counts would help you review coding work. It starts off.
           The published v0.11.1 images and starter projects do not include this screen.</p>
         <ol>

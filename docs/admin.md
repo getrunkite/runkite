@@ -509,7 +509,7 @@ operator workflow, states, retry guidance and independent retention.
 
 ## Operator timeline
 
-Source builds after v0.11.1 add this view to **Investigate operation**.
+Runkite v0.12.0 adds this view to **Investigate operation**.
 Open an approval or connector action and check the tenant and selected
 record. Read the timeline from oldest to newest. Open an ID for the
 underlying record. **Unresolved only** isolates attempts with a dispatch
@@ -578,7 +578,7 @@ registered agent. Choose the tenant and agent carefully. The run can spend
 budget and call tools. Model keys belong on the runner. To create a local
 Python or TypeScript project first, use the [setup builder](../site/setup/index.html).
 
-**Run checks** is available in source builds after v0.11.1. The generated
+**Run checks** is available in v0.12.0. The generated
 echo starters have no policy configured. A successful echo there can show
 **Disabled** for policy. Long events scroll within Live protocol. In the
 [local Compose demo](../site/support/try.html#local-compose), send `hello`
@@ -603,7 +603,7 @@ See the [engineering record](internal/first-run-guide.md) for scope and limits.
 
 ### Model gateway
 
-In source builds after v0.11.1, open **Playground > Model gateway**
+In v0.12.0, open **Playground > Model gateway**
 (`/admin/model-gateway`). Compare **Usage requested** and **SDK defaults**
 first. Both show the same two text fragments. Only one has measured counts.
 **Missing price** shows what happens when counts arrive without a rate.
@@ -618,7 +618,7 @@ See the [operator checks](../site/support/finops.html#model-gateway) and
 
 ### Approval evidence
 
-In an Admin source build after v0.11.1, open **Playground > Approval evidence**
+In Admin v0.12.0, open **Playground > Approval evidence**
 (`/admin/approval-evidence`) and choose **Run local checks**. Compare a
 recorded WebAuthn assertion from a virtual authenticator with two signed
 test receipts. Everything needed to replay the example ships in the UI.
@@ -647,7 +647,7 @@ device and archive requirements before a production pilot.
 
 ### Coding activity
 
-Source builds after v0.11.1 include **Playground > Coding activity**
+Runkite v0.12.0 includes **Playground > Coding activity**
 (`/admin/coding-activity`). This is an optional exercise to see whether
 counts alone help you decide what to check. It starts off. It has no
 connection to an editor, runner or coding assistant.

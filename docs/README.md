@@ -4,7 +4,9 @@ Focused guides extracted from the root README. Start with the [root README](../R
 
 The [v0.12.0 qualification record](internal/release-candidate-v0120.md)
 covers five priorities. Use it to distinguish the public starter, features
-in the candidate Admin build and exercises that use sample data.
+in Admin and exercises that use sample data. See the
+[v0.12.0 publication record](internal/release-verification-v0120.md) for the
+verified downloads, runner images and native Compose health check.
 
 The [v0.11.1 publication record](internal/release-verification-v0111.md) binds
 actual public artifacts to tag source d65d7a39. Four archive executions, six
@@ -24,7 +26,7 @@ Read the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrad
 The [candidate record](internal/release-candidate-v0110.md) preserves dated
 qualification history and each earlier result's measured scope.
 
-Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.11.1 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
+Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.12.0 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 
 | Doc | Topic |
 |-----|-------|
@@ -36,8 +38,8 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 | [Fixture replay](sim.md) | `runkite sim`: YAML against a live plane; spend/daily skip, policy kept |
 | [Admin UI](admin.md) | Embedded ops + SQL governance pages (grants, HITL, kill, audit, …) |
 | [Model gateway](admin.md#model-gateway) | Trace a managed Python call through LiteLLM and distinguish missing counts, missing prices and two rejection paths. [Reproduce the pilot](internal/model-gateway.md) |
-| [Approval evidence exercise](admin.md#approval-evidence) | Compare a virtual WebAuthn vote and two signed test receipts in Admin source after v0.11.1. [Engineering evaluation](internal/approval-evidence.md) |
-| [Coding activity preview](admin.md#coding-activity) | Local count exercise in Admin source after v0.11.1 and [design decisions](internal/coding-activity.md) |
+| [Approval evidence exercise](admin.md#approval-evidence) | Compare a virtual WebAuthn vote and two signed test receipts in v0.12.0 Admin. [Engineering evaluation](internal/approval-evidence.md) |
+| [Coding activity preview](admin.md#coding-activity) | Local count exercise in v0.12.0 Admin and [design decisions](internal/coding-activity.md) |
 | [Factory Graphs](factory-graphs.md) | LangGraph SDK factory-graph compatibility |
 | [Vector Store](vector-store.md) | Vector store backends and APIs |
 | [Connectors](connectors.md) | Connectors, MCP proxy, optional payload shrink |

@@ -9,10 +9,10 @@ demo Admin is currently offline; local and self-hosted deployments below are
 independent of that demo. See [public website hosting](site-hosting.md) for the
 custom domain and retained `/admin/` route.
 
-**Current maintenance upgrade, 0.11.0 to 0.11.1:** use matching planes and
-runners; this patch adds no Runkite-managed SQL migration. Preserve backups,
+**Upgrade from 0.11.1 to 0.12.0** with matching planes and runners.
+Update the Compose check below. This release adds no Runkite-managed SQL migration. Preserve backups,
 approvals and uncertain external outcomes. See the
-[publication record](internal/release-verification-v0111.md).
+[publication record](internal/release-verification-v0120.md).
 
 **Crossing the v0.11.0 policy-authority boundary:** stop writers, verify restorable
 backups, apply Postgres/SQLite migration 24 or MySQL migration 25, and replace

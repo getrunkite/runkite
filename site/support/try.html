@@ -131,7 +131,7 @@ curl -sf http://localhost:2026/readyz && echo OK
         <h2 id="first-run">2. Complete one managed run</h2>
         <p>Open <code>http://localhost:2026/admin/</code>, choose <strong>Try agent</strong>, select <code>echo_agent</code> and send <code>hello</code>. Expect the assistant to return <code>hello</code> and a completed entry in <strong>Runs</strong>. The bundled echo graph uses no model provider or connector. This checks the plane-to-runner path before adding approval behavior.</p>
 
-        <p>On source builds after v0.11.1, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
+        <p>On v0.12.0, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
 
         <h2 id="approval">3. Refund that needs a human</h2>
         <p>

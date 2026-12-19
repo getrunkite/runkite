@@ -1,9 +1,10 @@
 # Releasing Runkite
 
-Follow the [v0.12.0 candidate gates](internal/release-candidate-v0120.md)
-for the five operator priorities. The candidate version drives builds.
-The download mirror and generated Compose projects stay on the last
-verified release until the published payloads pass independent checks.
+See the [v0.12.0 publication record](internal/release-verification-v0120.md)
+and [candidate gates](internal/release-candidate-v0120.md). For the next
+release, advance the three starter index digests, health check, checkout
+and package pins together after public payload verification. Exercise both
+generated projects against those exact images before promoting the website.
 
 Version lives in [`VERSION`](../VERSION). Keep Python (`pyproject.toml` /
 `__version__`), npm (`package.json` and owned lockfile entries), Helm chart

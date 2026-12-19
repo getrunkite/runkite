@@ -1,11 +1,11 @@
 // Both runners use the same graph registration as the control plane.
 // Keep the multi-platform indexes paired with the qualified release.
-export const version = "0.11.1";
-const plane = "6a0d0a9da779cb9e3e5c5d6672a06ca69c8deb4a27c72d85fefd049287a12894";
+export const version = "0.12.0";
+const plane = "220895c62b0796b85a79175fb0071cd125a2e28315d5a5b60352b740c3db80e8";
 const profiles = {
   python: {
     name: "Python", framework: "LangGraph", kind: "python-langgraph",
-    image: "runkite-runner", digest: "d9f9c657ff64fbb13ad45cd4e87d34cb0877ac34bdc96cfe62b5459c16f0b84c",
+    image: "runkite-runner", digest: "c52a220c48f2cb0ce4b61fae18bff8c586e6e92d7b4e223c577462704393a2d6",
     directory: "/app/starter", graph: "graph.py", check: "check.py", interpreter: "python",
     source: `from typing import Annotated, TypedDict
 from operator import add
@@ -56,7 +56,7 @@ print(reply["content"])
   },
   typescript: {
     name: "TypeScript", framework: "LangGraph.js", kind: "typescript-langgraphjs",
-    image: "runkite-runner-ts", digest: "344e10b372c753790f7f18147f774334e00d16b64a492b8b262d8e74febff490",
+    image: "runkite-runner-ts", digest: "7f6a5503e2d337fc31537e503767e4db6efc8a25d1596b6731a0f236e8d87f1e",
     // Import from the image's installed dependencies without covering node_modules.
     directory: "/app/typescript/runkite-runner/starter", graph: "graph.ts", check: "check.mjs", interpreter: "node",
     source: `import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
@@ -151,7 +151,7 @@ services:
     volumes:
       - ./agent:/app/starter:ro
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2026/readyz"]
+      test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]
       interval: 3s
       timeout: 3s
       retries: 20

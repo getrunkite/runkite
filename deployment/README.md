@@ -1,5 +1,13 @@
 # Website recovery on Cloudflare
 
+## December 19 v0.12.0 delivery
+
+The [artifact verification record](../docs/internal/release-verification-v0120.md)
+identifies the four archives and the image digests used by the setup builder.
+The [current deployment procedure](../docs/site-hosting.md) covers all four
+releases. Use the older sections below for incident history and rollback
+context. An earlier host check only applies to the files it tested.
+
 ## December 17 Python download compatibility
 
 The [v0.11.1 delivery record](https://github.com/getrunkite/runkite/issues/48#issuecomment-7795024315)
@@ -75,7 +83,7 @@ verified content rollback point. These are dated observations, not a claim
 that a later merge or upload has reached either host.
 
 Current CI and Pages
-hydrate original v0.10.0, v0.11.0 and v0.11.1 files from GitHub through `--fetch-github`.
+hydrate original v0.10.0, v0.11.0, v0.11.1 and v0.12.0 files from GitHub through `--fetch-github`.
 Pages publishes only qualified current `main` at its separate `/runkite/`
 target. Cloudflare promotion remains manual. The
 [hosting runbook](../docs/site-hosting.md#independent-pages-publication-acceptance-and-recovery)
@@ -103,12 +111,12 @@ The website is served by Cloudflare Workers Static Assets. It does not run a
 Runkite control plane or an authenticated Admin backend. No paid upgrade, R2
 bucket, new credential or GitHub integration was created for this recovery.
 
-## Source and released downloads
+## December 10 source and released downloads
 
 The recovery bundle starts with merged website source
 `639ea67bb8caeb00ff3ee7109d1d68de44b97173`. It adds a download catalog, an
 availability guide and delivery headers. It excludes PR #147's unpublished
-v0.11.0 candidate changes. The published version remains v0.10.0.
+v0.11.0 candidate changes. The published version at that checkpoint was v0.10.0.
 
 The eight original v0.10.0 release assets were matched against the retained
 publication receipt and freshly fetched GitHub release 449944227 digests and
