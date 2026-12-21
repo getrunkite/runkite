@@ -66,10 +66,10 @@
     "oxlint": "^1.76.0",
     "prettier": "3.10.3",
     "typescript": "^7.0.2",
-    "ai": "7.0.155"
+    "ai": "7.1.7"
   },
   "peerDependencies": {
-    "ai": "7.0.155"
+    "ai": "7.1.7"
   },
   "peerDependenciesMeta": {
     "ai": {
