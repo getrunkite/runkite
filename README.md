@@ -12,8 +12,8 @@ Admin UI. Separate Python or Node.js runners execute your agent's SDK loop.
 
 [Try the $500 refund](https://getrunkite.com/#refund-demo) or
 [open it on GitHub Pages](https://getrunkite.github.io/runkite/#refund-demo).
-Approve or deny a simulated request and see why a successful run can leave
-a refund unsent. No installation or account needed.
+Approve or deny a request, then compare it with a $99 refund. See which
+call reached the fake bank. No installation or account needed.
 
 **Alternate website:** [getrunkite.github.io/runkite](https://getrunkite.github.io/runkite/)
 serves the docs, recorded previews and verified downloads independently of the

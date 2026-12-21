@@ -124,8 +124,11 @@ before changing both versions. See the
 the source references and rationale.
 
 The homepage opens with a [browser-only refund example](index.html#refund-demo).
-The HTML explains the hold even if the script fails. `refund-demo.js`
-enables Approve, Deny and Replay. A decision changes only the review.
+The decision, tool call and bank receipt stay separate. `refund-demo.js`
+changes the $500 decision and explains why no call followed. Replay resets
+that decision. The fixed $99 comparison uses native `details` so visitors
+can open it even when the script fails. Keep the sample IDs and time
+clearly labeled. The fake bank acknowledges a call without issuing a receipt.
 Keep the link to [local Compose](support/try.html#local-compose) relative
 so visitors can inspect a real Pending row from either host. See the
 [design and verification notes](../docs/internal/homepage-refund-demo.md).

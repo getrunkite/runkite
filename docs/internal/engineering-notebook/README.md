@@ -1,10 +1,11 @@
 # Runkite engineering notebook
 
-## December 19 homepage refund demo
+## December 22 refund evidence
 
 [Why can an approved refund stay unsent?](../homepage-refund-demo.md)
-connects the browser example to the sample policy and the end of the graph.
-It explains which outcome changes on review and how to verify both hosts.
+explains why the two $500 decisions both show zero calls, what the $99
+control proves and why a fake bank reply cannot prove payment. It covers
+the December 19 demo and the December 22 update.
 
 ## December 19 release verification
 

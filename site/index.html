@@ -66,33 +66,52 @@
           <section id="refund-demo" class="refund" aria-labelledby="refund-title" tabindex="-1">
             <div class="refund-bar">
               <span>Browser simulation</span>
-              <span>Run 0042</span>
+              <span>Agent finished</span>
             </div>
             <div class="refund-body">
               <h2 id="refund-title">Did the <em>$500 refund</em> go through?</h2>
-              <p class="refund-request"><code>pending_agent</code> asked to refund the vendor via <code>bank.refund</code>.</p>
-              <ol class="refund-trail" aria-label="Refund timeline">
-                <li class="refund-run">
-                  <strong>Run succeeded</strong>
-                  <span>The agent reported the hold and finished.</span>
-                </li>
-                <li class="refund-review">
-                  <strong id="refund-decision">On hold</strong>
-                  <span>Refunds of $100 or more require approval.</span>
-                </li>
-                <li>
-                  <strong>Refund not sent</strong>
-                  <span>No call reached the simulated bank.</span>
-                </li>
-              </ol>
+              <p class="refund-request"><code>pending_agent</code> requested <code>bank.refund</code> for the vendor in run 0042.
+                Refunds of $100 or more require approval.</p>
+              <dl class="refund-trail" aria-label="$500 refund, run 0042">
+                <div class="refund-review">
+                  <dt>Decision</dt>
+                  <dd><strong id="refund-decision">On hold</strong><small>Request R-42</small></dd>
+                </div>
+                <div>
+                  <dt>Tool call</dt>
+                  <dd><strong>0 calls</strong><small id="refund-reason">Awaiting review</small></dd>
+                </div>
+                <div>
+                  <dt>Bank receipt</dt>
+                  <dd><strong>None</strong><small>Refund not sent</small></dd>
+                </div>
+              </dl>
               <div class="refund-review-box">
-                <p id="refund-result" role="status" aria-atomic="true">An approval records a decision. It cannot restart this finished run.</p>
+                <p id="refund-result" role="status" aria-atomic="true">The agent reported the hold and stopped. Approval cannot restart this finished run.</p>
                 <div class="refund-choices" id="refund-choices" role="group" aria-labelledby="refund-result" hidden>
                   <button type="button" id="refund-approve">Approve</button>
                   <button type="button" id="refund-deny">Deny</button>
                 </div>
                 <button type="button" id="refund-replay" hidden><span aria-hidden="true">↻</span> Replay</button>
               </div>
+              <details class="refund-compare">
+                <summary>Compare with a $99 refund</summary>
+                <dl class="refund-trail" aria-label="$99 refund, run 0041">
+                  <div>
+                    <dt>Decision</dt>
+                    <dd><strong>No review</strong><small>Request R-41</small></dd>
+                  </div>
+                  <div>
+                    <dt>Tool call</dt>
+                    <dd><strong>1 call</strong><small>C-41 · 10:03 UTC</small></dd>
+                  </div>
+                  <div>
+                    <dt>Bank receipt</dt>
+                    <dd><strong>None issued</strong><small>Bank replied</small></dd>
+                  </div>
+                </dl>
+                <p>The $99 request in run 0041 fell below the threshold. The fake bank acknowledged the call without issuing a receipt. IDs and times are illustrative.</p>
+              </details>
             </div>
             <div class="refund-footer">
               <span>Sample data only. No money moves.</span>

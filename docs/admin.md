@@ -579,8 +579,12 @@ budget and call tools. Model keys belong on the runner. To create a local
 Python or TypeScript project first, use the [setup builder](../site/setup/index.html).
 
 The [homepage refund simulation](https://getrunkite.com/#refund-demo)
-lets you compare both decisions without starting a run. It creates no Pending
-row or audit event. To inspect those records, use the local Compose steps below.
+separates the review, the observed tool call and the bank receipt. The $500
+run ends at the hold. The $99 comparison shows a call and an acknowledgment
+without a payment receipt. These are sample records. The page creates no
+Pending row or audit event. To inspect real records, use the local Compose
+steps below. If a live payment is uncertain, check the provider's record
+before retrying. A missing receipt alone cannot establish that nothing happened.
 
 **Run checks** is available in v0.12.0. The generated
 echo starters have no policy configured. A successful echo there can show

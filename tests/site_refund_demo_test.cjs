@@ -43,7 +43,8 @@ test("the static refund example explains the hold and links to Compose on either
   assert.match(section, /Browser simulation/);
   assert.match(section, /\$500 refund/);
   assert.match(section, /\$100 or more/);
-  assert.match(section, /Run succeeded/);
+  assert.match(section, /Agent finished/);
+  assert.doesNotMatch(section, /Run succeeded/);
   assert.match(section, /Refund not sent/);
   assert.match(section, /cannot restart this finished run/);
   assert.match(section, /href="\.\/support\/try\.html#local-compose"/);
@@ -51,8 +52,31 @@ test("the static refund example explains the hold and links to Compose on either
   for (const id of ["approve", "deny", "replay"]) {
     assert.match(section, new RegExp('<button type="button" id="refund-' + id + '"'));
   }
-  assert.equal(openDemo("decision").choices.hidden, true);
+  for (const id of ["decision", "reason", "result", "approve", "deny", "replay"]) {
+    assert.equal(openDemo(id).choices.hidden, true);
+  }
   assert.equal(openDemo("replay").replay.hidden, true);
+});
+
+test("the $99 control has a separate request and call, with no payment receipt", () => {
+  const [held, comparison] = section.split('<details class="refund-compare">');
+  for (const row of [held, comparison]) {
+    assert.deepEqual([...row.matchAll(/<dt>([^<]+)<\/dt>/g)].map(m => m[1]),
+      ["Decision", "Tool call", "Bank receipt"]);
+  }
+  assert.match(held, /run 0042/);
+  assert.match(held, /Request R-42/);
+  assert.match(held, /<strong>0 calls<\/strong>/);
+  assert.match(held, /<strong>None<\/strong>/);
+  assert.doesNotMatch(held, /C-41|UTC|R-41/);
+  assert.match(comparison, /<summary>Compare with a \$99 refund<\/summary>/);
+  assert.match(comparison, /run 0041/);
+  assert.match(comparison, /Request R-41/);
+  assert.match(comparison, /<strong>1 call<\/strong><small>C-41 · 10:03 UTC<\/small>/);
+  assert.match(comparison, /None issued/);
+  assert.match(comparison, /acknowledged the call without issuing a receipt/);
+  assert.match(comparison, /IDs and times are illustrative/);
+  assert.doesNotMatch(comparison, /R-42|id="refund-(decision|reason)"/);
 });
 
 test("the demo matches the Compose agent and its inclusive approval threshold", () => {
@@ -72,6 +96,7 @@ test("the demo matches the Compose agent and its inclusive approval threshold", 
 test("a decision is final for this simulation until replay", () => {
   const d = openDemo();
   assert.equal(d.decision.textContent, "On hold");
+  assert.equal(d.reason.textContent, "Awaiting review");
   assert.equal(d.choices.hidden, false);
   assert.equal(d.replay.hidden, true);
   assert.equal(d.focus(), undefined);
@@ -80,7 +105,8 @@ test("a decision is final for this simulation until replay", () => {
   assert.equal(d.choices.hidden, true);
   assert.equal(d.replay.hidden, false);
   assert.equal(d.focus(), "replay");
-  assert.match(d.result.textContent, /refund stays unsent/);
+  assert.equal(d.reason.textContent, "Run ended");
+  assert.match(d.result.textContent, /tool never ran/);
   d.deny.click();
   assert.equal(d.decision.textContent, "Approved");
   d.replay.click();
@@ -90,10 +116,14 @@ test("a decision is final for this simulation until replay", () => {
   assert.equal(d.replay.hidden, true);
   d.deny.click();
   assert.equal(d.decision.textContent, "Denied");
+  assert.equal(d.reason.textContent, "Blocked by review");
   assert.match(d.result.textContent, /stays blocked/);
+  d.approve.click();
+  assert.equal(d.decision.textContent, "Denied");
   assert.equal(d.focus(), "replay");
   assert.equal(openDemo().decision.textContent, "On hold");
   d.replay.click();
   assert.equal(d.decision.textContent, "On hold");
+  assert.equal(d.reason.textContent, "Awaiting review");
   assert.match(d.result.textContent, /Would you approve/);
 });

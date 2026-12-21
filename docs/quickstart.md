@@ -293,8 +293,10 @@ asyncio.run(main())
 ```
 
 [Try a $500 refund in the browser](https://getrunkite.com/#refund-demo)
-to see what happens when a run ends while a tool call awaits review.
-The simulation leaves your local instance untouched.
+and select **Approve**. The agent has already finished, so the tool never
+runs. Use **Replay** and **Deny** to see the other reason for zero calls.
+Open **Compare with a $99 refund** to see a call reach the fake bank
+without a review. This simulation leaves your local instance untouched.
 
 Connector pending is a different path. `pending_agent` calls a fake bank
 `refund` through the plane; amounts at or over 100 land in Admin Pending.
