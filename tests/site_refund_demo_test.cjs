@@ -8,6 +8,7 @@ const site = path.join(__dirname, "../site");
 const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 const script = fs.readFileSync(path.join(site, "refund-demo.js"), "utf8");
 const section = html.match(/<section id="refund-demo"[\s\S]*?<\/section>/)[0];
+const active = html.match(/<section id="refund-amount"[\s\S]*?<\/section>/)[0];
 
 test("the control plane and execution diagram introduce the product before the example", () => {
   const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
@@ -42,7 +43,7 @@ test("both films use local media, native controls and a readable transcript", ()
 function openDemo(missing) {
   const elements = {};
   let focus;
-  for (const [, name, attrs] of section.matchAll(/id="refund-([a-z]+)"([^>]*)>/g)) {
+  for (const [, name, attrs] of (section + active).matchAll(/id="(?:refund-)?([a-z-]+)"([^>]*)>/g)) {
     elements[name] = {
       hidden: /\bhidden\b/.test(attrs),
       dataset: {},
@@ -156,4 +157,50 @@ test("a decision is final for this simulation until replay", () => {
   assert.equal(d.decision.textContent, "On hold");
   assert.equal(d.reason.textContent, "Awaiting review");
   assert.match(d.result.textContent, /Would you approve/);
+});
+
+test("the active-run experiment has a static outcome and a local reproduction path", () => {
+  assert.ok(html.indexOf(active) > html.indexOf('id="approval-video"'));
+  assert.match(active, /Active run 0043/);
+  assert.match(active, /same vendor/);
+  assert.match(active, /Browser simulation/);
+  assert.match(active, /no receipt is issued/);
+  assert.match(active, /id="amount-result" role="status" aria-atomic="true"/);
+  assert.match(active, /id="amount-next" hidden/);
+  assert.match(active, /href="\.\/support\/try\.html#refund-amount-test"/);
+  assert.match(active, /\$500<\/th>.*Used once.*1 call/);
+  assert.match(active, /\$5,000<\/th>.*Needs review.*0 calls/);
+  assert.match(active, /matching \$500 retry reached the fake bank, once/);
+  for (const id of ["amount-original", "amount-changed", "amount-calls", "amount-result"]) {
+    const d = openDemo(id);
+    assert.equal(d["amount-next"].hidden, true);
+    assert.equal(d.choices.hidden, false);
+  }
+});
+
+test("only the exact retry uses the approval, independently of the finished run", () => {
+  const d = openDemo();
+  const button = d["amount-next"];
+  const expectStep = (label, original, changed, calls, explanation) => {
+    assert.equal(button.hidden, false);
+    assert.equal(button.textContent, label);
+    assert.equal(d["amount-original"].textContent, original);
+    assert.equal(d["amount-changed"].textContent, changed);
+    assert.equal(d["amount-calls"].textContent, calls);
+    assert.match(d["amount-result"].textContent, explanation);
+    assert.equal(d.decision.textContent, "Denied");
+  };
+  d.deny.click();
+  expectStep("Approve $500", "On hold", "Not requested", "0 calls", /requested \$500/);
+  button.click();
+  expectStep("Request $5,000", "Approved", "Not requested", "0 calls", /approved \$500/);
+  button.click();
+  expectStep("Retry $500", "Approved", "Needs review", "0 calls", /separate review/);
+  button.click();
+  expectStep("Try $500 again", "Used once", "Needs review", "1 call", /acknowledged one call/);
+  button.click();
+  expectStep("Replay", "Used once", "Needs review", "1 call", /needs a new review/);
+  button.click();
+  expectStep("Approve $500", "On hold", "Not requested", "0 calls", /requested \$500/);
+  assert.equal(openDemo("approve")["amount-next"].hidden, false);
 });

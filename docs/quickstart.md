@@ -298,6 +298,17 @@ runs. Use **Replay** and **Deny** to see the other reason for zero calls.
 Open **Compare with a $99 refund** to see a call reach the fake bank
 without a review. This simulation leaves your local instance untouched.
 
+In a [separate active run](https://getrunkite.com/#refund-amount), approve
+$500, then request $5,000. Both amounts meet the review threshold. The
+larger request needs a separate decision. Retry the original $500 to see
+one call reach the fake bank. Trying it again needs another review.
+To verify the saved decisions and incoming calls locally, run this from
+the repository root with Go installed. The test runs without Compose.
+
+```sh
+go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v
+```
+
 Connector pending is a different path. `pending_agent` calls a fake bank
 `refund` through the plane; amounts at or over 100 land in Admin Pending.
 This demo ends after reporting the hold. Approval updates the record and audit

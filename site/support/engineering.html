@@ -113,6 +113,16 @@
           and audit history. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/homepage-refund-demo.md">engineering notes</a>
           explain the policy, the browser boundary and the tests.</p>
 
+        <h2 id="refund-amount">What if the agent changes the amount after approval?</h2>
+        <p>The finished agent cannot tell us whether an approval covers changed arguments.
+          The <a href="../#refund-amount">second simulation</a> keeps the run active.
+          Both amounts meet the same review threshold. Changing $500 to $5,000 gives the agent
+          a different pending request and leaves the original approval available.</p>
+        <p>The <a href="try.html#refund-amount-test">local Go test</a> checks both sides.
+          It reads the decision in SQLite and counts incoming calls at a fake bank.
+          Retrying the original $500 reaches the bank once. Trying again requires another review.
+          The test measures tool dispatch and leaves payment settlement outside its scope.</p>
+
         <h2 id="setup-builder">From download to a verified first run</h2>
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>

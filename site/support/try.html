@@ -97,6 +97,10 @@
           The bank acknowledges the call without issuing a payment receipt.
           The comparison works without JavaScript. The page uses sample data and leaves no audit record.</p>
 
+        <p>What if the agent stays active and changes the amount?
+          <a href="../#refund-amount">Approve $500 and try $5,000</a> in a separate simulation
+          or <a href="#refund-amount-test">run the local integration test</a>.</p>
+
         <div class="callout" style="border:1px solid rgba(244,244,245,0.18);padding:1rem 1.15rem;margin:0 0 1.75rem;background:#121214">
           <p><strong>Public sandbox availability</strong>:
             <a href="../admin/" data-demo-offline title="Shared live demo currently unavailable; local self-hosting is available." aria-label="getrunkite.com/admin (shared live demo currently unavailable; local self-hosting is available)">getrunkite.com/admin</a>
@@ -175,6 +179,22 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
           <li>A decision bound to this run and these arguments. The same request in a new run needs another review.</li>
           <li>An audit row you can screenshot.</li>
         </ul>
+        <h2 id="refund-amount-test">Can the agent change $500 to $5,000?</h2>
+        <p>In the <a href="../#refund-amount">active run simulation</a>, choose <strong>Approve $500</strong>,
+          then <strong>Request $5,000</strong>. The same vendor and tool are still in use.
+          The changed amount requires a new decision. Both rows should show zero calls.</p>
+        <p>Choose <strong>Retry $500</strong>. Only this matching request reaches the fake bank.
+          Choose <strong>Try $500 again</strong> to see why the count stays at one.
+          The first retry used the approval. <strong>Replay</strong> resets the simulation.</p>
+        <p>To check the behavior locally, run this command from the repository root with Go installed.
+          The test starts an in-memory SQLite store and a fake bank on localhost.
+          It keeps one run active throughout, so you can run it without the Compose stack or a model key.</p>
+        <pre class="mono-block">go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v</pre>
+        <p>Look for both <code>action_evidence=false</code> and <code>action_evidence=true</code> to pass.
+          Each test checks the saved decisions and verifies exactly one incoming call for $500 to the vendor.
+          A bank acknowledgment does not establish payment. See the
+          <a href="engineering.html#refund-amount">experiment design</a>.</p>
+
         <h2>Next steps</h2>
         <ul class="expect">
           <li><a href="admin-guide.html">Admin UI guide</a>: walk through every screen in the dashboard you just opened.</li>

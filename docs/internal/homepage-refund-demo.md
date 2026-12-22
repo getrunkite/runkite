@@ -44,6 +44,56 @@ the same active run and generation. A new run cannot consume this approval.
 A graph interrupt has a different resume path. See the
 [quickstart](../quickstart.md) for that distinction.
 
+## Can the agent change the amount after approval?
+
+[Yaqin's question](https://x.com/yaqinhei/status/2135179183987060848)
+suggested checking the receiving service before approval and verifying
+which request actually reaches it afterward. A finished run cannot isolate
+the effect of changing an argument. Every retry there would start with a
+different run identity.
+
+The [second simulation](../../site/index.html#refund-amount) keeps run
+0043 active. The recipient stays `vendor`. Both $500 and $5,000 cross the
+same $100 threshold. This removes the threshold as an explanation for
+why only one request reached the fake bank.
+
+| Step in the same active run | What the store records | Cumulative fake bank calls |
+| --- | --- | --- |
+| Request $500 | First request pending | 0 |
+| Approve $500 | First request approved | 0 |
+| Request $5,000 | New request pending, first still approved | 0 |
+| Retry the original $500 | First approval consumed, $5,000 still pending | 1 for $500 |
+| Try $500 again | Third request pending, both prior records unchanged | 1 for $500 |
+
+The unchanged retry is the positive control. Without it, zero calls could
+also mean that every request was blocked. The last attempt tests whether
+one approval can authorize two calls. A changed request gets its own
+policy decision. A different policy could allow or deny it outright.
+
+### Reproduce the active run
+
+From the checkout root with Go installed, run the
+[integration test](../../internal/api/refund_approval_integration_test.go).
+
+```sh
+go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v
+```
+
+The test uses an in-memory SQLite store, one live run generation,
+the managed MCP handler and a loopback HTTP server. It approves through
+the Admin HTTP handler and checks each stored request's ID, status,
+amount and recipient. A hold and a tool response can both return HTTP 200,
+so the test reads the JSON-RPC result and counts incoming `tools/call`
+requests at the bank. It also checks the tool name, amount and recipient
+at that boundary.
+
+On December 22 the local test passed with the race detector in both modes.
+We ran it with connector action evidence off and then on. This checks a
+sequential retry under a fixed policy and target. The fake server's
+acknowledgment cannot establish settlement or guarantee that a real
+provider processes a payment exactly once. The browser only illustrates
+these results. Replay clears the local illustration.
+
 ## Why put this on the homepage?
 
 The setup builder produces a working echo project. Echo answers whether the
@@ -88,6 +138,10 @@ record. The bank in that setup is a test service.
   and to Approve on replay. Expand the $99 comparison and leave it open
   through both decisions. Its call and acknowledgment must stay unchanged.
   Check that the three columns stack on narrow screens and at large text sizes.
+- On both site paths, open `#refund-amount`. Walk through the table above.
+  Check that replaying the active run leaves the finished run's decision
+  untouched. With the script unavailable, the table should show the final
+  counts and the local test link should still work.
 - Disable JavaScript or block the controller. The hold, the outcome and
   the relative link to local setup must remain readable. A native HTML
   disclosure keeps the $99 comparison available. Follow the setup link

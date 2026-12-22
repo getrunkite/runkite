@@ -141,6 +141,10 @@ changes the $500 decision and explains why no call followed. Replay resets
 that decision. The fixed $99 comparison uses native `details` so visitors
 can open it even when the script fails. Keep the sample IDs and time
 clearly labeled. The fake bank acknowledges a call without issuing a receipt.
+The [amount change](index.html#refund-amount) uses a separate active run.
+Keep its steps independent of the finished run and its Replay button.
+Without JavaScript, the outcome and the [local test](support/try.html#refund-amount-test)
+remain readable. Use the same relative paths at both website roots.
 Keep the link to [local Compose](support/try.html#local-compose) relative
 so visitors can inspect a real Pending row from either host. See the
 [design and verification notes](../docs/internal/homepage-refund-demo.md).

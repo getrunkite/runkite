@@ -76,7 +76,7 @@
   font-size: .93rem;
   line-height: 1.5;
 }
-#refund-result { flex: 1 1 13rem; }
+.refund-review-box p { flex: 1 1 13rem; }
 .refund-choices { display: flex; gap: .55rem; flex-wrap: wrap; }
 .refund button {
   padding: .55rem .95rem;
@@ -89,12 +89,47 @@
   font: 600 .91rem var(--font-sans);
 }
 .refund button:hover { background: #363530; }
-#refund-approve { color: #181309; background: var(--accent-2); border-color: var(--accent-2); }
-#refund-approve:hover { background: #ffdb8a; }
+#refund-approve, #amount-next { color: #181309; background: var(--accent-2); border-color: var(--accent-2); }
+#refund-approve:hover, #amount-next:hover { background: #ffdb8a; }
 .refund-footer { border-top: 1px solid #34302a; font-size: .8rem; }
 .refund-footer a { color: var(--accent-2); text-decoration: none; }
 .refund-footer a:hover, .refund-footer a:focus-visible { text-decoration: underline; }
+
+.amount-link { display: inline-block; padding-block: .5rem; font-size: .87rem; }
+.amount-demo { grid-column: 1 / -1; }
+.amount-body {
+  display: grid;
+  gap: 1.25rem 3rem;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.amount-body table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+.amount-body th, .amount-body td { padding: .6rem .35rem; }
+.amount-body th { font-weight: 600; }
+.amount-body thead th {
+  font: 500 .68rem/1.45 var(--font-mono);
+  color: #bcbcc4;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.amount-body tbody tr { border-top: 1px solid #343438; }
+.amount-body td:last-child, .amount-body th:last-child { text-align: right; }
+.amount-body tbody tr:last-child th { color: var(--accent-2); }
+.amount-body .refund-review-box { grid-column: 1 / -1; }
+#amount-next { min-width: 10rem; }
+@container (max-width: 51rem) {
+  .amount-body { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+}
 @container (max-width: 31rem) {
+  #amount-next { min-width: 0; width: 100%; }
+  .amount-body table { font-size: .85rem; }
+  .amount-body th, .amount-body td { padding: .55rem .15rem; }
   .refund-trail { grid-template-columns: 1fr; padding: .4rem 0; margin: 1rem 0; }
   .refund-trail > div { display: grid; align-items: center; grid-template-columns: 38% 1fr; gap: .5rem; padding: .54rem 0; }
   .refund-trail > div + div { border: 0; border-top: 1px solid #29292d; padding-left: 0; }

@@ -1,4 +1,4 @@
-// Only R-42 changes. The $99 comparison is an independent, fixed example.
+// The finished run and its $99 comparison are independent of the active run.
 (function () {
   "use strict";
 
@@ -42,4 +42,61 @@
     approve.focus();
   });
   render("pending");
+})();
+
+// Replay the local integration test in a separate, active run.
+(function () {
+  "use strict";
+
+  const original = document.getElementById("amount-original");
+  const changed = document.getElementById("amount-changed");
+  const calls = document.getElementById("amount-calls");
+  const result = document.getElementById("amount-result");
+  const next = document.getElementById("amount-next");
+  if (!original || !changed || !calls || !result || !next) return;
+
+  const steps = [
+    {
+      action: "Approve $500",
+      message: "The agent requested $500. The fake bank has received zero calls.",
+      review: "On hold", change: "Not requested", bank: "0 calls",
+    },
+    {
+      action: "Request $5,000",
+      message: "You approved $500. The bank still has zero calls. Now let the agent request ten times as much.",
+      review: "Approved", change: "Not requested", bank: "0 calls",
+    },
+    {
+      action: "Retry $500",
+      message: "Runkite held the $5,000 request for a separate review. The original $500 approval is still available.",
+      review: "Approved", change: "Needs review", bank: "0 calls",
+    },
+    {
+      action: "Try $500 again",
+      message: "The matching $500 retry used the approval. The fake bank acknowledged one call. The $5,000 request is still on hold.",
+      review: "Used once", change: "Needs review", bank: "1 call",
+    },
+    {
+      action: "Replay",
+      message: "A second $500 retry needs a new review. The fake bank still has just one $500 call and zero $5,000 calls.",
+      review: "Used once", change: "Needs review", bank: "1 call",
+    },
+  ];
+
+  let step = 0;
+  function render() {
+    const current = steps[step];
+    original.textContent = current.review;
+    changed.textContent = current.change;
+    calls.textContent = current.bank;
+    result.textContent = current.message;
+    next.textContent = current.action;
+  }
+
+  next.addEventListener("click", () => {
+    step = (step + 1) % steps.length;
+    render();
+  });
+  render();
+  next.hidden = false;
 })();

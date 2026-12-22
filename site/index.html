@@ -302,6 +302,7 @@
               </dl>
               <p>The $99 request in run 0041 fell below the threshold. The fake bank acknowledged the call without issuing a receipt. IDs and times are illustrative.</p>
             </details>
+            <a class="amount-link" href="#refund-amount">Try changing the amount after approval <span aria-hidden="true">↓</span></a>
           </div>
           <div class="refund-footer">
             <span>Browser simulation. No money moves.</span>
@@ -331,6 +332,33 @@
             </details>
           </figcaption>
         </figure>
+        <section id="refund-amount" class="refund amount-demo" aria-labelledby="amount-title" tabindex="-1">
+          <div class="refund-bar">
+            <span>Interactive example</span>
+            <span>Active run 0043</span>
+          </div>
+          <div class="refund-body amount-body">
+            <div>
+              <h2 id="amount-title">Does a $500 approval cover <em>$5,000?</em></h2>
+              <p class="refund-request">The agent stays active. Both requests use <code>bank.refund</code> for the same vendor. The sample policy requires review at $100 or more.</p>
+            </div>
+            <table aria-label="Original and changed requests in run 0043">
+              <thead><tr><th scope="col">Refund</th><th scope="col">Review</th><th scope="col">Fake bank</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">$500</th><td id="amount-original">Used once</td><td id="amount-calls">1 call</td></tr>
+                <tr><th scope="row">$5,000</th><td id="amount-changed">Needs review</td><td>0 calls</td></tr>
+              </tbody>
+            </table>
+            <div class="refund-review-box">
+              <p id="amount-result" role="status" aria-atomic="true">The agent tried $5,000 after approval. Runkite held that request for a new review. Only the matching $500 retry reached the fake bank, once.</p>
+              <button type="button" id="amount-next" hidden>Approve $500</button>
+            </div>
+          </div>
+          <div class="refund-footer">
+            <span>Browser simulation. No money moves and no receipt is issued.</span>
+            <a href="./support/try.html#refund-amount-test">Reproduce the test locally <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
       </div>
 
       <section class="section ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">

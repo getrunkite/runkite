@@ -586,6 +586,11 @@ Pending row or audit event. To inspect real records, use the local Compose
 steps below. If a live payment is uncertain, check the provider's record
 before retrying. A missing receipt alone cannot establish that nothing happened.
 
+The [active run example](https://getrunkite.com/#refund-amount) keeps
+the same recipient and changes the requested amount from $500 to $5,000.
+Compare the amount and request ID when reviewing similar Pending rows.
+The original approval remains available for the matching $500 retry only.
+
 **Run checks** is available in v0.12.0. The generated
 echo starters have no policy configured. A successful echo there can show
 **Disabled** for policy. Long events scroll within Live protocol. In the

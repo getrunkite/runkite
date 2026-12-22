@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 22 refund amount experiment
+
+[Can the agent change the amount after approval?](../homepage-refund-demo.md#can-the-agent-change-the-amount-after-approval)
+compares $500 and $5,000 within one active run. The test checks the
+decision records and counts calls at the fake bank, including a second
+attempt after the original approval was used.
+
 ## December 22 homepage tour
 
 [How to introduce the control plane](../product-presentation.md) records
