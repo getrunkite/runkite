@@ -26,6 +26,26 @@ Native controls, HTML transcripts and explicit playback avoid an external
 player, autoplay and a required video download on first visit. Recheck the
 captions against the recording if the example changes again.
 
+### Seeking on static hosts
+
+The first preview played from the start, but a jump to the last second
+timed out. Pages returned the requested bytes with HTTP 206. Cloudflare
+[serves the whole asset](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests)
+with HTTP 200. A correct file hash could therefore mask a playback issue.
+
+On Play, [the browser](../../site/tour.js) fetches just the chosen movie
+from its own host. The native player can seek in the resulting local blob.
+The document holds at most one object URL per film until it unloads.
+The two current files total about 4.4 MB. The tradeoff is a short wait
+before playback. Revisit this approach for longer films. Without scripting
+or if the fetch fails, the original media URL and transcript remain available.
+Seeking on that path depends on the browser and origin.
+
+For both mounts, check that neither MP4 loads at page open. Start each
+film, seek past the midpoint and verify the new playback time. Check the
+last second of the refund recording and its English captions. Include a
+server that returns whole files even for range requests.
+
 ## November rationale for the earlier order
 
 The homepage already had two useful execution animations and an accurate

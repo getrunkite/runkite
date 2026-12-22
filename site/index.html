@@ -24,10 +24,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./brand.css?v=20260925" />
-    <link rel="stylesheet" href="./landing.css?v=20261222-tour" />
+    <link rel="stylesheet" href="./landing.css?v=20261222-films" />
     <link rel="stylesheet" href="./execution-flow.css?v=20261108-playback" />
     <link rel="stylesheet" href="./refund-demo.css" />
-    <script src="./tour.js" defer></script>
+    <script src="./tour.js?v=20261222-films" defer></script>
     <script src="./refund-demo.js" defer></script>
     <script src="./landing.js?v=20261108-playback" defer></script>
     <script src="./product-tour.js?v=20261118-product" defer></script>
@@ -69,7 +69,7 @@
                 poster="./assets/runkite-tour.jpg" src="./assets/runkite-tour.mp4" aria-label="Runkite product tour, 24 seconds, silent">
                 <a href="./assets/runkite-tour.mp4">Watch the product tour (MP4)</a>
               </video>
-              <button type="button" id="tour-play" aria-controls="tour-video" hidden>
+              <button type="button" id="tour-play" class="film-play" aria-controls="tour-video" hidden>
                 <span><span aria-hidden="true">▶</span> Watch the tour <small>0:24</small></span>
               </button>
             </div>
@@ -311,11 +311,16 @@
         <figure class="film example-film" id="approval-video">
           <p class="eyebrow">Video example · Tool approvals</p>
           <h2 id="example-title">What happens after approval?</h2>
-          <video controls playsinline preload="none" width="1280" height="720"
-            poster="./assets/refund-example.jpg" src="./assets/refund-example.mp4" aria-labelledby="example-title">
-            <track kind="captions" src="./assets/refund-example.vtt" srclang="en" label="English" />
-            <a href="./assets/refund-example.mp4">Watch the approval example (MP4)</a>
-          </video>
+          <div class="tour-player">
+            <video id="example-video" controls playsinline preload="none" width="1280" height="720"
+              poster="./assets/refund-example.jpg" src="./assets/refund-example.mp4" aria-labelledby="example-title">
+              <track kind="captions" src="./assets/refund-example.vtt" srclang="en" label="English" />
+              <a href="./assets/refund-example.mp4">Watch the approval example (MP4)</a>
+            </video>
+            <button type="button" class="film-play" aria-controls="example-video" hidden>
+              <span><span aria-hidden="true">▶</span> Watch the example <small>0:30</small></span>
+            </button>
+          </div>
           <figcaption>
             <p>This 30-second film shows an earlier version of the simulation and a local test with a fake bank. Try both decisions and compare the tool calls.</p>
             <details>

@@ -129,7 +129,10 @@ immediately below the introduction, before the vLLM guide. Both videos use
 relative MP4 and poster paths with native controls and no automatic playback.
 The tour is silent. The approval film has a caption track. Keep both text
 transcripts in the HTML. Check playback, seeking and captions under both
-the site root and the Pages prefix before deployment.
+the site root and the Pages prefix before deployment. On Play, `tour.js`
+loads one short film into a browser object URL so seeking also works on a
+host serving complete files. The [playback notes](../docs/internal/product-presentation.md)
+explain the size tradeoff and fallback checks.
 
 The [browser-only refund example](index.html#refund-demo) follows the guide.
 Its companion [film](index.html#approval-video) shows the earlier layout.

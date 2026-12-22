@@ -34,36 +34,67 @@ function walkthrough(options = {}) {
   };
 }
 
-test("the product film only starts on request and a blocked start can be retried", async () => {
-  const film = fs.readFileSync(path.join(__dirname, "../site/tour.js"), "utf8");
-  const button = element();
-  const video = element();
-  let calls = 0;
-  let focused;
+function movie(fetch) {
+  const source = fs.readFileSync(path.join(__dirname, "../site/tour.js"), "utf8");
+  const button = element({ "aria-controls": "film" });
   button.hidden = true;
-  button.focus = () => { focused = button; };
-  video.focus = () => { focused = video; };
+  button.removeAttribute = key => { delete button.attributes[key]; };
+  const video = element();
+  video.src = "https://example.org/runkite/assets/film.mp4";
   video.controls = true;
   video.paused = true;
-  video.canPlayType = () => "";
-  video.play = async () => {
-    if (++calls === 1) throw new Error("blocked");
-    video.paused = false;
-  };
-  const document = { getElementById: id => id === "tour-play" ? button : video };
-  vm.runInNewContext(film, { document });
-  assert.ok(video.controls && button.hidden);
+  let focused;
+  button.focus = () => { focused = button; };
+  video.focus = () => { focused = video; };
   video.canPlayType = () => "probably";
-  vm.runInNewContext(film, { document });
-  assert.equal(calls, 0);
+  video.play = async () => { video.paused = false; };
+  const document = {
+    querySelectorAll: () => [button],
+    getElementById: id => id === "film" ? video : null,
+  };
+  const URL = { createObjectURL: file => "blob:" + file.type };
+  vm.runInNewContext(source, { document, fetch, URL });
+  return { button, video, click: button.events.get("click"), focused: () => focused };
+}
+
+test("load the selected film once and reuse the local source for a gesture retry", async () => {
+  const requests = [];
+  const { button, video, click, focused } = movie(async (url, options) => {
+    requests.push([url, options.mode]);
+    return { ok: true, blob: async () => ({ type: "video/mp4" }) };
+  });
+  assert.deepEqual(requests, []);
+  const original = video.src;
   assert.ok(!video.controls && !button.hidden);
-  button.events.get("click")();
-  await new Promise(resolve => setImmediate(resolve));
-  assert.ok(!button.hidden && !video.controls);
-  assert.equal(focused, button);
-  button.events.get("click")();
-  assert.equal(focused, video);
+  const play = video.play;
+  video.play = async () => { throw new Error("blocked"); };
+  const first = click();
+  assert.equal(button.getAttribute("aria-busy"), "true");
+  await Promise.all([first, click()]);
+  assert.ok(!button.hidden && !video.controls && !button.disabled);
+  assert.equal(focused(), button);
+  video.play = play;
+  await click();
+  assert.deepEqual(requests, [[original, "same-origin"]]);
+  assert.equal(video.src, "blob:video/mp4");
+  assert.equal(focused(), video);
   assert.ok(button.hidden && video.controls && !video.paused);
+});
+
+test("keep the native source and controls when a local copy is unavailable", async () => {
+  const plain = movie(undefined);
+  assert.ok(plain.video.controls && plain.button.hidden);
+  for (const fetch of [
+    async () => { throw new Error("offline"); },
+    async () => ({ ok: false }),
+    async () => ({ ok: true, blob: async () => ({ type: "text/html" }) }),
+  ]) {
+    const { button, video, click } = movie(fetch);
+    const original = video.src;
+    await click();
+    assert.equal(video.src, original);
+    assert.ok(button.hidden && video.controls && !video.paused);
+  }
 });
 
 test("walkthrough starts playing with a visible Pause control", () => {
