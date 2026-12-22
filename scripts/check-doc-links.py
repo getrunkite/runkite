@@ -31,7 +31,7 @@ class Page(HTMLParser):
         for key in ('id', 'name') if tag == 'a' else ('id',):
             if attrs.get(key):
                 self.ids.add(attrs[key])
-        for key in ('href', 'src'):
+        for key in ('href', 'src', 'poster'):
             if attrs.get(key):
                 self.refs.append((self.getpos()[0], attrs[key], tag == 'a'))
 

@@ -97,6 +97,12 @@
           the code that closes them. Not a second architecture overview.
         </p>
 
+        <h2 id="managed-path">Where does a managed agent run?</h2>
+        <p>The <a href="../#product-video">short tour</a> shows how the work splits. Your client starts a run
+          through Runkite. A runner pulls the work and executes your agent, including its model calls.
+          In the <a href="../#execution">interactive diagram</a>, switch to <strong>SDK runners + model calls</strong>
+          to see which tool calls go through the connector gate. Direct local tools stay outside that path.</p>
+
         <h2 id="refund-demo">Why can an approved refund stay unsent?</h2>
         <p>In the <a href="../#refund-demo">$500 refund simulation</a>, the agent finishes after it reports the hold.
           The decision stays with that request. Approving it cannot restart the agent. Denying it blocks the call.

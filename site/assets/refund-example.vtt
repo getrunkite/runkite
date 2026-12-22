@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00.000 --> 00:04.000
+[Music] An agent wants to refund $500.
+Would you approve?
+
+00:04.000 --> 00:08.000
+The rule requires review at $100.
+The agent reports the hold and finishes.
+
+00:08.000 --> 00:12.000
+[Click] Approved. The run already ended.
+No refund was sent.
+
+00:12.000 --> 00:17.000
+[Clicks] Replay, then Deny.
+The request stays blocked.
+
+00:17.000 --> 00:21.000
+A separate local test shows the saved
+decision in Runkite Admin.
+
+00:21.000 --> 00:26.000
+Only the $99 call reached the fake bank.
+No real money moved.
+
+00:26.000 --> 00:30.000
+Try the simulation in your browser.
+No sign-up or installation. [Music ends]

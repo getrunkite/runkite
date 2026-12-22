@@ -123,7 +123,16 @@ before changing both versions. See the
 [presentation design record](../docs/internal/product-presentation.md) for
 the source references and rationale.
 
-The homepage opens with a [browser-only refund example](index.html#refund-demo).
+The [product tour](index.html#product-video) shows a managed run and three
+sample Admin views. Keep the [execution diagram](index.html#execution)
+immediately below the introduction, before the vLLM guide. Both videos use
+relative MP4 and poster paths with native controls and no automatic playback.
+The tour is silent. The approval film has a caption track. Keep both text
+transcripts in the HTML. Check playback, seeking and captions under both
+the site root and the Pages prefix before deployment.
+
+The [browser-only refund example](index.html#refund-demo) follows the guide.
+Its companion [film](index.html#approval-video) shows the earlier layout.
 The decision, tool call and bank receipt stay separate. `refund-demo.js`
 changes the $500 decision and explains why no call followed. Replay resets
 that decision. The fixed $99 comparison uses native `details` so visitors

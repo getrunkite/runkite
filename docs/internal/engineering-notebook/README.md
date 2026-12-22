@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 22 homepage tour
+
+[How to introduce the control plane](../product-presentation.md) records
+why the managed path now comes before the vLLM guide and the approval
+example. It distinguishes the recorded Admin samples from a single trace
+and explains how the two sites serve the films independently.
+
 ## December 22 refund evidence
 
 [Why can an approved refund stay unsent?](../homepage-refund-demo.md)

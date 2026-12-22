@@ -10,10 +10,10 @@ Admin UI. Separate Python or Node.js runners execute your agent's SDK loop.
 
 [Quick start](#quick-start) · [Website](https://getrunkite.com/) · [Documentation](https://getrunkite.com/support/) · [Examples](examples/) · [Downloads](https://getrunkite.com/downloads/)
 
-[Try the $500 refund](https://getrunkite.com/#refund-demo) or
-[open it on GitHub Pages](https://getrunkite.github.io/runkite/#refund-demo).
-Approve or deny a request, then compare it with a $99 refund. See which
-call reached the fake bank. No installation or account needed.
+[Watch the 24-second tour](https://getrunkite.com/#product-video) or
+[follow a run from client to runner](https://getrunkite.com/#execution).
+For a tool approval example, [try the $500 refund](https://getrunkite.com/#refund-demo)
+and compare it with a $99 call. No installation or account needed.
 
 **Alternate website:** [getrunkite.github.io/runkite](https://getrunkite.github.io/runkite/)
 serves the docs, recorded previews and verified downloads independently of the

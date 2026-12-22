@@ -24,9 +24,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./brand.css?v=20260925" />
-    <link rel="stylesheet" href="./landing.css?v=20261219-refund" />
+    <link rel="stylesheet" href="./landing.css?v=20261222-tour" />
     <link rel="stylesheet" href="./execution-flow.css?v=20261108-playback" />
     <link rel="stylesheet" href="./refund-demo.css" />
+    <script src="./tour.js" defer></script>
     <script src="./refund-demo.js" defer></script>
     <script src="./landing.js?v=20261108-playback" defer></script>
     <script src="./product-tour.js?v=20261118-product" defer></script>
@@ -47,223 +48,41 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <a class="release-link" href="./downloads/"><span class="release-dot" aria-hidden="true"></span> v0.12.0 <span class="release-separator" aria-hidden="true">/</span> Built to run on your infrastructure <span aria-hidden="true">↗</span></a>
+            <a class="release-link" href="./downloads/"><span class="release-dot" aria-hidden="true"></span> v0.12.0 <span class="release-separator" aria-hidden="true">/</span> Linux and macOS downloads <span aria-hidden="true">↗</span></a>
             <p class="eyebrow">The self-hosted agent control plane</p>
             <h1 id="hero-title">Your agents.<br /><em>One control plane.</em></h1>
-            <p class="hero-lede">Run agents across frameworks. Hold sensitive tool calls for human approval and trace what happened, even if a worker fails.</p>
+            <p class="hero-lede">Run Python and TypeScript agents on your infrastructure. Stream events, review sensitive tool calls and trace each run across frameworks.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="./setup/">Build a local agent <span aria-hidden="true">→</span></a>
-              <a class="btn btn-ghost" href="#refund-demo">Try the $500 refund <span aria-hidden="true">↓</span></a>
-              <a class="btn btn-ghost" href="#operations">See the product <span aria-hidden="true">↓</span></a>
+              <a class="btn btn-ghost" href="#execution">See how it works <span aria-hidden="true">↓</span></a>
             </div>
             <p class="hero-footnote">Apache-2.0. Self-hosted. Keep your SDK and model loop.</p>
             <div class="hero-shortcuts">
               <a class="hero-flow-link" href="./support/install.html">Installation guide <span aria-hidden="true">→</span></a>
-              <a class="hero-flow-link" href="#execution">See how Runkite works <span aria-hidden="true">↓</span></a>
-              <a class="hero-flow-link" href="#packages">Packages and downloads <span aria-hidden="true">↓</span></a>
+              <a class="hero-flow-link" href="#refund-demo">Try an example <span aria-hidden="true">↓</span></a>
+              <a class="hero-flow-link" href="#packages">Packages <span aria-hidden="true">↓</span></a>
             </div>
           </div>
-          <section id="refund-demo" class="refund" aria-labelledby="refund-title" tabindex="-1">
-            <div class="refund-bar">
-              <span>Browser simulation</span>
-              <span>Agent finished</span>
+          <figure class="film product-film" id="product-video">
+            <div class="tour-player">
+              <video id="tour-video" controls playsinline preload="none" width="1280" height="720"
+                poster="./assets/runkite-tour.jpg" src="./assets/runkite-tour.mp4" aria-label="Runkite product tour, 24 seconds, silent">
+                <a href="./assets/runkite-tour.mp4">Watch the product tour (MP4)</a>
+              </video>
+              <button type="button" id="tour-play" aria-controls="tour-video" hidden>
+                <span><span aria-hidden="true">▶</span> Watch the tour <small>0:24</small></span>
+              </button>
             </div>
-            <div class="refund-body">
-              <h2 id="refund-title">Did the <em>$500 refund</em> go through?</h2>
-              <p class="refund-request"><code>pending_agent</code> requested <code>bank.refund</code> for the vendor in run 0042.
-                Refunds of $100 or more require approval.</p>
-              <dl class="refund-trail" aria-label="$500 refund, run 0042">
-                <div class="refund-review">
-                  <dt>Decision</dt>
-                  <dd><strong id="refund-decision">On hold</strong><small>Request R-42</small></dd>
-                </div>
-                <div>
-                  <dt>Tool call</dt>
-                  <dd><strong>0 calls</strong><small id="refund-reason">Awaiting review</small></dd>
-                </div>
-                <div>
-                  <dt>Bank receipt</dt>
-                  <dd><strong>None</strong><small>Refund not sent</small></dd>
-                </div>
-              </dl>
-              <div class="refund-review-box">
-                <p id="refund-result" role="status" aria-atomic="true">The agent reported the hold and stopped. Approval cannot restart this finished run.</p>
-                <div class="refund-choices" id="refund-choices" role="group" aria-labelledby="refund-result" hidden>
-                  <button type="button" id="refund-approve">Approve</button>
-                  <button type="button" id="refund-deny">Deny</button>
-                </div>
-                <button type="button" id="refund-replay" hidden><span aria-hidden="true">↻</span> Replay</button>
-              </div>
-              <details class="refund-compare">
-                <summary>Compare with a $99 refund</summary>
-                <dl class="refund-trail" aria-label="$99 refund, run 0041">
-                  <div>
-                    <dt>Decision</dt>
-                    <dd><strong>No review</strong><small>Request R-41</small></dd>
-                  </div>
-                  <div>
-                    <dt>Tool call</dt>
-                    <dd><strong>1 call</strong><small>C-41 · 10:03 UTC</small></dd>
-                  </div>
-                  <div>
-                    <dt>Bank receipt</dt>
-                    <dd><strong>None issued</strong><small>Bank replied</small></dd>
-                  </div>
-                </dl>
-                <p>The $99 request in run 0041 fell below the threshold. The fake bank acknowledged the call without issuing a receipt. IDs and times are illustrative.</p>
+            <figcaption class="film-caption">
+              <details>
+                <summary>Tour transcript</summary>
+                <p>Your app starts a managed run through Runkite. Your runner executes the agent and sends events back.</p>
+                <p>Three sample Admin views show what you can inspect. Run Detail shows the event stream and how an echo run ended. Pending shows two transfers held for review. A decision alone cannot run a tool. Audit shows the tenant, action and agent behind a separate policy decision.</p>
+                <p>Keep your SDK and run Runkite on your own infrastructure. This tour is silent.</p>
               </details>
-            </div>
-            <div class="refund-footer">
-              <span>Sample data only. No money moves.</span>
-              <a href="./support/try.html#local-compose">Run this example locally <span aria-hidden="true">→</span></a>
-            </div>
-          </section>
-        </div>
-        <div class="wrap framework-strip" aria-label="Published managed runner profiles">
-          <a class="framework-intro" href="./support/sdk-integration.html">Bring your framework <span aria-hidden="true">→</span><small>Python + TypeScript runners</small></a>
-          <ul>
-            <li><a href="./support/sdk-integration.html#managed-langgraph">LangGraph / LangGraph.js <span aria-hidden="true">→</span></a></li>
-            <li><a href="./support/sdk-integration.html#managed">Vercel AI SDK <span aria-hidden="true">→</span></a></li>
-            <li><a href="./support/sdk-integration.html#managed-microsoft">Microsoft Agent Framework <span aria-hidden="true">→</span></a></li>
-            <li><a href="./support/sdk-integration.html#managed-openai">OpenAI Agents <span aria-hidden="true">→</span></a></li>
-            <li><a href="./support/sdk-integration.html#managed-pydantic">Pydantic AI <span aria-hidden="true">→</span></a></li>
-            <li><a href="./support/sdk-integration.html#managed-google-adk">Google ADK <span aria-hidden="true">→</span></a></li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="published-guide" aria-labelledby="guide-title">
-        <div class="wrap">
-          <a class="guide-callout" href="https://vllm-sr.ai/blog/runkite-ai-sdk-semantic-router/" aria-labelledby="guide-title guide-cta" aria-describedby="guide-summary">
-            <div class="guide-brand" aria-hidden="true">
-              <span class="guide-published">Published on</span>
-              <img src="./assets/vllm-semantic-router-logo.png" alt="" width="1508" height="620" loading="lazy" />
-              <span class="guide-source">The Semantic Router blog</span>
-            </div>
-            <div class="guide-copy">
-              <p class="eyebrow">Featured integration</p>
-              <h2 id="guide-title">One Conversation,<br />Multiple Models</h2>
-              <p id="guide-summary">See Runkite's managed AI SDK runner and vLLM Semantic Router work together, with a conversation, model routing and connector policy you can run yourself.</p>
-              <span class="guide-cta" id="guide-cta">Read the integration guide <span aria-hidden="true">↗</span></span>
-            </div>
-            <span class="guide-open" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="section ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
-        <div class="wrap">
-          <div class="ecosystem-heading">
-            <div class="section-heading">
-              <p class="eyebrow">Works with your stack</p>
-              <h2 id="ecosystem-title">Your tools.<br />Connected through Runkite.</h2>
-              <p>Evaluate an agent, call it from another workflow, connect a chat UI or follow its traces. Start with a documented integration through REST, MCP, AG-UI or OTLP.</p>
-            </div>
-            <a class="inline-link" href="./support/integrations.html">Find your integration <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="ecosystem-grid">
-            <a class="ecosystem-card" href="./support/promptfoo.html">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/promptfoo.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">REST</span>
-              </span>
-              <span class="ecosystem-purpose">Evaluate agent behaviour</span>
-              <h3>promptfoo</h3>
-              <p>Send test cases through managed runs and check the returned answers before changing your agent.</p>
-              <span class="ecosystem-scope">Checkout provider · ordinary evaluations</span>
-              <span class="ecosystem-action">Set up evaluations <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="ecosystem-card" href="./support/integrations.html#callers">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/langflow.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark"><img src="./assets/integrations/trinity.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">MCP</span>
-              </span>
-              <span class="ecosystem-purpose">Call a specialist</span>
-              <h3>Langflow <span>+ Trinity</span></h3>
-              <p>Keep the surrounding workflow and invoke a Runkite-managed agent as an MCP tool.</p>
-              <span class="ecosystem-scope">Checkout client recipe and specialist bridge</span>
-              <span class="ecosystem-action">Choose an MCP caller <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="ecosystem-card" href="./support/integrations.html#interfaces">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/ag-ui.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/ai-sdk.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">Text stream</span>
-              </span>
-              <span class="ecosystem-purpose">Connect your chat UI</span>
-              <h3>AG-UI <span>+ AI SDK UI</span></h3>
-              <p>Present managed text responses in your app, with retained replay, reconnect and explicit Stop.</p>
-              <span class="ecosystem-scope">Checkout bridges · app-owned routes</span>
-              <span class="ecosystem-action">Connect a frontend <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="ecosystem-card" href="./support/integrations.html#tracing">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/langfuse.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/opentelemetry.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">OTLP</span>
-              </span>
-              <span class="ecosystem-purpose">Follow the traces</span>
-              <h3>Langfuse <span>+ OTLP backends</span></h3>
-              <p>Send operational spans to your own observability backend using the existing OTLP exporters.</p>
-              <span class="ecosystem-scope">Exporter configuration · native Langfuse check</span>
-              <span class="ecosystem-action">Configure trace export <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="ecosystem-card" href="./support/integrations.html#routing">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--wide"><img src="./assets/vllm-semantic-router-logo.png" alt="" width="1508" height="620" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">Model API</span>
-              </span>
-              <span class="ecosystem-purpose">Route model requests</span>
-              <h3>vLLM Semantic Router</h3>
-              <p>Let the runner's model client use Semantic Router while Runkite manages the agent's execution.</p>
-              <span class="ecosystem-scope">Published walkthrough · external model router</span>
-              <span class="ecosystem-action">Explore the routing setup <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="ecosystem-card" href="./support/integrations.html#recipes">
-              <span class="ecosystem-visual">
-                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark"><img src="./assets/integrations/cline.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--phoenix"><img src="./assets/integrations/phoenix.svg" alt="" width="24" height="24" loading="lazy" /></span><span class="ecosystem-mark"><img src="./assets/integrations/github.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
-                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">MCP / OTLP</span>
-              </span>
-              <span class="ecosystem-purpose">Use existing protocols</span>
-              <h3>Cline, Phoenix <span>+ GitHub MCP</span></h3>
-              <p>Connect an MCP caller, choose an OTLP receiver or configure an outgoing tool connector.</p>
-              <span class="ecosystem-scope">Configuration recipes · separate setup checks</span>
-              <span class="ecosystem-action">Browse the recipes <span aria-hidden="true">→</span></span>
-            </a>
-          </div>
-          <p class="ecosystem-note">Each guide explains setup, tested scope and limits. Caller and UI examples are source-checkout code; trace and connector recipes use existing protocol support. Explore the <a href="./support/sdk-integration.html">framework runner profiles</a> or the separate <a href="./support/integrations.html#experimental">OpenShell sandbox experiment</a>.</p>
-        </div>
-      </section>
-
-      <section class="section operations" id="operations" aria-labelledby="operations-title">
-        <div class="wrap">
-          <div class="section-heading"><p class="eyebrow">See the operational side</p><h2 id="operations-title">An answer is only<br />part of the story.</h2><p>When an agent starts doing work, you need to inspect its runs, review sensitive connector calls and follow the decisions behind them. That is the layer Runkite adds.</p></div>
-          <div class="product-tour" id="product-tour">
-            <div class="tour-controls" data-tour-controls hidden>
-              <button type="button" id="tour-run-tab" data-tour-tab aria-controls="tour-run"><span class="tour-number" aria-hidden="true">01</span><span><strong>Inspect the run</strong><small>Input, output and event history.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
-              <button type="button" id="tour-review-tab" data-tour-tab aria-controls="tour-review"><span class="tour-number" aria-hidden="true">02</span><span><strong>Review the request</strong><small>A person at the decision point.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
-              <button type="button" id="tour-audit-tab" data-tour-tab aria-controls="tour-audit"><span class="tour-number" aria-hidden="true">03</span><span><strong>Follow the decision</strong><small>Policy records you can inspect.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
-            </div>
-            <div class="tour-panels">
-              <section class="tour-panel" id="tour-run" data-tour-panel>
-                <div class="tour-panel-copy"><p class="tour-kicker">Managed execution</p><h3>Keep the run after the stream ends.</h3><p>Inspect a managed run's input, result and retained events in Admin. Run and thread records live at the plane, while your framework executes on a separate worker.</p><a class="inline-link" href="./support/runs.html">Runs and threads <span aria-hidden="true">→</span></a></div>
-                <figure><img src="./assets/ui-run-detail.png" alt="Recorded sample Run Detail screen showing a successful echo run and its lifecycle, values, updates and end events." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-run-detail.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
-              </section>
-              <section class="tour-panel" id="tour-review" data-tour-panel>
-                <div class="tour-panel-copy"><p class="tour-kicker">Human approval</p><h3>Review a concrete operation.</h3><p>Marked connector calls can wait for approval. Review the request in Admin or use tenant-scoped review access. The Pending screen below shows two distinct sample requests.</p><a class="inline-link" href="./support/tenant-review.html">Reviewer access and approvals <span aria-hidden="true">→</span></a></div>
-                <figure><img src="./assets/ui-pending.png" alt="Recorded sample Pending screen showing two separate bank transfer requests awaiting review, with tenant, agent, tool and argument digest." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-pending.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
-              </section>
-              <section class="tour-panel" id="tour-audit" data-tour-panel>
-                <div class="tour-panel-copy"><p class="tour-kicker">Policy audit</p><h3>Look beyond the final answer.</h3><p>Inspect recorded policy decisions by tenant, agent and action. SQL audit records decisions. Separate, opt-in connector action evidence records outgoing MCP attempts and observed responses.</p><a class="inline-link" href="./support/connector-actions.html">Audit and action evidence <span aria-hidden="true">→</span></a></div>
-                <figure><img src="./assets/ui-audit.png" alt="Recorded sample Audit screen with tenant and decision filters and an allowed break-glass mint decision. This is policy audit, not the connector action evidence screen." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-audit.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
-              </section>
-            </div>
-          </div>
-          <div class="operation-list">
-            <article><span class="operation-number" aria-hidden="true">01</span><div><h3>Credentials resolved at the gate.</h3><p>Use configured environment, file or Vault references. The MCP proxy resolves and injects connector credentials on the way out. Non-MCP sessions can return credentials to the runner.</p><a href="./support/secrets.html">Credentials and Vault <span aria-hidden="true">→</span></a></div></article>
-            <article><span class="operation-number" aria-hidden="true">02</span><div><h3>Approval for this call, to this target.</h3><p>Managed approvals bind to the requested arguments and configured connector target. Configure tenant reviewers, requester separation and distinct-reviewer quorum where needed.</p><a href="./support/tenant-review.html">Review controls <span aria-hidden="true">→</span></a></div></article>
-            <article><span class="operation-number" aria-hidden="true">03</span><div><h3>Recover work after worker loss.</h3><p>Recover managed assignments and reject superseded attempts. Supported adapters retain committed turns. External tool effects still need application-level idempotency.</p><a href="./support/checkpoints.html">Recovery and its limits <span aria-hidden="true">→</span></a><p><a href="./support/run-recovery.html">v0.11.0: choose per-agent crash recovery <span aria-hidden="true">→</span></a></p></div></article>
-            <article><span class="operation-number" aria-hidden="true">04</span><div><h3>Track usage. Set admission caps.</h3><p>Track reported tokens and estimated cost. Managed-run admission checks caps and reservations. Usage records distinguish unknown from reported zero.</p><a href="./support/finops.html">Usage and spend controls <span aria-hidden="true">→</span></a></div></article>
-          </div>
-          <p class="tour-boundary">Connector controls apply to calls that use Runkite's gate. Local tools and direct model calls do not automatically pass through it. An observed response does not prove an external business effect. <a href="./support/limitations.html">Read the boundaries</a>.</p>
+              <a href="#operations">Explore Admin <span aria-hidden="true">↓</span></a>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -271,9 +90,9 @@
         <div class="wrap">
           <div class="execution-heading">
             <div>
-              <p class="eyebrow">Follow the complete managed path</p>
+              <p class="eyebrow">Interactive diagram</p>
               <h2 id="execution-title">From client to agent execution.<br />One control plane.</h2>
-              <p>Start with the original LangGraph SDK client path, then look inside the framework runner. These are two views of the same Runkite-managed system.</p>
+              <p>Follow a run from your app to the runner and back. Switch views to see where the runner calls a model or requests a tool.</p>
             </div>
           </div>
           <div class="execution-controls" role="group" aria-label="Execution views" hidden>
@@ -400,6 +219,228 @@
           </figure>
           </div>
           <p class="execution-boundary">Keeping the model loop in your app instead? The separate <a href="./support/sdk-integration.html#app-owned">tool decision API</a> governs individual operations without creating a Runkite thread or run.</p>
+        </div>
+        <div class="wrap framework-strip" aria-label="Published managed runner profiles">
+          <a class="framework-intro" href="./support/sdk-integration.html">Bring your framework <span aria-hidden="true">→</span><small>Python + TypeScript runners</small></a>
+          <ul>
+            <li><a href="./support/sdk-integration.html#managed-langgraph">LangGraph / LangGraph.js <span aria-hidden="true">→</span></a></li>
+            <li><a href="./support/sdk-integration.html#managed">Vercel AI SDK <span aria-hidden="true">→</span></a></li>
+            <li><a href="./support/sdk-integration.html#managed-microsoft">Microsoft Agent Framework <span aria-hidden="true">→</span></a></li>
+            <li><a href="./support/sdk-integration.html#managed-openai">OpenAI Agents <span aria-hidden="true">→</span></a></li>
+            <li><a href="./support/sdk-integration.html#managed-pydantic">Pydantic AI <span aria-hidden="true">→</span></a></li>
+            <li><a href="./support/sdk-integration.html#managed-google-adk">Google ADK <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="published-guide" aria-labelledby="guide-title">
+        <div class="wrap">
+          <a class="guide-callout" href="https://vllm-sr.ai/blog/runkite-ai-sdk-semantic-router/" aria-labelledby="guide-title guide-cta" aria-describedby="guide-summary">
+            <div class="guide-brand" aria-hidden="true">
+              <span class="guide-published">Published on</span>
+              <img src="./assets/vllm-semantic-router-logo.png" alt="" width="1508" height="620" loading="lazy" />
+              <span class="guide-source">The Semantic Router blog</span>
+            </div>
+            <div class="guide-copy">
+              <p class="eyebrow">Featured integration</p>
+              <h2 id="guide-title">One Conversation,<br />Multiple Models</h2>
+              <p id="guide-summary">See Runkite's managed AI SDK runner and vLLM Semantic Router work together, with a conversation, model routing and connector policy you can run yourself.</p>
+              <span class="guide-cta" id="guide-cta">Read the integration guide <span aria-hidden="true">↗</span></span>
+            </div>
+            <span class="guide-open" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="wrap approval-example">
+        <section id="refund-demo" class="refund" aria-labelledby="refund-title" tabindex="-1">
+          <div class="refund-bar">
+            <span>Interactive example</span>
+            <span>Agent finished</span>
+          </div>
+          <div class="refund-body">
+            <h2 id="refund-title">Did the <em>$500 refund</em> go through?</h2>
+            <p class="refund-request"><code>pending_agent</code> requested <code>bank.refund</code> for the vendor in run 0042.
+              Refunds of $100 or more require approval.</p>
+            <dl class="refund-trail" aria-label="$500 refund, run 0042">
+              <div class="refund-review">
+                <dt>Decision</dt>
+                <dd><strong id="refund-decision">On hold</strong><small>Request R-42</small></dd>
+              </div>
+              <div>
+                <dt>Tool call</dt>
+                <dd><strong>0 calls</strong><small id="refund-reason">Awaiting review</small></dd>
+              </div>
+              <div>
+                <dt>Bank receipt</dt>
+                <dd><strong>None</strong><small>Refund not sent</small></dd>
+              </div>
+            </dl>
+            <div class="refund-review-box">
+              <p id="refund-result" role="status" aria-atomic="true">The agent reported the hold and stopped. Approval cannot restart this finished run.</p>
+              <div class="refund-choices" id="refund-choices" role="group" aria-labelledby="refund-result" hidden>
+                <button type="button" id="refund-approve">Approve</button>
+                <button type="button" id="refund-deny">Deny</button>
+              </div>
+              <button type="button" id="refund-replay" hidden><span aria-hidden="true">↻</span> Replay</button>
+            </div>
+            <details class="refund-compare">
+              <summary>Compare with a $99 refund</summary>
+              <dl class="refund-trail" aria-label="$99 refund, run 0041">
+                <div>
+                  <dt>Decision</dt>
+                  <dd><strong>No review</strong><small>Request R-41</small></dd>
+                </div>
+                <div>
+                  <dt>Tool call</dt>
+                  <dd><strong>1 call</strong><small>C-41 · 10:03 UTC</small></dd>
+                </div>
+                <div>
+                  <dt>Bank receipt</dt>
+                  <dd><strong>None issued</strong><small>Bank replied</small></dd>
+                </div>
+              </dl>
+              <p>The $99 request in run 0041 fell below the threshold. The fake bank acknowledged the call without issuing a receipt. IDs and times are illustrative.</p>
+            </details>
+          </div>
+          <div class="refund-footer">
+            <span>Browser simulation. No money moves.</span>
+            <a href="./support/try.html#local-compose">Run this example locally <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <figure class="film example-film" id="approval-video">
+          <p class="eyebrow">Video example · Tool approvals</p>
+          <h2 id="example-title">What happens after approval?</h2>
+          <video controls playsinline preload="none" width="1280" height="720"
+            poster="./assets/refund-example.jpg" src="./assets/refund-example.mp4" aria-labelledby="example-title">
+            <track kind="captions" src="./assets/refund-example.vtt" srclang="en" label="English" />
+            <a href="./assets/refund-example.mp4">Watch the approval example (MP4)</a>
+          </video>
+          <figcaption>
+            <p>This 30-second film shows an earlier version of the simulation and a local test with a fake bank. Try both decisions and compare the tool calls.</p>
+            <details>
+              <summary>Video transcript</summary>
+              <p>Music and clicks accompany the on-screen text. An agent requests a $500 refund. The rule requires review at $100 or more. The agent reports the hold and finishes.</p>
+              <p>Approve records the decision. The finished agent never sends the refund. Replay and Deny also leave the bank with zero calls, this time because the reviewer refused.</p>
+              <p>A separate local test shows the saved approval in Admin. Neither $500 request nor the denied $100 request reaches the fake bank. A $99 request reaches it once. No real money moves.</p>
+            </details>
+          </figcaption>
+        </figure>
+      </div>
+
+      <section class="section ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
+        <div class="wrap">
+          <div class="ecosystem-heading">
+            <div class="section-heading">
+              <p class="eyebrow">Works with your stack</p>
+              <h2 id="ecosystem-title">Your tools.<br />Connected through Runkite.</h2>
+              <p>Evaluate an agent, call it from another workflow, connect a chat UI or follow its traces. Start with a documented integration through REST, MCP, AG-UI or OTLP.</p>
+            </div>
+            <a class="inline-link" href="./support/integrations.html">Find your integration <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="ecosystem-grid">
+            <a class="ecosystem-card" href="./support/promptfoo.html">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/promptfoo.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">REST</span>
+              </span>
+              <span class="ecosystem-purpose">Evaluate agent behaviour</span>
+              <h3>promptfoo</h3>
+              <p>Send test cases through managed runs and check the returned answers before changing your agent.</p>
+              <span class="ecosystem-scope">Checkout provider · ordinary evaluations</span>
+              <span class="ecosystem-action">Set up evaluations <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="ecosystem-card" href="./support/integrations.html#callers">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/langflow.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark"><img src="./assets/integrations/trinity.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">MCP</span>
+              </span>
+              <span class="ecosystem-purpose">Call a specialist</span>
+              <h3>Langflow <span>+ Trinity</span></h3>
+              <p>Keep the surrounding workflow and invoke a Runkite-managed agent as an MCP tool.</p>
+              <span class="ecosystem-scope">Checkout client recipe and specialist bridge</span>
+              <span class="ecosystem-action">Choose an MCP caller <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="ecosystem-card" href="./support/integrations.html#interfaces">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/ag-ui.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/ai-sdk.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">Text stream</span>
+              </span>
+              <span class="ecosystem-purpose">Connect your chat UI</span>
+              <h3>AG-UI <span>+ AI SDK UI</span></h3>
+              <p>Present managed text responses in your app, with retained replay, reconnect and explicit Stop.</p>
+              <span class="ecosystem-scope">Checkout bridges · app-owned routes</span>
+              <span class="ecosystem-action">Connect a frontend <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="ecosystem-card" href="./support/integrations.html#tracing">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/langfuse.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--light"><img src="./assets/integrations/opentelemetry.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">OTLP</span>
+              </span>
+              <span class="ecosystem-purpose">Follow the traces</span>
+              <h3>Langfuse <span>+ OTLP backends</span></h3>
+              <p>Send operational spans to your own observability backend using the existing OTLP exporters.</p>
+              <span class="ecosystem-scope">Exporter configuration · native Langfuse check</span>
+              <span class="ecosystem-action">Configure trace export <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="ecosystem-card" href="./support/integrations.html#routing">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark ecosystem-mark--wide"><img src="./assets/vllm-semantic-router-logo.png" alt="" width="1508" height="620" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">Model API</span>
+              </span>
+              <span class="ecosystem-purpose">Route model requests</span>
+              <h3>vLLM Semantic Router</h3>
+              <p>Let the runner's model client use Semantic Router while Runkite manages the agent's execution.</p>
+              <span class="ecosystem-scope">Published walkthrough · external model router</span>
+              <span class="ecosystem-action">Explore the routing setup <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="ecosystem-card" href="./support/integrations.html#recipes">
+              <span class="ecosystem-visual">
+                <span class="ecosystem-marks" aria-hidden="true"><span class="ecosystem-mark"><img src="./assets/integrations/cline.svg" alt="" width="36" height="36" loading="lazy" /></span><span class="ecosystem-mark ecosystem-mark--phoenix"><img src="./assets/integrations/phoenix.svg" alt="" width="24" height="24" loading="lazy" /></span><span class="ecosystem-mark"><img src="./assets/integrations/github.svg" alt="" width="36" height="36" loading="lazy" /></span></span>
+                <span class="ecosystem-wire" aria-hidden="true"></span><span class="ecosystem-transport">MCP / OTLP</span>
+              </span>
+              <span class="ecosystem-purpose">Use existing protocols</span>
+              <h3>Cline, Phoenix <span>+ GitHub MCP</span></h3>
+              <p>Connect an MCP caller, choose an OTLP receiver or configure an outgoing tool connector.</p>
+              <span class="ecosystem-scope">Configuration recipes · separate setup checks</span>
+              <span class="ecosystem-action">Browse the recipes <span aria-hidden="true">→</span></span>
+            </a>
+          </div>
+          <p class="ecosystem-note">Each guide explains setup, tested scope and limits. Caller and UI examples are source-checkout code; trace and connector recipes use existing protocol support. Explore the <a href="./support/sdk-integration.html">framework runner profiles</a> or the separate <a href="./support/integrations.html#experimental">OpenShell sandbox experiment</a>.</p>
+        </div>
+      </section>
+
+      <section class="section operations" id="operations" aria-labelledby="operations-title">
+        <div class="wrap">
+          <div class="section-heading"><p class="eyebrow">See the operational side</p><h2 id="operations-title">An answer is only<br />part of the story.</h2><p>When an agent starts doing work, you need to inspect its runs, review sensitive connector calls and follow the decisions behind them. That is the layer Runkite adds.</p></div>
+          <div class="product-tour" id="product-tour">
+            <div class="tour-controls" data-tour-controls hidden>
+              <button type="button" id="tour-run-tab" data-tour-tab aria-controls="tour-run"><span class="tour-number" aria-hidden="true">01</span><span><strong>Inspect the run</strong><small>Input, output and event history.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
+              <button type="button" id="tour-review-tab" data-tour-tab aria-controls="tour-review"><span class="tour-number" aria-hidden="true">02</span><span><strong>Review the request</strong><small>A person at the decision point.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
+              <button type="button" id="tour-audit-tab" data-tour-tab aria-controls="tour-audit"><span class="tour-number" aria-hidden="true">03</span><span><strong>Follow the decision</strong><small>Policy records you can inspect.</small></span><span class="tour-arrow" aria-hidden="true">→</span></button>
+            </div>
+            <div class="tour-panels">
+              <section class="tour-panel" id="tour-run" data-tour-panel>
+                <div class="tour-panel-copy"><p class="tour-kicker">Managed execution</p><h3>Keep the run after the stream ends.</h3><p>Inspect a managed run's input, result and retained events in Admin. Run and thread records live at the plane, while your framework executes on a separate worker.</p><a class="inline-link" href="./support/runs.html">Runs and threads <span aria-hidden="true">→</span></a></div>
+                <figure><img src="./assets/ui-run-detail.png" alt="Recorded sample Run Detail screen showing a successful echo run and its lifecycle, values, updates and end events." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-run-detail.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
+              </section>
+              <section class="tour-panel" id="tour-review" data-tour-panel>
+                <div class="tour-panel-copy"><p class="tour-kicker">Human approval</p><h3>Review a concrete operation.</h3><p>Marked connector calls can wait for approval. Review the request in Admin or use tenant-scoped review access. The Pending screen below shows two distinct sample requests.</p><a class="inline-link" href="./support/tenant-review.html">Reviewer access and approvals <span aria-hidden="true">→</span></a></div>
+                <figure><img src="./assets/ui-pending.png" alt="Recorded sample Pending screen showing two separate bank transfer requests awaiting review, with tenant, agent, tool and argument digest." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-pending.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
+              </section>
+              <section class="tour-panel" id="tour-audit" data-tour-panel>
+                <div class="tour-panel-copy"><p class="tour-kicker">Policy audit</p><h3>Look beyond the final answer.</h3><p>Inspect recorded policy decisions by tenant, agent and action. SQL audit records decisions. Separate, opt-in connector action evidence records outgoing MCP attempts and observed responses.</p><a class="inline-link" href="./support/connector-actions.html">Audit and action evidence <span aria-hidden="true">→</span></a></div>
+                <figure><img src="./assets/ui-audit.png" alt="Recorded sample Audit screen with tenant and decision filters and an allowed break-glass mint decision. This is policy audit, not the connector action evidence screen." width="1280" height="800" loading="lazy" /><figcaption>Recorded Admin capture with sample data. <a href="./assets/ui-audit.png">View full-size image <span aria-hidden="true">→</span></a></figcaption></figure>
+              </section>
+            </div>
+          </div>
+          <div class="operation-list">
+            <article><span class="operation-number" aria-hidden="true">01</span><div><h3>Credentials resolved at the gate.</h3><p>Use configured environment, file or Vault references. The MCP proxy resolves and injects connector credentials on the way out. Non-MCP sessions can return credentials to the runner.</p><a href="./support/secrets.html">Credentials and Vault <span aria-hidden="true">→</span></a></div></article>
+            <article><span class="operation-number" aria-hidden="true">02</span><div><h3>Approval for this call, to this target.</h3><p>Managed approvals bind to the requested arguments and configured connector target. Configure tenant reviewers, requester separation and distinct-reviewer quorum where needed.</p><a href="./support/tenant-review.html">Review controls <span aria-hidden="true">→</span></a></div></article>
+            <article><span class="operation-number" aria-hidden="true">03</span><div><h3>Recover work after worker loss.</h3><p>Recover managed assignments and reject superseded attempts. Supported adapters retain committed turns. External tool effects still need application-level idempotency.</p><a href="./support/checkpoints.html">Recovery and its limits <span aria-hidden="true">→</span></a><p><a href="./support/run-recovery.html">v0.11.0: choose per-agent crash recovery <span aria-hidden="true">→</span></a></p></div></article>
+            <article><span class="operation-number" aria-hidden="true">04</span><div><h3>Track usage. Set admission caps.</h3><p>Track reported tokens and estimated cost. Managed-run admission checks caps and reservations. Usage records distinguish unknown from reported zero.</p><a href="./support/finops.html">Usage and spend controls <span aria-hidden="true">→</span></a></div></article>
+          </div>
+          <p class="tour-boundary">Connector controls apply to calls that use Runkite's gate. Local tools and direct model calls do not automatically pass through it. An observed response does not prove an external business effect. <a href="./support/limitations.html">Read the boundaries</a>.</p>
         </div>
       </section>
 

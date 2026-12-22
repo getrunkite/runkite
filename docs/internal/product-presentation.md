@@ -5,7 +5,28 @@ website and onboarding guidance, not the control plane or a published package.
 The question behind it was whether a visitor could see the work the product
 already does, before having to understand its protocols.
 
-## Lead with the job, then explain the system
+## December 22 update for v0.12.0
+
+The refund filled half the opening screen. That made a single connector
+policy look like the scope of the product. The [24-second tour](../../site/index.html#product-video)
+now starts with the app, control plane and runner. The next three scenes
+use independent Run Detail, Pending and Audit samples. They illustrate
+different tasks and must never be presented as one correlated trace.
+
+The [execution diagram](../../site/index.html#execution) immediately follows
+the introduction. Visitors can switch from the client view to the runner
+before seeing a specific model routing integration. The
+[approval example](homepage-refund-demo.md) then lets them test a decision.
+The recorded Admin walkthrough and the detailed operations panels keep
+their original anchors.
+
+Both films are self-hosted 1280 × 720 H.264 files. Each host serves its
+own posters, captions and media so shared links work independently.
+Native controls, HTML transcripts and explicit playback avoid an external
+player, autoplay and a required video download on first visit. Recheck the
+captions against the recording if the example changes again.
+
+## November rationale for the earlier order
 
 The homepage already had two useful execution animations and an accurate
 managed versus app-owned comparison. Its strongest visual material arrived

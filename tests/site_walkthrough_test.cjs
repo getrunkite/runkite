@@ -34,6 +34,38 @@ function walkthrough(options = {}) {
   };
 }
 
+test("the product film only starts on request and a blocked start can be retried", async () => {
+  const film = fs.readFileSync(path.join(__dirname, "../site/tour.js"), "utf8");
+  const button = element();
+  const video = element();
+  let calls = 0;
+  let focused;
+  button.hidden = true;
+  button.focus = () => { focused = button; };
+  video.focus = () => { focused = video; };
+  video.controls = true;
+  video.paused = true;
+  video.canPlayType = () => "";
+  video.play = async () => {
+    if (++calls === 1) throw new Error("blocked");
+    video.paused = false;
+  };
+  const document = { getElementById: id => id === "tour-play" ? button : video };
+  vm.runInNewContext(film, { document });
+  assert.ok(video.controls && button.hidden);
+  video.canPlayType = () => "probably";
+  vm.runInNewContext(film, { document });
+  assert.equal(calls, 0);
+  assert.ok(!video.controls && !button.hidden);
+  button.events.get("click")();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(!button.hidden && !video.controls);
+  assert.equal(focused, button);
+  button.events.get("click")();
+  assert.equal(focused, video);
+  assert.ok(button.hidden && video.controls && !video.paused);
+});
+
 test("walkthrough starts playing with a visible Pause control", () => {
   const page = walkthrough();
   assert.equal(page.image.src, "./assets/admin-walkthrough.gif");

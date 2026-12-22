@@ -252,7 +252,7 @@ def fetch(task, allowed_origin, limiter):
                 if expected:
                     if total != expected.stat().st_size or result["sha256"] != task["sha256"]:
                         result["errors"].append("response bytes differ from verified local file")
-                    types = {".html": {"text/html"}, ".css": {"text/css"}, ".js": {"text/javascript", "application/javascript"}, ".json": {"application/json"}, ".svg": {"image/svg+xml"}, ".png": {"image/png"}, ".jpg": {"image/jpeg"}, ".gif": {"image/gif"}}
+                    types = {".html": {"text/html"}, ".css": {"text/css"}, ".js": {"text/javascript", "application/javascript"}, ".json": {"application/json"}, ".svg": {"image/svg+xml"}, ".png": {"image/png"}, ".jpg": {"image/jpeg"}, ".gif": {"image/gif"}, ".mp4": {"video/mp4"}, ".vtt": {"text/vtt"}}
                     if expected.suffix in types and result["content_type"] not in types[expected.suffix]:
                         result["errors"].append("unexpected Content-Type")
                     if task["kind"] == "archive":

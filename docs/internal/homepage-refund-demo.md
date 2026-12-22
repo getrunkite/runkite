@@ -49,8 +49,15 @@ A graph interrupt has a different resume path. See the
 The setup builder produces a working echo project. Echo answers whether the
 runner responds. The refund answers a different question visitors often have
 before installing anything. What did the successful run actually do?
+The [product tour](../../site/index.html#product-video) and the
+[managed path](../../site/index.html#execution) now introduce Runkite first.
+The interactive example sits beside the [original short film](../../site/index.html#approval-video)
+on wide screens. On phones, the decision comes first so existing
+`#refund-demo` links land on the controls. The film shows the earlier
+layout and a separate local test. The newer UI separates the tool call
+and receipt so that a successful agent run cannot be read as proof of payment.
 The [recorded Admin walkthrough](../../site/index.html#demo) remains available
-below the example. See the [earlier presentation decisions](product-presentation.md).
+below the example. See the [presentation decisions](product-presentation.md).
 
 The page uses fixed sample data. Running a shared backend would introduce
 real credentials, tenant isolation and cleanup work just to illustrate a

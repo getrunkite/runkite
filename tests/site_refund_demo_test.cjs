@@ -9,6 +9,36 @@ const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 const script = fs.readFileSync(path.join(site, "refund-demo.js"), "utf8");
 const section = html.match(/<section id="refund-demo"[\s\S]*?<\/section>/)[0];
 
+test("the control plane and execution diagram introduce the product before the example", () => {
+  const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+  assert.match(hero, /href="#execution"/);
+  assert.match(hero, /href="#refund-demo"/);
+  assert.doesNotMatch(hero, /\$500|bank\.refund/);
+  assert.match(html.slice(html.indexOf(hero) + hero.length), /^\s*<section [^>]*id="execution"/);
+  assert.ok(html.indexOf('id="execution"') < html.indexOf('id="guide-title"'));
+  assert.ok(html.indexOf('id="guide-title"') < html.indexOf(section));
+  assert.match(section, /Interactive example/);
+  assert.match(section, /tabindex="-1"/);
+  assert.ok(html.indexOf('id="approval-video"') > html.indexOf(section));
+});
+
+test("both films use local media, native controls and a readable transcript", () => {
+  const films = [...html.matchAll(/<figure class="film [^>]+>[\s\S]*?<\/figure>/g)];
+  assert.equal(films.length, 2);
+  for (const [i, name] of ["runkite-tour", "refund-example"].entries()) {
+    const film = films[i][0];
+    const video = film.match(/<video\b[^>]*>/)[0];
+    assert.match(video, /\bcontrols\b/);
+    assert.match(video, /\bplaysinline\b/);
+    assert.match(video, /preload="none"/);
+    assert.doesNotMatch(video, /\bautoplay\b/);
+    assert.ok(video.includes('src="./assets/' + name + '.mp4"'));
+    assert.ok(video.includes('poster="./assets/' + name + '.jpg"'));
+    assert.match(film, /<summary>[^<]*transcript<\/summary>/);
+  }
+  assert.match(films[1][0], /kind="captions" src="\.\/assets\/refund-example\.vtt"/);
+});
+
 function openDemo(missing) {
   const elements = {};
   let focus;
