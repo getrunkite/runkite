@@ -123,6 +123,21 @@
           Retrying the original $500 reaches the bank once. Trying again requires another review.
           The test measures tool dispatch and leaves payment settlement outside its scope.</p>
 
+        <h2 id="refund-timeout">Why can a refund be confirmed after a timeout?</h2>
+        <p>In the <a href="../#refund-timeout">dropped response simulation</a>, the bank records the
+          refund before the connection closes. The agent cannot tell from the timeout whether
+          the write took effect. The demo shows <strong>Unconfirmed</strong> until a separate
+          read of the bank's ledger finds the matching refund.</p>
+        <p>The application supplies <code>RF-0044</code> as the refund reference and idempotency key
+          before review. Runkite's approval ID identifies the decision and the action ID identifies
+          an attempt. Only the provider can enforce its own duplicate protection.</p>
+        <p>The <a href="try.html#refund-timeout-test">local Go test</a> sends a managed MCP call
+          with SQL action evidence enabled. The browser illustrates a timeout. The test closes
+          the connection immediately after the write and checks for HTTP 502 from the proxy.
+          The application reads the fake bank record twice.
+          Both reads confirm the same refund and leave the original
+          <a href="connector-actions.html#unknown">unknown outcome</a> intact.</p>
+
         <h2 id="setup-builder">From download to a verified first run</h2>
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>

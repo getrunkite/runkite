@@ -46,24 +46,7 @@ func TestRefundApprovalAmountBinding(t *testing.T) {
 				_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"content":[{"type":"text","text":"ack"}]}}`, rpc.ID)
 			}))
 			t.Cleanup(bank.Close)
-			env.s.SetConnectorRegistry(connector.NewRegistry(map[string]connector.ConnectorConfig{
-				"bank": {
-					Auth: connector.AuthConfig{Type: "api_key", APIKey: "synthetic"},
-					MCP:  &connector.MCPConfig{URL: bank.URL, Transport: "json"},
-				},
-			}))
-			// Same threshold as examples/all_agents/langgraph.json, scoped to this fixture.
-			env.s.SetPolicyEngine(policy.New(policy.Config{
-				AuditRequired: true, Auditor: policy.NewStoreAuditor(env.store), ActionEvidence: evidence,
-				Grants: []policy.Grant{{
-					ID: "demo-bank-refund", TenantID: "acme", AgentID: "agent", Connector: "bank",
-					Tools: &policy.ToolFilter{Allow: []string{"refund"}},
-				}},
-				Predicates: []policy.Predicate{{
-					ID: "refund-over-99", TenantID: "acme", AgentID: "agent", Connector: "bank", Tool: "refund",
-					Path: "amount", Op: "gte", Value: 100, Effect: policy.EffectPending,
-				}},
-			}))
+			configureRefundBank(env, bank.URL, evidence)
 
 			check := func(id, amount, status string, wantCalls int32) {
 				t.Helper()
@@ -114,12 +97,7 @@ func TestRefundApprovalAmountBinding(t *testing.T) {
 // Both a hold and an acknowledgment use HTTP 200. Read the JSON-RPC response.
 func requestRefund(t *testing.T, env *actionAPIEnv, id, amount int, wantPending bool) string {
 	t.Helper()
-	body := fmt.Sprintf(`{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"refund","arguments":{"amount":%d,"to":"vendor"}}}`, id, amount)
-	req := httptest.NewRequest(http.MethodPost, "/internal/connectors/bank/mcp", strings.NewReader(body)).WithContext(env.ctx)
-	req.SetPathValue("name", "bank")
-	attachConnectorSession(t, env.s, env.binding, "bank", req)
-	w := httptest.NewRecorder()
-	env.s.handleProxyMCPRequest(w, req)
+	w := sendRefundCall(t, env, id, []byte(fmt.Sprintf(`{"amount":%d,"to":"vendor"}`, amount)))
 	var reply struct {
 		ID     int
 		Error  *struct{ Data map[string]string }
@@ -138,4 +116,36 @@ func requestRefund(t *testing.T, env *actionAPIEnv, id, amount int, wantPending 
 		t.Fatalf("expected bank acknowledgment for $%d, got %s", amount, w.Body)
 	}
 	return ""
+}
+
+func configureRefundBank(env *actionAPIEnv, bankURL string, evidence bool) {
+	env.s.SetConnectorRegistry(connector.NewRegistry(map[string]connector.ConnectorConfig{
+		"bank": {
+			Auth: connector.AuthConfig{Type: "api_key", APIKey: "synthetic"},
+			MCP:  &connector.MCPConfig{URL: bankURL, Transport: "json"},
+		},
+	}))
+	// Same threshold as examples/all_agents/langgraph.json, scoped to this fixture.
+	env.s.SetPolicyEngine(policy.New(policy.Config{
+		AuditRequired: true, Auditor: policy.NewStoreAuditor(env.store), ActionEvidence: evidence,
+		Grants: []policy.Grant{{
+			ID: "demo-bank-refund", TenantID: "acme", AgentID: "agent", Connector: "bank",
+			Tools: &policy.ToolFilter{Allow: []string{"refund"}},
+		}},
+		Predicates: []policy.Predicate{{
+			ID: "refund-over-99", TenantID: "acme", AgentID: "agent", Connector: "bank", Tool: "refund",
+			Path: "amount", Op: "gte", Value: 100, Effect: policy.EffectPending,
+		}},
+	}))
+}
+
+func sendRefundCall(t *testing.T, env *actionAPIEnv, id int, args []byte) *httptest.ResponseRecorder {
+	t.Helper()
+	body := fmt.Sprintf(`{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"refund","arguments":%s}}`, id, args)
+	req := httptest.NewRequest(http.MethodPost, "/internal/connectors/bank/mcp", strings.NewReader(body)).WithContext(env.ctx)
+	req.SetPathValue("name", "bank")
+	attachConnectorSession(t, env.s, env.binding, "bank", req)
+	w := httptest.NewRecorder()
+	env.s.handleProxyMCPRequest(w, req)
+	return w
 }

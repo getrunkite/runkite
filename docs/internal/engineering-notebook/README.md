@@ -1,5 +1,12 @@
 # Runkite engineering notebook
 
+## December 22 dropped response experiment
+
+[Did the bank issue the refund?](../homepage-refund-demo.md#did-the-bank-issue-the-refund)
+explains why the application checks a receipt by reference after a lost
+reply. A loopback test counts refund calls, ledger entries and lookups
+separately. It also checks that the original connector evidence survives.
+
 ## December 22 refund amount experiment
 
 [Can the agent change the amount after approval?](../homepage-refund-demo.md#can-the-agent-change-the-amount-after-approval)

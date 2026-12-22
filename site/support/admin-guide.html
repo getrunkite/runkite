@@ -330,6 +330,11 @@
         <p>In the <a href="../#refund-amount">active run example</a>, the agent changes $500 to $5,000.
           Check the amount and request ID before deciding. The $5,000 request needs a separate review,
           even with the same run and recipient.</p>
+        <p>In the <a href="../#refund-timeout">dropped response example</a>, the agent sees a timeout
+          after the bank records a refund. <strong>Check bank record</strong> is a demo control.
+          For a live <a href="connector-actions.html#unknown">unknown outcome</a>, use the application's
+          refund reference to check the provider's records. Match the recipient and amount.
+          If the evidence is inconclusive, pause retries and reconcile manually.</p>
         <p class="note"><strong>Runkite v0.12.0</strong> includes <strong>Run checks</strong> in Try agent.
           The v0.11.1 starter images and binaries still use the earlier view. You can inspect Runs and Pending there.</p>
         <ol class="steps">

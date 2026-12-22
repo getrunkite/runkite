@@ -9,6 +9,7 @@ const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 const script = fs.readFileSync(path.join(site, "refund-demo.js"), "utf8");
 const section = html.match(/<section id="refund-demo"[\s\S]*?<\/section>/)[0];
 const active = html.match(/<section id="refund-amount"[\s\S]*?<\/section>/)[0];
+const timeout = html.match(/<section id="refund-timeout"[\s\S]*?<\/section>/)[0];
 
 test("the control plane and execution diagram introduce the product before the example", () => {
   const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
@@ -43,8 +44,9 @@ test("both films use local media, native controls and a readable transcript", ()
 function openDemo(missing) {
   const elements = {};
   let focus;
-  for (const [, name, attrs] of (section + active).matchAll(/id="(?:refund-)?([a-z-]+)"([^>]*)>/g)) {
+  for (const [, name, attrs, text] of (section + active + timeout).matchAll(/id="(?:refund-)?([a-z-]+)"([^>]*)>([^<]*)/g)) {
     elements[name] = {
+      textContent: text,
       hidden: /\bhidden\b/.test(attrs),
       dataset: {},
       addEventListener(event, handler) {
@@ -203,4 +205,63 @@ test("only the exact retry uses the approval, independently of the finished run"
   button.click();
   expectStep("Approve $500", "On hold", "Not requested", "0 calls", /requested \$500/);
   assert.equal(openDemo("approve")["amount-next"].hidden, false);
+});
+
+test("the lost reply has a readable fallback and a host-relative reproduction path", () => {
+  assert.match(section, /href="#refund-timeout"/);
+  assert.match(timeout, /Browser simulation/);
+  assert.match(timeout, /id="timeout-reference">RF-0044/);
+  assert.match(timeout, /id="timeout-result" role="status" aria-atomic="true"/);
+  assert.match(timeout, /unconfirmed until a lookup found the receipt/);
+  assert.match(timeout, /Two checks, one refund/);
+  assert.match(timeout, /href="\.\/support\/try\.html#refund-timeout-test"/);
+  for (const id of ["send", "check", "replay"]) {
+    assert.ok(timeout.includes('<button type="button" id="timeout-' + id + '" hidden>'));
+  }
+  for (const id of ["reference", "record", "source", "check", "result", "replay"]) {
+    const d = openDemo("timeout-" + id);
+    assert.equal(d["timeout-send"].hidden, true);
+    assert.equal(d["amount-next"].hidden, false);
+    assert.equal(d.choices.hidden, false);
+  }
+});
+
+test("two read-only checks reveal one receipt while preserving the timeout", () => {
+  const d = openDemo();
+  const send = d["timeout-send"], check = d["timeout-check"], replay = d["timeout-replay"];
+  const view = () => ["agent", "calls", "status", "count", "record"].map(key => d["timeout-" + key].textContent);
+  const initial = ["Approved", "0", "Not sent", "0 checks", "No lookup yet"];
+  d.approve.click();
+  d["amount-next"].click();
+  assert.deepEqual(view(), initial);
+  assert.equal(check.hidden, true);
+  check.click();
+  assert.deepEqual(view(), initial);
+  send.click();
+  assert.equal(send.hidden, true);
+  assert.equal(replay.hidden, true);
+  assert.equal(check.hidden, false);
+  assert.equal(d.focus(), "timeout-check");
+  assert.equal(check.textContent, "Check bank record");
+  assert.match(d["timeout-result"].textContent, /^Unconfirmed.*twice/);
+  replay.click();
+  assert.deepEqual(view(), ["Timeout", "1", "Unconfirmed", "0 checks", "No lookup yet"]);
+  check.click();
+  const receipt = "B-44 · $500 to vendor · RF-0044";
+  assert.deepEqual(view(), ["Timeout", "1", "Confirmed", "1 check", receipt]);
+  assert.match(d["timeout-result"].textContent, /^Confirmed.*B-44/);
+  assert.match(d["timeout-source"].textContent, /10:05 UTC.*fake bank.*10:06 UTC/);
+  assert.equal(check.textContent, "Check again");
+  assert.equal(replay.hidden, false);
+  send.click();
+  check.click();
+  assert.deepEqual(view(), ["Timeout", "1", "Confirmed", "2 checks", receipt]);
+  assert.match(d["timeout-result"].textContent, /2 checks, one refund/);
+  replay.click();
+  assert.deepEqual(view(), initial);
+  assert.equal(d.focus(), "timeout-send");
+  assert.equal(check.hidden, true);
+  assert.equal(replay.hidden, true);
+  assert.equal(d.decision.textContent, "Approved");
+  assert.equal(d["amount-next"].textContent, "Request $5,000");
 });

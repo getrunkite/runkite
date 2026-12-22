@@ -100,3 +100,81 @@
   render();
   next.hidden = false;
 })();
+
+// In this isolated example the fake bank commits, then loses the response.
+// Only the read path can reveal the receipt to the operator.
+(function () {
+  "use strict";
+
+  const demo = document.getElementById("refund-timeout");
+  const reference = document.getElementById("timeout-reference");
+  const agent = document.getElementById("timeout-agent");
+  const calls = document.getElementById("timeout-calls");
+  const status = document.getElementById("timeout-status");
+  const count = document.getElementById("timeout-count");
+  const record = document.getElementById("timeout-record");
+  const source = document.getElementById("timeout-source");
+  const result = document.getElementById("timeout-result");
+  const send = document.getElementById("timeout-send");
+  const check = document.getElementById("timeout-check");
+  const replay = document.getElementById("timeout-replay");
+  if (!demo || !reference || !agent || !calls || !status || !count ||
+      !record || !source || !result || !send || !check || !replay) return;
+
+  const request = { key: reference.textContent, amount: 500, to: "vendor" };
+  const ledger = new Map();
+  let checks = 0;
+
+  function reset() {
+    ledger.clear();
+    checks = 0;
+    demo.dataset.phase = "ready";
+    agent.textContent = "Approved";
+    calls.textContent = "0";
+    status.textContent = "Not sent";
+    count.textContent = "0 checks";
+    record.textContent = "No lookup yet";
+    source.textContent = "Send the approved refund to begin.";
+    result.textContent = "The agent has permission to send this refund once.";
+    send.hidden = false;
+    check.hidden = replay.hidden = true;
+    check.textContent = "Check bank record";
+  }
+
+  send.addEventListener("click", () => {
+    if (send.hidden) return;
+    send.hidden = true;
+    ledger.set(request.key, { ...request, receipt: "B-44", time: "10:05 UTC" });
+    demo.dataset.phase = "unconfirmed";
+    agent.textContent = "Timeout";
+    calls.textContent = "1";
+    status.textContent = "Unconfirmed";
+    source.textContent = "Look up " + request.key + " without sending money again.";
+    result.textContent = "Unconfirmed. The agent got no reply. Sending again could refund the vendor twice. Check the bank record first.";
+    check.hidden = false;
+    check.focus();
+  });
+
+  check.addEventListener("click", () => {
+    if (check.hidden) return;
+    const entry = ledger.get(request.key);
+    checks += 1;
+    count.textContent = checks === 1 ? "1 check" : checks + " checks";
+    demo.dataset.phase = "confirmed";
+    status.textContent = "Confirmed";
+    record.textContent = entry.receipt + " · $" + entry.amount + " to " + entry.to + " · " + entry.key;
+    source.textContent = "Posted at " + entry.time + " · Verified against the fake bank’s ledger at 10:06 UTC";
+    result.textContent = checks === 1
+      ? "Confirmed. Receipt " + entry.receipt + " shows the bank refunded $500 before the reply was lost. Check again to compare receipts."
+      : checks + " checks, one refund. The bank returned the same receipt " + entry.receipt + ". The original timeout is still visible.";
+    check.textContent = "Check again";
+    replay.hidden = false;
+  });
+
+  replay.addEventListener("click", () => {
+    if (replay.hidden) return;
+    reset();
+    send.focus();
+  });
+  reset();
+})();

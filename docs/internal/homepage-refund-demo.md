@@ -94,6 +94,68 @@ acknowledgment cannot establish settlement or guarantee that a real
 provider processes a payment exactly once. The browser only illustrates
 these results. Replay clears the local illustration.
 
+## Did the bank issue the refund?
+
+[Val Morgan suggested reversing the original experiment](https://discuss.huggingface.co/t/a-langgraph-run-succeeded-a-human-approved-the-refund-and-the-tool-never-ran/194315/4).
+Run 0042 ends with a decision and zero calls. In
+[run 0044](../../site/index.html#refund-timeout) the fake bank records
+$500 for the vendor, then loses the reply. The agent sees a timeout.
+Calling that refund failed would invite a second payment.
+
+The application assigns `RF-0044` when it requests review. The same value
+travels in the reviewed arguments as the fake bank's idempotency key.
+The approval ID identifies a decision, and the connector action ID
+identifies an attempt. The bank knows the application's reference.
+Keeping those IDs separate lets the operator find the right receipt
+without guessing from the amount or creating a second action.
+
+| Operator step | Agent sees | Refund status | Refund calls | Ledger reads |
+| --- | --- | --- | ---: | ---: |
+| Open the approved request | Approved | Not sent | 0 | 0 |
+| Send $500 | Timeout | Unconfirmed | 1 | 0 |
+| Check bank record | Timeout | Confirmed | 1 | 1 |
+| Check again | Timeout | Confirmed | 1 | 2 |
+
+The receipt shows that the fake bank posted the refund at 10:05 UTC.
+The first lookup confirms it at 10:06 UTC in the illustration. Both times
+are fixed sample data. The original timeout remains visible because it
+describes what the agent observed. A separate ledger read supplies the
+evidence for the refund status. Replay resets only the browser example.
+
+### Reproduce the dropped response
+
+Run the [integration test](../../internal/api/refund_dropped_response_test.go)
+from a checkout containing the test, added after v0.12.0.
+
+```sh
+go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v
+```
+
+The test uses the same managed connector policy as the amount experiment
+with SQLite and action evidence enabled. Approval alone sends zero calls.
+On the matching call the loopback bank stores receipt `B-44` and closes
+the connection before sending response headers. This makes the lost reply
+deterministic without waiting for a timer. The proxy returns HTTP 502, the
+approval is consumed and the connector records `outcome_unknown`.
+
+Two application-side GETs for `/refunds/RF-0044` must return the same
+reference, recipient, amount, receipt and posting time. Counting incoming
+refund calls separately from committed ledger entries catches an automatic
+retry even if the provider would deduplicate it. The test also compares
+the stored connector action before and after both lookups.
+
+The lookup belongs to this fake provider. Runkite does not automatically
+reconcile payments. If the provider cannot supply a matching record, keep
+the outcome unconfirmed and investigate before retrying. A real integration
+must follow its provider's idempotency rules, including any retention window.
+See [unknown outcomes](../../site/support/connector-actions.html#unknown).
+
+On December 22, 2026, the local test passed three consecutive runs with
+the Go race detector. Each run observed one refund call, one ledger entry
+and two reads of receipt `B-44`. Chromium and WebKit reproduced the same
+sequence on local copies served at `/` and `/runkite/`. We also checked
+keyboard and touch controls, large text and the static fallback.
+
 ## Why put this on the homepage?
 
 The setup builder produces a working echo project. Echo answers whether the
@@ -142,6 +204,10 @@ record. The bank in that setup is a test service.
   Check that replaying the active run leaves the finished run's decision
   untouched. With the script unavailable, the table should show the final
   counts and the local test link should still work.
+- On both paths, open `#refund-timeout` and try the steps above. The
+  live region should announce the uncertainty and then the receipt.
+  Replay must leave the other runs alone. With scripts off, check that
+  the receipt and reproduction instructions are still available.
 - Disable JavaScript or block the controller. The hold, the outcome and
   the relative link to local setup must remain readable. A native HTML
   disclosure keeps the $99 comparison available. Follow the setup link

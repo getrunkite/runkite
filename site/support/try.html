@@ -100,6 +100,8 @@
         <p>What if the agent stays active and changes the amount?
           <a href="../#refund-amount">Approve $500 and try $5,000</a> in a separate simulation
           or <a href="#refund-amount-test">run the local integration test</a>.</p>
+        <p>What if the bank refunds the money but the reply never arrives?
+          <a href="#refund-timeout-test">Check the bank record without sending another refund</a>.</p>
 
         <div class="callout" style="border:1px solid rgba(244,244,245,0.18);padding:1rem 1.15rem;margin:0 0 1.75rem;background:#121214">
           <p><strong>Public sandbox availability</strong>:
@@ -194,6 +196,24 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
           Each test checks the saved decisions and verifies exactly one incoming call for $500 to the vendor.
           A bank acknowledgment does not establish payment. See the
           <a href="engineering.html#refund-amount">experiment design</a>.</p>
+
+        <h2 id="refund-timeout-test">Did the bank issue the refund before the timeout?</h2>
+        <p>Open <a href="../#refund-timeout">run 0044 in your browser</a>.
+          The $500 refund to the vendor already has approval. The application assigned
+          <code>RF-0044</code> when it requested the refund.</p>
+        <ol class="steps">
+          <li>Choose <strong>Send $500</strong>. The fake bank records the refund but drops the response.
+            The agent sees a timeout. One call went out and the outcome is <strong>Unconfirmed</strong>.</li>
+          <li>Choose <strong>Check bank record</strong>. Look for receipt <code>B-44</code>
+            recorded by the fake bank at 10:05 UTC for <code>RF-0044</code>.</li>
+          <li>Choose <strong>Check again</strong>. Both lookups read the same record.
+            The bank still has one refund.</li>
+        </ol>
+        <p>To reproduce this locally, run the following from the repository root with Go installed.
+          Use a checkout that includes this test. It was added after v0.12.0.</p>
+        <pre class="mono-block">go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v</pre>
+        <p>Look for the named test to pass. It checks one refund and two read-only lookups.
+          See <a href="engineering.html#refund-timeout">why the connector outcome stays unknown</a>.</p>
 
         <h2>Next steps</h2>
         <ul class="expect">

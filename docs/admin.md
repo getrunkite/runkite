@@ -591,6 +591,18 @@ the same recipient and changes the requested amount from $500 to $5,000.
 Compare the amount and request ID when reviewing similar Pending rows.
 The original approval remains available for the matching $500 retry only.
 
+In the [dropped response example](https://getrunkite.com/#refund-timeout),
+**Unconfirmed** means the agent received no usable reply. With connector
+action evidence enabled, the original attempt shows **Outcome unknown**.
+The demo checks the fake bank's ledger by the application's refund
+reference. That lookup leaves the original connector evidence intact.
+
+For a live incident, save the action and approval IDs for investigation.
+Use the application's reference to match the amount and recipient against
+the provider's records. Record the source and time of confirmation. If
+the result is unclear, pause retries for manual reconciliation.
+An approval ID alone cannot prevent a duplicate payment.
+
 **Run checks** is available in v0.12.0. The generated
 echo starters have no policy configured. A successful echo there can show
 **Disabled** for policy. Long events scroll within Live protocol. In the

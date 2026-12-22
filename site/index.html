@@ -302,7 +302,10 @@
               </dl>
               <p>The $99 request in run 0041 fell below the threshold. The fake bank acknowledged the call without issuing a receipt. IDs and times are illustrative.</p>
             </details>
-            <a class="amount-link" href="#refund-amount">Try changing the amount after approval <span aria-hidden="true">↓</span></a>
+            <div class="refund-links">
+              <a class="amount-link" href="#refund-amount">Change the amount <span aria-hidden="true">↓</span></a>
+              <a href="#refund-timeout">Simulate a timeout <span aria-hidden="true">↓</span></a>
+            </div>
           </div>
           <div class="refund-footer">
             <span>Browser simulation. No money moves.</span>
@@ -357,6 +360,40 @@
           <div class="refund-footer">
             <span>Browser simulation. No money moves and no receipt is issued.</span>
             <a href="./support/try.html#refund-amount-test">Reproduce the test locally <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <section id="refund-timeout" class="refund timeout-demo" aria-labelledby="timeout-title" tabindex="-1">
+          <div class="refund-bar">
+            <span>Interactive example</span>
+            <span>Run 0044 · Dropped response</span>
+          </div>
+          <div class="refund-body timeout-body">
+            <div>
+              <h2 id="timeout-title">No reply. <em>Did the refund go through?</em></h2>
+              <p class="refund-request">A reviewer approved $500 for the vendor. The agent and the fake bank share one refund reference, <code id="timeout-reference">RF-0044</code>.</p>
+              <dl class="refund-trail">
+                <div><dt>Agent sees</dt><dd><strong id="timeout-agent">Timeout</strong></dd></div>
+                <div><dt>Refund calls</dt><dd><strong id="timeout-calls">1</strong></dd></div>
+                <div class="refund-review"><dt>Refund status</dt><dd><strong id="timeout-status">Confirmed</strong></dd></div>
+              </dl>
+            </div>
+            <div class="bank-record">
+              <div><strong>Fake bank ledger</strong><span id="timeout-count">2 checks</span></div>
+              <p id="timeout-record">B-44 · $500 to vendor · RF-0044</p>
+              <small id="timeout-source">Posted at 10:05 UTC · Verified against the fake bank’s ledger at 10:06 UTC</small>
+            </div>
+            <div class="refund-review-box">
+              <p id="timeout-result" role="status" aria-atomic="true">The bank recorded the refund but its reply never arrived. The outcome stayed unconfirmed until a lookup found the receipt. Two checks, one refund.</p>
+              <div class="refund-choices">
+                <button type="button" id="timeout-send" hidden>Send $500</button>
+                <button type="button" id="timeout-check" hidden>Check bank record</button>
+                <button type="button" id="timeout-replay" hidden>Replay</button>
+              </div>
+            </div>
+          </div>
+          <div class="refund-footer">
+            <span>Browser simulation. The receipt and times are illustrative. No money moves.</span>
+            <a href="./support/try.html#refund-timeout-test">Reproduce the dropped response <span aria-hidden="true">→</span></a>
           </div>
         </section>
       </div>

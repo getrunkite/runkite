@@ -309,6 +309,19 @@ the repository root with Go installed. The test runs without Compose.
 go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v
 ```
 
+In the [dropped response example](https://getrunkite.com/#refund-timeout),
+choose **Send $500**. The fake bank records the refund but the agent
+gets no reply. The outcome is **Unconfirmed**. Choose **Check bank record**,
+then **Check again**. Both lookups use the same reference, `RF-0044`,
+and show one refund. Neither sends another payment.
+
+Use a checkout that includes the following test. Look for the named test
+to pass. The v0.12.0 release predates this example.
+
+```sh
+go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v
+```
+
 Connector pending is a different path. `pending_agent` calls a fake bank
 `refund` through the plane; amounts at or over 100 land in Admin Pending.
 This demo ends after reporting the hold. Approval updates the record and audit
