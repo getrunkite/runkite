@@ -36,7 +36,7 @@ with HTTP 200. A correct file hash could therefore mask a playback issue.
 On Play, [the browser](../../site/tour.js) fetches just the chosen movie
 from its own host. The native player can seek in the resulting local blob.
 The document holds at most one object URL per film until it unloads.
-The two current files total about 4.4 MB. The tradeoff is a short wait
+The two current files total about 3.4 MB. The tradeoff is a short wait
 before playback. Revisit this approach for longer films. Without scripting
 or if the fetch fails, the original media URL and transcript remain available.
 Seeking on that path depends on the browser and origin.
@@ -45,6 +45,14 @@ For both mounts, check that neither MP4 loads at page open. Start each
 film, seek past the midpoint and verify the new playback time. Check the
 last second of the refund recording and its English captions. Include a
 server that returns whole files even for range requests.
+
+The 2.7 MB approval film passed Chromium playback but failed to start
+intermittently in Playwright WebKit on Linux. A fresh encode of the same
+30-second source at 1280 × 720 retained the soundtrack and all seven
+caption cues. The 1.8 MB version started in eight of eight alternating
+trials, versus one of eight for the larger file. Those results describe
+these two encodes on this browser. They do not establish a general size
+limit or substitute for testing Safari on a device.
 
 ## November rationale for the earlier order
 
