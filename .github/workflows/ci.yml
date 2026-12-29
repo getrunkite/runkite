@@ -515,6 +515,14 @@ jobs:
           ruff check examples/governance_strands
           ruff format --check examples/governance_strands
 
+      - name: FastMCP server tool governance (offline)
+        run: |
+          uv venv --python 3.12 examples/governance_fastmcp/.venv
+          uv pip install --python examples/governance_fastmcp/.venv/bin/python ./examples/governance_fastmcp
+          examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/governance_fastmcp/tests -v
+          ruff check examples/governance_fastmcp
+          ruff format --check examples/governance_fastmcp
+
       - name: Governance installed artifact contracts and release recovery checks
         run: |
           python scripts/test_release_artifacts.py -v
