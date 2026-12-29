@@ -48,7 +48,7 @@ Start with the **[integration guide](integrations.md#unreleased-current-source)*
 | [Registry](registry.md) | Agent marketplace / registry |
 | [Architecture](architecture.md) | Control plane, backends, dual modes |
 | [Runners](runners.md) | Published LangGraph, AI SDK, Microsoft, OpenAI Agents, Pydantic AI and Google ADK profiles; checkout-only adapters |
-| [Integrations](integrations.md) | Existing MCP clients, framework runners, Semantic Router and OTLP backends |
+| [Integrations](integrations.md) | Strands Agents and FastMCP tool approvals, MCP clients, framework runners, Semantic Router and OTLP backends |
 | [Runner Protocol](../runner-protocol/README.md) ([public mirror](https://github.com/getrunkite/runner-protocol)) | Worker contract (gRPC + opaque checkpoints) |
 | [Deployment](deployment.md) | Docker, Helm/kind (Compatible), Compose soak |
 | [Public website hosting](site-hosting.md) | Cloudflare production, independent GitHub Pages, static Admin availability and backend boundaries |

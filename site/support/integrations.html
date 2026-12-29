@@ -5,7 +5,7 @@
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Integrations · Runkite Docs</title>
-    <meta name="description" content="Connect your agent frameworks, MCP callers, chat interfaces, evaluations, model routing and tracing to Runkite. Choose a use case and follow its setup guide." />
+    <meta name="description" content="Check tool calls in Strands Agents and FastMCP, run agents, evaluate answers and trace requests. Find setup guides and tested examples for Runkite." />
     <link rel="canonical" href="https://getrunkite.com/support/integrations.html" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,10 +78,12 @@
         <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite">GitHub</a></div>
         <p class="kicker">Ecosystem integrations</p>
         <h1>Connect Runkite to your stack.</h1>
-        <p class="lede">Keep the tools your team already uses. Run agents from your preferred framework, call a specialist from another app, test its answers, or follow its traces in your own observability backend.</p>
+        <p class="lede">Keep the tools your team already uses. Check a tool call before it runs, call a specialist from another app, test its answers or follow its traces in your own observability backend.</p>
         <p>Choose the job you need below. Each guide explains who owns execution, how to connect, and what was tested. Runkite stays self-hosted; the other project keeps its own application, runtime and storage.</p>
 
         <nav class="integration-jumps" aria-label="Integration use cases">
+          <a href="#strands">Strands Agents</a>
+          <a href="#fastmcp">FastMCP</a>
           <a href="#managed">Run agents</a>
           <a href="#callers">Call specialists</a>
           <a href="#evaluation">Evaluate answers</a>
@@ -95,7 +97,7 @@
           <ol class="steps">
             <li><strong>Choose the execution boundary.</strong> For caller and chat integrations, first <a href="try.html#first-run">complete a local echo run</a>. If your application keeps its model loop, use <a href="sdk-integration.html#app-owned">tool decisions</a> instead of moving the whole app.</li>
             <li><strong>Follow one setup guide.</strong> It identifies the package, checkout example or external service you need. Keep plane credentials in a trusted backend and give the caller only the required authority.</li>
-            <li><strong>Verify your deployment.</strong> Run the guide's smoke or qualification command. Inspect the matching managed run in Admin, or confirm trace persistence in the receiver. Add your own agent, model and infrastructure after that first success.</li>
+            <li><strong>Verify your deployment.</strong> Run the guide's smoke or qualification command. For tool approvals, check which inputs reached the handler. For managed runs, inspect the run in Admin. For tracing, confirm the receiver stored the spans. Add your own agent, model and infrastructure after that first success.</li>
           </ol>
         </section>
 
@@ -103,6 +105,24 @@
         <p class="integration-availability"><strong>What the labels mean:</strong> published runner profiles are installed from packages. Checkout examples are application code you copy or adapt from the source. Configuration recipes connect existing protocol support. Experimental fixtures qualify a narrower boundary. Upgrading Runkite does not install every example.</p>
 
         <div class="integration-directory">
+          <article class="integration-entry" aria-labelledby="strands">
+            <p class="integration-kind">Python example · Source checkout</p>
+            <h3 id="strands">Strands Agents</h3>
+            <p class="integration-products">Check a tool call inside the agent.</p>
+            <p>Add Runkite middleware to the Strands tool executor. The agent keeps its model loop. When a call needs review, the middleware holds the original arguments and waits for a decision before running the tool.</p>
+            <p class="integration-limit">The offline test changes a $500 refund to $5,000 during review. Only the approved $500 reaches the tool. Calls outside this executor bypass the check.</p>
+            <p class="integration-links"><a href="sdk-integration.html#strands">Set up Strands Agents</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands">View the Python example</a></p>
+          </article>
+
+          <article class="integration-entry" aria-labelledby="fastmcp">
+            <p class="integration-kind">Python example · Source checkout</p>
+            <h3 id="fastmcp">FastMCP</h3>
+            <p class="integration-products">Check a tool call on the MCP server.</p>
+            <p>Register an async tool with the Runkite decorator. FastMCP validates the inputs, then Runkite checks the call with its defaults included. A second request gets its own decision while the first waits.</p>
+            <p class="integration-limit">The offline test denies a second $5,000 request while $500 is pending. Only decorated tools are covered. Your server still authenticates callers.</p>
+            <p class="integration-links"><a href="sdk-integration.html#fastmcp">Set up FastMCP</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp">View the Python example</a></p>
+          </article>
+
           <article class="integration-entry" aria-labelledby="managed">
             <p class="integration-kind">Published runner profiles</p>
             <h3 id="managed">Run your framework through Runkite.</h3>

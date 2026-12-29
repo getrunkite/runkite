@@ -143,6 +143,11 @@ The Python SDK profiles require optional extras; the stock Python image keeps
 its LangGraph default. CrewAI, LlamaIndex, AutoGen and plain LangChain adapters
 remain checkout-only. See [Runners](docs/runners.md).
 
+Check each tool call before it runs with the [Strands Agents middleware](examples/governance_strands/README.md)
+or the [FastMCP server decorator](examples/governance_fastmcp/README.md).
+Both Python examples live on `main` and work with the v0.12.0 decision API.
+Your agent or server keeps control of execution.
+
 Connect **promptfoo** evaluations, **Langflow/Trinity** specialist callers,
 **AG-UI/AI SDK UI** chat bridges, **Langfuse/OTLP** traces or **vLLM Semantic
 Router** through the [integrations guide](https://getrunkite.com/support/integrations.html).
