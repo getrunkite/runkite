@@ -365,7 +365,9 @@ leave the expected application record without duplicate side effects.
 The runnable [AI SDK example](../examples/governance_ai_sdk/README.md) exercises
 application persistence and idempotent continuation. The
 [Microsoft example](../examples/governance_agent_framework/README.md) exercises
-local function middleware. Their offline tests use no paid provider. See
+local function middleware. The [Strands Agents guide](../examples/governance_strands/README.md)
+shows how to validate and hold a Python tool call before execution. These offline
+tests use no paid provider. See
 [governance distribution](internal/governance-distribution.md) for installed
 artifact qualification and immutable publication boundaries.
 
