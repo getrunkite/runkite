@@ -507,6 +507,14 @@ jobs:
           ruff check examples/governance_agent_framework
           ruff format --check examples/governance_agent_framework
 
+      - name: Strands Agents tool governance (offline)
+        run: |
+          uv venv --python 3.12 examples/governance_strands/.venv
+          uv pip install --python examples/governance_strands/.venv/bin/python 'strands-agents==1.71.0' 'pydantic==2.14.4'
+          PYTHONPATH=python examples/governance_strands/.venv/bin/python -m unittest discover -s examples/governance_strands -v
+          ruff check examples/governance_strands
+          ruff format --check examples/governance_strands
+
       - name: Governance installed artifact contracts and release recovery checks
         run: |
           python scripts/test_release_artifacts.py -v
