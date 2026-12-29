@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "runkite-fastmcp"
+version = "0.1.0.dev0"
+description = "Example server-side governance for FastMCP tools"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+  "fastmcp==4.2.12",
+  "runkite-governance==0.12.0",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["runkite_fastmcp.py"]

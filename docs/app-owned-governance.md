@@ -366,8 +366,10 @@ The runnable [AI SDK example](../examples/governance_ai_sdk/README.md) exercises
 application persistence and idempotent continuation. The
 [Microsoft example](../examples/governance_agent_framework/README.md) exercises
 local function middleware. The [Strands Agents guide](../examples/governance_strands/README.md)
-shows how to validate and hold a Python tool call before execution. These offline
-tests use no paid provider. See
+shows how to validate and hold a Python tool call before execution. The
+[FastMCP example](../examples/governance_fastmcp/README.md) checks each request
+at the server and keeps a pending approval tied to the original arguments.
+These offline tests use no paid provider. See
 [governance distribution](internal/governance-distribution.md) for installed
 artifact qualification and immutable publication boundaries.
 
