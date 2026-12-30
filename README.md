@@ -21,7 +21,12 @@ These examples run in your browser without an account.
 serves the docs, recorded previews and verified downloads independently of the
 custom domain. Both websites are static; run the control plane yourself.
 
-**Current release: [v0.12.0](https://github.com/getrunkite/runkite/releases/tag/v0.12.0).**
+**What changed in the v0.12.1 source?** When a LangGraph.js run pauses twice,
+the runner rejects an answer carrying the first question’s ID. For parallel questions,
+send the [current interrupt ID or a map of IDs](docs/runners.md#typescript-interrupt-compatibility).
+The managed AI SDK runner now uses `ai@7.1.7`. See the [upgrade and rollback notes](CHANGELOG.md).
+
+**Verified install example using [v0.12.0](https://github.com/getrunkite/runkite/releases/tag/v0.12.0).**
 Upgrading from 0.11.1 to 0.12.0 adds no Runkite-managed SQL migration.
 For custom Compose services, switch from wget to the
 [native readiness check](docs/deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)

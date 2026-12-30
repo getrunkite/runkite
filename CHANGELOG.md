@@ -4,6 +4,24 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+### v0.12.1 candidate
+
+- Resume the current LangGraph.js question by ID. Stale IDs and ambiguous
+  answers to multiple pending questions fail before graph execution. Complete
+  tasks with grouped interrupts on the newer runner before rollback.
+  See [checkpoint compatibility](docs/runners.md#typescript-interrupt-compatibility).
+- Use `ai@7.1.7` for the managed AI SDK runner and example. The separate
+  decision-only example keeps its own peer. Update gRPC retry and cancellation
+  handling with `@grpc/grpc-js` 1.14.7.
+- Refresh embedded Admin controls and the SQLite, MongoDB, Prometheus and
+  key-discovery dependencies. Preserve backups and use matching plane and
+  runner versions. No new Runkite-managed SQL migration is required over v0.12.0.
+- Try tool approval with [Strands Agents](examples/governance_strands/README.md)
+  or [FastMCP](examples/governance_fastmcp/README.md) from the checkout.
+  These examples use the existing decision API.
+- Open external website links in a separate tab. Product pages stay in the
+  same tab. Website delivery is independent of runtime publication.
+
 ## 0.12.0 (published)
 
 - The control plane uses a digest-pinned distroless runtime. Replace custom

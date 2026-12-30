@@ -11,7 +11,7 @@ Version lives in [`VERSION`](../VERSION). Keep Python (`pyproject.toml` /
 version and `appVersion`, and the git tag
 `v$VERSION` in sync. Public Runkite install commands normally stay unpinned
 (`pip install runkite-runner`, `npm install -g runkite-runner`, image `:latest`).
-Framework compatibility pins such as `ai@7.0.155` are separate tested contracts.
+Framework compatibility pins such as the managed runner’s `ai@7.1.7` are separate tested contracts.
 The root README and full quickstart pin both checkout and runner to the same
 verified published release for reproducibility. Update those pins together only
 after actual public-artifact verification, independently of a future candidate
@@ -19,6 +19,15 @@ after actual public-artifact verification, independently of a future candidate
 check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
+
+## v0.12.1 candidate
+
+Check [the December maintenance evidence](internal/maintenance-tracker.md#december-30-maintenance)
+and [the runner rollback boundary](runners.md#typescript-interrupt-compatibility).
+Keep the verified install examples on v0.12.0 until the new payloads pass
+public checks. Then update the root README, quickstart, handbook, mirrors,
+starter pins and generated projects together. The two managed AI SDK versions
+use different optional peers. The decision-only AI SDK example has its own lock.
 
 ## v0.11.1 publication verification
 

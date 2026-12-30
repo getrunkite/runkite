@@ -110,9 +110,11 @@ alias. Check that ID and its pricebook rate in a finished test run before
 relying on USD budgets. [Example agent](../scripts/model-gateway/agent.py)
 uses a disposable test service and synthetic input only.
 
-### TypeScript interrupt compatibility (unreleased)
+<a id="typescript-interrupt-compatibility-unreleased"></a>
 
-The runner and echo example now lock LangGraph.js 1.8.1 and checkpoint
+### TypeScript interrupt compatibility
+
+The v0.12.1 runner and echo example lock LangGraph.js 1.8.1 and checkpoint
 1.2.3. The Postgres saver remains at 1.0.6. Install both projects from
 their own lockfiles when testing a rolling upgrade.
 
@@ -175,7 +177,8 @@ expected response schema and inspect the actual run result after resuming.
 The published Python and TypeScript runner runtimes implement the same Runner
 Protocol. The install commands above describe their LangGraph defaults. The
 managed AI SDK backend described below ships in `runkite-runner` from `v0.5.8`
-(`--framework ai-sdk`, optional peer `ai@7.0.155`).
+(`--framework ai-sdk`). The optional peer is `ai@7.0.155` for v0.12.0 and
+`ai@7.1.7` for the v0.12.1 source.
 
 | | Python (`python/runkite_runner/`) | TypeScript (`typescript/runkite-runner/`) |
 |---|---|---|

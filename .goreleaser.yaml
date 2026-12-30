@@ -131,6 +131,19 @@ release:
     and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/ops-runbook.md).
 
     {{ end }}
+    {{ if eq .Version "0.12.1" }}
+    ## Runner and Admin maintenance
+
+    LangGraph.js now rejects stale interrupt IDs and ambiguous answers.
+    Target the current question or supply a map of pending IDs to answers.
+    Complete tasks with grouped interrupts on the newer runner before rollback.
+    Use `ai@7.1.7` with the managed AI SDK runner. This release also refreshes
+    the embedded Admin UI and database clients.
+
+    Read the [runner compatibility guide](https://github.com/getrunkite/runkite/blob/v0.12.1/docs/runners.md#typescript-interrupt-compatibility).
+    Follow the [earlier upgrade steps](https://github.com/getrunkite/runkite/blob/v0.12.1/docs/internal/release-candidate-v0120.md#upgrade-sequence)
+    when moving from a version before v0.12.0.
+    {{ end }}
     {{ if eq .Version "0.12.0" }}
     ## First runs and operation investigation
 
@@ -183,6 +196,7 @@ release:
     # Docker
     docker pull ghcr.io/getrunkite/runkite:{{.Version}}
     docker pull ghcr.io/getrunkite/runkite-runner:{{.Version}}
+    docker pull ghcr.io/getrunkite/runkite-runner-ts:{{.Version}}
 
     # Runners
     pip install runkite-runner=={{.Version}}

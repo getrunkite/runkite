@@ -202,16 +202,20 @@ Create-run accepts an optional `checkpoint_ref` (opaque past-checkpoint id) for 
 
 <a id="native-interrupt-responses-unreleased-repair"></a>
 
-### Native interrupt responses (v0.11.1)
+<a id="native-interrupt-responses-v0111"></a>
+
+### Native interrupt responses
 
 The TypeScript LangGraph [#168 repair](internal/langgraph-scalar-resume.md)
 preserves falsy response values. A create-run body, including `/runs/wait`, can
 use the SDK alias `{"agent_id":"approval_agent_ts","command":{"resume":false}}`.
 For an explicit target, use
 `{"agent_id":"approval_agent_ts","resume_command":{"interrupt_id":"<saved-id>","response":false}}`.
-Copy the actual ID from the native `input.requested` event. Without an explicit
-target, a falsy response requires exactly one saved native interrupt. Compatible
-native ID maps can address several interrupts; Try Agent provides no selector.
+Copy the current ID from the latest native `input.requested` event. The
+[v0.12.1 TypeScript runner](runners.md#typescript-interrupt-compatibility)
+rejects stale targets. With multiple pending questions, send an explicit ID
+or a native map of IDs to answers. An untargeted `true` or `false` is
+ambiguous in that case. Try Agent provides no selector.
 
 HTTP `POST /threads/{id}/commands` and WebSocket `input.respond` accept
 `{"id":1,"method":"input.respond","params":{"interrupt_id":"<saved-id>","response":false}}`.

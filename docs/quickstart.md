@@ -5,10 +5,15 @@ own SDK loop, use the [decision-only helper](client-sdk.md#embedded-governance-h
 instead; it does not create Threads/Runs. For managed Vercel AI SDK execution,
 the [managed AI SDK example](../examples/managed_ai_sdk/README.md) includes
 the runner factory and app-side UI stream bridge. That TypeScript backend ships
-from v0.5.8. Current v0.12.0 packages also include optional managed Microsoft,
+from v0.5.8. The v0.12.0 packages also include optional managed Microsoft,
 OpenAI Agents, Pydantic AI and Google ADK Python profiles. Compare their install
 commands and execution boundaries in
 [client integration guidance](client-sdk.md#choose-who-owns-execution).
+
+The commands below use the verified v0.12.0 artifacts. For the v0.12.1
+source, keep the plane and runner on the same revision. Managed AI SDK users
+need `ai@7.1.7` instead of `ai@7.0.155`. Before rolling back a TypeScript
+runner, [finish tasks with grouped interrupts](runners.md#typescript-interrupt-compatibility).
 
 **Upgrading from 0.11.1 to 0.12.0:** no new Runkite-managed SQL migration is
 added. Use matching components and retain backups and uncertain-outcome evidence.

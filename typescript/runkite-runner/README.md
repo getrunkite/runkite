@@ -34,21 +34,19 @@ namespaces. Node declaration versions do not upgrade your Node executable or
 runtime fetch implementation. See the
 [loader qualification](https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md).
 
-## Native interrupt responses (v0.11.1)
+## Resuming a paused graph
 
-The repair for [#168](https://github.com/getrunkite/runkite/issues/168)
-preserves false, zero, empty string and null without changing the graph's
-response schema. An explicit resume_command.interrupt_id must match a saved
-native interrupt. Otherwise a falsy answer requires one pending interrupt;
-missing or ambiguous saved state fails before graph execution. Missing response
-is distinct from null. Existing native response maps remain supported.
+In v0.12.1, use the ID from the latest `input.requested` event. A stale
+`resume_command.interrupt_id` fails before the graph runs. If several
+questions are pending, target one ID or pass the native map of pending IDs
+to answers. An untargeted answer such as `true` works only with one question.
+The runner preserves `false`, zero, an empty string and null. The graph
+decides what the answer means. Connector approval is a separate operation.
 
-Admin Boolean buttons supply an answer to graph code, which decides what runs
-next. They are separate from connector approval. Use matching 0.11.1
-plane/runner builds for this repair and inspect the actual run result.
-Older v0.11.0 packages do not include it. See the
-[runner guide](https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source)
-and [qualification record](https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md).
+LangGraph.js 1.8.1 can group multiple questions from a single task.
+Finish those tasks on the newer runner before rollback. Older readers expect
+one interrupt per row. Existing checkpoints are left in place.
+See the [runner guide](https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-interrupt-compatibility).
 
 The 0.10.0 package contract requires matching record-aware planes and workers.
 Version 0.9.0 packages do not implement that contract. For source development,

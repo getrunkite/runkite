@@ -70,8 +70,9 @@ tool outputs, binary/client/provider tools, time travel and whole-run caching
 are unsupported. The separate [Microsoft managed runner](#managed-microsoft-agent-framework-v061)
 has its own Python factory and session profile.
 
-This backend ships in tagged `v0.5.8` `runkite-runner` artifacts. Install the
-tested optional `ai@7.0.155` peer with the runner. The app-side bridge needs a
+This backend first shipped in `runkite-runner` v0.5.8. Use the optional
+`ai@7.0.155` peer with v0.12.0 or `ai@7.1.7` with the v0.12.1 source.
+The app-side bridge needs a
 server key that can create, read and cancel managed runs; `governance:decide`
 alone is insufficient.
 
