@@ -1,3 +1,4 @@
+import { persistentWrites } from "./persistentWrites.js";
 import { logger } from "./logger.js";
 import { ProxyCheckpointSaver } from "./proxyCheckpoint.js";
 /** HTTP base for proxy checkpointer, or undefined → MemorySaver.
@@ -53,7 +54,12 @@ export class CheckpointerManager {
             pool.on("error", (err) => {
                 logger.error(`checkpoint pool idle client error: ${err.message}`);
             });
-            const saver = new PostgresSaver(pool);
+            class CompatiblePostgresSaver extends PostgresSaver {
+                putWrites(config, writes, taskId) {
+                    return super.putWrites(config, persistentWrites(writes), taskId);
+                }
+            }
+            const saver = new CompatiblePostgresSaver(pool);
             await saver.setup();
             this.checkpointer = saver;
             this.mode = "direct-postgres";

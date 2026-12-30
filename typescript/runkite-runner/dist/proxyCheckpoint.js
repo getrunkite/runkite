@@ -38,6 +38,7 @@
  * instead of list+N get.
  */
 import { BaseCheckpointSaver, getCheckpointId, } from "@langchain/langgraph-checkpoint";
+import { persistentWrites } from "./persistentWrites.js";
 import { storageThreadId, tenantHeaders } from "./tenantCtx.js";
 import { httpDispatcher } from "./tls.js";
 const NS_SEP = "\x1f";
@@ -447,7 +448,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
                     throw new Error(`GET checkpoint failed: ${resp.status} ${body}`);
                 }
                 const encoded = [...(blob.writes || [])];
-                for (const [channel, value] of writes) {
+                for (const [channel, value] of persistentWrites(writes)) {
                     encoded.push([taskId, channel, await this.serde.dumpsTyped(value)]);
                 }
                 blob.writes = encoded;

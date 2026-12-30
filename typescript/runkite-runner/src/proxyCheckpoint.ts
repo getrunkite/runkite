@@ -48,6 +48,7 @@ import {
   type PendingWrite,
 } from "@langchain/langgraph-checkpoint";
 import type { RunnableConfig } from "@langchain/core/runnables";
+import { persistentWrites } from "./persistentWrites.js";
 import { storageThreadId, tenantHeaders } from "./tenantCtx.js";
 import { httpDispatcher, type FetchInit } from "./tls.js";
 
@@ -483,7 +484,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
           }
 
           const encoded = [...((blob.writes as unknown[]) || [])];
-          for (const [channel, value] of writes) {
+          for (const [channel, value] of persistentWrites(writes)) {
             encoded.push([taskId, channel, await this.serde.dumpsTyped(value)]);
           }
           blob.writes = encoded;

@@ -20,7 +20,9 @@
  * RUNKITE_HTTP_URL falls through to MemorySaver with a clear warning instead
  * of failing on proxy connection errors.
  */
-import type { BaseCheckpointSaver } from "@langchain/langgraph-checkpoint";
+import type { BaseCheckpointSaver, PendingWrite } from "@langchain/langgraph-checkpoint";
+import type { RunnableConfig } from "@langchain/core/runnables";
+import { persistentWrites } from "./persistentWrites.js";
 import { logger } from "./logger.js";
 import { ProxyCheckpointSaver } from "./proxyCheckpoint.js";
 
@@ -86,7 +88,12 @@ export class CheckpointerManager {
       pool.on("error", (err) => {
         logger.error(`checkpoint pool idle client error: ${err.message}`);
       });
-      const saver = new PostgresSaver(pool);
+      class CompatiblePostgresSaver extends PostgresSaver {
+        override putWrites(config: RunnableConfig, writes: PendingWrite[], taskId: string): Promise<void> {
+          return super.putWrites(config, persistentWrites(writes), taskId);
+        }
+      }
+      const saver = new CompatiblePostgresSaver(pool);
       await saver.setup();
       this.checkpointer = saver;
       this.mode = "direct-postgres";
