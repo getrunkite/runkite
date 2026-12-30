@@ -1184,6 +1184,9 @@ its own Admin at `http://localhost:2026/admin/`. See
 
 ### Helm
 
+This v0.12.1 example pins both the control plane and the Python runner to
+the `0.12.1` image tag. Update both tags together when upgrading.
+
 Postgres and Redis are **external**. Prefer an existing Secret (keys from the chart README):
 
 ```bash
@@ -1198,6 +1201,8 @@ kubectl create secret generic runkite-creds \
 helm upgrade --install runkite ./deploy/helm/runkite \
   -f deploy/helm/runkite/values.yaml \
   -f deploy/helm/runkite/values-supported.yaml \
+  --set-string image.tag=0.12.1 \
+  --set-string runner.image.tag=0.12.1 \
   --set secrets.existingSecret=runkite-creds
 ```
 
