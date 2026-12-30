@@ -4,7 +4,7 @@ These integrations keep Runkite as a self-hosted operational plane. Other
 projects retain their clients, agent loops and observability backends.
 
 Start with the [public integrations guide](https://getrunkite.com/support/integrations.html)
-to choose a task and follow its setup: evaluate agents, call a specialist,
+to choose a task. Check tool calls, evaluate agents, call a specialist,
 connect a chat UI, export traces or route model requests. That guide links the
 existing support pages and distinguishes published runtime features, checkout
 examples, configuration recipes and experimental fixtures. This source guide
@@ -14,13 +14,13 @@ records the underlying contracts and qualification evidence.
 
 ## Current runtime and integration scope
 
-Use matching v0.11.1 plane and runner artifacts for the current release. This
-patch adds no SQL migration over v0.11.0. Older upgrades retain the
+Use matching v0.12.0 plane and runner artifacts for the current release. This
+release adds no SQL migration over v0.11.1. Older upgrades retain the
 [coordinated upgrade](ops-runbook.md#v0110-policy-authority-upgrade).
 The foundations below were introduced in v0.10.0. The later policy authority,
 recovery, credential evidence and investigation controls are mapped in the
 [support feature guide](../site/support/feature-map.html#candidate-v0110) and
-[publication record](internal/release-verification-v0111.md).
+[publication record](internal/release-verification-v0120.md).
 
 Caller recipes, UI bridges and qualification tools remain checkout assets where
 their guides say so; upgrading a package does not install them. Use each linked
@@ -234,6 +234,28 @@ recorded verification scope. Its integration example is external to this
 repository; it is not another shipped runner package. Keep Semantic Router
 separate from Runkite's process, policy store and secrets. Publication describes
 working interoperability, not production adoption or an endorsement.
+
+## Tool approvals in Strands Agents and FastMCP
+
+Choose the point where you control the tool. In both examples, Runkite
+decides whether the proposed call may proceed. The Python application
+keeps the credentials, waits for review when needed and executes the tool.
+
+| Where you control the call | What to register | What the offline test checks |
+| --- | --- | --- |
+| [Strands Agents](../examples/governance_strands/README.md) | Add `runkite_gate` last on `ExecuteToolStage` with a tool, connector and input model. | Changing the proposed amount during review cannot turn a $500 approval into a $5,000 refund. |
+| [FastMCP](../examples/governance_fastmcp/README.md) | Register the async function with `@governance.tool` on the server. | A concurrent $5,000 call gets a separate decision while the $500 call waits. A mismatched action ID blocks execution. |
+
+Use the examples from the current `main` checkout with Python 3.12 and
+`runkite-governance==0.12.0`. The Strands middleware is source you import
+from the example. Install the FastMCP adapter from its local directory.
+Both were tested with the v0.12.0 decision API. Neither requires a new
+control-plane binary or a managed runner.
+
+A timeout ends that invocation. A later approval cannot restart it.
+[Configure the plane and reviewer](app-owned-governance.md) before using
+a real tool. Your application must authenticate callers, prevent duplicate
+writes and verify the downstream result.
 
 ## Microsoft Agent Framework: function middleware
 

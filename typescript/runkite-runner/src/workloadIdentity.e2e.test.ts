@@ -360,7 +360,7 @@ test(
         "--no-audit",
         "--no-fund",
         archive,
-        "ai@7.0.155",
+        `ai@${expectedPackage.peerDependencies.ai}`,
       ],
       consumer,
       npmEnvironment,

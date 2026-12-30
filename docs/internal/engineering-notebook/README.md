@@ -1,5 +1,45 @@
 # Runkite engineering notebook
 
+## December 22 dropped response experiment
+
+[Did the bank issue the refund?](../homepage-refund-demo.md#did-the-bank-issue-the-refund)
+explains why the application checks a receipt by reference after a lost
+reply. A loopback test counts refund calls, ledger entries and lookups
+separately. It also checks that the original connector evidence survives.
+
+## December 22 refund amount experiment
+
+[Can the agent change the amount after approval?](../homepage-refund-demo.md#can-the-agent-change-the-amount-after-approval)
+compares $500 and $5,000 within one active run. The test checks the
+decision records and counts calls at the fake bank, including a second
+attempt after the original approval was used.
+
+## December 22 homepage tour
+
+[How to introduce the control plane](../product-presentation.md) records
+why the managed path now comes before the vLLM guide and the approval
+example. It distinguishes the recorded Admin samples from a single trace
+and explains how the two sites serve the films independently.
+
+## December 22 refund evidence
+
+[Why can an approved refund stay unsent?](../homepage-refund-demo.md)
+explains why the two $500 decisions both show zero calls, what the $99
+control proves and why a fake bank reply cannot prove payment. It covers
+the December 19 demo and the December 22 update.
+
+## December 19 release verification
+
+[How do we know the public files match the release?](../release-verification-v0120.md)
+traces the tag to the archives, packages and multi-platform images. It also
+explains why the setup builder changes its probe and image pins together.
+
+## December 19 control-plane runtime
+
+[Why did a passing arm64 echo still block publication?](../distroless-control-plane.md)
+covers the base image decision, how to migrate a Compose probe, and which
+checks catch missing runtime files or a misleadingly clean scan.
+
 ## December 18 release qualification
 
 [What can a v0.12.0 operator rely on?](../release-candidate-v0120.md)

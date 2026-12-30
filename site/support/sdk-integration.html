@@ -93,7 +93,7 @@
           your caller needs. The frontend can remain in Next, Nuxt or another app.
         </p>
         <p class="note">
-          <strong>Current release: v0.11.1.</strong> Use matching published components. This patch adds no SQL migration; older upgrades retain their coordinated requirements. See <a href="engineering.html#v0111-publication">publication evidence</a>.</p>
+          <strong>Current release: v0.12.0.</strong> Use matching published components. This release adds no SQL migration over v0.11.1. Older upgrades retain their coordinated requirements. See <a href="engineering.html#v0120-publication">publication evidence</a>.</p>
         <p class="note"><strong>v0.11.0 feature baseline:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0">v0.11.0</a>
           requires matching protocol-1 planes and runners plus a
           <a href="ops.html#v0110-policy-authority-upgrade">coordinated SQL upgrade</a>.
@@ -236,6 +236,25 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_agent_framework">Microsoft function-middleware example</a></li>
         </ul>
 
+        <h3 id="python-tool-checks">Choose where to check a Python tool call</h3>
+        <p>Use Strands Agents when you control the agent. Use FastMCP when you host the tool for MCP clients. In both cases your code runs the tool after Runkite allows the call. Neither example creates a managed Thread or Run.</p>
+        <p>These adapters live in the <a href="https://github.com/getrunkite/runkite">Runkite source checkout</a> on <code>main</code>. Both work with the v0.12.0 decision API. Run either example from the repository root with Python 3.12 and <code>uv</code>. After installation the tests run offline with simulated decisions, without a model or API key.</p>
+
+        <h4 id="strands">Strands Agents middleware</h4>
+        <p>Install <code>runkite_gate</code> last on <code>ExecuteToolStage</code>. Bind each tool to its connector and input model. The middleware validates and copies the arguments before waiting for review.</p>
+        <pre class="mono-block">uv venv --python 3.12 examples/governance_strands/.venv
+uv pip install --python examples/governance_strands/.venv/bin/python strands-agents==1.71.0 pydantic==2.14.4 runkite-governance==0.12.0
+examples/governance_strands/.venv/bin/python -m unittest discover -s examples/governance_strands -v</pre>
+        <p>In the <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands">Strands Agents example</a>, a change to the refund amount cannot alter the approved call. The test checks the values recorded by the tool.</p>
+
+        <h4 id="fastmcp">FastMCP server decorator</h4>
+        <p>Install the adapter from the checkout. It pins FastMCP 4.2.12 and the v0.12.0 Python helper. Register each protected async function with <code>@governance.tool</code> in place of <code>@server.tool</code>. All callers of that registration share its agent and connector.</p>
+        <pre class="mono-block">uv venv --python 3.12 examples/governance_fastmcp/.venv
+uv pip install --python examples/governance_fastmcp/.venv/bin/python ./examples/governance_fastmcp
+examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/governance_fastmcp/tests -v</pre>
+        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp">FastMCP example</a> holds one refund for review and denies a larger request that arrives while it waits. A response for a different action ID also stops execution.</p>
+        <p>Before using a live tool, <a href="#governance-setup">configure the decision API and reviewer</a>. A timeout ends the wait. Later approval cannot restart that call. Your application owns retries, duplicate prevention and confirmation of the result.</p>
+
         <h3 id="approval-policy-binding">App-owned approval policy binding (v0.11.0)</h3>
         <p>CPH-04B1 source binds an expiring app-owned approval to the exact configured-policy revision that produced pending.
           Published v0.10.0 lacks this fence. Upgrade all Decide, poll and review HTTP replicas together. No helper argument,
@@ -342,7 +361,7 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
           selects tsx 4.23.16 and Node declarations 26.6.12 while keeping Node
           22.19 as the runtime minimum. Its compiled LangGraph command registers
           the loader for TypeScript agents, including enums and namespaces.
-          Type declarations do not upgrade your Node executable. Use matching published v0.11.1 components. Follow the <a href="engineering.html#v0111-candidate">qualification status</a> before choosing new registry versions.
+          Type declarations do not upgrade your Node executable. Use matching published v0.12.0 components. Follow the <a href="engineering.html#v0120-publication">publication record</a> before choosing new registry versions.
         </p>
         <p>
           The default Python and TypeScript <code>runkite-runner</code> commands

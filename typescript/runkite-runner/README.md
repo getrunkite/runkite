@@ -139,7 +139,7 @@ tools for contributors.
 ## Managed Vercel AI SDK agents
 
 Optional AI SDK backend alongside LangGraph.js (from v0.5.8). Install
-`ai@7.0.155` next to `runkite-runner`. Select it with `--framework ai-sdk`;
+`ai@7.1.7` next to `runkite-runner`. Select it with `--framework ai-sdk`;
 the default runner kind is `typescript-ai-sdk`.
 
 ```sh

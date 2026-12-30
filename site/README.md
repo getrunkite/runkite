@@ -34,12 +34,12 @@ HTML and linked Markdown aligned. A merge still needs a separate Cloudflare
 publication before it appears in production.
 
 Run `make test-site` before packaging an upload. It prepares missing original
-v0.10.0, v0.11.0 and v0.11.1 files against their respective tracked manifests before
+v0.10.0, v0.11.0, v0.11.1 and v0.12.0 files against their respective tracked manifests before
 checking links. CI and automatic/manual Pages use verified GitHub originals
 through `--fetch-github`, independent of the custom domain. For offline use, prepare
 each version separately with
-`scripts/prepare-release-mirror.py --version 0.11.1 --assets-dir /path/to/originals`
-(repeat with `--version 0.11.0` and `--version 0.10.0`, each using that
+`scripts/prepare-release-mirror.py --version 0.12.0 --assets-dir /path/to/originals`
+(repeat with `--version 0.11.1`, `--version 0.11.0` and `--version 0.10.0`, each using that
 release's original files).
 The shared checksum and OpenAPI filenames make an explicit version necessary
 for a flat input directory. The multi-version gate validates all selected
@@ -123,7 +123,40 @@ before changing both versions. See the
 [presentation design record](../docs/internal/product-presentation.md) for
 the source references and rationale.
 
-The homepage uses the real `ui-runs.png` Admin capture, explicitly labeled as
+The [product tour](index.html#product-video) shows a managed run and three
+sample Admin views. Keep the [execution diagram](index.html#execution)
+immediately below the introduction, before the vLLM guide. Both videos use
+relative MP4 and poster paths with native controls and no automatic playback.
+The tour is silent. The approval film has a caption track. Keep both text
+transcripts in the HTML. Check playback, seeking and captions under both
+the site root and the Pages prefix before deployment. On Play, `tour.js`
+loads one short film into a browser object URL so seeking also works on a
+host serving complete files. The [playback notes](../docs/internal/product-presentation.md)
+explain the size tradeoff and fallback checks.
+
+The [browser-only refund example](index.html#refund-demo) follows the guide.
+Its companion [film](index.html#approval-video) shows the earlier layout.
+The decision, tool call and bank receipt stay separate. `refund-demo.js`
+changes the $500 decision and explains why no call followed. Replay resets
+that decision. The fixed $99 comparison uses native `details` so visitors
+can open it even when the script fails. Keep the sample IDs and time
+clearly labeled. The fake bank acknowledges a call without issuing a receipt.
+The [amount change](index.html#refund-amount) uses a separate active run.
+Keep its steps independent of the finished run and its Replay button.
+Without JavaScript, the outcome and the [local test](support/try.html#refund-amount-test)
+remain readable.
+
+The [dropped response](index.html#refund-timeout) has its own in-memory
+ledger. Only **Send $500** writes to it. Both checks must return the same
+sample receipt, leave the agent's timeout visible and keep the refund call
+count at one. Replay clears that illustration only. Keep the static result
+and [test instructions](support/try.html#refund-timeout-test) available
+without JavaScript. Use the same relative paths at both website roots.
+Keep the link to [local Compose](support/try.html#local-compose) relative
+so visitors can inspect a real Pending row from either host. See the
+[design and verification notes](../docs/internal/homepage-refund-demo.md).
+
+The Admin walkthrough further down uses the real `ui-runs.png` capture, labeled as
 demo data. `landing.js` starts the existing walkthrough GIF automatically unless
 the visitor requests reduced motion. Pause restores the still; Play restarts the
 walkthrough. A load failure restores the still and marks the control unavailable.

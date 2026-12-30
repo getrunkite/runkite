@@ -139,6 +139,10 @@ release:
     includes local examples for coding activity, approval signatures and
     gateway usage. No production collection, signing or proxy is enabled.
 
+    The distroless control plane has no shell or wget. Upgrade custom Compose
+    checks to `["CMD", "/usr/local/bin/runkite", "healthcheck"]` with the image.
+    Keep your existing HTTP probes in Kubernetes.
+
     Read the [upgrade sequence](https://github.com/getrunkite/runkite/blob/v0.12.0/docs/internal/release-candidate-v0120.md#upgrade-sequence).
     For versions before v0.11.0, follow the [policy authority migration](https://github.com/getrunkite/runkite/blob/v0.12.0/docs/ops-runbook.md#v0110-policy-authority-upgrade)
     before restarting writers.

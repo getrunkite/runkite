@@ -316,3 +316,23 @@ test("code enhancement preserves an authored accessible name", () => {
   assert.equal(described.pre.getAttribute("aria-labelledby"), "install-heading");
   assert.equal(described.pre.getAttribute("aria-label"), null);
 });
+
+test("Python tool approval guides connect the homepage to working checkout paths", () => {
+  const root = path.join(__dirname, "..");
+  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+  const home = read("site/index.html");
+  const directory = read("site/support/integrations.html");
+  const sdk = read("site/support/sdk-integration.html");
+  for (const name of ["strands", "fastmcp"]) {
+    const example = `examples/governance_${name}`;
+    assert.ok(home.includes(`href="./support/integrations.html#${name}"`));
+    assert.ok(directory.includes(`id="${name}"`));
+    assert.ok(directory.includes(`href="sdk-integration.html#${name}"`));
+    assert.ok(sdk.includes(`id="${name}"`));
+    assert.ok(fs.existsSync(path.join(root, example, "README.md")));
+    for (const page of [directory, sdk]) {
+      assert.ok(page.includes(`href="https://github.com/getrunkite/runkite/tree/main/${example}"`));
+    }
+    assert.ok(read("docs/integrations.md").includes(`(../${example}/README.md)`));
+  }
+});

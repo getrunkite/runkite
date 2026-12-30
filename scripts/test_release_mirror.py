@@ -239,9 +239,12 @@ class ReleaseMirrorTest(unittest.TestCase):
         mirror.prepare(self.site, source, version="0.11.0")
         second_inodes = {name: (destination / name).stat().st_ino for name in data}
         third_destination, third_source, third_data, _ = self.second_release("0.11.1", 2000)
-        results = mirror.prepare_versions(self.site, mirror.RELEASES, {"0.11.1": third_source})
+        fourth_destination, fourth_source, fourth_data, _ = self.second_release("0.12.0", 3000)
+        results = mirror.prepare_versions(self.site, mirror.RELEASES, {"0.11.1": third_source, "0.12.0": fourth_source})
         self.assertEqual([(item["version"], item["verified_files"]) for item in results],
-                         [("0.10.0", 8), ("0.11.0", 8), ("0.11.1", 8)])
+                         [("0.10.0", 8), ("0.11.0", 8), ("0.11.1", 8), ("0.12.0", 8)])
+        for name, body in fourth_data.items():
+            self.assertEqual((fourth_destination / name).read_bytes(), body)
         for name, body in third_data.items():
             self.assertEqual((third_destination / name).read_bytes(), body)
         for name in data:
@@ -256,13 +259,14 @@ class ReleaseMirrorTest(unittest.TestCase):
 
     def test_final_new_input_prevents_publication_of_any_release(self):
         destination, source, _, _ = self.second_release()
-        third_destination, third_source, _, manifest = self.second_release("0.11.1", 2000)
-        (third_source / manifest["files"][-1]["name"]).write_bytes(b"invalid new release")
+        third_destination, third_source, _, _ = self.second_release("0.11.1", 2000)
+        fourth_destination, fourth_source, _, manifest = self.second_release("0.12.0", 3000)
+        (fourth_source / manifest["files"][-1]["name"]).write_bytes(b"invalid new release")
         with self.assertRaisesRegex(ValueError, "differs"):
             mirror.prepare_versions(self.site, mirror.RELEASES,
-                                    {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source})
+                                    {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source, "0.12.0": fourth_source})
         self.assert_no_downloads()
-        for release in (destination, third_destination):
+        for release in (destination, third_destination, fourth_destination):
             self.assertEqual({path.name for path in release.iterdir()}, {"manifest.json"})
 
     def test_new_manifest_cannot_reuse_old_source_identity(self):
@@ -320,8 +324,9 @@ class ReleaseMirrorTest(unittest.TestCase):
     def test_acceptance_classifies_four_archives_for_each_release(self):
         _, source, _, _ = self.second_release()
         _, third_source, _, _ = self.second_release("0.11.1", 2000)
+        _, fourth_source, _, _ = self.second_release("0.12.0", 3000)
         mirror.prepare_versions(self.site, mirror.RELEASES,
-                                {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source})
+                                {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source, "0.12.0": fourth_source})
         checker = self.acceptance_checker()
         report = self.root / "acceptance.json"
         tasks = []
@@ -336,20 +341,21 @@ class ReleaseMirrorTest(unittest.TestCase):
         with patch.object(sys, "argv", argv), patch.object(checker, "fetch", side_effect=checked), redirect_stdout(io.StringIO()):
             self.assertEqual(checker.main(), 0)
         result = json.loads(report.read_text())
-        self.assertEqual(result["summary"]["complete_archives"], 12)
-        self.assertEqual(result["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4, "0.11.1": 4})
-        new_archive = next(task for task in tasks if task["url"].endswith("/v0.11.1/runkite_0.11.1_Linux_x86_64.tar.gz"))
+        self.assertEqual(result["summary"]["complete_archives"], 16)
+        self.assertEqual(result["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4, "0.11.1": 4, "0.12.0": 4})
+        new_archive = next(task for task in tasks if task["url"].endswith("/v0.12.0/runkite_0.12.0_Linux_x86_64.tar.gz"))
         self.assertEqual(new_archive["kind"], "archive")
         self.assertTrue(any("/v0.99.0/" in task["url"] and task["kind"] == "negative" for task in tasks))
-        for path in ("/v0.11.1/", "/v0.11.1/missing-file.tar.gz"):
+        for path in ("/v0.11.1/", "/v0.11.1/missing-file.tar.gz", "/v0.12.0/", "/v0.12.0/missing-file.tar.gz"):
             self.assertTrue(any(task["url"].endswith(path) and task["kind"] == "negative" for task in tasks))
 
     def test_acceptance_rejects_corrupt_new_release_before_http(self):
         _, source, _, _ = self.second_release()
-        destination, third_source, _, _ = self.second_release("0.11.1", 2000)
+        _, third_source, _, _ = self.second_release("0.11.1", 2000)
+        destination, fourth_source, _, _ = self.second_release("0.12.0", 3000)
         mirror.prepare_versions(self.site, mirror.RELEASES,
-                                {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source})
-        (destination / "runkite_0.11.1_Linux_x86_64.tar.gz").write_bytes(b"corrupt")
+                                {"0.10.0": self.source, "0.11.0": source, "0.11.1": third_source, "0.12.0": fourth_source})
+        (destination / "runkite_0.12.0_Linux_x86_64.tar.gz").write_bytes(b"corrupt")
         checker = self.acceptance_checker()
         argv = ["checker", "--base-url", "https://must-not-be-contacted.invalid", "--site-root", str(self.site),
                 "--report", str(self.root / "acceptance.json")]
@@ -533,17 +539,18 @@ class GitHubOriginalPreparationTests(unittest.TestCase):
         self.assertEqual(fetch.call_count, 7)
         self.assertEqual(inode, (self.destination / cached).stat().st_ino)
 
-    def test_third_release_metadata_failure_prevents_writes_to_all_versions(self):
+    def test_fourth_release_metadata_failure_prevents_writes_to_all_versions(self):
         destination, _, data, _ = self.second_release()
         third_destination, _, third_data, _ = self.second_release("0.11.1", 2000)
-        releases = {"0.10.0": self.data, "0.11.0": data, "0.11.1": third_data}
-        with patch.object(mirror, "verify_github_release", side_effect=[None, None, ValueError("third release rejected")]), \
+        fourth_destination, _, fourth_data, _ = self.second_release("0.12.0", 3000)
+        releases = {"0.10.0": self.data, "0.11.0": data, "0.11.1": third_data, "0.12.0": fourth_data}
+        with patch.object(mirror, "verify_github_release", side_effect=[None, None, None, ValueError("fourth release rejected")]), \
              patch.object(mirror, "fetch_github_asset", side_effect=lambda entry, version: releases[version][entry["name"]]), \
              patch.object(mirror, "fetch_asset", side_effect=AssertionError("unexpected custom domain")):
-            with self.assertRaisesRegex(ValueError, "third release"):
+            with self.assertRaisesRegex(ValueError, "fourth release"):
                 mirror.prepare_versions(self.site, mirror.RELEASES, fetch_github=True)
         self.assert_no_downloads()
-        for release in (destination, third_destination):
+        for release in (destination, third_destination, fourth_destination):
             self.assertEqual({p.name for p in release.iterdir()}, {"manifest.json"})
 
     def test_optional_release_id_must_be_valid_even_with_complete_cached_files(self):

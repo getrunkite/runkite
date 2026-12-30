@@ -68,7 +68,7 @@ exact versions declared in `go.mod`:
   uniformly Apache-2.0.
 
 The runner lockfile identifies gRPC and OpenTelemetry packages and optional
-AI SDK `ai 7.0.155` as Apache-2.0. LangChain/LangGraph packages, `pg 8.22.0`,
+AI SDK `ai 7.1.7` as Apache-2.0. LangChain/LangGraph packages, `pg 8.22.0`,
 `undici 8.12.2` and `zod 4.6.7` are recorded as MIT. The Admin lockfile records
 React, Radix UI, TanStack Table and most other UI packages as MIT;
 `class-variance-authority 0.7.1` as Apache-2.0; and `lucide-react 1.28.0` as ISC.

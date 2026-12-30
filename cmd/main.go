@@ -1,5 +1,5 @@
 // Runkite control plane CLI entrypoint.
-// Dispatches to subcommands using os.Args — no external CLI frameworks.
+// Dispatches to subcommands using os.Args.
 package main
 
 import (
@@ -18,6 +18,8 @@ func main() {
 		cmdDev(os.Args[2:])
 	case "run", "serve":
 		cmdServe(os.Args[2:])
+	case "healthcheck":
+		os.Exit(runHealthcheck(os.Args[2:], os.Stderr))
 	case "db":
 		if len(os.Args) < 3 {
 			fmt.Fprintln(os.Stderr, "Usage: runkite db <upgrade|downgrade|reset>")
@@ -80,6 +82,7 @@ func printUsage() {
 Commands:
   dev             Start control plane in development mode (auto-discovers agents)
   run, serve      Start control plane in production mode
+  healthcheck     Check readiness over HTTP on the local loopback interface
   db upgrade      Apply pending numbered schema migrations
   db downgrade    Roll back the most recently applied migration
   db reset        Reset database (truncate/recreate + upgrade to latest)

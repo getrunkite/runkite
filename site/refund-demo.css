@@ -1,0 +1,175 @@
+/* Keep the decision and the tool outcome readable as separate facts. */
+.refund {
+  --review-color: var(--accent-2);
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--ink);
+  background: #121214;
+  border: 1px solid #484135;
+  border-radius: 6px;
+  box-shadow: 0 18px 56px #0005;
+  overflow-wrap: anywhere;
+}
+.refund[data-review="approved"] { --review-color: var(--ok); }
+.refund[data-review="denied"] { --review-color: #ff9992; }
+.refund-bar, .refund-footer, .refund-review-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+}
+.refund-bar, .refund-footer { padding: .85rem 1.4rem; color: #bbb7b2; }
+.refund-bar {
+  border-bottom: 1px solid #34302a;
+  font: 500 .69rem/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.refund-bar span:first-child { display: flex; align-items: center; gap: .6rem; color: var(--accent-2); }
+.refund-bar span:first-child::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.refund-body { padding: clamp(1rem, 2vw, 1.75rem); }
+.refund h2 { font-size: clamp(1.65rem, 2.35vw, 2.15rem); margin-bottom: .65rem; }
+.refund h2 em { color: var(--accent-2); }
+.refund p { margin: 0; }
+.refund-request { font-size: .9rem; color: #bcbcc4; }
+.refund-request code { color: #e0d9cd; font: .92em var(--font-mono); }
+.refund-trail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.35rem 0;
+  padding: .95rem 0;
+  border-block: 1px solid #343438;
+}
+.refund-trail > div + div { border-left: 1px solid #343438; padding-left: 1rem; }
+.refund-trail dt {
+  color: #bcbcc4;
+  font: 500 .68rem/1.45 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.refund-trail dd { margin: .32rem 0 0; line-height: 1.4; }
+.refund-trail strong { font-size: 1.05rem; font-weight: 600; }
+.refund-trail small { display: block; margin-top: .15rem; font-size: .8rem; color: #bcbcc4; }
+.refund-review strong { color: var(--review-color); }
+.refund-compare { margin-top: .85rem; }
+.refund-compare summary {
+  padding: .66rem 0;
+  cursor: pointer;
+  color: var(--accent-2);
+  font-size: .87rem;
+  line-height: 1.65;
+}
+.refund-compare summary:hover { text-decoration: underline; }
+.refund-compare .refund-trail { margin: .25rem 0 .75rem; }
+.refund-compare p { color: #bcbcc4; font-size: .83rem; line-height: 1.5; }
+.refund-review-box {
+  padding: .95rem 1rem;
+  background: #1c1b18;
+  border-left: 3px solid var(--review-color);
+  font-size: .93rem;
+  line-height: 1.5;
+}
+.refund-review-box p { flex: 1 1 13rem; }
+.refund-choices { display: flex; gap: .55rem; flex-wrap: wrap; }
+.refund button {
+  padding: .55rem .95rem;
+  min-height: 44px;
+  border: 1px solid #73716d;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 .91rem var(--font-sans);
+}
+.refund button:hover { background: #363530; }
+.refund :is(#refund-approve, #amount-next, #timeout-send, #timeout-check) {
+  color: #181309; background: var(--accent-2); border-color: var(--accent-2);
+}
+.refund :is(#refund-approve, #amount-next, #timeout-send, #timeout-check):hover { background: #ffdb8a; }
+.refund-footer { border-top: 1px solid #34302a; font-size: .8rem; }
+.refund-footer a { color: var(--accent-2); text-decoration: none; }
+.refund-footer a:hover, .refund-footer a:focus-visible { text-decoration: underline; }
+
+.refund-links { display: flex; gap: 0 1.5rem; flex-wrap: wrap; }
+.refund-links a { padding-block: .5rem; font-size: .87rem; }
+.amount-demo, .timeout-demo { grid-column: 1 / -1; }
+.amount-body, .timeout-body {
+  display: grid;
+  gap: 1.25rem 3rem;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.amount-body table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+.amount-body th, .amount-body td { padding: .6rem .35rem; }
+.amount-body th { font-weight: 600; }
+.amount-body thead th {
+  font: 500 .68rem/1.45 var(--font-mono);
+  color: #bcbcc4;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.amount-body tbody tr { border-top: 1px solid #343438; }
+.amount-body td:last-child, .amount-body th:last-child { text-align: right; }
+.amount-body tbody tr:last-child th { color: var(--accent-2); }
+.amount-body .refund-review-box, .timeout-body .refund-review-box { grid-column: 1 / -1; }
+#amount-next { min-width: 10rem; }
+.timeout-body .refund-trail { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+.timeout-demo[data-phase="confirmed"] { --review-color: var(--ok); }
+.bank-record {
+  background: #0e0f11;
+  padding: 1.2rem;
+  border: 1px dashed #5a5145;
+  border-radius: 4px;
+  font: .92rem/1.6 var(--font-mono);
+}
+.bank-record > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem;
+  color: #bcbcc4;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-size: .73rem;
+  border-bottom: 1px dashed #464139;
+  padding-bottom: .85rem;
+  margin-bottom: .85rem;
+}
+.bank-record small { display: block; margin-top: .35rem; color: #bcbcc4; }
+.timeout-demo[data-phase="confirmed"] .bank-record { border-color: var(--ok); }
+.timeout-demo[data-phase="confirmed"] .bank-record p { color: var(--ok); }
+@container (max-width: 51rem) {
+  .amount-body, .timeout-body { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+}
+@container (max-width: 31rem) {
+  #amount-next { min-width: 0; width: 100%; }
+  .amount-body table { font-size: .85rem; }
+  .amount-body th, .amount-body td { padding: .55rem .15rem; }
+  .refund-trail { grid-template-columns: 1fr; padding: .4rem 0; margin: 1rem 0; }
+  .refund-trail > div { display: grid; align-items: center; grid-template-columns: 38% 1fr; gap: .5rem; padding: .54rem 0; }
+  .refund-trail > div + div { border: 0; border-top: 1px solid #29292d; padding-left: 0; }
+  .refund-trail dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; margin: 0; }
+  .refund-trail small { margin: 0; }
+  .refund-choices { width: 100%; }
+  .refund-choices button { flex: 1; }
+  .timeout-demo .refund-choices button { flex-basis: auto; }
+  .bank-record { padding: .85rem; }
+  .refund-bar, .refund-footer { padding: .8rem 1rem; }
+  .refund-bar { font-size: .61rem; }
+}
+@container (max-width: 16rem) {
+  .refund-trail > div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+}

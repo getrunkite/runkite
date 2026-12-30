@@ -1,6 +1,6 @@
 # Browser-only setup builder
 
-December 17, 2026 | Runkite v0.11.1
+December 19, 2026 | Runkite v0.12.0
 
 ## What a first run should prove
 
@@ -18,6 +18,17 @@ Credentials, arbitrary graph uploads, hosted runs and production deployment
 are outside this first step. Use the [installation guide](../../site/support/install.html#starter)
 for the handoff to real local Admin.
 
+## December 19 delivery checks
+
+We generated the two ZIPs at both the root and the Pages project path.
+The files matched byte for byte across mounts. Both projects ran on Linux
+arm64 against the [published image indexes](release-verification-v0120.md).
+The Python starter on host port 2026 and TypeScript starter on 12027
+reached readiness, opened the expected Admin route and returned the echo.
+Both plane containers listened on 2026. Local browser checks covered
+desktop, mobile and navigation without JavaScript. Verify live downloads
+again after promotion.
+
 ## Decisions and failure modes
 
 - [Project generation](../../site/setup/project.mjs) owns the ID, host port,
@@ -31,8 +42,12 @@ for the handoff to real local Admin.
   network call is required. Keep it limited to these small generated inputs.
   Use a maintained general-purpose implementation if the inputs become large
   or user supplied. The browser can request a save but cannot prove completion.
-- Use matching v0.11.1 multi-platform image indexes pinned by SHA-256. The
-  agent directory mounts read-only into both containers. TypeScript lives
+- Use matching v0.12.0 multi-platform image indexes pinned by SHA-256.
+  Switch the readiness probe and the plane image together. Existing ZIPs
+  keep their original pins. Download a new project or follow the
+  [Compose upgrade steps](../deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)
+  when porting edits. The agent directory mounts read-only into both
+  containers. TypeScript lives
   under the runner package so imports resolve through its installed modules.
   Mounting over the package would obscure those dependencies. Registry access
   is needed for uncached images even when the static website is available.

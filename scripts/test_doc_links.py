@@ -11,6 +11,14 @@ links = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(links)
 
 
+class MediaTests(unittest.TestCase):
+    def test_video_references_include_the_poster_and_captions(self):
+        page = links.Page('<video src="./tour.mp4" poster="./cover.jpg">'
+                          '<track src="./tour.vtt"></video>')
+        self.assertCountEqual([ref for _, ref, _ in page.refs],
+                              ['./tour.mp4', './cover.jpg', './tour.vtt'])
+
+
 class AdminHelpTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

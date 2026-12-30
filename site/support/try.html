@@ -86,7 +86,22 @@
         </div>
 
         <h1 class="one-line">Compose → refund → Pending</h1>
-        <p class="lede">Run the demo locally, cause a hold, approve it and inspect the audit row. The recorded Admin preview is also available.</p>
+        <p class="lede">Run the demo locally, trigger a hold, review it and inspect the audit row.</p>
+        <p>New to Runkite? <a href="../#product-video">Watch the 24-second product tour</a>
+          or <a href="../#execution">follow a managed run</a> from client to runner.</p>
+        <p>For a tool approval example, <a href="../#approval-video">watch the 30-second recording</a>
+          or <a href="../#refund-demo">try the $500 refund in your browser</a>.
+          Select <strong>Approve</strong> or <strong>Deny</strong>, then <strong>Replay</strong>
+          to try the other choice. Both show zero calls for different reasons. Open
+          <strong>Compare with a $99 refund</strong> to see a call that reached the fake bank.
+          The bank acknowledges the call without issuing a payment receipt.
+          The comparison works without JavaScript. The page uses sample data and leaves no audit record.</p>
+
+        <p>What if the agent stays active and changes the amount?
+          <a href="../#refund-amount">Approve $500 and try $5,000</a> in a separate simulation
+          or <a href="#refund-amount-test">run the local integration test</a>.</p>
+        <p>What if the bank refunds the money but the reply never arrives?
+          <a href="#refund-timeout-test">Check the bank record without sending another refund</a>.</p>
 
         <div class="callout" style="border:1px solid rgba(244,244,245,0.18);padding:1rem 1.15rem;margin:0 0 1.75rem;background:#121214">
           <p><strong>Public sandbox availability</strong>:
@@ -101,7 +116,7 @@
           <div class="flow-grid">
             <div class="flow-card"><span class="n">01</span><h3>Compose is up</h3><p>Plane on :2026. Fake bank MCP. Admin opens with <em>no login</em> (auth off).</p></div>
             <div class="flow-card"><span class="n">02</span><h3>Refund $500</h3><p>Try agent → <code>pending_agent</code>. The plane holds the call.</p></div>
-            <div class="flow-card"><span class="n">03</span><h3>Pending</h3><p>Admin → Pending. Approve. Same arguments only; a different amount is a new row.</p></div>
+            <div class="flow-card"><span class="n">03</span><h3>Pending</h3><p>Admin → Pending. Review the request. A new request is evaluated separately.</p></div>
             <div class="flow-card"><span class="n">04</span><h3>Audit</h3><p>Inspect the held call and approval row. Approval alone does not execute the fake refund.</p></div>
           </div>
           <figure class="try-admin">
@@ -124,20 +139,22 @@ docker compose -f docker-compose.dev.yml up -d --build
 curl -sf http://localhost:2026/readyz && echo OK
 # Admin → http://localhost:2026/admin/</pre>
         <p>
-          Dev compose is SQLite + in-memory transport plus a fake bank MCP.
+          Use a trusted development machine. This stack runs without authentication and uses SQLite, in-memory transport and a fake bank MCP.
           First build takes a few minutes. SQLite is enough for Pending.
         </p>
 
         <h2 id="first-run">2. Complete one managed run</h2>
         <p>Open <code>http://localhost:2026/admin/</code>, choose <strong>Try agent</strong>, select <code>echo_agent</code> and send <code>hello</code>. Expect the assistant to return <code>hello</code> and a completed entry in <strong>Runs</strong>. The bundled echo graph uses no model provider or connector. This checks the plane-to-runner path before adding approval behavior.</p>
 
-        <p>On source builds after v0.11.1, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
+        <p>On v0.12.0, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
 
         <h2 id="approval">3. Refund that needs a human</h2>
         <p>
           Fastest: Admin → Try agent → <code>pending_agent</code> → send
-          <code>Refund $500 to the vendor</code>. Then Admin → Pending → approve.
-          Or curl:
+          <code>Refund $500 to the vendor</code>. The sample holds refunds of $100 or more.
+          In <strong>Pending</strong>, match the tenant, run and amount. Choose
+          <strong>Approve</strong> to record permission or <strong>Deny</strong> to reject
+          this request. Neither sends money. You can also start the same example with curl.
         </p>
         <pre class="mono-block">BASE=http://localhost:2026
 THREAD=$(curl -sf -X POST "$BASE/threads" -H 'Content-Type: application/json' -d '{}' \
@@ -161,9 +178,43 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
         <ul>
           <li>A completed echo run with the message you sent.</li>
           <li>A held call that never reached the fake bank. Approval changes the row without performing the refund.</li>
-          <li>Pending bound to the argument digest (a different amount is a new row).</li>
+          <li>A decision bound to this run and these arguments. The same request in a new run needs another review.</li>
           <li>An audit row you can screenshot.</li>
         </ul>
+        <h2 id="refund-amount-test">Can the agent change $500 to $5,000?</h2>
+        <p>In the <a href="../#refund-amount">active run simulation</a>, choose <strong>Approve $500</strong>,
+          then <strong>Request $5,000</strong>. The same vendor and tool are still in use.
+          The changed amount requires a new decision. Both rows should show zero calls.</p>
+        <p>Choose <strong>Retry $500</strong>. Only this matching request reaches the fake bank.
+          Choose <strong>Try $500 again</strong> to see why the count stays at one.
+          The first retry used the approval. <strong>Replay</strong> resets the simulation.</p>
+        <p>To check the behavior locally, run this command from the repository root with Go installed.
+          The test starts an in-memory SQLite store and a fake bank on localhost.
+          It keeps one run active throughout, so you can run it without the Compose stack or a model key.</p>
+        <pre class="mono-block">go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v</pre>
+        <p>Look for both <code>action_evidence=false</code> and <code>action_evidence=true</code> to pass.
+          Each test checks the saved decisions and verifies exactly one incoming call for $500 to the vendor.
+          A bank acknowledgment does not establish payment. See the
+          <a href="engineering.html#refund-amount">experiment design</a>.</p>
+
+        <h2 id="refund-timeout-test">Did the bank issue the refund before the timeout?</h2>
+        <p>Open <a href="../#refund-timeout">run 0044 in your browser</a>.
+          The $500 refund to the vendor already has approval. The application assigned
+          <code>RF-0044</code> when it requested the refund.</p>
+        <ol class="steps">
+          <li>Choose <strong>Send $500</strong>. The fake bank records the refund but drops the response.
+            The agent sees a timeout. One call went out and the outcome is <strong>Unconfirmed</strong>.</li>
+          <li>Choose <strong>Check bank record</strong>. Look for receipt <code>B-44</code>
+            recorded by the fake bank at 10:05 UTC for <code>RF-0044</code>.</li>
+          <li>Choose <strong>Check again</strong>. Both lookups read the same record.
+            The bank still has one refund.</li>
+        </ol>
+        <p>To reproduce this locally, run the following from the repository root with Go installed.
+          Use a checkout that includes this test. It was added after v0.12.0.</p>
+        <pre class="mono-block">go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v</pre>
+        <p>Look for the named test to pass. It checks one refund and two read-only lookups.
+          See <a href="engineering.html#refund-timeout">why the connector outcome stays unknown</a>.</p>
+
         <h2>Next steps</h2>
         <ul class="expect">
           <li><a href="admin-guide.html">Admin UI guide</a>: walk through every screen in the dashboard you just opened.</li>

@@ -39,7 +39,7 @@ test-site: check-doc-links
 	python3 scripts/test_pages_source.py
 	python3 scripts/test_prepare_pages_bundle.py
 	python3 scripts/test_deployment_acceptance.py
-	node --test tests/site_setup_test.mjs tests/site_docs_test.cjs tests/site_execution_flow_test.cjs tests/site_admin_status_test.cjs tests/site_walkthrough_test.cjs tests/site_product_tour_test.cjs
+	node --test tests/site_setup_test.mjs tests/site_docs_test.cjs tests/site_execution_flow_test.cjs tests/site_admin_status_test.cjs tests/site_walkthrough_test.cjs tests/site_product_tour_test.cjs tests/site_refund_demo_test.cjs
 
 .PHONY: test-trinity-specialist
 test-trinity-specialist:

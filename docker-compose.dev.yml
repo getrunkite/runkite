@@ -48,7 +48,7 @@ services:
       pending-mcp:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:2026/readyz"]
+      test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 5

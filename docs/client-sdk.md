@@ -141,8 +141,8 @@ These helpers are a v0.6.0 example update, not another client SDK package.
 ### Managed AG-UI text transport (v0.10.0)
 
 The [AG-UI application example](../examples/managed_ag_ui/README.md) and its
-shared application-stream helpers are **checkout-only assets in the v0.11.1
-source**. They are not another registry SDK; use matching v0.11.1 plane and
+shared application-stream helpers are **checkout-only assets in the v0.12.0
+source**. They are not another registry SDK; use matching v0.12.0 plane and
 runner packages for the managed execution beneath the application route. The
 example pins official core, encoder and native client packages to `1.0.4`, protocol `1.0`, and reuses the existing managed-run lifecycle rather
 than moving model execution into an application handler or the Go binary.
@@ -436,6 +436,15 @@ polls or resumes the model loop. See the [Microsoft example](../examples/governa
 for JSON argument constraints, durable continuation, native streaming tests and
 `make test-governance-agent-framework`. This uses the same decision-only boundary
 as the TypeScript guard, with no managed run, run controls or spend caps.
+
+### Python tool approvals from a source checkout
+
+Use the [Strands Agents middleware](../examples/governance_strands/README.md)
+inside an agent or the [FastMCP decorator](../examples/governance_fastmcp/README.md)
+on an MCP server. Both examples use the published Python decision client
+and wait for review within the current call. The adapters live on `main`.
+See [tool approval examples](integrations.md#tool-approvals-in-strands-agents-and-fastmcp)
+for setup and the behavior after a timeout.
 
 ## Related
 

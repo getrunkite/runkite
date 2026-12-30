@@ -1207,6 +1207,17 @@ Details: [Deployment](deployment.md) · [Helm README](../deploy/helm/runkite/REA
 
 ### Health
 
+For a v0.12.0 Compose service, run
+`docker compose exec -T runkite /usr/local/bin/runkite healthcheck`
+using your plane service name. Exit zero means the local readiness endpoint
+answered HTTP 200 within two seconds. A nonzero exit with an HTTP status
+means the server answered. Check the plane logs and dependency health.
+For no response, check startup and the in-container port first. A missing
+`sh` or `wget` indicates a legacy probe or wrapper. Use the
+[exec probe](deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)
+and recreate the service with the matching image. Check a disposable run
+separately to verify the runner. Keep logs private.
+
 | Probe | Use |
 |-------|-----|
 | `/livez` | Process up (liveness) |

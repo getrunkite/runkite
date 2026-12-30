@@ -49,6 +49,10 @@ for (const [runtime, kind, graph, check, image, directory] of [
     }
 
     const compose = files["compose.yaml"];
+    assert.equal(version, "0.12.0");
+    assert.ok(compose.includes('test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]'));
+    assert.ok(compose.includes("condition: service_healthy"));
+    assert.doesNotMatch(compose, /CMD-SHELL|wget/);
     const images = compose.match(/image: .*/g);
     assert.equal(images.length, 2);
     for (const [index, name] of ["runkite", image].entries()) {
