@@ -366,7 +366,7 @@ class ManagedAssignmentProofTests(unittest.TestCase):
 
 class FixtureNetworkTests(unittest.TestCase):
     def test_ha_wrapper_rejects_remote_selection_before_invoking_docker(self):
-        with tempfile.TemporaryDirectory(prefix="rk-wrap-", dir="/tmp") as directory:
+        with tempfile.TemporaryDirectory(prefix="rk-wrap-") as directory:
             root = Path(directory)
             commands = root / "bin"
             commands.mkdir()
@@ -388,6 +388,7 @@ class FixtureNetworkTests(unittest.TestCase):
                 with self.subTest(selector=selector):
                     environment = {
                         "PATH": str(commands) + ":/usr/bin:/bin",
+                        "RUNKITE_TEST_ISOLATED_PYTHON": sys.executable,
                         "RUNKITE_TEST_BINARY": str(root / "plane"),
                         "RUNKITE_TEST_RUNNER_WHEEL": str(root / "runner.whl"),
                         "RUNKITE_TEST_ISOLATED_CLI": str(root / "cli"),
