@@ -21,11 +21,11 @@ Minimal Kubernetes packaging for a multi-replica Runkite control plane
 
 ## Coordinated upgrade
 
-For v0.12.1, set `image.tag` and `runner.image.tag` to `0.12.1`.
-Compare the images with the [publication record](../../../docs/internal/release-verification-v0121.md).
+For v0.12.2, set `image.tag` and `runner.image.tag` to `0.12.2`.
+Compare the images with the [publication record](../../../docs/internal/release-verification-v0122.md).
 The default `latest` tags can change independently of your chart.
 Keep the HTTP probes and follow the [v0.12.0 upgrade](../../../docs/internal/release-candidate-v0120.md#upgrade-sequence)
-when crossing the distroless image change. The v0.12.1 release adds no
+when crossing the distroless image change. The v0.12.2 release adds no
 Runkite-managed SQL migration over v0.12.0. For versions before v0.11.0,
 follow the [v0.11.0 writer stop, backup and migration procedure](../../../docs/ops-runbook.md#v0110-policy-authority-upgrade)
 before replacing all enforcing planes and matching runners. A chart version
@@ -73,6 +73,8 @@ kubectl create secret generic runkite-creds \
   --from-literal=RUNKITE_API_KEY='...'
 
 helm upgrade --install runkite ./deploy/helm/runkite \
+  --set-string image.tag=0.12.2 \
+  --set-string runner.image.tag=0.12.2 \
   -f deploy/helm/runkite/values.yaml \
   -f deploy/helm/runkite/values-supported.yaml \
   --set secrets.existingSecret=runkite-creds
@@ -105,14 +107,12 @@ Same Supported overlay with inline secrets (prefer `existingSecret` above
 for real deploys):
 
 ```bash
-# Optional: build and load local images instead of GHCR
-# docker build -t runkite:latest -f Dockerfile .
-# docker build -t runkite-runner:latest -f Dockerfile.runner .
-
 API_KEY="$(openssl rand -hex 32)"
 RUNNER_TOKEN="$(openssl rand -hex 32)"
 
 helm upgrade --install runkite ./deploy/helm/runkite \
+  --set-string image.tag=0.12.2 \
+  --set-string runner.image.tag=0.12.2 \
   -f deploy/helm/runkite/values.yaml \
   -f deploy/helm/runkite/values-supported.yaml \
   --set secrets.postgresDsn='postgres://user:pass@postgres:5432/runkite?sslmode=disable' \
@@ -290,6 +290,8 @@ kubectl create secret generic runkite-tls-ca --from-file=ca.crt=ca.crt
 kubectl create secret tls runkite-tls-client --cert=client.crt --key=client.key
 
 helm upgrade --install runkite ./deploy/helm/runkite \
+  --set-string image.tag=0.12.2 \
+  --set-string runner.image.tag=0.12.2 \
   --set secrets.existingSecret=runkite-creds \
   --set tls.enabled=true \
   --set tls.serverSecretName=runkite-tls-server \

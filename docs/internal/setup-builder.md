@@ -1,6 +1,6 @@
 # Browser-only setup builder
 
-The [v0.12.1 publication record](release-verification-v0121.md) lists the
+The [v0.12.2 publication record](release-verification-v0122.md) lists the
 image indexes for newly generated projects. Existing ZIPs retain their
 original pins. The December 19 checks below apply to v0.12.0.
 
@@ -44,7 +44,7 @@ again after promotion.
   network call is required. Keep it limited to these small generated inputs.
   Use a maintained general-purpose implementation if the inputs become large
   or user supplied. The browser can request a save but cannot prove completion.
-- Use matching v0.12.1 multi-platform image indexes pinned by SHA-256.
+- Use matching v0.12.2 multi-platform image indexes pinned by SHA-256.
   Switch the readiness probe and the plane image together. Existing ZIPs
   keep their original pins. Download a new project or follow the
   [Compose upgrade steps](../deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane)

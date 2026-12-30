@@ -72,7 +72,7 @@ policy decision. A different policy could allow or deny it outright.
 
 ### Reproduce the active run
 
-The v0.12.1 checkout includes both refund tests. With Go installed,
+The v0.12.2 checkout includes both refund tests. With Go installed,
 run the following command from the repository root to exercise the
 [integration test](../../internal/api/refund_approval_integration_test.go).
 

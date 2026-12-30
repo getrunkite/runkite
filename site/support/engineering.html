@@ -142,6 +142,19 @@
         <p>The <a href="../setup/">setup builder</a> creates a project in your browser. The same files drive the preview and download. Both containers read one graph registration. The included check sends a message through the plane to the runner and verifies the run ID, status and exact reply. The plane can be healthy even if the runner cannot load the graph.</p>
         <p>See the <a href="install.html#starter">local walkthrough</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/setup-builder.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design and qualification record</a> for image pins, local data lifetime, TypeScript imports and repeatable verification.</p>
 
+        <h2 id="v0122-publication">What should I update for v0.12.2?</h2>
+        <p>This security patch updates the control plane’s OpenTelemetry Go trace exporters to 1.48.0.
+          Replace the binary or container image on each replica and use matching runners.
+          Upgrading from v0.12.1 requires no new database migration.
+          Follow the <a href="ops.html#v0122-tracing-upgrade">tracing upgrade checks</a> to verify the rollout.</p>
+        <p>If you use the <a href="https://github.com/getrunkite/runkite/tree/v0.12.2/examples/gemini/langgraphjs_agent" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Gemini LangGraph.js example</a>,
+          run <code>npm ci</code> in <code>examples/gemini/langgraphjs_agent</code> from the v0.12.2 checkout.
+          The example has its own lockfile for LangChain Core 1.x, LangGraph 1.x and Zod 4.</p>
+        <p>Choose a <a href="../downloads/#binaries">binary for your platform</a> and
+          <a href="../downloads/#verify">verify it</a> against the <a href="../downloads/v0.12.2/checksums.txt">v0.12.2 checksums</a>.
+          The <a href="https://github.com/getrunkite/runkite/releases/tag/v0.12.2" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub release</a> lists the original files.
+          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0122.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">publication record</a> for package and container checks.</p>
+
         <h2 id="v0121-publication">What changes when I upgrade to v0.12.1?</h2>
         <p>Use matching <a href="../downloads/">control-plane binaries</a> and runners. The patch refreshes embedded Admin controls and database clients without adding a Runkite-managed SQL migration over v0.12.0. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/release-verification-v0121.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">publication record</a> for the files checked and the limits of those checks.</p>
         <p>For <a href="sdk-integration.html#native-interrupt-responses">LangGraph.js</a>, answer the current question by ID. If one task pauses on several questions, finish that task on the newer runner before rolling back. Older readers expect one interrupt per row. The managed <a href="sdk-integration.html#managed">AI SDK runner</a> uses <code>ai@7.1.7</code> in v0.12.1 and <code>ai@7.0.155</code> in v0.12.0.</p>

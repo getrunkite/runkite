@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Download v0.12.1 · Runkite</title>
-    <meta name="description" content="Verified Runkite v0.12.1 control-plane downloads for Linux and macOS, SHA256 checksums and released OpenAPI specifications." />
+    <title>Download v0.12.2 · Runkite</title>
+    <meta name="description" content="Verified Runkite v0.12.2 control-plane downloads for Linux and macOS, SHA256 checksums and released OpenAPI specifications." />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%230a0a0b'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='12' font-weight='700' fill='%23f5a524'%3ERK%3C/text%3E%3C/svg%3E"
@@ -25,10 +25,11 @@
       <aside class="sidebar">
         <a class="brand" href="../">run<span>kite</span></a>
         <p class="brand-sub">downloads</p>
-        <nav aria-label="Page navigation"><div class="nav-group">v0.12.1</div>
+        <nav aria-label="Page navigation"><div class="nav-group">v0.12.2</div>
           <a href="#binaries">Control-plane binaries</a>
           <a href="#verify">Verify your download</a>
           <a href="#openapi">OpenAPI specifications</a>
+          <a href="#previous-v0121">Previous v0.12.1</a>
           <a href="#previous-v0120">Previous v0.12.0</a>
           <a href="#previous-v0111">Previous v0.11.1</a>
           <a href="#previous-v0110">Previous v0.11.0</a>
@@ -41,49 +42,58 @@
       </aside>
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar"><a href="../">Product</a><a href="../support/">Documentation</a><a href="../support/website-availability.html">Availability</a></div>
-        <h1>Download Runkite v0.12.1</h1>
+        <h1>Download Runkite v0.12.2</h1>
         <p class="lede">The control plane, ready for your infrastructure. These archives contain the Go API server and embedded Admin UI. You do not need Go to run a prebuilt binary.</p>
-        <p class="note"><strong>Runkite v0.12.1 is available.</strong> These are the original released files, verified against release sizes and SHA256 digests on December 30, 2026. The release record also covers actual binary execution, packages and container checks. A website deployment does not upgrade an installed binary.</p>
-        <p>Downloads are hosted with this website, independently of GitHub Releases. The current version includes four control-plane archives, their original checksum file and three OpenAPI documents. The previous v0.12.0, v0.11.1, v0.11.0 and v0.10.0 files remain available below.</p>
-        <p class="note"><strong>Upgrading from v0.12.0?</strong> Use matching planes and runners. This patch adds no Runkite-managed SQL migration. Finish tasks with <a href="../support/sdk-integration.html#native-interrupt-responses">grouped LangGraph.js interrupts</a> on the newer runner before rollback. If upgrading a custom Compose stack from before v0.12.0, <a href="../support/engineering.html#candidate-v0120">upgrade the readiness probe</a> with the plane. For upgrades from v0.10.x, pause affected traffic and every policy/database writer, verify restorable backups, and apply Postgres/SQLite migration 24 or MySQL migration 25 with matching builds. Upgrade all enforcing replicas, runners and custom integrations before restoring traffic. Read the <a href="../support/ops.html#v0110-candidate-upgrade">complete v0.11.0 upgrade path</a>.</p>
+        <p class="note"><strong>Runkite v0.12.2 is available.</strong> These are the original released files, verified against release sizes and SHA256 digests on December 30, 2026. If you use the Gemini LangGraph.js example, update your checkout and run <code>npm ci</code> in <code>examples/gemini/langgraphjs_agent</code>.</p>
+        <p>Downloads are hosted with this website, independently of GitHub Releases. The current version includes four control-plane archives, their original checksum file and three OpenAPI documents. The previous v0.12.1, v0.12.0, v0.11.1, v0.11.0 and v0.10.0 files remain available below.</p>
+        <p class="note"><strong>Upgrading from v0.12.1?</strong> Replace the control-plane binary or image on every replica to get the OpenTelemetry 1.48.0 trace exporters. Use matching runners. This patch adds no Runkite-managed SQL migration. Finish tasks with <a href="../support/sdk-integration.html#native-interrupt-responses">grouped LangGraph.js interrupts</a> on the newer runner before rollback. If upgrading a custom Compose stack from before v0.12.0, <a href="../support/engineering.html#candidate-v0120">upgrade the readiness probe</a> with the plane. For upgrades from v0.10.x, pause affected traffic and every policy/database writer, verify restorable backups, and apply Postgres/SQLite migration 24 or MySQL migration 25 with matching builds. Upgrade all enforcing replicas, runners and custom integrations before restoring traffic. Read the <a href="../support/ops.html#v0110-candidate-upgrade">complete v0.11.0 upgrade path</a>.</p>
         <p>Want an editable agent with the server and runner already paired? <a href="../setup/">Build a local Docker Compose project</a> for Python or TypeScript.</p>
         <h2 id="binaries">Choose your operating system and processor</h2>
         <p>Choose <code>arm64</code> for Apple silicon or Linux ARM64, and <code>x86_64</code> for Intel or AMD 64-bit processors. There is no native Windows binary in this release. Match your runner and control-plane versions.</p>
         <article class="card" aria-labelledby="mac-arm64">
           <h2 id="mac-arm64">macOS · Apple silicon</h2>
-          <p><a href="./v0.12.1/runkite_0.12.1_Darwin_arm64.tar.gz" download="runkite_0.12.1_Darwin_arm64.tar.gz">Download macOS arm64</a> · 16,170,231 bytes</p>
-          <p>SHA256: <code style="overflow-wrap:anywhere">4df751b1f7db921534fe3f77e51eb345db31d2711ea11a1e35c7e7c0d7576c10</code></p>
+          <p><a href="./v0.12.2/runkite_0.12.2_Darwin_arm64.tar.gz" download="runkite_0.12.2_Darwin_arm64.tar.gz">Download macOS arm64</a> · 16,187,851 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">3db38d9cd929cab602dbf350b40567b51266d40c9fc6c82f90254bc3e7277016</code></p>
         </article>
         <article class="card" aria-labelledby="mac-x86-64">
           <h2 id="mac-x86-64">macOS · Intel</h2>
-          <p><a href="./v0.12.1/runkite_0.12.1_Darwin_x86_64.tar.gz" download="runkite_0.12.1_Darwin_x86_64.tar.gz">Download macOS x86_64</a> · 17,319,772 bytes</p>
-          <p>SHA256: <code style="overflow-wrap:anywhere">e06ef1da20d3cb87420a87786ba8192930734b3ddf2afebd9d572a958bf0b292</code></p>
+          <p><a href="./v0.12.2/runkite_0.12.2_Darwin_x86_64.tar.gz" download="runkite_0.12.2_Darwin_x86_64.tar.gz">Download macOS x86_64</a> · 17,330,591 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">e30eb7c9b7a10123db0417a976ca4542059cd4494b42c72c36211aaa1444763e</code></p>
         </article>
         <article class="card" aria-labelledby="linux-arm64">
           <h2 id="linux-arm64">Linux · ARM64</h2>
-          <p><a href="./v0.12.1/runkite_0.12.1_Linux_arm64.tar.gz" download="runkite_0.12.1_Linux_arm64.tar.gz">Download Linux arm64</a> · 15,430,458 bytes</p>
-          <p>SHA256: <code style="overflow-wrap:anywhere">ad0b6c4f97bf4a8b75ce1efc0c18a162574b29b3816ecbb60ff68a76b2242e36</code></p>
+          <p><a href="./v0.12.2/runkite_0.12.2_Linux_arm64.tar.gz" download="runkite_0.12.2_Linux_arm64.tar.gz">Download Linux arm64</a> · 15,446,335 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">3ba79e9cd9360312c881b010f26cba7be0e085d0aed448d1b15441c321800e92</code></p>
         </article>
         <article class="card" aria-labelledby="linux-x86-64">
           <h2 id="linux-x86-64">Linux · Intel / AMD 64-bit</h2>
-          <p><a href="./v0.12.1/runkite_0.12.1_Linux_x86_64.tar.gz" download="runkite_0.12.1_Linux_x86_64.tar.gz">Download Linux x86_64</a> · 16,921,070 bytes</p>
-          <p>SHA256: <code style="overflow-wrap:anywhere">d563facfb4e456084b4cff9cab2bf95a0eed58cf34ae5ad259791f4a5724d909</code></p>
+          <p><a href="./v0.12.2/runkite_0.12.2_Linux_x86_64.tar.gz" download="runkite_0.12.2_Linux_x86_64.tar.gz">Download Linux x86_64</a> · 16,931,436 bytes</p>
+          <p>SHA256: <code style="overflow-wrap:anywhere">65aab88455ab22b8749282cd1044ace96aaf019da78e03819d329f59f17117e8</code></p>
         </article>
         <h2 id="verify">Verify before extracting or running</h2>
         <ol class="steps">
-          <li>Download the archive for your platform and the original <a href="./v0.12.1/checksums.txt" download="checksums.txt">checksums.txt</a>.</li>
+          <li>Download the archive for your platform and the original <a href="./v0.12.2/checksums.txt" download="checksums.txt">checksums.txt</a>.</li>
           <li>Calculate the archive's SHA256. On macOS, use <code>shasum -a 256 filename.tar.gz</code>. On Linux, use <code>sha256sum filename.tar.gz</code>. Replace the filename with the archive you downloaded.</li>
           <li>Compare the complete digest with the matching filename in <code>checksums.txt</code> and above. If it differs, stop and discard that download.</li>
           <li>After a match, extract the archive in a dedicated directory and follow the <a href="../support/install.html">installation guide</a>. Configure your own agents and a matching runner. Production deployments need the <a href="../support/production.html">documented authentication and operational controls</a>.</li>
         </ol>
-        <p>The <a href="./v0.12.1/manifest.json">mirror manifest</a> records original release asset IDs, sizes, digests and the release source commit. It is a provenance summary, not a new signature or attestation. See the original <a href="https://github.com/getrunkite/runkite/releases/tag/v0.12.1" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub release record</a> and the <a href="../support/engineering.html#v0121-publication">publication verification</a>.</p>
+        <p>The <a href="./v0.12.2/manifest.json">mirror manifest</a> records original release asset IDs, sizes, digests and the release source commit. It is a provenance summary, not a new signature or attestation. See the original <a href="https://github.com/getrunkite/runkite/releases/tag/v0.12.2" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub release record</a> and the <a href="../support/engineering.html#v0122-publication">publication verification</a>.</p>
         <h2 id="openapi">Released OpenAPI specifications</h2>
         <ul>
-          <li><a href="./v0.12.1/openapi.json">Public API · openapi.json</a></li>
-          <li><a href="./v0.12.1/openapi-admin.json">Admin API · openapi-admin.json</a></li>
-          <li><a href="./v0.12.1/openapi-internal.json">Internal API · openapi-internal.json</a></li>
+          <li><a href="./v0.12.2/openapi.json">Public API · openapi.json</a></li>
+          <li><a href="./v0.12.2/openapi-admin.json">Admin API · openapi-admin.json</a></li>
+          <li><a href="./v0.12.2/openapi-internal.json">Internal API · openapi-internal.json</a></li>
         </ul>
-        <p>These are the documents attached to v0.12.1. They do not expose a hosted API or authorize access to a control plane.</p>
+        <p>These are the documents attached to v0.12.2. They do not expose a hosted API or authorize access to a control plane.</p>
+        <h2 id="previous-v0121">Previous release v0.12.1</h2>
+        <p>Original bytes and versioned URLs are retained. Use the checksum file matching your version.</p>
+        <details><summary>Show v0.12.1 downloads and provenance</summary><ul>
+          <li><a href="./v0.12.1/runkite_0.12.1_Darwin_arm64.tar.gz" download="runkite_0.12.1_Darwin_arm64.tar.gz">runkite_0.12.1_Darwin_arm64.tar.gz</a> · 16,170,231 bytes<br />SHA256: <code style="overflow-wrap:anywhere">4df751b1f7db921534fe3f77e51eb345db31d2711ea11a1e35c7e7c0d7576c10</code></li>
+          <li><a href="./v0.12.1/runkite_0.12.1_Darwin_x86_64.tar.gz" download="runkite_0.12.1_Darwin_x86_64.tar.gz">runkite_0.12.1_Darwin_x86_64.tar.gz</a> · 17,319,772 bytes<br />SHA256: <code style="overflow-wrap:anywhere">e06ef1da20d3cb87420a87786ba8192930734b3ddf2afebd9d572a958bf0b292</code></li>
+          <li><a href="./v0.12.1/runkite_0.12.1_Linux_arm64.tar.gz" download="runkite_0.12.1_Linux_arm64.tar.gz">runkite_0.12.1_Linux_arm64.tar.gz</a> · 15,430,458 bytes<br />SHA256: <code style="overflow-wrap:anywhere">ad0b6c4f97bf4a8b75ce1efc0c18a162574b29b3816ecbb60ff68a76b2242e36</code></li>
+          <li><a href="./v0.12.1/runkite_0.12.1_Linux_x86_64.tar.gz" download="runkite_0.12.1_Linux_x86_64.tar.gz">runkite_0.12.1_Linux_x86_64.tar.gz</a> · 16,921,070 bytes<br />SHA256: <code style="overflow-wrap:anywhere">d563facfb4e456084b4cff9cab2bf95a0eed58cf34ae5ad259791f4a5724d909</code></li>
+        </ul><p><a href="./v0.12.1/checksums.txt" download="checksums.txt">v0.12.1 checksums</a> · <a href="./v0.12.1/manifest.json">original mirror manifest</a> · <a href="https://github.com/getrunkite/runkite/releases/tag/v0.12.1" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">release record</a></p>
+        <p>OpenAPI files for v0.12.1 · <a href="./v0.12.1/openapi.json">public</a> · <a href="./v0.12.1/openapi-admin.json">Admin</a> · <a href="./v0.12.1/openapi-internal.json">internal</a>.</p></details>
         <h2 id="previous-v0120">Previous release v0.12.0</h2>
         <p>Original bytes and versioned URLs are retained. Use the checksum file matching your version.</p>
         <details><summary>Show v0.12.0 downloads and provenance</summary><ul>

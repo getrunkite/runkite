@@ -1,11 +1,11 @@
 # Website recovery on Cloudflare
 
-## v0.12.1 website delivery
+## v0.12.2 website delivery
 
-Use the [publication record](../docs/internal/release-verification-v0121.md)
-to check the new files and starter images. Retain all four older mirrors.
+Use the [publication record](../docs/internal/release-verification-v0122.md)
+to check the new files and starter images. Retain all five older mirrors.
 Follow the [deployment procedure](../docs/site-hosting.md) and check the
-20 complete archives on each host. Record preview, promotion and live
+24 complete archives on each host. Record preview, promotion and live
 acceptance separately.
 
 ## December 19 v0.12.0 delivery
@@ -91,7 +91,7 @@ verified content rollback point. These are dated observations, not a claim
 that a later merge or upload has reached either host.
 
 Current CI and Pages
-hydrate files for v0.10.0, v0.11.0, v0.11.1, v0.12.0 and v0.12.1
+hydrate files for v0.10.0, v0.11.0, v0.11.1, v0.12.0, v0.12.1 and v0.12.2
 from GitHub through `--fetch-github`.
 Pages publishes only qualified current `main` at its separate `/runkite/`
 target. Cloudflare promotion remains manual. The

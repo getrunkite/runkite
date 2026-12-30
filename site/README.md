@@ -38,13 +38,13 @@ HTML and linked Markdown aligned. A merge still needs a separate Cloudflare
 publication before it appears in production.
 
 Run `make test-site` before packaging an upload. It prepares missing original
-v0.10.0, v0.11.0, v0.11.1, v0.12.0 and v0.12.1 files against their
+v0.10.0, v0.11.0, v0.11.1, v0.12.0, v0.12.1 and v0.12.2 files against their
 respective tracked manifests before
 checking links. CI and automatic/manual Pages use verified GitHub originals
 through `--fetch-github`, independent of the custom domain. For offline use, prepare
 each version separately with
-`scripts/prepare-release-mirror.py --version 0.12.1 --assets-dir /path/to/originals`
-and repeat with `--version 0.12.0`, `--version 0.11.1`, `--version 0.11.0`
+`scripts/prepare-release-mirror.py --version 0.12.2 --assets-dir /path/to/originals`
+and repeat with `--version 0.12.1`, `--version 0.12.0`, `--version 0.11.1`, `--version 0.11.0`
 and `--version 0.10.0`, each with its own original files.
 The shared checksum and OpenAPI filenames make an explicit version necessary
 for a flat input directory. The multi-version gate validates all selected

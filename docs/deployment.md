@@ -9,13 +9,15 @@ demo Admin is currently offline; local and self-hosted deployments below are
 independent of that demo. See [public website hosting](site-hosting.md) for the
 custom domain and retained `/admin/` route.
 
-**Upgrade from v0.12.0 to v0.12.1** with matching planes and runners.
+**Upgrade from v0.12.0 or v0.12.1 to v0.12.2** with matching planes and runners.
+[Replace the plane on every replica](ops-runbook.md#v0122-tracing-upgrade)
+to pick up the updated HTTP and gRPC trace exporters.
 No new Runkite-managed SQL migration is required. Preserve backups,
 approvals and evidence of uncertain outcomes. Before a TypeScript rollback,
 [finish tasks with grouped interrupts](runners.md#typescript-interrupt-compatibility)
 on the newer runner. When crossing v0.12.0, update the custom Compose
 probe below with the plane. See the
-[publication record](internal/release-verification-v0121.md).
+[publication record](internal/release-verification-v0122.md).
 
 **Crossing the v0.11.0 policy-authority boundary:** stop writers, verify restorable
 backups, apply Postgres/SQLite migration 24 or MySQL migration 25, and replace

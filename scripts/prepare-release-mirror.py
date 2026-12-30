@@ -22,6 +22,7 @@ RELEASES = {
     "0.11.1": "d65d7a39da87a72a323bff485c5cd6478868d5ed",
     "0.12.0": "7313425f88c6c79ec6f8a3beda6efa6854937789",
     "0.12.1": "bc80df53fc9047b96b1c1f3aed3b7532e3bb9580",
+    "0.12.2": "51a7cc80e39839e5e9ad6046911f02de5aa8d1da",
 }
 MAX_SIZE = 25 * 1024 * 1024
 

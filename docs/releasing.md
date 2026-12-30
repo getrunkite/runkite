@@ -1,7 +1,7 @@
 # Releasing Runkite
 
-See the [v0.12.1 publication record](internal/release-verification-v0121.md)
-and [maintenance evidence](internal/maintenance-tracker.md#december-30-maintenance). For the next
+See the [v0.12.2 publication record](internal/release-verification-v0122.md)
+and [maintenance evidence](internal/maintenance-tracker.md#v0122-tracing-and-gemini-dependencies). For the next
 release, advance the three starter index digests, health check, checkout
 and package pins together after public payload verification. Exercise both
 generated projects against those exact images before promoting the website.
@@ -19,6 +19,13 @@ after actual public-artifact verification, independently of a future candidate
 check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
+
+## v0.12.2 publication verification
+
+The [v0.12.2 record](internal/release-verification-v0122.md) covers the tracing
+and Gemini dependency update. Check the three OTLP exporters in each binary
+with `go version -m`. The [runbook](ops-runbook.md#v0122-tracing-upgrade)
+covers per-replica replacement and collector verification.
 
 ## v0.12.1 publication verification
 

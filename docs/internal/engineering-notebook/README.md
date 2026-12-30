@@ -1,5 +1,11 @@
 # Runkite engineering notebook
 
+## v0.12.2 security update
+
+Check the [publication record](../release-verification-v0122.md) for archive
+checksums, image digests and package verification. Follow the [operator
+runbook](../../ops-runbook.md#v0122-tracing-upgrade) to verify trace export.
+
 ## v0.12.1 release
 
 Check the [publication record](../release-verification-v0121.md) for

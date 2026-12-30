@@ -1202,8 +1202,8 @@ its own Admin at `http://localhost:2026/admin/`. See
 
 ### Helm
 
-This v0.12.1 example pins both the control plane and the Python runner to
-the `0.12.1` image tag. Update both tags together when upgrading.
+This v0.12.2 example pins both the control plane and the Python runner to
+the `0.12.2` image tag. Update both tags together when upgrading.
 
 Postgres and Redis are **external**. Prefer an existing Secret (keys from the chart README):
 
@@ -1219,8 +1219,8 @@ kubectl create secret generic runkite-creds \
 helm upgrade --install runkite ./deploy/helm/runkite \
   -f deploy/helm/runkite/values.yaml \
   -f deploy/helm/runkite/values-supported.yaml \
-  --set-string image.tag=0.12.1 \
-  --set-string runner.image.tag=0.12.1 \
+  --set-string image.tag=0.12.2 \
+  --set-string runner.image.tag=0.12.2 \
   --set secrets.existingSecret=runkite-creds
 ```
 
@@ -1230,7 +1230,7 @@ Details: [Deployment](deployment.md) · [Helm README](../deploy/helm/runkite/REA
 
 ### Health
 
-For a v0.12.0 or v0.12.1 Compose service, run
+For a v0.12.0, v0.12.1 or v0.12.2 Compose service, run
 `docker compose exec -T runkite /usr/local/bin/runkite healthcheck`
 using your plane service name. Exit zero means the local readiness endpoint
 answered HTTP 200 within two seconds. A nonzero exit with an HTTP status

@@ -24,6 +24,17 @@ test("only recognized profiles, plain agent IDs and browser-safe loopback ports"
   }
 });
 
+test("the Helm quickstart pins both starter images and uses a preconfigured Secret", () => {
+  const page = readFileSync(new URL("../site/support/install.html", import.meta.url), "utf8");
+  const command = page.match(/<pre[^>]*>(helm upgrade --install [^<]+)<\/pre>/)?.[1];
+  assert.ok(command, "Helm command missing");
+  const args = command.split(/\s+/);
+  for (const tag of ["image.tag", "runner.image.tag"]) {
+    assert.ok(args.includes(tag + "=" + version), tag + " must match the published starter");
+  }
+  assert.ok(args.includes("secrets.existingSecret=runkite-creds"));
+});
+
 for (const [runtime, kind, graph, check, image, directory] of [
   ["python", "python-langgraph", "graph.py", "python /app/starter/check.py", "runkite-runner", "/app/starter"],
   ["typescript", "typescript-langgraphjs", "graph.ts", "node /app/typescript/runkite-runner/starter/check.mjs", "runkite-runner-ts", "/app/typescript/runkite-runner/starter"],
@@ -49,7 +60,7 @@ for (const [runtime, kind, graph, check, image, directory] of [
     }
 
     const compose = files["compose.yaml"];
-    assert.equal(version, "0.12.1");
+    assert.equal(version, "0.12.2");
     assert.ok(compose.includes('test: ["CMD", "/usr/local/bin/runkite", "healthcheck"]'));
     assert.ok(compose.includes("condition: service_healthy"));
     assert.doesNotMatch(compose, /CMD-SHELL|wget/);

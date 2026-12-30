@@ -212,7 +212,7 @@ use the SDK alias `{"agent_id":"approval_agent_ts","command":{"resume":false}}`.
 For an explicit target, use
 `{"agent_id":"approval_agent_ts","resume_command":{"interrupt_id":"<saved-id>","response":false}}`.
 Copy the current ID from the latest native `input.requested` event. The
-[v0.12.1 TypeScript runner](runners.md#typescript-interrupt-compatibility)
+[v0.12.2 TypeScript runner](runners.md#typescript-interrupt-compatibility)
 rejects stale targets. With multiple pending questions, send an explicit ID
 or a native map of IDs to answers. An untargeted `true` or `false` is
 ambiguous in that case. Try Agent provides no selector.

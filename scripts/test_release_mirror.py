@@ -17,7 +17,7 @@ SPEC = importlib.util.spec_from_file_location("release_mirror", Path(__file__).w
 mirror = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mirror)
 
-EXPECTED_VERSIONS = ("0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.12.1")
+EXPECTED_VERSIONS = ("0.10.0", "0.11.0", "0.11.1", "0.12.0", "0.12.1", "0.12.2")
 
 
 class ReleaseMirrorTest(unittest.TestCase):
@@ -374,8 +374,8 @@ class ReleaseMirrorTest(unittest.TestCase):
 
     def test_acceptance_rejects_corrupt_new_release_before_http(self):
         mirror.prepare_versions(self.site, mirror.RELEASES, self.release_sources())
-        destination = mirror.destination_for(self.site, "0.12.1")
-        (destination / "runkite_0.12.1_Linux_x86_64.tar.gz").write_bytes(b"corrupt")
+        destination = mirror.destination_for(self.site, "0.12.2")
+        (destination / "runkite_0.12.2_Linux_x86_64.tar.gz").write_bytes(b"corrupt")
         checker = self.acceptance_checker()
         argv = ["checker", "--base-url", "https://must-not-be-contacted.invalid", "--site-root", str(self.site),
                 "--report", str(self.root / "acceptance.json")]

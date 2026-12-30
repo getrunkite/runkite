@@ -2,8 +2,9 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
-See the [v0.12.1 publication record](internal/release-verification-v0121.md)
-for downloads, packages and images. Read the
+See the [v0.12.2 publication record](internal/release-verification-v0122.md)
+for downloads, packages and images. Follow the [tracing upgrade steps](ops-runbook.md#v0122-tracing-upgrade)
+to update each replica. Read the
 [TypeScript upgrade notes](runners.md#typescript-interrupt-compatibility)
 before changing runners with pending LangGraph.js questions.
 
@@ -33,7 +34,7 @@ qualification history and each earlier result's measured scope.
 
 Start with the [integration guide](integrations.md#unreleased-current-source)
 for discovery, specialist authority, operator visibility and UI examples.
-Use matching v0.12.1 runtime artifacts. Application examples and qualification
+Use matching v0.12.2 runtime artifacts. Application examples and qualification
 tools remain in the checkout. Contributors should also use the
 [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 

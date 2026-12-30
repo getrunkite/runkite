@@ -134,7 +134,8 @@
           Check the resulting run before deciding whether to start further work.</p>
 
         <h2 id="local-compose">1. Bring the local plane up</h2>
-        <pre class="mono-block">git clone https://github.com/getrunkite/runkite && cd runkite
+        <pre class="mono-block">git clone --branch v0.12.2 --depth 1 https://github.com/getrunkite/runkite.git
+cd runkite
 docker compose -f docker-compose.dev.yml up -d --build
 curl -sf http://localhost:2026/readyz && echo OK
 # Admin → http://localhost:2026/admin/</pre>
@@ -188,7 +189,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
         <p>Choose <strong>Retry $500</strong>. Only this matching request reaches the fake bank.
           Choose <strong>Try $500 again</strong> to see why the count stays at one.
           The first retry used the approval. <strong>Replay</strong> resets the simulation.</p>
-        <p>Run this test from the root of a <code>v0.12.1</code> checkout with Go installed.
+        <p>Run this test from the root of a <code>v0.12.2</code> checkout with Go installed.
           The test starts an in-memory SQLite store and a fake bank on localhost.
           It keeps one run active throughout, so you can run it without the Compose stack or a model key.</p>
         <pre class="mono-block">go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v</pre>
@@ -210,7 +211,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
             The bank still has one refund.</li>
         </ol>
         <p>To reproduce this locally, run the following from the repository root with Go installed.
-          Use the <code>v0.12.1</code> checkout for this test.</p>
+          Use the <code>v0.12.2</code> checkout for this test.</p>
         <pre class="mono-block">go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v</pre>
         <p>Look for the named test to pass. It checks one refund and two read-only lookups.
           See <a href="engineering.html#refund-timeout">why the connector outcome stays unknown</a>.</p>

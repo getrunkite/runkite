@@ -21,19 +21,15 @@ These examples run in your browser without an account.
 serves the docs, recorded previews and verified downloads independently of the
 custom domain. Both websites are static; run the control plane yourself.
 
-**Security update in v0.12.2.** The control plane uses OpenTelemetry Go
-1.48.0 for trace export. [Upgrade each replica](docs/ops-runbook.md#v0122-tracing-upgrade)
-and run `npm ci` if you use the [Gemini LangGraph.js example](examples/gemini/langgraphjs_agent).
+**[Runkite v0.12.2](https://github.com/getrunkite/runkite/releases/tag/v0.12.2)**
+is a security patch that updates the control plane's OpenTelemetry Go trace exporters to 1.48.0.
+[Replace the binary or image on every replica](docs/ops-runbook.md#v0122-tracing-upgrade)
+and use matching runners. If you use the [Gemini LangGraph.js example](examples/gemini/langgraphjs_agent),
+run `npm ci` in that directory from the new checkout.
 
-**What changed in v0.12.1?** When a LangGraph.js run pauses twice,
-the runner rejects an answer carrying the first question’s ID. For parallel questions,
-send the [current interrupt ID or a map of IDs](docs/runners.md#typescript-interrupt-compatibility).
-The managed AI SDK runner now uses `ai@7.1.7`. See the [upgrade and rollback notes](CHANGELOG.md).
-
-**Upgrading to [v0.12.1](https://github.com/getrunkite/runkite/releases/tag/v0.12.1)**
-requires matching planes and runners. Preserve backups, approvals and
-evidence of uncertain outcomes. There is no new Runkite-managed SQL
-migration from v0.12.0. Before rolling back the TypeScript runner,
+**Upgrading from v0.12.0 or v0.12.1** requires no new Runkite-managed SQL
+migration. Preserve backups, approvals and evidence of uncertain outcomes.
+Use `ai@7.1.7` for the managed AI SDK runner. Before a TypeScript rollback,
 [finish tasks with grouped interrupts](docs/runners.md#typescript-interrupt-compatibility)
 on the newer runner.
 
@@ -99,9 +95,9 @@ for Postgres + Redis, client authentication, runner tokens and TLS.
 **Terminal 1: build the matching release and leave the plane running.**
 
 ```bash
-git clone --branch v0.12.1 --depth 1 \
-  https://github.com/getrunkite/runkite.git runkite-v0.12.1
-cd runkite-v0.12.1
+git clone --branch v0.12.2 --depth 1 \
+  https://github.com/getrunkite/runkite.git runkite-v0.12.2
+cd runkite-v0.12.2
 CGO_ENABLED=0 make build
 ./runkite dev --config examples/echo_agent/langgraph.json \
   --port 2026 --grpc-port 50051
@@ -111,7 +107,7 @@ CGO_ENABLED=0 make build
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "runkite-runner==0.12.1"
+.venv/bin/python -m pip install "runkite-runner==0.12.2"
 .venv/bin/runkite-runner --config examples/echo_agent/langgraph.json \
   --grpc-address 127.0.0.1:50051 --http-address http://127.0.0.1:2026
 ```
@@ -160,7 +156,7 @@ remain checkout-only. See [Runners](docs/runners.md).
 
 Check each tool call before it runs with the [Strands Agents middleware](examples/governance_strands/README.md)
 or the [FastMCP server decorator](examples/governance_fastmcp/README.md).
-Both Python examples are in the v0.12.1 checkout and use the existing decision API.
+Both Python examples are in the v0.12.2 checkout and use the existing decision API.
 Your agent or server keeps control of execution.
 
 Connect **promptfoo** evaluations, **Langflow/Trinity** specialist callers,
@@ -207,7 +203,7 @@ Read [trust and governance](docs/trust-governance.md),
 - **Build:** [Quickstart](docs/quickstart.md), [clients](docs/client-sdk.md), [configuration](docs/configuration.md), [authentication](docs/auth.md).
 - **Operate:** [Admin](docs/admin.md), [connectors](docs/connectors.md), [operations and upgrades](docs/ops-runbook.md), [API reference](docs/api.md).
 - **Understand decisions:** [Engineering notebook](docs/internal/engineering-notebook/README.md), [focused design records](docs/README.md), [release history](CHANGELOG.md).
-- [v0.12.1 publication record](docs/internal/release-verification-v0121.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
+- [v0.12.2 publication record](docs/internal/release-verification-v0122.md), [feature map](https://getrunkite.com/support/feature-map.html), [downloads and checksums](https://getrunkite.com/downloads/).
 
 ## Development
 

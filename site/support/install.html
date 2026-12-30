@@ -104,8 +104,13 @@
         <p class="note">Use a trusted local machine. The demo has no authentication or model calls. The HTTP port binds to loopback and gRPC stays inside Compose. Removing or replacing the plane, including with <code>docker compose down</code>, discards local SQLite history. For approvals, continue to the <a href="try.html#local-compose">governed tool demo</a>.</p>
 
         <h2 id="packages">Choose the component you need</h2>
-        <p class="note"><strong>The current release is v0.12.1.</strong> Use the <a href="../downloads/">verified binary and OpenAPI mirror</a>, with v0.12.0, v0.11.1, v0.11.0 and v0.10.0 retained separately. The release record includes public registry and image checks. A successful maintainer check does not attest to your deployment. Source, Compose, Helm and GHCR remain separate GitHub resources. Read <a href="website-availability.html">availability and download scope</a>.</p>
-        <p class="note"><strong>Upgrading to v0.12.1?</strong> The patch adds no Runkite-managed SQL migration over v0.12.0. Preserve backups, use matching components and reconcile uncertain effects. Finish tasks with <a href="sdk-integration.html#native-interrupt-responses">grouped LangGraph.js interrupts</a> on the newer runner before rollback. If moving from v0.11.1 or earlier, update the <a href="engineering.html#candidate-v0120">Compose probe</a> with the image. Older upgrades must still follow the coordinated requirements below.</p>
+        <p class="note"><strong>The current release is v0.12.2.</strong>
+          The <a href="../downloads/">download catalog</a> includes binaries, checksums and OpenAPI files for v0.12.2, v0.12.1, v0.12.0, v0.11.1, v0.11.0 and v0.10.0.
+          See the <a href="engineering.html#v0122-publication">release notes</a> for package and image checks.
+          Source, Compose, Helm and GHCR remain separate GitHub resources. Read <a href="website-availability.html">availability and download scope</a>.</p>
+        <p class="note"><strong>Upgrading to v0.12.2?</strong> Preserve backups, use matching components and reconcile uncertain effects.
+          Replace the control-plane binary or image on every replica. If you use tracing, <a href="ops.html#v0122-tracing-upgrade">verify trace export</a>.
+          This patch requires no new database migration from v0.12.1. Finish tasks with <a href="sdk-integration.html#native-interrupt-responses">grouped LangGraph.js interrupts</a> on the newer runner before rollback. If moving from v0.11.1 or earlier, update the <a href="engineering.html#candidate-v0120">Compose probe</a> with the image. Older upgrades must still follow the coordinated requirements below.</p>
         <p class="note"><strong>Crossing the v0.11.0 policy-authority boundary:</strong> pause submissions, cron, affected MCP callers and app-owned continuations; drain work and stop every policy/database and queue writer. Verify restorable backups, apply Postgres/SQLite migration 24 or MySQL migration 25 with the matching plane, and upgrade all enforcing replicas, runners and custom integrations together. Preserve approval history and reconcile uncertain external effects. Follow the <a href="ops.html#v0110-policy-authority-upgrade">complete coordinated upgrade</a>. Automatic SQL downgrade is refused; software rollback requires a reviewed backup restore.</p>
         <p class="note"><strong>Historical v0.10.0 prerequisite:</strong> stop submissions and cron dispatch, drain assignments and stop all writers. Verify restorable database, queue and receipt backups, apply Postgres/SQLite migration 23 or MySQL migration 24, and deploy matching protocol-1 planes and runners. Reconcile legacy accounting, hook claims and ambiguous receipts before restoring traffic. Follow the <a href="ops.html#assignment-identity-upgrade">complete coordinated upgrade</a>; replacing only a runner or an image is insufficient.</p>
         <p>Runkite publishes one control-plane binary, two Python packages, two npm packages and three container images. Start with a control plane, then choose runners or decision helpers for your application. Binary and container forms are deployment alternatives.</p>
@@ -113,7 +118,7 @@
           <table class="matrix">
             <thead><tr><th scope="col">Role</th><th scope="col">Published artifact</th><th scope="col">Use it for</th></tr></thead>
             <tbody>
-              <tr><td>Go plane</td><td><a href="../downloads/"><code>runkite</code> v0.12.1 Go binaries</a></td><td>API, policy gates and embedded Admin. Prebuilt Linux/macOS binaries do not require Go. Source builds do.</td></tr>
+              <tr><td>Go plane</td><td><a href="../downloads/"><code>runkite</code> v0.12.2 Go binaries</a></td><td>API, policy gates and embedded Admin. Prebuilt Linux/macOS binaries do not require Go. Source builds do.</td></tr>
               <tr><td>Plane image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab"><code>ghcr.io/getrunkite/runkite</code></a></td><td>The same control-plane role, packaged for containers.</td></tr>
               <tr><td>Python runner</td><td><a href="https://pypi.org/project/runkite-runner/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PyPI: <code>runkite-runner</code></a></td><td>Execute managed assignments in Python. LangGraph is the default; documented SDK profiles use optional extras.</td></tr>
               <tr><td>Node.js runner</td><td><a href="https://www.npmjs.com/package/runkite-runner" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">npm: <code>runkite-runner</code></a></td><td>Execute managed assignments with LangGraph.js or the optional AI SDK backend and its dependencies.</td></tr>
@@ -125,14 +130,15 @@
           </table>
         </div>
         <p><strong>Choose the execution boundary:</strong> managed agents use a runner; apps that keep their own loop can use a decision helper. The helpers are independent of the runner packages. A Node runner does not require the JavaScript governance helper. Both paths connect to your self-hosted control plane; an app-owned decision creates no managed Thread or Run.</p>
-        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/deploy/helm/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Helm chart</a> is installed from the repository, not a published chart registry. Framework extras are options on the Python package, not additional PyPI projects. The managed chat UI bridge and runnable examples remain checkout assets. The released v0.12.1 OpenAPI specifications are available in the <a href="../downloads/#openapi">website download mirror</a>. See <a href="sdk-integration.html">SDK integration contracts</a> for framework dependencies and capabilities. The Go binary is the server, not a separate Go client SDK.</p>
+        <p>The <a href="https://github.com/getrunkite/runkite/tree/v0.12.2/deploy/helm/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Helm chart</a> is installed from the repository, not a published chart registry. Framework extras are options on the Python package, not additional PyPI projects. The managed chat UI bridge and runnable examples remain checkout assets. The released v0.12.2 OpenAPI specifications are available in the <a href="../downloads/#openapi">website download mirror</a>. See <a href="sdk-integration.html">SDK integration contracts</a> for framework dependencies and capabilities. The Go binary is the server, not a separate Go client SDK.</p>
 
         <p id="automated-downloads"><strong>Automated binary downloads:</strong> the <a href="../downloads/">public download catalog</a>, versioned manifests, checksum lists and archives support command-line clients, including Python <code>urllib</code>. No custom User-Agent is needed for these download paths. Verify the archive against its version's original SHA256 before extracting or running it. The <a href="https://getrunkite.github.io/runkite/downloads/">independent GitHub Pages catalog</a> provides the same original files when the custom domain is unavailable. This mirror serves release files; it does not run your control plane.</p>
 
-        <p>Choose a setup: <a href="#local-demo">local demo</a>, <a href="#supported">Postgres + Redis</a> or <a href="#kubernetes">Kubernetes / Helm</a>. The Compose and Helm commands below run from a repository checkout. For an app that keeps its own model loop, continue to <a href="sdk-integration.html#app-owned">decision-helper setup</a> after starting your plane.</p>
+        <p>Choose a setup: <a href="#local-demo">local demo</a>, <a href="#supported">Postgres + Redis</a> or <a href="#kubernetes">Kubernetes / Helm</a>. Run the Compose and Helm commands from a v0.12.2 checkout. For an app that keeps its own model loop, continue to <a href="sdk-integration.html#app-owned">decision-helper setup</a> after starting your plane.</p>
 
         <h2 id="local-demo">Option 1: laptop demo (5 minutes, not for anything real)</h2>
-        <pre class="mono-block">git clone https://github.com/getrunkite/runkite.git && cd runkite
+        <pre class="mono-block">git clone --branch v0.12.2 --depth 1 https://github.com/getrunkite/runkite.git
+cd runkite
 docker compose -f docker-compose.dev.yml up -d --build</pre>
         <p>
           This starts the plane, a Python runner and the fake bank MCP service. It uses
@@ -197,20 +203,21 @@ docker compose -f docker-compose.dev.yml up -d --build</pre>
 
         <h2 id="kubernetes">Option 3: Kubernetes / Helm</h2>
         <p>
-          Same Postgres + Redis topology, packaged as a Helm chart under
-          <code>deploy/helm/runkite</code>. Unlike the Compose demo above, the chart's
-          default config <em>does</em> wire in real client auth out of the box, you supply
-          the API key value, not a bypass flag.
+          The chart connects to your existing Postgres and Redis services. It uses an API key for clients
+          and a token for the Python runner. The command below pins both images to <code>0.12.2</code>.
         </p>
         <ol class="steps">
-          <li>Have a Postgres and Redis reachable from the cluster, the chart does not bundle them; point it at infrastructure you already run.</li>
+          <li>Check that Postgres and Redis are reachable from the cluster.</li>
+          <li>In the release namespace, create a <code>runkite-creds</code> Secret with the
+            <a href="https://github.com/getrunkite/runkite/tree/v0.12.2/deploy/helm/runkite#supported-profile" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">six required keys</a>.
+            For a single runner, use the same token for <code>RUNNER_TOKEN</code> and <code>RUNNER_TOKEN_PYTHON_LANGGRAPH</code>.</li>
           <li>
-            <pre class="mono-block">helm upgrade --install runkite deploy/helm/runkite \
+            <pre class="mono-block">helm upgrade --install runkite ./deploy/helm/runkite \
   -f deploy/helm/runkite/values.yaml \
   -f deploy/helm/runkite/values-supported.yaml \
-  --set secrets.postgresDsn="postgres://..." \
-  --set secrets.redisUrl="redis://..." \
-  --set secrets.apiKey="$(openssl rand -hex 32)"</pre>
+  --set-string image.tag=0.12.2 \
+  --set-string runner.image.tag=0.12.2 \
+  --set secrets.existingSecret=runkite-creds</pre>
           </li>
           <li>Optional: add <code>-f deploy/helm/runkite/values-tls.yaml</code> for pod-to-pod TLS/mTLS between the control plane and runners.</li>
           <li>Check rollout: <code>kubectl get pods -l app.kubernetes.io/name=runkite</code>, then port-forward or hit your Ingress's <code>/readyz</code>.</li>
@@ -228,7 +235,7 @@ docker compose -f docker-compose.dev.yml up -d --build</pre>
         </p>
 
         <h2>Package and upgrade boundaries</h2>
-        <p>The verified current release is <a href="../downloads/">v0.12.1</a>. Pin matching component versions when installing. The v0.12.1 packages use Apache-2.0 and include LangGraph defaults and the optional TypeScript AI SDK backend (<code>--framework ai-sdk</code>). The Python wheel also packages managed Microsoft, OpenAI Agents, Pydantic AI and Google ADK adapters. Install the matching <a href="./sdk-integration.html#managed-python">optional extra and dedicated command</a>. The stock Python image does not install these optional SDKs. Governance helpers (<code>createGovernedExecute</code>, optional Microsoft function middleware) are separately published as <code>runkite-governance</code> on npm and PyPI starting with v0.8.0. See <a href="./sdk-integration.html">the integration guide</a>.</p>
+        <p>The verified current release is <a href="../downloads/">v0.12.2</a>. Pin matching component versions when installing. The v0.12.2 packages use Apache-2.0 and include LangGraph defaults and the optional TypeScript AI SDK backend (<code>--framework ai-sdk</code>). The Python wheel also packages managed Microsoft, OpenAI Agents, Pydantic AI and Google ADK adapters. Install the matching <a href="./sdk-integration.html#managed-python">optional extra and dedicated command</a>. The stock Python image does not install these optional SDKs. Governance helpers (<code>createGovernedExecute</code>, optional Microsoft function middleware) are separately published as <code>runkite-governance</code> on npm and PyPI starting with v0.8.0. See <a href="./sdk-integration.html">the integration guide</a>.</p>
         <p>Install the separate <code>runkite-governance</code> helper with <code>npm install runkite-governance</code> or <code>python -m pip install runkite-governance</code>. See <a href="sdk-integration.html#app-owned">decision-helper installation and boundaries</a>. The managed application UI bridge remains a checkout example, not another published SDK.</p>
         <p class="note"><strong>v0.8.0 upgrade:</strong> use the <a href="security-identity.html">identity and usage guide</a> for the coordinated SQL migration, runner HTTPS requirements and opt-in ownership rollout. Independent external assessment remains pending.</p>
         <p class="note"><strong>v0.7.0 upgrade:</strong> select matching plane and runner artifacts and pin image tags explicitly. New authority fields require a coordinated SQL upgrade with no mixed-version writers. See <a href="security-completion.html">Security operations</a> and <a href="ops.html#security-completion-upgrade">upgrade requirements</a>.</p>

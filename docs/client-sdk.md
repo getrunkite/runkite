@@ -71,7 +71,7 @@ are unsupported. The separate [Microsoft managed runner](#managed-microsoft-agen
 has its own Python factory and session profile.
 
 This backend first shipped in `runkite-runner` v0.5.8. Use the optional
-`ai@7.0.155` peer with v0.12.0 or `ai@7.1.7` with v0.12.1.
+`ai@7.0.155` peer with v0.12.0 or `ai@7.1.7` with v0.12.1 and v0.12.2.
 The app-side bridge needs a
 server key that can create, read and cancel managed runs; `governance:decide`
 alone is insufficient.
@@ -143,7 +143,7 @@ These helpers are a v0.6.0 example update, not another client SDK package.
 
 The [AG-UI application example](../examples/managed_ag_ui/README.md) and its
 shared application-stream helpers are **checkout-only assets**.
-Use matching v0.12.1 plane and
+Use matching v0.12.2 plane and
 runner packages for the managed execution beneath the application route. The
 example pins official core, encoder and native client packages to `1.0.4`, protocol `1.0`, and reuses the existing managed-run lifecycle rather
 than moving model execution into an application handler or the Go binary.
@@ -443,7 +443,7 @@ as the TypeScript guard, with no managed run, run controls or spend caps.
 Use the [Strands Agents middleware](../examples/governance_strands/README.md)
 inside an agent or the [FastMCP decorator](../examples/governance_fastmcp/README.md)
 on an MCP server. Both examples use the published Python decision client
-and wait for review within the current call. Both adapters are in the v0.12.1 checkout.
+and wait for review within the current call. Both adapters are in the v0.12.2 checkout.
 See [tool approval examples](integrations.md#tool-approvals-in-strands-agents-and-fastmcp)
 for setup and the behavior after a timeout.
 

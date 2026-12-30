@@ -4,7 +4,10 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
-## 0.12.2 (release candidate)
+## 0.12.2 (published)
+
+See the [publication record](docs/internal/release-verification-v0122.md)
+for the release files, package versions and image digests.
 
 - Deploy the new control-plane binary or image on each replica. Use matching
   runner versions. No new Runkite SQL migration is required from v0.12.1.

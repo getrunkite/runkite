@@ -4,6 +4,13 @@ Updated December 30, 2026 (India). Run one pipeline at a time. Keep each
 release tied to its tested commit and verify the public files before changing
 the website or project generator.
 
+## v0.12.2 tracing and Gemini dependencies
+
+The [dependency update](https://github.com/getrunkite/runkite/commit/b241dd2c75ad26a62704b0e904266a016c112b64)
+addressed fourteen Dependabot alerts in the Go exporters and the Gemini
+example lockfile. The [publication record](release-verification-v0122.md)
+identifies the rebuilt artifacts. Installed replicas still require an upgrade.
+
 ## December 30 maintenance
 
 The [v0.12.1 publication record](release-verification-v0121.md) covers

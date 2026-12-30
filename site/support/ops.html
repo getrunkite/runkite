@@ -97,6 +97,14 @@
           The operations below apply to your own self-hosted control plane.
         </p>
 
+        <h2 id="v0122-tracing-upgrade">Check the v0.12.2 tracing upgrade</h2>
+        <ol class="steps">
+          <li>Preserve a restorable backup. If you are upgrading from before v0.12.0, review the <a href="engineering.html#candidate-v0120">Compose readiness probe</a> and earlier upgrade requirements.</li>
+          <li>Install the <a href="engineering.html#v0122-publication">v0.12.2 control plane</a> on every replica and use matching runners. Check <code>runkite version</code> and readiness on each replica.</li>
+          <li>If you export traces, send a test request. Confirm that the collector receives the new trace over your configured protocol. A passing readiness probe alone cannot confirm delivery.</li>
+        </ol>
+        <p>For the full procedure, see the <a href="https://github.com/getrunkite/runkite/blob/v0.12.2/docs/ops-runbook.md#v0122-tracing-upgrade" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">v0.12.2 operator runbook</a>.</p>
+
         <a id="v0110-policy-authority-upgrade"></a>
         <h2 id="v0111-maintenance-upgrade">v0.11.1 maintenance upgrade</h2>
         <p>Use matching v0.11.1 planes and runners. Upgrading from v0.11.0 adds no Runkite-managed SQL migration. Preserve restorable backups, approvals and uncertain external outcomes. For older installations, the coordinated v0.11.0 boundary below still applies. Read the <a href="engineering.html#v0111-publication">artifact publication evidence and limits</a> before replacing runtime components.</p>
