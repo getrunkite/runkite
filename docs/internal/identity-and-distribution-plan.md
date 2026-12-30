@@ -17,10 +17,13 @@ already records this result; retained artifact/member hashes were reviewed
 again on December 15. This is not a fresh v0.11.0 composed deployment,
 production soak or independent assessment.
 
-The immutable npm recovery implementation is exercised, but #48 retains runner
-OIDC acceptance under [#153](https://github.com/getrunkite/runkite/issues/153).
-The runner connection is currently confirmed Expired. Keep #52's independent
-review external and the execution bridge experimental.
+On December 15 the runner publisher still needed a genuine upload. The
+[v0.11.1 verification](release-verification-v0111.md) records that upload.
+[#153](https://github.com/getrunkite/runkite/issues/153) and
+[#48](https://github.com/getrunkite/runkite/issues/48) are now closed.
+The [v0.12.0 record](release-verification-v0120.md) documents the next release.
+Independent review remains open under #52 and the execution bridge remains
+experimental.
 
 The workload identity, constrained delegation and audit-correlation acceptance
 reviews also closed #49 through #51. Their implementation and negative tests,
@@ -117,7 +120,9 @@ was superseded by the already-resolved undici 8.12.2. The remaining proposals
 were closed with an explicit handoff to [maintenance #53](https://github.com/getrunkite/runkite/issues/53),
 which records their versions and compatibility work. They were not merged by
 closing them. Major action/runtime/UI migrations remain separate from the eight
-RFEs, and Dependabot/security alerts remain enabled. A second scheduled batch
+RFEs. Weekly Dependabot version checks and repository security alerts are
+separate settings. See the [December 30 check](maintenance-tracker.md#december-30-maintenance).
+A second scheduled batch
 of ten unreviewed dependency proposals (#54 through #63) was also consolidated
 into that issue. No dependency upgrade was accepted merely by closing a PR.
 

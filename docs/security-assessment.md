@@ -1,6 +1,6 @@
 # Security assessment and independent reviewer handoff
 
-Status on December 15, 2026: v0.11.0 reviewer handoff for
+Updated December 30, 2026 for the v0.12.0 independent review tracked in
 [RFE #52](https://github.com/getrunkite/runkite/issues/52).
 Independent assessment remains **pending**.
 Maintainer tests, automated scans and a second engineering agent's review do not
@@ -29,14 +29,15 @@ Protected assets include tenant conversations/checkpoints, runner assignments,
 tool authority and approvals, credential lifecycle handles, action evidence,
 usage records and export delivery state.
 
-Start the current-release review from published v0.11.0, commit
-`836f9b51a55a4858e38728fa5fc6388eeec073a8`, rather than an old branch tip.
-The [publication record](internal/release-verification-v0110.md) identifies the
-actual archives, registry files, image variants and their measured environments.
-Record exact source, artifact digests, local changes, backend, runner profile,
-configuration, commands, skips and observation time for each new result.
-Older v0.7.0/v0.8.0 results remain useful regression history, not qualification
-of the later release. Review a proposed fix separately from immutable v0.11.0.
+Use [v0.12.0](https://github.com/getrunkite/runkite/releases/tag/v0.12.0)
+at [7313425f](https://github.com/getrunkite/runkite/commit/7313425f88c6c79ec6f8a3beda6efa6854937789)
+for the published baseline. The [publication record](internal/release-verification-v0120.md)
+identifies the original archives, registry files, images and measured environments.
+Record the full revision and artifact hashes, deployment profile, commands, skips
+and observation time. Label newer source builds separately. In particular, the
+[runner resume fix](https://github.com/getrunkite/runkite/pull/183) and
+[Admin dependency refresh](https://github.com/getrunkite/runkite/pull/191)
+landed after this tag. A test on current source cannot certify an older download.
 
 - [RFE #45](https://github.com/getrunkite/runkite/issues/45): installed governance
   helpers and package boundaries. [Distribution design](internal/governance-distribution.md).
@@ -218,7 +219,8 @@ explicit binary flags are supplied. This entrypoint does not treat those skips
 as packaged-worker qualification; the manual gate below requires its separate
 measured report.
 
-Live storage qualification must use a disposable dedicated Postgres database
+Live storage qualification needs pgvector for the vector API tests. Use a
+disposable dedicated Postgres database
 whose name starts `runkite_identity_`, and a disposable dedicated Redis instance.
 Never point this at production, a shared developer database or a shared Redis
 database. The script validates loopback endpoints and requires an explicit
@@ -367,11 +369,30 @@ not engage an assessor or authorize production tests.
 As of this update, actual independent review, production-duration soak and
 real customer-provider/database access remain unverified. The local/hosted
 fixture and public-artifact receipts retain their narrower recorded scopes.
-[#48](https://github.com/getrunkite/runkite/issues/48) and
-[#153](https://github.com/getrunkite/runkite/issues/153) also retain the separate
-next-genuine-release requirement for a fresh runner OIDC upload. The runner's
-current publisher expiry is a confirmed preflight blocker, not proof of every
-historical exchange failure. See the [ordered tracker](internal/maintenance-tracker.md).
+The publication work tracked by [#48](https://github.com/getrunkite/runkite/issues/48)
+and [#153](https://github.com/getrunkite/runkite/issues/153) is closed.
+The [v0.12.0 evidence](internal/release-verification-v0120.md) records both npm
+OIDC uploads, skipped fallbacks and subsequent public package verification.
+Check publisher readiness again for any future release.
+
+### Review record
+
+Use one entry per case, including each skipped case. Keep the completed records
+and private findings in the agreed restricted review channel. Share only a
+redacted summary with permission.
+
+| Field | What to record |
+| --- | --- |
+| Reviewer and scope | Name, relationship to project, date, threat assumptions and case ID |
+| Build | Tag or candidate, full Git revision, local changes, lockfile and artifact hashes |
+| Environment | OS and architecture, runtime versions, runner mode, stores, TLS, enabled features and duration |
+| Reproduction | Sanitized commands, fixture revision, expected outcome, observed evidence and log digest |
+| Decision | Pass, fail, skipped or unsupported, with the reason and remaining limits |
+| Follow-up | Private finding reference, severity, owner, fix revision and reviewer retest result |
+
+The repository's [maintainer record](internal/maintenance-tracker.md#december-30-maintenance)
+separates local checks from reviewer sign-off. Keep credentials, tenant records
+and raw logs out of issue comments.
 
 ## UI layout qualification with synthetic records
 

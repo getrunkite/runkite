@@ -1,8 +1,72 @@
 # Ordered maintenance tracker
 
-Updated December 19, 2026 (India). Run one pipeline at a time. Keep each
+Updated December 30, 2026 (India). Run one pipeline at a time. Keep each
 release tied to its tested commit and verify the public files before changing
 the website or project generator.
+
+## December 30 maintenance
+
+The [published baseline](release-verification-v0120.md) remains v0.12.0.
+The checks below used local source `8569338bd083b0ffa66c16d692be39d01811b993`
+on top of `fad725dc`. Publication, the final candidate build and CI on the
+combined commit each have their own verification step.
+
+### Dependency qualification under [#53](https://github.com/getrunkite/runkite/issues/53)
+
+The December 17 list below records the v0.11.1 freeze. For the new batch,
+compare the proposed versions with the linked upstream notes in the original
+PRs. The following decisions cover the named targets only.
+
+| Group | Decision and consuming checks |
+| --- | --- |
+| Go | [#178](https://github.com/getrunkite/runkite/pull/178) brought keyfunc to 3.9.2. This batch uses Prometheus 1.24.1 ([#8](https://github.com/getrunkite/runkite/pull/8)), SQLite 1.57.0 with its matching libc 1.74.4 ([#19](https://github.com/getrunkite/runkite/pull/19)) and the MongoDB driver 2.10.0 ([#58](https://github.com/getrunkite/runkite/pull/58)). Preserve existing SQLite connection options. Check metrics, state, API and MongoDB transactions on a disposable replica set. |
+| Admin | [#191](https://github.com/getrunkite/runkite/pull/191) covered scroll area, select, slot and icons. This batch covers the React Vite plugin 6.0.5, oxlint 1.81.0, Radix avatar 1.3.1, label 2.1.17 and popover 1.3.1. The earlier proposals are [#17](https://github.com/getrunkite/runkite/pull/17), [#21](https://github.com/getrunkite/runkite/pull/21), [#60](https://github.com/getrunkite/runkite/pull/60), [#61](https://github.com/getrunkite/runkite/pull/61) and [#63](https://github.com/getrunkite/runkite/pull/63). Keep npm 10.9.2 and rebuild the embedded bundle. |
+| Runner | [#59](https://github.com/getrunkite/runkite/pull/59) updates gRPC retries and cancellation in 1.14.7. Align the managed example's linked lock entry. [#183](https://github.com/getrunkite/runkite/pull/183) and [#186](https://github.com/getrunkite/runkite/pull/186) supply the LangGraph.js and managed AI SDK updates. See [resume and rollback behavior](../runners.md#typescript-interrupt-compatibility). |
+| Workflow clients | [#179](https://github.com/getrunkite/runkite/pull/179) and [#181](https://github.com/getrunkite/runkite/pull/181) update setup-python and setup-go to 7.1.0. Retain the [reviewed Pages clients](action-runtime-refresh-dec2026.md) and immutable workflow references. |
+
+On macOS arm64, Go 1.27.2 passed module verification, tidy comparison, vet and
+build. With the macOS 26.5 SDK, `go test -race -count=1 -p 2 -timeout=12m -v
+./internal/state/mongo ./internal/state/sqlite ./internal/metrics ./internal/adminui
+./internal/api` passed 765 top-level tests and skipped 18 optional cases.
+MongoDB 7.0.45 ran as a disposable single-member replica set. The Admin embed
+package has no Go tests. The default 27.0 SDK failed to link on this host.
+
+On Node 22.19.0 and 26.11.0, each run passed 324 Admin, 355 runner and 116
+managed chat tests. The runner checks included the local plane, seed and
+packaged mTLS profile. The Admin builds matched. Lint and build emitted
+warnings. npm audit reported zero findings for those three lockfiles at
+test time. These results cover the selected dependencies and test profiles.
+
+Keep major migrations separate. Admin TypeScript 7, Table 9 and Node 26 types
+need UI and build compatibility checks. Keep the JavaScript OpenTelemetry API
+and SDK changes together until exporter compatibility is tested. Checkout,
+setup-node, Docker build/login and nested Pages actions need immutable pins
+and tests of the consuming workflows. Keep [#53](https://github.com/getrunkite/runkite/issues/53)
+open through combined CI and the remaining compatibility decisions.
+
+The weekly [Dependabot configuration](../../.github/dependabot.yml) covers
+Actions, Go, Admin and the TypeScript runner. On December 30 GitHub reported
+Dependabot alerts and automatic security updates disabled. No repository
+setting changed in this batch.
+
+### Maintainer evidence for [#52](https://github.com/getrunkite/runkite/issues/52)
+
+Use the [reviewer handoff](../security-assessment.md) for scope, case IDs and
+evidence fields. The fixture now respects the selected temporary directory
+and Python interpreter. Its 31 cases passed. The entrypoint and preview
+contracts passed 3 and 7 tests respectively. The clean revision above passed
+`scripts/test-identity-security.sh --live` with Python 3.12.15, Node 26.11.0,
+Go 1.27.2, dedicated PostgreSQL 16.15 with pgvector and Redis 7.4.12 on
+loopback. A previous run on plain PostgreSQL 17 lacked the vector extension
+and failed three API cases. Use the [CI image](../../.github/workflows/ci.yml)
+when exercising these cases. The entrypoint skipped two optional TypeScript
+tests. The separate binary-backed runs above covered both.
+
+The next step is a reviewer independent of the implementation. Agree on a
+private channel, share the exact build and redacted evidence, then record
+their findings, fixes and retests. Production-duration soak, live customer
+providers, Linux race testing and external runtime qualification are outside
+this local run. Keep #52 open pending independent delivery.
 
 ## v0.12.0
 
@@ -256,7 +320,7 @@ pass do not replace that assessment, customer-provider access or production soak
    Retain security gates, immutable Action pins and independent npm version domains.
 2. **Independent assessment, [#52](https://github.com/getrunkite/runkite/issues/52).**
    The [reviewer handoff](../security-assessment.md) now targets immutable
-   v0.11.0 and includes the CPH boundaries, reproducible cases, evidence format
+   v0.12.0 and includes the CPH boundaries, reproducible cases, evidence format
    and actual untested areas. Obtain an actual independent reviewer and their
    findings. Existing maintainer tests and this documentation audit do not
    satisfy external assessment, real customer-provider access or production soak.
