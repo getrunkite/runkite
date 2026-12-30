@@ -37,7 +37,8 @@ for (const namespace of [
   // npm can preserve an empty scope directory after omitting all its packages.
   if (existsSync(namespace)) assert.deepEqual(readdirSync(namespace), [], 'native compiler package remains');
 }
-assert.equal(JSON.parse(readFileSync(require.resolve('ai/package.json'), 'utf8')).version, '7.0.155');
+const aiVersion = JSON.parse(readFileSync(require.resolve('ai/package.json'), 'utf8')).version;
+assert.equal(aiVersion, '7.1.7');
 
 const directory = mkdtempSync(path.join(tmpdir(), 'runner-image-help-'));
 try {
@@ -80,7 +81,7 @@ const usage = await result.totalUsage;
 assert.equal(usage.inputTokens, 20);
 assert.equal(usage.outputTokens, 4);
 console.log(JSON.stringify({
-  passed: true, uid: process.getuid(), ai_version: '7.0.155',
+  passed: true, uid: process.getuid(), ai_version: aiVersion,
   cases: ['non-root', 'npm/npx absent', 'development compilers absent',
     'local tsx loads native TypeScript examples', 'help without config',
     'native LangGraph echo', 'native AI SDK model/tool loop', 'native text stream',

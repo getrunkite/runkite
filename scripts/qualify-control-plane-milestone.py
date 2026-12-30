@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LABEL = "io.getrunkite.milestone"
 POSTGRES_IMAGE = "postgres:17-alpine"
 REDIS_IMAGE = "redis:7-alpine"
-AI_VERSION = "7.0.155"
+AI_VERSION = "7.1.7"
 REQUIRED_CASES = {
     "denied_connector",
     "changed_policy",
