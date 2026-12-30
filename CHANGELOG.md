@@ -4,6 +4,12 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+- Update the control plane's OpenTelemetry Go SDK and OTLP trace exporters
+  to 1.48.0. Existing v0.12.1 binaries and images still use 1.47.0.
+- Refresh the [Gemini LangGraph.js example](examples/gemini/langgraphjs_agent)
+  to use LangChain Core 1.x, LangGraph 1.x and Zod 4. Run `npm ci` in the
+  example directory to install the updated dependencies.
+
 ## 0.12.1 (published)
 
 See the [publication record](docs/internal/release-verification-v0121.md)
