@@ -202,14 +202,14 @@ jobs:
       - name: Publish verified missing runner files to PyPI using its token
         id: pypi_token
         if: ${{ steps.registry.outputs.pending == 'true' && matrix.package == 'runkite-runner' }}
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: ${{ steps.artifact.outputs.artifact_dir }}/pending/
           password: ${{ secrets.PYPI_API_TOKEN }}
       - name: Publish verified missing governance files to PyPI using OIDC
         id: pypi_oidc
         if: ${{ steps.registry.outputs.pending == 'true' && matrix.package == 'runkite-governance' }}
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: ${{ steps.artifact.outputs.artifact_dir }}/pending/
       - name: Verify actual PyPI publication

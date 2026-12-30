@@ -297,24 +297,39 @@ test("pollLoop: one job failing (bad graph_id) does not stop the dispatcher from
   );
 });
 
-test("pollLoop tracks dispatched jobs in the optional inFlight set, and untracks them on completion", async () => {
-  const graph = fakeGraph(30);
-  const adapter = fakeAdapter(graph);
-  const { client } = makeFakeClient([jobResponse("run-1"), jobResponse("run-2")]);
-  const pendingCancels = new Map<string, CancelState>();
-  const inFlight = new Set<Promise<void>>();
+test(
+  "pollLoop tracks dispatched jobs in the optional inFlight set, and untracks them on completion",
+  { timeout: 5000 },
+  async (t) => {
+    const started = Promise.withResolvers<void>();
+    const finish = Promise.withResolvers<void>();
+    t.after(() => finish.resolve());
+    let startedCount = 0;
+    const adapter = {
+      async execute() {
+        if (++startedCount === 2) started.resolve();
+        await finish.promise;
+        return "success" as const;
+      },
+    };
+    const { client, reportedStatuses } = makeFakeClient([jobResponse("run-1"), jobResponse("run-2")]);
+    const pendingCancels = new Map<string, CancelState>();
+    const inFlight = new Set<Promise<void>>();
 
-  void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 2, inFlight);
+    void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 2, inFlight);
+    await started.promise;
+    assert.equal(inFlight.size, 2, "both dispatched jobs must be tracked while still running");
 
-  // Give the dispatcher one tick to acquire both semaphore slots and
-  // dispatch both jobs, but not long enough for either job's 30ms
-  // stream() delay to have resolved yet.
-  await sleep(10);
-  assert.equal(inFlight.size, 2, "both dispatched jobs must be tracked while still running");
-
-  await sleep(60);
-  assert.equal(inFlight.size, 0, "completed jobs must be untracked -- draining later must not wait on stale entries");
-});
+    const dispatched = [...inFlight];
+    finish.resolve();
+    await Promise.all(dispatched);
+    assert.deepEqual(
+      reportedStatuses.map(({ status }) => status),
+      ["success", "success"],
+    );
+    assert.equal(inFlight.size, 0, "completed jobs must be untracked");
+  },
+);
 
 test("runWorker-style shutdown: draining inFlight before teardown lets a still-running job finish instead of being abandoned", async () => {
   // Mirrors what runWorker's finally block does with the inFlight set
