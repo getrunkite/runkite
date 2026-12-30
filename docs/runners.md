@@ -346,7 +346,8 @@ for cache bounds, privacy, rollout and operator checks.
 The optional `typescript-ai-sdk` backend runs native Vercel AI SDK agents as
 Runkite-managed runs. It uses a per-run factory returning public SDK settings,
 the existing Runner Protocol worker, and the plane's opaque checkpoint API.
-Use `--framework ai-sdk` and install the tested `ai@7.0.155` alongside the runner.
+Use `--framework ai-sdk` and install the runner's exact optional peer.
+The v0.12.0 release uses `ai@7.0.155`. This checkout uses `ai@7.1.7`.
 See the [managed AI SDK example](../examples/managed_ai_sdk/README.md).
 
 These runs appear in Admin Threads and Runs. Admission, queueing, cancel and
