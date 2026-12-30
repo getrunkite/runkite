@@ -131,6 +131,19 @@ release:
     and [operator runbook](https://github.com/getrunkite/runkite/blob/v0.11.0/docs/ops-runbook.md).
 
     {{ end }}
+    {{ if eq .Version "0.12.2" }}
+    ## Security update for tracing and the Gemini example
+
+    The control plane uses OpenTelemetry Go 1.48.0. Replace the binary or
+    image on every replica to update the OTLP HTTP and gRPC trace exporters.
+    Use matching runners. No new Runkite SQL migration is needed from v0.12.1.
+
+    For the [Gemini LangGraph.js example](https://github.com/getrunkite/runkite/tree/v0.12.2/examples/gemini/langgraphjs_agent),
+    run `npm ci` in the example directory to install the updated dependency tree.
+    See the [operator runbook](https://github.com/getrunkite/runkite/blob/v0.12.2/docs/ops-runbook.md#v0122-tracing-upgrade)
+    for upgrade and verification steps.
+
+    {{ end }}
     {{ if eq .Version "0.12.1" }}
     ## Runner and Admin maintenance
 

@@ -2,6 +2,24 @@
 
 The **Supported** production profile uses **Postgres + Redis**, client auth and runner tokens. The linked guides explain the architecture and individual controls.
 
+<a id="v0122-tracing-upgrade"></a>
+
+## v0.12.2 tracing upgrade
+
+v0.12.2 updates the OTLP trace exporters in the control plane to 1.48.0.
+When upgrading from v0.12.1, preserve backups and use matching plane and
+runner versions. This patch adds no database migration. For older installations,
+follow the [earlier upgrade steps](internal/release-candidate-v0120.md#upgrade-sequence)
+before switching versions.
+
+Replace the binary or container on every control-plane replica. Check
+`runkite version` on each replica and verify readiness. If tracing is enabled,
+run a test request and confirm its trace arrives at the configured collector
+over the protocol you use. A healthy HTTP endpoint alone cannot verify export.
+
+For the [Gemini LangGraph.js example](../examples/gemini/langgraphjs_agent),
+run `npm ci` in the updated example directory to replace the old dependencies.
+
 <a id="v0110-policy-authority-upgrade"></a>
 
 <a id="v0110-policy-authority-upgrade-unpublished-candidate"></a>

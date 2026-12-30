@@ -21,6 +21,10 @@ These examples run in your browser without an account.
 serves the docs, recorded previews and verified downloads independently of the
 custom domain. Both websites are static; run the control plane yourself.
 
+**Security update in v0.12.2.** The control plane uses OpenTelemetry Go
+1.48.0 for trace export. [Upgrade each replica](docs/ops-runbook.md#v0122-tracing-upgrade)
+and run `npm ci` if you use the [Gemini LangGraph.js example](examples/gemini/langgraphjs_agent).
+
 **What changed in v0.12.1?** When a LangGraph.js run pauses twice,
 the runner rejects an answer carrying the first question’s ID. For parallel questions,
 send the [current interrupt ID or a map of IDs](docs/runners.md#typescript-interrupt-compatibility).

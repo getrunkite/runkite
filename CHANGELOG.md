@@ -4,6 +4,11 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
+## 0.12.2 (release candidate)
+
+- Deploy the new control-plane binary or image on each replica. Use matching
+  runner versions. No new Runkite SQL migration is required from v0.12.1.
+
 - Update the control plane's OpenTelemetry Go SDK and OTLP trace exporters
   to 1.48.0. Existing v0.12.1 binaries and images still use 1.47.0.
 - Refresh the [Gemini LangGraph.js example](examples/gemini/langgraphjs_agent)

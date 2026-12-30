@@ -17,7 +17,7 @@ installed Node version. See the
 
 ## Resuming a paused graph
 
-In v0.12.1, use the ID from the latest `input.requested` event. A stale
+Starting in v0.12.1, use the ID from the latest `input.requested` event. A stale
 `resume_command.interrupt_id` fails before the graph runs. If several
 questions are pending, target one ID or pass the native map of pending IDs
 to answers. An untargeted answer such as `true` works only with one question.
@@ -120,7 +120,7 @@ tools for contributors.
 
 For managed AI SDK agents, install the matching optional peer alongside
 `runkite-runner`. Use `ai@7.0.155` with runner 0.12.0 and `ai@7.1.7` with
-runner 0.12.1. Select `--framework ai-sdk` to use the `typescript-ai-sdk`
+runner 0.12.1 or 0.12.2. Select `--framework ai-sdk` to use the `typescript-ai-sdk`
 runner kind.
 
 ```sh
