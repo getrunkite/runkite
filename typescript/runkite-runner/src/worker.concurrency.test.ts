@@ -112,6 +112,7 @@ function makeAssignment(runId: string, graphId = "test_graph") {
  * and reportStatus() just record what was sent, no real streaming. */
 function makeFakeClient(jobs: GetJobResponse[]) {
   const queue = [...jobs];
+  const allReported = Promise.withResolvers<void>();
   const reportedStatuses: Array<{ runId: string; status: string }> = [];
   const client = {
     getJob: (_req: unknown, _meta: unknown, cb: (err: Error | null, resp: GetJobResponse) => void) => {
@@ -135,116 +136,60 @@ function makeFakeClient(jobs: GetJobResponse[]) {
       cb: (err: Error | null, resp: ReportStatusResponse) => void,
     ) => {
       reportedStatuses.push({ runId: req.runId, status: req.status });
+      if (reportedStatuses.length === jobs.length) allReported.resolve();
       setImmediate(() => cb(null, { ok: true }));
     },
   } as unknown as RunnerServiceClient;
-  return { client, reportedStatuses };
+  return { client, reportedStatuses, allReported: allReported.promise, remaining: () => queue.length };
 }
 
 function jobResponse(runId: string, graphId = "test_graph"): GetJobResponse {
   return { hasJob: true, assignmentJson: JSON.stringify(makeAssignment(runId, graphId)) };
 }
 
-test("pollLoop with concurrency=1 processes jobs strictly one at a time (backward compatible)", async () => {
-  let concurrent = 0;
-  let peakConcurrent = 0;
-  const graph: RunnableGraph = {
-    async stream() {
-      concurrent++;
-      peakConcurrent = Math.max(peakConcurrent, concurrent);
-      await sleep(20);
-      concurrent--;
-      return (async function* () {
-        yield ["values", {}];
-      })();
+for (const limit of [1, 2, 3]) {
+  test(
+    `pollLoop with concurrency=${limit} fills available slots and waits for a free slot`,
+    { timeout: 5000 },
+    async (t) => {
+      const ids = ["run-1", "run-2", "run-3"];
+      const { client, reportedStatuses, allReported, remaining } = makeFakeClient(ids.map((id) => jobResponse(id)));
+      const starts = ids.map(() => Promise.withResolvers<void>());
+      const finishes = ids.map(() => Promise.withResolvers<void>());
+      t.after(() => finishes.forEach((gate) => gate.resolve()));
+      let started = 0;
+      let running = 0;
+      let peak = 0;
+      const graph: RunnableGraph = {
+        async stream() {
+          const index = started++;
+          peak = Math.max(peak, ++running);
+          starts[index].resolve();
+          await finishes[index].promise;
+          running--;
+          return (async function* () {
+            yield ["values", {}];
+          })();
+        },
+      };
+
+      void pollLoop(client, fakeAdapter(graph), "typescript-langgraphjs", new Metadata(), new Map(), limit);
+      // Hold each job until the test releases it. The next job can start only
+      // after a live slot is freed, regardless of how busy the event loop is.
+      await starts[limit - 1].promise;
+      assert.equal(remaining(), ids.length - limit, "the dispatcher must stop polling at capacity");
+      for (let index = 0; index < ids.length; index++) {
+        finishes[index].resolve();
+        if (index + limit < ids.length) await starts[index + limit].promise;
+      }
+      await allReported;
+      assert.equal(peak, limit);
+      const completed = reportedStatuses.map((s) => s.runId);
+      assert.deepEqual(limit === 1 ? completed : completed.sort(), ids);
+      assert.ok(reportedStatuses.every((s) => s.status === "success"));
     },
-  };
-
-  const { client, reportedStatuses } = makeFakeClient([
-    jobResponse("run-1"),
-    jobResponse("run-2"),
-    jobResponse("run-3"),
-  ]);
-  const adapter = fakeAdapter(graph);
-  const pendingCancels = new Map<string, CancelState>();
-
-  // pollLoop never returns -- run it unawaited and just wait long enough
-  // for the 3 queued jobs (each ~20ms) to be dispatched and finished.
-  void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 1);
-  await sleep(150);
-
-  assert.equal(peakConcurrent, 1, "concurrency=1 must never run more than one job's graph.stream() at once");
-  assert.deepEqual(
-    reportedStatuses.map((s) => s.runId),
-    ["run-1", "run-2", "run-3"],
-    "all three jobs must complete, in order, under the default concurrency",
   );
-  assert.ok(
-    reportedStatuses.every((s) => s.status === "success"),
-    "all three jobs must succeed",
-  );
-});
-
-test("pollLoop with concurrency=3 runs multiple jobs' graphs concurrently, not sequentially", async () => {
-  let concurrent = 0;
-  let peakConcurrent = 0;
-  const graph: RunnableGraph = {
-    async stream() {
-      concurrent++;
-      peakConcurrent = Math.max(peakConcurrent, concurrent);
-      await sleep(30);
-      concurrent--;
-      return (async function* () {
-        yield ["values", {}];
-      })();
-    },
-  };
-
-  const { client, reportedStatuses } = makeFakeClient([
-    jobResponse("run-1"),
-    jobResponse("run-2"),
-    jobResponse("run-3"),
-  ]);
-  const adapter = fakeAdapter(graph);
-  const pendingCancels = new Map<string, CancelState>();
-
-  void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 3);
-  await sleep(100);
-
-  assert.equal(peakConcurrent, 3, "concurrency=3 must let all three jobs' graph.stream() overlap");
-  assert.equal(reportedStatuses.length, 3, "all three jobs must still complete");
-  assert.ok(reportedStatuses.every((s) => s.status === "success"));
-});
-
-test("pollLoop with concurrency=2 dispatches a 3rd job only once a slot frees up (bounded, not unlimited)", async () => {
-  let concurrent = 0;
-  let peakConcurrent = 0;
-  const graph: RunnableGraph = {
-    async stream() {
-      concurrent++;
-      peakConcurrent = Math.max(peakConcurrent, concurrent);
-      await sleep(40);
-      concurrent--;
-      return (async function* () {
-        yield ["values", {}];
-      })();
-    },
-  };
-
-  const { client, reportedStatuses } = makeFakeClient([
-    jobResponse("run-1"),
-    jobResponse("run-2"),
-    jobResponse("run-3"),
-  ]);
-  const adapter = fakeAdapter(graph);
-  const pendingCancels = new Map<string, CancelState>();
-
-  void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 2);
-  await sleep(120);
-
-  assert.equal(peakConcurrent, 2, "concurrency=2 must cap concurrent jobs at 2, even with 3 immediately available");
-  assert.equal(reportedStatuses.length, 3, "the 3rd job must still eventually run once a slot frees up");
-});
+}
 
 test("handleJob reports status=error and does not throw when the graph is missing (adapter.getGraph fails)", async () => {
   const adapter = {
@@ -267,7 +212,7 @@ test("handleJob reports status=error and does not throw when the graph is missin
   assert.equal(reportedStatuses[0].status, "error");
 });
 
-test("pollLoop: one job failing (bad graph_id) does not stop the dispatcher from processing the next job", async () => {
+test("pollLoop: a failed job leaves the next slot available", { timeout: 5000 }, async () => {
   const goodGraph = fakeGraph(5);
   const adapter = {
     isFactory: () => false,
@@ -278,14 +223,14 @@ test("pollLoop: one job failing (bad graph_id) does not stop the dispatcher from
     },
   } as unknown as LangGraphAdapter;
 
-  const { client, reportedStatuses } = makeFakeClient([
+  const { client, reportedStatuses, allReported } = makeFakeClient([
     jobResponse("run-fail", "missing_graph"),
     jobResponse("run-ok", "test_graph"),
   ]);
   const pendingCancels = new Map<string, CancelState>();
 
   void pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 1);
-  await sleep(80);
+  await allReported;
 
   assert.deepEqual(
     reportedStatuses.map((s) => ({ runId: s.runId, status: s.status })),
@@ -331,39 +276,30 @@ test(
   },
 );
 
-test("runWorker-style shutdown: draining inFlight before teardown lets a still-running job finish instead of being abandoned", async () => {
-  // Mirrors what runWorker's finally block does with the inFlight set
-  // pollLoop populates -- verifies the DRAINING pattern itself (not
-  // runWorker, which needs a real gRPC client/adapter/config file to
-  // construct end to end), same scope every other dispatcher test here
-  // covers pollLoop/handleJob directly rather than through runWorker.
-  let jobFullyCompleted = false;
+test("runWorker-style shutdown drains a still-running job", { timeout: 5000 }, async (t) => {
+  const started = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<void>();
+  t.after(() => finish.resolve());
   const graph: RunnableGraph = {
     async stream() {
-      await sleep(30);
-      jobFullyCompleted = true;
+      started.resolve();
+      await finish.promise;
       return (async function* () {
         yield ["values", {}];
       })();
     },
   };
-  const adapter = fakeAdapter(graph);
   const { client, reportedStatuses } = makeFakeClient([jobResponse("run-1")]);
-  const pendingCancels = new Map<string, CancelState>();
   const inFlight = new Set<Promise<void>>();
-
-  const loopPromise = pollLoop(client, adapter, "typescript-langgraphjs", new Metadata(), pendingCancels, 1, inFlight);
-  await sleep(10); // let the dispatcher pick up the one job
-
-  // Simulate the shutdown drain runWorker's finally block does --
-  // deliberately NOT awaiting loopPromise itself (pollLoop never
-  // returns on its own), just draining whatever's in inFlight.
-  await Promise.allSettled([...inFlight]);
-
-  assert.equal(jobFullyCompleted, true, "draining must wait for the in-flight job's own stream() to actually finish");
-  assert.equal(reportedStatuses.length, 1);
-  assert.equal(reportedStatuses[0].status, "success");
-  void loopPromise; // still running, parked on the fake client's never-resolving next GetJob -- harmless
+  void pollLoop(client, fakeAdapter(graph), "typescript-langgraphjs", new Metadata(), new Map(), 1, inFlight);
+  await started.promise;
+  assert.equal(inFlight.size, 1);
+  assert.equal(reportedStatuses.length, 0);
+  const draining = Promise.allSettled([...inFlight]);
+  finish.resolve();
+  await draining;
+  assert.deepEqual(reportedStatuses, [{ runId: "run-1", status: "success" }]);
+  assert.equal(inFlight.size, 0);
 });
 
 test("handleJob clears its pendingCancels entry even when the job fails", async () => {
