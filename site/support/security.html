@@ -82,12 +82,12 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <h1>Security</h1>
         <p class="note"><strong>v0.11.0 is published:</strong> the controls below are included in the matching release artifacts. Follow the <a href="ops.html#v0110-candidate-upgrade">coordinated upgrade path</a> and <a href="engineering.html#v0110-candidate">publication record</a>. A maintainer pass does not change deployment qualification from Unknown or establish an independent security assessment. A website update does not patch an installed v0.10.0 binary.</p>
-        <p class="note"><strong>v0.11.0 Go security refresh:</strong> current source requires Go 1.26.12 and selects <code>golang.org/x/net</code> v0.64.0 for the December 8 upstream HTTP fixes. Operators need newly built and qualified control-plane binaries or images on every replica. Updating this website or installing a compiler does not patch an existing binary. Published v0.10.0 downloads remain unchanged. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/go-security-refresh-20261214.md">engineering and qualification record</a>, tracked under <a href="https://github.com/getrunkite/runkite/issues/146">RFE #146</a>.</p>
+        <p class="note"><strong>v0.11.0 Go security refresh:</strong> current source requires Go 1.26.12 and selects <code>golang.org/x/net</code> v0.64.0 for the December 8 upstream HTTP fixes. Operators need newly built and qualified control-plane binaries or images on every replica. Updating this website or installing a compiler does not patch an existing binary. Published v0.10.0 downloads remain unchanged. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/go-security-refresh-20261214.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering and qualification record</a>, tracked under <a href="https://github.com/getrunkite/runkite/issues/146" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #146</a>.</p>
         <p class="note"><strong>v0.11.0 SQL-generation fence:</strong> RFE #123 binds the applied durable tuple into
           policy authority after local application. It does not establish latest fleet state, actual PDP rules, safe full-database restore
           or config-only ABA protection. <a href="admin-guide.html#applied-sql-authority">Process observations</a> remain separate
@@ -113,14 +113,14 @@
           Backend interface support, configured framework profiles and the required protocol version do not attest a live worker,
           sandbox or provider credential. Unknown worker/qualification state stays unknown.</p>
         <p>See the <a href="admin-guide.html#security-posture">posture page guide</a> and
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/effective-security-posture.md">engineering rationale</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/effective-security-posture.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering rationale</a>.
           Published v0.10.0 does not include the report. It adds no new permission or independent security certification.</p>
 
         <h2 id="milestone-qualification">Cross-feature qualification (v0.11.0)</h2>
         <p>The eight control plane hardening slices have individual qualification records. The cross-feature milestone,
-          <a href="https://github.com/getrunkite/runkite/issues/142">RFE #142</a>, tested their connected boundary:
+          <a href="https://github.com/getrunkite/runkite/issues/142" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #142</a>, tested their connected boundary:
           installed Python and TypeScript workers and a native LFX specialist caller on an owned Postgres/Redis fixture,
-          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; the <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts.</p>
+          with the same policy transitions. Its bounded local artifact-fresh run passed all three consumers and five cases. The uploaded hosted milestone receipt also passed on head <code>6edcd6d</code>. <a href="https://github.com/getrunkite/runkite/pull/143" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PR #143</a> merged as <code>20cb7949</code> after all 19 checks passed; the <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts.</p>
         <p>The local run used Go 1.26.11 on macOS arm64, PostgreSQL 17.12, Redis 7.4.11, Python 3.12.15/LangGraph 1.2.25,
           Node 26.11.0/AI SDK 7.0.155 and native LFX 1.13.2/MCP 1.30.0. The contract covered a denied connector, changed policy,
           stale approval, rotated fixture credential and a worker crash after an observed effect. Each consumer retained four effects,
@@ -129,7 +129,7 @@
           Langflow keeps responsibility for its surrounding workflow and tools; this only governs the delegated specialist.</p>
         <p>The earlier source qualification used packages that could still report <code>0.10.0</code> while containing then-unreleased code. Exact artifact hashes,
           installed versions, executed cases and limits belong in the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/control-plane-milestone-qualification.md">engineering record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/control-plane-milestone-qualification.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering record</a>.
           A maintainer fixture does not qualify your deployment or change the posture report's Unknown state.
           The fixture uses loopback HTTP/gRPC with API-key and runner-token authentication; PostgreSQL trust authentication
           and unauthenticated Redis remain confined to owned loopback ports. Production TLS, database authentication,
@@ -175,7 +175,7 @@
           supplied as <code>Runkite-Expected-Run-Reference</code>. Missing retention or
           a changed reference fails without redispatch. SQL is required. Reconnect MCP
           after credential authority changes, and upgrade all HTTP replicas before using
-          this profile. See <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/scoped-specialist-access.md">the recovery and rollout contract</a>.</p>
+          this profile. See <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/scoped-specialist-access.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">the recovery and rollout contract</a>.</p>
 
         <h2>Layer 3, can this agent call this external service?</h2>
         <p>
@@ -217,7 +217,7 @@
           v0.7.0 includes an experimental external OpenShell JSONL workload profile.
           Putting the whole worker in a sandbox does not by itself hide its runner token
           from in-process agent code. The
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md#execution-containment-is-an-external-boundary">execution-boundary rationale</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md#execution-containment-is-an-external-boundary" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">execution-boundary rationale</a>
           describes the trusted worker, explicit isolated workload contract and
           bounded qualification. It does not establish compatibility for an
           unchanged SDK or every runtime/kernel configuration.
@@ -317,9 +317,9 @@
 
         <p class="note">
           Reference:
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md">docs/trust-governance.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/trust-governance.md</a>
           ·
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/auth.md">docs/auth.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/auth.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/auth.md</a>
           ·
           <a href="./decisions/why-fail-closed.html">Why fail-closed</a>
           ·
@@ -339,7 +339,7 @@
         <p><code>policy.approvals</code> can require one to five distinct authenticated identities and exclude the immutable requester. Partial reviews remain pending. Managed approval binds arguments, incarnation/generation, target, configured policy and optional observed schema. Standalone plan changes need fresh review, without creating a managed run or adding kill/spend controls.</p>
         <p>Durable action export records delivery intent with the action transaction; retries resend metadata under the same delivery ID and never replay tools. Registered Vault database bindings preserve Vault's authentication, policy and revocation authority. Runkite stores metadata and encrypted cleanup handles only. See <a href="security-completion.html">the operation-specific controls and limits</a>.</p>
         <p class="note"><strong>v0.11.0 conditional SQL policy changes:</strong>
-          <a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> introduced a separate verified-Admin
+          <a href="https://github.com/getrunkite/runkite/issues/125" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #125</a> introduced a separate verified-Admin
           <a href="admin-guide.html#policy-publication">publication and content-rollback workflow</a>.
           Immediate Grants/HITL forms keep their existing behavior. A restore advances generation; an unknown POST requires exact-operation recovery,
           and a storage receipt does not prove local or fleet application. Published v0.10.0 lacks this surface.</p>

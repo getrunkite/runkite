@@ -82,16 +82,16 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <h1>Connectors &amp; HITL</h1>
         <p class="note"><strong>Checkout example compatibility:</strong> the Python custom-routes FastAPI example
-          has an <a href="https://github.com/getrunkite/runkite/blob/main/examples/custom_routes_agent/requirements.txt">explicit requirements profile</a>
+          has an <a href="https://github.com/getrunkite/runkite/blob/main/examples/custom_routes_agent/requirements.txt" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">explicit requirements profile</a>
           pairing FastAPI 0.165.1 with OpenTelemetry API/SDK/OTLP exporter <code>&gt;=1.45.2,&lt;1.46</code>.
           Install the full profile and run <code>python -m pip check</code>. An incompatible newer Logs API combination
           returned HTTP 500 after listener startup. Telemetry and real HTTP checks remain enabled; FastAPI is app-owned,
-          not a runner dependency. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/python-custom-app-telemetry-compatibility.md">reproduction record</a>.
+          not a runner dependency. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/python-custom-app-telemetry-compatibility.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">reproduction record</a>.
           Published v0.10.0 environments are unchanged.</p>
         <p class="lede">
           A connector gives an agent a run-bound route to an outside service, such as
@@ -114,10 +114,10 @@
         </p>
 
         <h2 id="destination-policy">Destination policy (v0.11.0)</h2>
-        <p><strong>Candidate source, RFE <a href="https://github.com/getrunkite/runkite/issues/113">#113</a>:</strong>
+        <p><strong>Candidate source, RFE <a href="https://github.com/getrunkite/runkite/issues/113" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">#113</a>:</strong>
           an optional <code>destination_policy</code> restricts the plane's connector MCP and OAuth HTTP routing.
           Published v0.10.0 does not include this profile. Upgrade every HTTP replica to a qualified matching build before enabling it.
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md">Engineering rationale and qualification</a> remain separate from release availability.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/connector-destination-policy.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Engineering rationale and qualification</a> remain separate from release availability.</p>
         <pre class="mono-block">auth:
   type: bearer
   secret_ref: file:/run/secrets/mcp-service
@@ -153,8 +153,8 @@ destination_policy:
           An absent profile keeps the earlier routing behavior and target encodings. Admin reports the name/revision
           as <strong>Configured</strong>, not reachable or healthy; missing/unsupported metadata is <strong>Not reported</strong>.
           This protects the plane's connector MCP/OAuth path, not global Vault KV/lease clients or arbitrary worker/model-provider networking.</p>
-        <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md#connector-destination-policy-unreleased">full field and boundary reference</a>
-          and <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#connector-destination-policy-unreleased">rollout and synthetic verification procedure</a>.
+        <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md#connector-destination-policy-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">full field and boundary reference</a>
+          and <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#connector-destination-policy-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">rollout and synthetic verification procedure</a>.
           A saved config, Admin badge or successful token request alone does not verify the final MCP path.</p>
 
         <h2>Step 1: configure the connector</h2>
@@ -328,7 +328,7 @@ const reply = await proxyConnectorMcp(config, "salesforce", {
           at 1 MiB, MCP responses at 8 MiB and OAuth token responses at 1 MiB. An oversized
           result can fail after the tool has executed, so do not automatically retry a write.
           Upstream negotiation/operation share a 30-second deadline and reconnect retries
-          are disabled. See the source <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md">transport guide</a>.
+          are disabled. See the source <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">transport guide</a>.
         </p>
         <p>
           The v0.6.0 argument parser also rejects duplicate keys inside arguments
@@ -347,7 +347,7 @@ tools:
   allow: [get_file_contents, list_issues]</pre>
         <p>Only inbound <code>initialize</code>, <code>notifications/initialized</code>, <code>ping</code>, <code>tools/list</code> and <code>tools/call</code> are admitted. Other requests, including inbound <code>server/discover</code>, get local JSON-RPC <code>-32601</code> with HTTP 200; notifications get HTTP 202 without a body. Rejection precedes that proxy operation's breaker, credential resolution and discovery/forwarding. A separate earlier session request may already have acquired credentials.</p>
         <p>Initialize responses advertise only the upstream's <code>tools: {}</code> capability, without <code>listChanged</code>. JSON initialize messages use strict parsing; the negotiated transport uses the existing Go MCP SDK and filters its reconstructed result. This adds no raw-SSE parser or outbound SDK method gate. Tool results may still contain arbitrary text, embedded resources and links; they are not inspected or redacted.</p>
-        <p>Admin's <strong>Tools only</strong> badge and <code>mcp_tools_only</code> field show configured intent. Opt-in uses a <code>target-v4-</code> managed approval fingerprint; default fingerprints stay unchanged. Current profile checks apply to new proxy requests even with an existing session token, but tokens are not revision-bound and already admitted calls keep their snapshot. Upgrade every HTTP replica before enabling the flag because older binaries may ignore it. Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#tools-only-connector-rollout-unreleased">rollout procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/tools-only-connectors.md">engineering limits</a>.</p>
+        <p>Admin's <strong>Tools only</strong> badge and <code>mcp_tools_only</code> field show configured intent. Opt-in uses a <code>target-v4-</code> managed approval fingerprint; default fingerprints stay unchanged. Current profile checks apply to new proxy requests even with an existing session token, but tokens are not revision-bound and already admitted calls keep their snapshot. Upgrade every HTTP replica before enabling the flag because older binaries may ignore it. Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#tools-only-connector-rollout-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">rollout procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/tools-only-connectors.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering limits</a>.</p>
 
         <h2>What "run-bound" actually means (and why you'll see a 401 if you skip it)</h2>
         <p>
@@ -464,9 +464,9 @@ tools:
         </ul>
         <p class="note">
           Reference:
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md">docs/connectors.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/connectors.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/connectors.md</a>
           ·
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md">docs/trust-governance.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/trust-governance.md</a>
           ·
           <a href="secrets.html">Secrets (env / file / Vault)</a>
           ·
@@ -478,7 +478,7 @@ tools:
         <p>v0.7.0 binds managed approvals to a versioned SHA-256 <code>target_revision</code>. The descriptor covers the configured MCP endpoint, transport, auth identity/reference, scopes, tool filters and optional operator contract version. Resolved secret values are excluded, so ordinary credential rotation does not invalidate a review. Published v0.6.1 does not implement this binding.</p>
         <p>Use the optional nonsecret <code>mcp.revision</code> when a remote contract changes without a configuration change. For example, add <code>revision: salesforce-contract-2</code> under the existing <code>mcp:</code> block. Keep this label identical across replicas. It is an operator assertion, not discovery or verification of a tool's schema or implementation. MCP URLs must use HTTP(S) without URL userinfo or credential-bearing query parameters; keep credentials in <code>auth</code> or <code>auth.secret_ref</code>.</p>
         <p>A request pins one configuration snapshot before policy evaluation and uses it for dispatch. Changed target configuration requires fresh submission and review; approval cannot be transferred to the new target by keeping the connector name. Admin and Review show the stored revision and reject missing legacy bindings. This applies with action capture on or off. Standalone expiring <code>/governance/decide</code> approvals retain their existing app-owned behavior.</p>
-        <p class="note">Existing managed approvals receive no target backfill and require fresh review. Follow the <a href="ops.html#target-bound-approval-upgrade">maintenance and migration procedure</a> before deploying. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/target-bound-approvals.md">engineering rationale</a> and <a href="connector-actions.html#target-revision">action evidence field guide</a>.</p>
+        <p class="note">Existing managed approvals receive no target backfill and require fresh review. Follow the <a href="ops.html#target-bound-approval-upgrade">maintenance and migration procedure</a> before deploying. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/target-bound-approvals.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering rationale</a> and <a href="connector-actions.html#target-revision">action evidence field guide</a>.</p>
 
         <h2 id="connector-action-evidence">Managed connector action evidence (v0.7.0)</h2>
         <p>v0.7.0 adds opt-in SQL recording for managed MCP tool attempts, with required audit. Admin separates the policy decision, final authority, dispatch intent and response observation. Unknown outcomes may have executed; action IDs do not provide execution idempotency. See <a href="connector-actions.html">Connector actions</a> for setup, investigation, retention and upgrade guidance. Published v0.6.1 binaries do not implement this mode.</p>

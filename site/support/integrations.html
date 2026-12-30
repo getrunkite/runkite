@@ -75,7 +75,7 @@
         </nav>
       </aside>
       <main class="main" id="main-content" tabindex="-1">
-        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite">GitHub</a></div>
+        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a></div>
         <p class="kicker">Ecosystem integrations</p>
         <h1>Connect Runkite to your stack.</h1>
         <p class="lede">Keep the tools your team already uses. Check a tool call before it runs, call a specialist from another app, test its answers or follow its traces in your own observability backend.</p>
@@ -111,7 +111,7 @@
             <p class="integration-products">Check a tool call inside the agent.</p>
             <p>Add Runkite middleware to the Strands tool executor. The agent keeps its model loop. When a call needs review, the middleware holds the original arguments and waits for a decision before running the tool.</p>
             <p class="integration-limit">The offline test changes a $500 refund to $5,000 during review. Only the approved $500 reaches the tool. Calls outside this executor bypass the check.</p>
-            <p class="integration-links"><a href="sdk-integration.html#strands">Set up Strands Agents</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands">View the Python example</a></p>
+            <p class="integration-links"><a href="sdk-integration.html#strands">Set up Strands Agents</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">View the Python example</a></p>
           </article>
 
           <article class="integration-entry" aria-labelledby="fastmcp">
@@ -120,7 +120,7 @@
             <p class="integration-products">Check a tool call on the MCP server.</p>
             <p>Register an async tool with the Runkite decorator. FastMCP validates the inputs, then Runkite checks the call with its defaults included. A second request gets its own decision while the first waits.</p>
             <p class="integration-limit">The offline test denies a second $5,000 request while $500 is pending. Only decorated tools are covered. Your server still authenticates callers.</p>
-            <p class="integration-links"><a href="sdk-integration.html#fastmcp">Set up FastMCP</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp">View the Python example</a></p>
+            <p class="integration-links"><a href="sdk-integration.html#fastmcp">Set up FastMCP</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">View the Python example</a></p>
           </article>
 
           <article class="integration-entry" aria-labelledby="managed">
@@ -147,7 +147,7 @@
             <p class="integration-products">promptfoo</p>
             <p>Rerun known questions after a prompt, model or agent change. The provider submits each intentional evaluation as a Runkite-managed run, waits for the durable result, and returns the answer to promptfoo's assertions. Inspect the execution in Admin when a test fails.</p>
             <p class="integration-limit">The native CLI path is qualified with a scripted worker. The bundled test is a smoke test, not an adversarial security suite. Automated red-team strategies and checks proving connector denials or actual tool side effects are not qualified.</p>
-            <p class="integration-links"><a href="promptfoo.html">Configure the evaluation provider</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/promptfoo">Get the example and qualification commands</a></p>
+            <p class="integration-links"><a href="promptfoo.html">Configure the evaluation provider</a><a href="https://github.com/getrunkite/runkite/tree/main/examples/promptfoo" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Get the example and qualification commands</a></p>
           </article>
 
           <article class="integration-entry" aria-labelledby="interfaces">
@@ -165,7 +165,7 @@
             <p class="integration-products">Langfuse · OpenTelemetry receivers</p>
             <p>Point the existing plane and runner exporters at your receiver. The Langfuse guide covers authentication, HTTP encoding and verifying that operational spans actually persist in a separately deployed backend.</p>
             <p class="integration-limit">A real Langfuse receiver was qualified. The path does not automatically record prompt bodies or populate generation, cost, score or user/session mappings. Logs remain separate from traces.</p>
-            <p class="integration-links"><a href="langfuse.html">Configure Langfuse and verify traces</a><a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#distributed-tracing-opentelemetry">Read the exporter reference</a></p>
+            <p class="integration-links"><a href="langfuse.html">Configure Langfuse and verify traces</a><a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#distributed-tracing-opentelemetry" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Read the exporter reference</a></p>
           </article>
 
           <article class="integration-entry" aria-labelledby="routing">
@@ -174,17 +174,17 @@
             <p class="integration-products">vLLM Semantic Router</p>
             <p>Run an AI SDK agent through Runkite and point the runner's OpenAI-compatible model client at Semantic Router. The router selects among your configured model backends while Runkite manages the agent run.</p>
             <p class="integration-limit">The model request travels from the runner to Semantic Router. Runkite does not proxy model traffic or choose models. The runnable example lives in the published walkthrough, outside this repository.</p>
-            <p class="integration-links"><a href="https://vllm-sr.ai/blog/runkite-ai-sdk-semantic-router/">Read One Conversation, Multiple Models</a><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#vllm-semantic-router-routes-the-runners-model-calls">Review the protocol boundary</a></p>
+            <p class="integration-links"><a href="https://vllm-sr.ai/blog/runkite-ai-sdk-semantic-router/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Read One Conversation, Multiple Models</a><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#vllm-semantic-router-routes-the-runners-model-calls" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Review the protocol boundary</a></p>
           </article>
         </div>
 
         <h2 id="recipes">More connections through existing protocols.</h2>
         <p>These are configuration recipes with their own validation scope, separate from the native application qualifications above.</p>
         <ul class="links">
-          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#cline-calls-runkite-over-mcp">Cline over MCP</a>: configure Streamable HTTP and a dedicated caller key to expose authorized Runkite agents as tools.</li>
-          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#deep-agents-uses-the-langgraph-runner">Deep Agents through LangGraph</a>: load the compiled graph with the existing runner. Native subagents do not automatically become separate plane runs.</li>
-          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#phoenix-receives-existing-otlp-traces">Phoenix over OTLP</a>: configure existing exporters and verify a connected trace in your own receiver. No Phoenix-specific native qualification is claimed.</li>
-          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#github-mcp-server-is-an-external-connector">GitHub MCP Server as a connector</a>: keep the server external and use Runkite's outbound connector gate, grants and credential injection. Protocol tests do not establish live GitHub-service qualification.</li>
+          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#cline-calls-runkite-over-mcp" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Cline over MCP</a>: configure Streamable HTTP and a dedicated caller key to expose authorized Runkite agents as tools.</li>
+          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#deep-agents-uses-the-langgraph-runner" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Deep Agents through LangGraph</a>: load the compiled graph with the existing runner. Native subagents do not automatically become separate plane runs.</li>
+          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#phoenix-receives-existing-otlp-traces" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Phoenix over OTLP</a>: configure existing exporters and verify a connected trace in your own receiver. No Phoenix-specific native qualification is claimed.</li>
+          <li><a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md#github-mcp-server-is-an-external-connector" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub MCP Server as a connector</a>: keep the server external and use Runkite's outbound connector gate, grants and credential injection. Protocol tests do not establish live GitHub-service qualification.</li>
         </ul>
 
         <section class="integration-experiment" aria-labelledby="experimental">
@@ -196,7 +196,7 @@
 
         <h2>What these integrations establish.</h2>
         <p>Each connection uses an existing public boundary: a runner, REST, MCP, chat transport or OTLP. The linked guides record the pinned versions and tests. A qualified slice does not establish support for every upstream feature, production adoption or a partnership.</p>
-        <p class="note">For implementation and test evidence, see the <a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md">source integration guide</a> and <a href="engineering.html#current-source">engineering and qualification map</a>. Missing an integration? <a href="https://github.com/getrunkite/runkite/issues/new/choose">Describe your caller and the operation it needs</a>.</p>
+        <p class="note">For implementation and test evidence, see the <a href="https://github.com/getrunkite/runkite/blob/main/docs/integrations.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">source integration guide</a> and <a href="engineering.html#current-source">engineering and qualification map</a>. Missing an integration? <a href="https://github.com/getrunkite/runkite/issues/new/choose" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Describe your caller and the operation it needs</a>.</p>
       </main>
     </div>
     <script src="./docs.js?v=20261108-final" defer></script>

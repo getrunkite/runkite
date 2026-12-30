@@ -19,6 +19,32 @@ class MediaTests(unittest.TestCase):
                               ['./tour.mp4', './cover.jpg', './tour.vtt'])
 
 
+class NavigationTests(unittest.TestCase):
+    def errors(self, html):
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            (site / 'index.html').write_text(html)
+            return links.check(site)['errors']
+
+    def test_product_links_stay_in_the_tab_on_both_hosts(self):
+        self.assertEqual(self.errors(
+            '<a href="#ecosystem" id="ecosystem">Integrations</a>'
+            '<a href="https://getrunkite.com/">Home</a>'
+            '<a href="https://getrunkite.github.io/runkite/">Pages</a>'), [])
+        self.assertIn('product link', self.errors('<a href="./" target="_blank">Home</a>')[0])
+
+    def test_only_external_web_links_need_a_safe_new_tab(self):
+        self.assertEqual(self.errors(
+            '<a href="//github.com/getrunkite/runkite" target="_blank" rel="noreferrer noopener">GitHub</a>'
+            '<a href="mailto:demo@example.org">Contact</a>'
+            '<img src="https://example.org/img.png">'), [])
+        for tag in ('<a href="https://github.com/">GitHub</a>',
+                    '<a href="https://getrunkite.github.io/other/" target="_blank">Other</a>',
+                    '<a href="http://localhost/" target="_blank" rel="noreferrer">Local</a>'):
+            with self.subTest(tag=tag):
+                self.assertIn('external link', self.errors(tag)[0])
+
+
 class AdminHelpTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

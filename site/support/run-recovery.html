@@ -77,13 +77,13 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <p class="kicker">Operate · v0.11.0</p>
         <h1>Choose recovery for the work.</h1>
         <p class="lede">A read can often run again. A payment, email or deployment may need investigation first. Per-agent crash recovery records that choice before the run starts.</p>
-        <p class="note"><strong>Available in v0.11.0.</strong> <a href="https://github.com/getrunkite/runkite/issues/127">RFE #127</a> introduced per-agent crash recovery. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. The <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts. Published v0.10.0 packages retain their previous behavior.</p>
+        <p class="note"><strong>Available in v0.11.0.</strong> <a href="https://github.com/getrunkite/runkite/issues/127" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #127</a> introduced per-agent crash recovery. Bounded local Go/SQL/race, all four installed/packed Python/TypeScript SQLite and Postgres/Redis profiles, and Admin/browser checks passed. PR #128 merged as <code>0d930c0b</code> after all 20 hosted checks passed. The <a href="engineering.html#v0110-candidate">publication record</a> separately verifies the released v0.11.0 artifacts. Published v0.10.0 packages retain their previous behavior.</p>
 
         <h2 id="configure">Configure the exact graph</h2>
         <pre class="mono-block">{
@@ -113,7 +113,7 @@
         <p><code>attempt_generation</code> is an exact decimal string. The timestamp describes the observation. Neither field proves when or whether a downstream action occurred. Known stored usage remains available, while uncertain business values do not become thread values.</p>
 
         <h2 id="operation-investigation">Correlate without changing recovery (v0.11.0)</h2>
-        <p><a href="operation-investigation.html">Operation investigation</a> under <a href="https://github.com/getrunkite/runkite/issues/138">RFE #138</a> reads a recovery observation only after the original run incarnation and generation match. A reused public RunID cannot lend the replacement's status or marker to an old action. App-owned correlation IDs do not cause run lookups. This adds no manual resume or automatic retry. Partial, malformed or missing recovery evidence never establishes that repeating an external effect is safe. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0.</p>
+        <p><a href="operation-investigation.html">Operation investigation</a> under <a href="https://github.com/getrunkite/runkite/issues/138" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #138</a> reads a recovery observation only after the original run incarnation and generation match. A reused public RunID cannot lend the replacement's status or marker to an old action. App-owned correlation IDs do not cause run lookups. This adds no manual resume or automatic retry. Partial, malformed or missing recovery evidence never establishes that repeating an external effect is safe. Bounded local qualification passed; <a href="https://github.com/getrunkite/runkite/pull/139" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PR #139</a> merged as <code>d2a7ad93</code> after all 19 hosted checks succeeded; final-artifact verification is recorded separately for v0.11.0.</p>
 
 
         <h2 id="reconcile">Investigate before creating new work</h2>
@@ -130,7 +130,7 @@
         <p>A native adapter receipt that never became a terminal delivered to the plane is deliberately insufficient under <code>reconcile</code>. The plane does not invoke a replacement adapter to inspect it. Existing native receipt replay remains available under <code>reclaim</code>. The isolated worker's stricter uncertain-launch refusal applies under both modes.</p>
         <p>Upgrade every participating plane and runner using matching builds before enabling this field. This does not kill an old process, undo an external effect, guarantee exactly-once delivery or establish a fleet-wide acknowledgement. Downstream idempotency remains valuable under either mode.</p>
 
-        <p class="note">Read <a href="run-manifest.html">Run manifest</a>, <a href="ops.html#per-agent-crash-recovery">operations</a>, <a href="checkpoints.html">native state</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md">engineering decisions and qualification</a>.</p>
+        <p class="note">Read <a href="run-manifest.html">Run manifest</a>, <a href="ops.html#per-agent-crash-recovery">operations</a>, <a href="checkpoints.html">native state</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering decisions and qualification</a>.</p>
       </main>
     </div>
       <script src="./docs.js?v=20261108-final" defer></script>

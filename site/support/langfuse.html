@@ -75,14 +75,14 @@
         </nav>
       </aside>
       <main class="main" id="main-content" tabindex="-1">
-        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite">GitHub</a></div>
+        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a></div>
         <p class="kicker">Operate · Existing OTLP / new recipe</p>
         <h1>Langfuse traces</h1>
         <p class="lede">Send the plane and runner's existing operational spans to your Langfuse deployment through OpenTelemetry.</p>
         <p>OTLP export already ships in v0.9.0. This current-checkout recipe adds setup guidance and qualification, not a Langfuse SDK, model proxy, database or UI inside Runkite. Langfuse runs separately.</p>
 
         <h2 id="receiver">Prepare a receiver</h2>
-        <p>Use Langfuse's <a href="https://langfuse.com/self-hosting">official self-hosting instructions</a> and create a project. Configure its project API-key pair as OTLP Basic authorization through your deployment's process-secret mechanism. Runkite connector <code>secret_ref</code> does not configure the exporter.</p>
+        <p>Use Langfuse's <a href="https://langfuse.com/self-hosting" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">official self-hosting instructions</a> and create a project. Configure its project API-key pair as OTLP Basic authorization through your deployment's process-secret mechanism. Runkite connector <code>secret_ref</code> does not configure the exporter.</p>
         <p>The full trace endpoint is <code>https://langfuse.example/api/public/otel/v1/traces</code>. Replace the host and any reverse-proxy prefix with your own deployment. Langfuse accepts HTTP protobuf and JSON; Runkite's default gRPC selection will not work here. Keep TLS verification enabled outside a local fixture.</p>
 
         <h2 id="configure">Configure each process</h2>
@@ -94,12 +94,12 @@ OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
 OTEL_SERVICE_NAME=runkite</code></pre>
         <p><strong>Python runner:</strong> use the same endpoint with <code>http/protobuf</code> and a distinct service name such as <code>runkite-runner-python</code>. Install the runner's existing <code>otel</code> extra. If those optional packages are absent, Python logs a warning and tracing stays disabled.</p>
         <p><strong>TypeScript runner:</strong> use the same endpoint with <code>http/json</code> and a distinct service name such as <code>runkite-runner-typescript</code>. Its current HTTP exporter sends JSON even when the HTTP selector is labelled <code>http/protobuf</code>. Go and Python send protobuf. Use the actual per-language encoding when configuring a receiver or collector.</p>
-        <p>See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/langfuse.md">complete deployment recipe</a> and Langfuse's <a href="https://langfuse.com/integrations/native/opentelemetry">official OTLP contract</a> for headers and version-specific behavior.</p>
+        <p>See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/langfuse.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">complete deployment recipe</a> and Langfuse's <a href="https://langfuse.com/integrations/native/opentelemetry" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">official OTLP contract</a> for headers and version-specific behavior.</p>
 
         <h2 id="observations">Understand the observations</h2>
         <p>The plane creates a <code>run</code> span and supplies its W3C <code>traceparent</code> with the assignment. Runners create <code>runkite.run</code> beneath that context. Existing LangChain callbacks add model/tool name and status children. A name such as <code>runkite.llm</code> does not provide automatic prompt/completion, token or cost data for a Langfuse generation.</p>
         <p>Run, thread and graph identifiers remain Runkite attributes. A Runkite thread is not automatically a Langfuse session, and a Runkite principal is not automatically a Langfuse user. An optional external collector mapping needs its own tested semantics. Additional framework instrumentation can export a different shape.</p>
-        <p><code>LOG_FORMAT=json</code> controls stdout logs. Prometheus metrics remain separate too; do not send either to the traces URL. See the receiver's <a href="https://langfuse.com/faq/all/opentelemetry-logs-metrics-span-links">signal support</a>.</p>
+        <p><code>LOG_FORMAT=json</code> controls stdout logs. Prometheus metrics remain separate too; do not send either to the traces URL. See the receiver's <a href="https://langfuse.com/faq/all/opentelemetry-logs-metrics-span-links" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">signal support</a>.</p>
 
         <h2 id="verify">Verify a deployment</h2>
         <ol class="steps">
@@ -109,7 +109,7 @@ OTEL_SERVICE_NAME=runkite</code></pre>
           <li>Check <code>run.status</code> against durable Runkite state and confirm ordinary metadata has no invented body, token or cost data.</li>
           <li>Test rejected authorization without logging header values before adding collector transformations or more instrumentation.</li>
         </ol>
-        <p class="note">Verified locally on November 17, 2026 against unmodified, self-hosted Langfuse v4.81.0 at <code>f1e38efe36a752c551288292dc6318ce4c11ce1a</code>: actual Go/Python/TypeScript exporters and production run-span/LangChain callback helpers persisted seven ordinary <code>SPAN</code> observations across three services in one connected trace, with the expected parents and metadata. Missing/invalid-auth read probes were denied. No generation or model call was produced; empty model and zero usage fields are backend placeholders. This proves the exporter/helper boundary, without plane dispatch, framework workers, business tool execution, providers, HA or UI qualification. The wire/offline workflow does not start Langfuse. See the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langfuse_otlp/README.md">reproduction commands</a>, <a href="https://github.com/getrunkite/runkite/blob/main/examples/langfuse_otlp/qualification.json">sanitized receipt</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langfuse-otlp.md">engineering note</a>.</p>
+        <p class="note">Verified locally on November 17, 2026 against unmodified, self-hosted Langfuse v4.81.0 at <code>f1e38efe36a752c551288292dc6318ce4c11ce1a</code>: actual Go/Python/TypeScript exporters and production run-span/LangChain callback helpers persisted seven ordinary <code>SPAN</code> observations across three services in one connected trace, with the expected parents and metadata. Missing/invalid-auth read probes were denied. No generation or model call was produced; empty model and zero usage fields are backend placeholders. This proves the exporter/helper boundary, without plane dispatch, framework workers, business tool execution, providers, HA or UI qualification. The wire/offline workflow does not start Langfuse. See the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langfuse_otlp/README.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">reproduction commands</a>, <a href="https://github.com/getrunkite/runkite/blob/main/examples/langfuse_otlp/qualification.json" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">sanitized receipt</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langfuse-otlp.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering note</a>.</p>
 
         <h2 id="boundaries">Keep the data boundary explicit</h2>
         <ul class="expect">

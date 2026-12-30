@@ -27,6 +27,10 @@ Visuals live in `assets/`.
 `www-getrunkite/index.html` is a compatibility redirect to the canonical product
 landing. Keep those stubs as redirects, not alternate copies of the product page.
 
+Keep product navigation in the same tab on both hosts. For external HTTP and
+HTTPS links, use `target="_blank" rel="noopener noreferrer"` and announce
+the new tab with `aria-description="Opens in a new tab"`.
+
 ## Source and release labels
 
 Editing Markdown in `docs/` does not regenerate this handbook. Keep public

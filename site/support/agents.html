@@ -76,7 +76,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <p class="kicker">Build</p>
@@ -108,12 +108,12 @@
           selection, local-tool filtering and schema-reporting conditions. Unknown profiles
           and execution pools remain unknown. This does not confirm a live worker, usable
           checkpoint, loaded code, credentials or isolation, and does not grant authority.
-          See <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/agent-capabilities.md">the descriptor and rollout contract</a>
+          See <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/agent-capabilities.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">the descriptor and rollout contract</a>
           and the <a href="frameworks.html">framework matrix</a>.</p>
 
         <h2 id="schema-recovery">Recover static graph schemas (v0.10.0)</h2>
         <p>The Python LangGraph worker now caches loaded static graphs' schemas once and runs bounded recovery independently of job polling. A matching plane atomically fills only an existing row whose four schema fields are exact bootstrap stubs. Useful/partial reports are retained. The existing startup PUT keeps its replacement behavior, and an older same-kind worker can win recovery after a reset; this does not attest current code.</p>
-        <p>Use matching plane/worker versions. Older planes return 404 and custom stores without the optional extension return 501; recovery does not fall back to PUT. Inspect the existing schema view and fixed diagnostics, then reconnect MCP clients to discover an update. The 60-second interval is not a delivery SLA. Factory, TypeScript, other Python and named-tenant introspection are unchanged. Definitions can contain sensitive defaults/examples, so redact support captures. Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#static-graph-schema-publication-recovery-unreleased">operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/schema-publication-recovery.md">bounded publication contract</a>.</p>
+        <p>Use matching plane/worker versions. Older planes return 404 and custom stores without the optional extension return 501; recovery does not fall back to PUT. Inspect the existing schema view and fixed diagnostics, then reconnect MCP clients to discover an update. The 60-second interval is not a delivery SLA. Factory, TypeScript, other Python and named-tenant introspection are unchanged. Definitions can contain sensitive defaults/examples, so redact support captures. Follow the <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#static-graph-schema-publication-recovery-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/schema-publication-recovery.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">bounded publication contract</a>.</p>
 
         <h2>How to implement</h2>
         <ol class="steps">
@@ -151,7 +151,7 @@ runkite-runner --config path/to/langgraph.json \
           <li><strong>Limits</strong>: framework adapters differ on native resume, state and concurrency; see the <a href="./frameworks.html">framework matrix</a>.</li>
         </ul>
         <p class="note">
-          Reference: <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md">docs/runners.md</a>
+          Reference: <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/runners.md</a>
           · <a href="./admin-guide.html#2-agents">Admin UI guide → Agents</a>
           · <a href="./try.html">Try path</a>
           · <a href="./protocol.html">Protocols</a>

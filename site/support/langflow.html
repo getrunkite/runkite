@@ -74,7 +74,7 @@
         </nav>
       </aside>
       <main class="main" id="main-content" tabindex="-1">
-        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite">GitHub</a></div>
+        <div class="topbar"><a href="../">← Product</a><a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a></div>
         <p class="kicker">Connect · v0.10.0 checkout recipe</p>
         <h1>Langflow MCP caller</h1>
         <p class="lede">Keep the Langflow flow and let its MCP Tools component call one specialist on your self-hosted Runkite plane.</p>
@@ -96,7 +96,7 @@
           <li>Drag the server from the MCP sidebar into the flow and select <code>echo_agent</code>. To use it with an Agent, enable Tool Mode and connect Toolset to Tools.</li>
         </ol>
         <p>For a manual provider-free smoke, leave Tool Mode off and supply <code>message</code>, a saved <code>run_id</code> and optional <code>thread_id</code>. Leave <code>input</code> unset when using a message: a supplied input object overrides it. Validate field binding and output rendering in your own Langflow deployment.</p>
-        <p>Keep the destination and credential in trusted server configuration. A private plane host may need Langflow's operator-controlled SSRF host allowlist. See the <a href="https://docs.langflow.org/mcp-client">official Langflow MCP client guide</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langflow_mcp/README.md">checkout application/operator recipe</a>.</p>
+        <p>Keep the destination and credential in trusted server configuration. A private plane host may need Langflow's operator-controlled SSRF host allowlist. See the <a href="https://docs.langflow.org/mcp-client" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">official Langflow MCP client guide</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langflow_mcp/README.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">checkout application/operator recipe</a>.</p>
 
         <h2>Retain intent before retries</h2>
         <p>Persist the exact agent, input, thread and unique run ID before the first invocation. Reuse that operation after a lost response. A model remembering an ID is insufficient, and the stock MCP Tools component does not supply a durable Runkite receipt store. Unattended tool use needs application code that injects and enforces the saved values. The pinned native client can retry after a session failure.</p>
@@ -108,7 +108,7 @@
 
         <h2>What was qualified</h2>
         <p>On November 16, 2026, unmodified LFX 1.13.2 and MCP 1.30.0 passed a native headless test against a real local Runkite API and Python worker. Native discovery, header handling, schema conversion and tool invocation negotiated MCP <code>2025-11-25</code>. Two intentional operations created exactly two managed runs and two worker assignments, including successful and failed-run retries. The test used the published read/write profile and made no provider calls.</p>
-        <p>Both the baseline and run-only scoped profile also passed separately on integrated source on November 16, 2026 with the same native dependencies: two retained runs and two real assignments per profile, without redispatch on reconnect or failed-run retry. This does not qualify the Langflow browser UI, server/project database, credential-variable UI, model loop, REST observation references or production proxy. See the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langflow_mcp/qualification.json">original baseline receipt</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langflow-mcp-boundary.md">engineering boundary</a>.</p>
+        <p>Both the baseline and run-only scoped profile also passed separately on integrated source on November 16, 2026 with the same native dependencies: two retained runs and two real assignments per profile, without redispatch on reconnect or failed-run retry. This does not qualify the Langflow browser UI, server/project database, credential-variable UI, model loop, REST observation references or production proxy. See the <a href="https://github.com/getrunkite/runkite/blob/main/examples/langflow_mcp/qualification.json" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">original baseline receipt</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langflow-mcp-boundary.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering boundary</a>.</p>
         <p class="note">Related: <a href="./protocol.html">Protocols</a> · <a href="./runs.html">Runs &amp; threads</a> · <a href="./credentials.html">Credentials map</a></p>
       </main>
     </div>

@@ -33,7 +33,8 @@ class Page(HTMLParser):
                 self.ids.add(attrs[key])
         for key in ('href', 'src', 'poster'):
             if attrs.get(key):
-                self.refs.append((self.getpos()[0], attrs[key], tag == 'a'))
+                anchor = attrs if tag == 'a' and key == 'href' else None
+                self.refs.append((self.getpos()[0], attrs[key], anchor))
 
 
 def check_admin_support(site, admin_source):
@@ -84,11 +85,11 @@ def check(site, mount_prefix=None):
     sources = [(p, page.refs) for p, page in pages.items()]
     for css in sorted(site.rglob('*.css')):
         text = re.sub(r'/\*.*?\*/', '', css.read_text(encoding='utf-8'), flags=re.S)
-        refs = [(text.count('\n', 0, m.start()) + 1, m.group(2), False)
+        refs = [(text.count('\n', 0, m.start()) + 1, m.group(2), None)
                 for m in re.finditer(r'''url\(\s*(['"]?)(.*?)\1\s*\)''', text)]
         sources.append((css, refs))
     for source, refs in sources:
-        for line, raw, navigation in refs:
+        for line, raw, anchor in refs:
             url = urlsplit(raw)
             if url.scheme and url.scheme not in ('http', 'https'):
                 continue
@@ -100,9 +101,16 @@ def check(site, mount_prefix=None):
                 elif url.netloc == 'getrunkite.github.io' and (path == '/runkite' or path.startswith('/runkite/')):
                     base, path = site, path[len('/runkite'):].lstrip('/')
                 else:
+                    if anchor:
+                        rel = (anchor.get('rel') or '').lower().split()
+                        if anchor.get('target') != '_blank' or not {'noopener', 'noreferrer'}.issubset(rel):
+                            errors.append(f'{source.relative_to(site)}:{line}: {raw}: external link needs '
+                                          'target="_blank" and rel="noopener noreferrer"')
                     continue
             else:
                 base = source.parent
+            if anchor and anchor.get('target') not in (None, '', '_self'):
+                errors.append(f'{source.relative_to(site)}:{line}: {raw}: product link should stay in this tab')
             mounted_root = False
             if mount_prefix is not None and not url.netloc and path.startswith('/'):
                 if not url.path.startswith(mount_prefix):
@@ -136,7 +144,7 @@ def check(site, mount_prefix=None):
             checked += 1
             if error:
                 errors.append(f'{source.relative_to(site)}:{line}: {raw}: {error}')
-            elif navigation and source in edges and target in pages:
+            elif anchor and source in edges and target in pages:
                 edges[source].add(target)
     seeds = [site / p for p in ('index.html', 'support/index.html', 'design/index.html')]
     pending, reachable = deque(p for p in seeds if p in pages), set()

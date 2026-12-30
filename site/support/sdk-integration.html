@@ -82,7 +82,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <p class="kicker">Build · execution ownership</p>
@@ -94,7 +94,7 @@
         </p>
         <p class="note">
           <strong>Current release: v0.12.0.</strong> Use matching published components. This release adds no SQL migration over v0.11.1. Older upgrades retain their coordinated requirements. See <a href="engineering.html#v0120-publication">publication evidence</a>.</p>
-        <p class="note"><strong>v0.11.0 feature baseline:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0">v0.11.0</a>
+        <p class="note"><strong>v0.11.0 feature baseline:</strong> <a href="https://github.com/getrunkite/runkite/releases/tag/v0.11.0" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">v0.11.0</a>
           requires matching protocol-1 planes and runners plus a
           <a href="ops.html#v0110-policy-authority-upgrade">coordinated SQL upgrade</a>.
           It adds policy synchronization, destination controls, effective protection, conditional publication/history/rollback, per-agent recovery, credential health, operation investigation and scoped evidence export. Scoped specialist observation, advisory discovery and operator
@@ -107,7 +107,7 @@
           The TypeScript helper guards and optional Python Microsoft function middleware
           are first published as separate <code>runkite-governance</code> packages
           on npm and PyPI in v0.8.0. The managed UI bridge remains a checkout example. See
-          <a href="https://github.com/getrunkite/runkite/blob/main/CHANGELOG.md">CHANGELOG</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">CHANGELOG</a>
           before selecting a package version.
         </p>
         <p class="note">
@@ -223,36 +223,36 @@ python -m pip install 'runkite-governance[agent-framework]'</pre>
         <p>
           Import <code>createGovernedExecute</code> from <code>runkite-governance</code>
           in TypeScript. Python imports use <code>runkite_governance</code>. The
-          <a href="https://www.npmjs.com/package/runkite-governance">npm package</a>
-          and <a href="https://pypi.org/project/runkite-governance/">PyPI package</a>
+          <a href="https://www.npmjs.com/package/runkite-governance" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">npm package</a>
+          and <a href="https://pypi.org/project/runkite-governance/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PyPI package</a>
           are decision-only helpers, not managed runner or UI bridge packages.
           From a checkout, run <code>make test-governance-ts</code> or
           <code>make test-governance-agent-framework</code> for the framework examples.
         </p>
         <ul>
-          <li><a href="https://github.com/getrunkite/runkite/tree/main/typescript/runkite-governance">TypeScript helper source and usage</a></li>
-          <li><a href="https://github.com/getrunkite/runkite/tree/main/python/runkite_governance">Python helper source and usage</a></li>
-          <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_ai_sdk">App-owned AI SDK example</a></li>
-          <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_agent_framework">Microsoft function-middleware example</a></li>
+          <li><a href="https://github.com/getrunkite/runkite/tree/main/typescript/runkite-governance" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">TypeScript helper source and usage</a></li>
+          <li><a href="https://github.com/getrunkite/runkite/tree/main/python/runkite_governance" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Python helper source and usage</a></li>
+          <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_ai_sdk" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">App-owned AI SDK example</a></li>
+          <li><a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_agent_framework" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Microsoft function-middleware example</a></li>
         </ul>
 
         <h3 id="python-tool-checks">Choose where to check a Python tool call</h3>
         <p>Use Strands Agents when you control the agent. Use FastMCP when you host the tool for MCP clients. In both cases your code runs the tool after Runkite allows the call. Neither example creates a managed Thread or Run.</p>
-        <p>These adapters live in the <a href="https://github.com/getrunkite/runkite">Runkite source checkout</a> on <code>main</code>. Both work with the v0.12.0 decision API. Run either example from the repository root with Python 3.12 and <code>uv</code>. After installation the tests run offline with simulated decisions, without a model or API key.</p>
+        <p>These adapters live in the <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Runkite source checkout</a> on <code>main</code>. Both work with the v0.12.0 decision API. Run either example from the repository root with Python 3.12 and <code>uv</code>. After installation the tests run offline with simulated decisions, without a model or API key.</p>
 
         <h4 id="strands">Strands Agents middleware</h4>
         <p>Install <code>runkite_gate</code> last on <code>ExecuteToolStage</code>. Bind each tool to its connector and input model. The middleware validates and copies the arguments before waiting for review.</p>
         <pre class="mono-block">uv venv --python 3.12 examples/governance_strands/.venv
 uv pip install --python examples/governance_strands/.venv/bin/python strands-agents==1.71.0 pydantic==2.14.4 runkite-governance==0.12.0
 examples/governance_strands/.venv/bin/python -m unittest discover -s examples/governance_strands -v</pre>
-        <p>In the <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands">Strands Agents example</a>, a change to the refund amount cannot alter the approved call. The test checks the values recorded by the tool.</p>
+        <p>In the <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_strands" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Strands Agents example</a>, a change to the refund amount cannot alter the approved call. The test checks the values recorded by the tool.</p>
 
         <h4 id="fastmcp">FastMCP server decorator</h4>
         <p>Install the adapter from the checkout. It pins FastMCP 4.2.12 and the v0.12.0 Python helper. Register each protected async function with <code>@governance.tool</code> in place of <code>@server.tool</code>. All callers of that registration share its agent and connector.</p>
         <pre class="mono-block">uv venv --python 3.12 examples/governance_fastmcp/.venv
 uv pip install --python examples/governance_fastmcp/.venv/bin/python ./examples/governance_fastmcp
 examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/governance_fastmcp/tests -v</pre>
-        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp">FastMCP example</a> holds one refund for review and denies a larger request that arrives while it waits. A response for a different action ID also stops execution.</p>
+        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/examples/governance_fastmcp" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">FastMCP example</a> holds one refund for review and denies a larger request that arrives while it waits. A response for a different action ID also stops execution.</p>
         <p>Before using a live tool, <a href="#governance-setup">configure the decision API and reviewer</a>. A timeout ends the wait. Later approval cannot restart that call. Your application owns retries, duplicate prevention and confirmation of the result.</p>
 
         <h3 id="approval-policy-binding">App-owned approval policy binding (v0.11.0)</h3>
@@ -270,11 +270,11 @@ examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/go
           saved arguments, continuation, execution deadline and effect idempotency. Helpers surface rejected results/errors;
           they do not automatically resubmit proposals or retry effects. Never retry an uncertain external write just to
           clear a stale approval. See <a href="ops.html#app-owned-approval-policy-binding">rollout</a> and the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">design record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design record</a>.
           This B1 fence alone does not prevent A-to-B-to-A content reuse. v0.11.0 adds separate <a href="ops.html#sql-policy-authority">applied SQL authority generation</a> and <a href="ops.html#policy-publication">conditional publication/restore</a>. Those retain their local-process, fleet and backup/restore limits.</p>
 
         <h3 id="governance-setup">Administrator and application setup</h3>
-        <p>Installing a helper adds a client library. The administrator still configures the self-hosted plane, and the app developer still connects the decision to the tool executor. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md">complete operator handbook</a> includes both language probes, rollout guidance and a validation procedure.</p>
+        <p>Installing a helper adds a client library. The administrator still configures the self-hosted plane, and the app developer still connects the decision to the tool executor. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">complete operator handbook</a> includes both language probes, rollout guidance and a validation procedure.</p>
         <h4>1. Prepare the plane and separate credentials</h4>
         <p>Use Postgres, MySQL or SQLite for pending approvals, durable audit and Admin overlays. Merge the snippets below into your existing full configuration, preserving storage, runner authentication, global operator access and <code>graphs</code>. The loader still requires graphs even though this app does not dispatch one. No runner needs to execute Decide requests, and no MCP connector or managed agent registration is required for these logical policy names. Use HTTPS outside loopback development.</p>
         <p>The credential strings below are placeholders. Provision real credentials through your existing deployment process. The app key belongs only in its server environment; reviewer credentials are separate.</p>
@@ -324,7 +324,7 @@ examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/go
         <p>An absent <code>policy</code> section makes Decide return HTTP <code>409</code>. An empty <code>"policy": {}</code> enables it and denies unmatched calls until grants exist. You can manage grants and mandatory HITL in Admin on SQL instead. The writer requests a refresh; siblings poll every 15 seconds and apply changes after successful SQL loading. Errors can delay convergence. See <a href="policy.html#sql-policy-overlay-synchronization">synchronization limits and the v0.11.0 correction</a>. Config changes require a restart. A HITL rule holds an otherwise allowed call; it cannot override a deny. Argument predicates can selectively deny or hold app-owned decisions too. See <a href="grants.html#argument-predicates">Grants and HITL</a>.</p>
         <h4>3. Connect the application</h4>
         <p>Install its helper using the commands above. Supply <code>RUNKITE_HTTP_URL</code> and <code>RUNKITE_API_KEY</code> in the app server environment and pass their values to the client. The clients do not discover a deployment automatically. Python uses <code>GovernanceClient</code> from <code>runkite_governance</code>; JavaScript uses <code>createGovernanceClient</code> from <code>runkite-governance</code>.</p>
-        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md#4-install-only-the-helper-your-app-needs">Python and JavaScript probes</a> submit the same tool arguments without executing a tool or calling a model. With the example policy, expect <code>effect: pending</code> and an action ID. Python returns <code>action_id</code>; JavaScript returns <code>actionId</code>. Check the effect even on HTTP <code>200</code>, which can also carry a policy deny. Exceptions, timeouts and an unavailable plane must stop execution.</p>
+        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/app-owned-governance.md#4-install-only-the-helper-your-app-needs" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Python and JavaScript probes</a> submit the same tool arguments without executing a tool or calling a model. With the example policy, expect <code>effect: pending</code> and an action ID. Python returns <code>action_id</code>; JavaScript returns <code>actionId</code>. Check the effect even on HTTP <code>200</code>, which can also carry a policy deny. Exceptions, timeouts and an unavailable plane must stop execution.</p>
         <p>For the real tool, put Decide before execution or use <code>createGovernedExecute</code> for supported Node executors. The Python base client does not automatically wrap functions; Microsoft middleware is an optional adapter. Keep pending proposals in the app, including a stable operation ID, the returned action ID and the exact original arguments. The app must authenticate its later continuation requests.</p>
         <h4>4. Review and continue the saved operation</h4>
         <p>Open <strong>Admin &gt; Pending</strong> with the operator credential, or <strong>Review &gt; Approvals</strong> at <code>/admin/review</code> with the tenant reviewer. Find the returned action ID, review its requester and arguments, then approve or deny. If quorum is configured, a successful vote may still leave the action pending. Give each reviewer a distinct verified identity when using quorum or requester exclusion.</p>
@@ -353,11 +353,11 @@ examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/go
           <li>Approve that exact action in <code>/admin/review</code> as the tenant reviewer. Approval alone still creates no note. Continue the stored job through the app's authenticated route, then observe one note.</li>
           <li>Repeat continuation and verify the same note ID. Use global Admin Pending/Audit to follow the same action and operation ID. Try rejection, policy deny and a plane outage only in that isolated scope.</li>
         </ol>
-        <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/examples/governance_ai_sdk/DEMO.md">complete runnable walkthrough</a> for build commands, the merge template, expected responses, role-specific screens and recovery limits. This demonstration creates no managed Thread/Run or Spend entry. It does not validate an LLM's quality, execute an external write or configure a production multi-replica application store.</p>
+        <p>Follow the <a href="https://github.com/getrunkite/runkite/blob/main/examples/governance_ai_sdk/DEMO.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">complete runnable walkthrough</a> for build commands, the merge template, expected responses, role-specific screens and recovery limits. This demonstration creates no managed Thread/Run or Spend entry. It does not validate an LLM's quality, execute an external write or configure a production multi-replica application store.</p>
 
         <h2 id="managed-langgraph">Managed LangGraph and LangGraph.js</h2>
         <p class="note"><strong>v0.11.1 TypeScript tooling:</strong> the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md">bounded TypeScript tooling update</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">bounded TypeScript tooling update</a>
           selects tsx 4.23.16 and Node declarations 26.6.12 while keeping Node
           22.19 as the runtime minimum. Its compiled LangGraph command registers
           the loader for TypeScript agents, including enums and namespaces.
@@ -388,16 +388,16 @@ examples/governance_fastmcp/.venv/bin/python -m unittest discover -s examples/go
           checkpoint 1.1.6, Postgres saver 1.0.6 and SDK 1.12.10 on Node 22.19/26.11.
           Keep the graph project's own installation compatible with the runner;
           its local package resolution can differ. The
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source">source compatibility guide</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-graph-compatibility-unreleased-source" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">source compatibility guide</a>
           explains the qualified bounds. Keep the graph project compatible with the v0.11.1 runner.
         </p>
         <p id="native-interrupt-responses"><strong>v0.11.1 response repair:</strong>
-          the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md">accepted source repair for #168</a>
+          the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/langgraph-scalar-resume.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">accepted source repair for #168</a>
           preserves literal <code>false</code>, zero, empty string and null through
           the saved native interrupt ID. An explicit target must match; otherwise
           only a single pending interrupt can be inferred. Missing responses or
           ambiguous saved state fail explicitly. The
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#native-interrupt-responses-unreleased-repair">API guide</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/api.md#native-interrupt-responses-unreleased-repair" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">API guide</a>
           shows create-run and HTTP/WebSocket response shapes. Public v0.11.0 remains unchanged.
         </p>
         <p>Try Agent sends a Boolean answer to graph code. The graph determines
@@ -477,14 +477,14 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           and pass it back as <code>expectedMessageId</code>, so a replacement attempt
           cannot silently become a second assistant after reconnect. Missing history
           fails explicitly. This is manual reattachment, not an automatic retry loop;
-          see the <a href="https://github.com/getrunkite/runkite/blob/main/examples/managed_ai_sdk/README.md#reattach-to-an-existing-run">example's reconnect and Stop contract</a>.
+          see the <a href="https://github.com/getrunkite/runkite/blob/main/examples/managed_ai_sdk/README.md#reattach-to-an-existing-run" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">example's reconnect and Stop contract</a>.
         </p>
 
         <h2 id="managed-ag-ui">AG-UI text transport (v0.10.0)</h2>
         <p class="note">
           <strong>v0.10.0 checkout example:</strong> this application and its shared-stream
           helpers remain checkout files, separate from the published runner packages. The
-          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ag_ui">managed AG-UI example</a>
+          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ag_ui" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">managed AG-UI example</a>
           pins official <code>@ag-ui/core</code>, <code>@ag-ui/encoder</code> and
           <code>@ag-ui/client</code> at <code>1.0.4</code>, protocol <code>1.0</code>.
         </p>
@@ -527,7 +527,7 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           passed text completion, retained replay replacement, running detach and
           explicit Stop on SQLite/in-process. It is one local plane, not a
           Postgres/Redis or multi-replica qualification for AG-UI. See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/examples/managed_ag_ui/README.md">installation, route and recovery contract</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/examples/managed_ag_ui/README.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">installation, route and recovery contract</a>.
         </p>
 
         <h2>Durability and limits</h2>
@@ -551,7 +551,7 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
         </p>
         <p class="note">
           Source and runnable example:
-          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ai_sdk">examples/managed_ai_sdk</a>.
+          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ai_sdk" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">examples/managed_ai_sdk</a>.
           Existing CrewAI, LlamaIndex, AutoGen and plain LangChain adapters remain
           checkout integrations, not published adapter packages. See the
           <a href="frameworks.html">framework matrix</a> and
@@ -604,7 +604,7 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           <code>agent_framework.Agent</code>; the adapter preserves successful
           native <code>AgentSession</code> history. Workflows, .NET, non-text input
           and native approval/resume remain outside this profile. Follow the
-          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_agent_framework">managed Microsoft example and installed-runner tests</a>.
+          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_agent_framework" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">managed Microsoft example and installed-runner tests</a>.
         </p>
         <h3 id="managed-openai">OpenAI Agents SDK</h3>
         <p>
@@ -613,7 +613,7 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           <code>agents.Agent</code>; the adapter streams text and persists native
           successful-turn history. Native approval/resume, handoffs, hosted/MCP
           tools and structured final output are unsupported. Follow the
-          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_openai_agents">managed OpenAI Agents example and installed-runner tests</a>.
+          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_openai_agents" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">managed OpenAI Agents example and installed-runner tests</a>.
         </p>
         <h3>Use the shared UI bridge</h3>
         <p>
@@ -621,7 +621,7 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           The v0.6.1 shared application bridge can translate these Python
           profiles' ordinary Agent Protocol text for the same AI SDK UI transport.
           Choose the profile on the server and use the
-          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ai_sdk#use-the-same-frontend-with-a-python-runner">Next/Nuxt route recipes</a>.
+          <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_ai_sdk#use-the-same-frontend-with-a-python-runner" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Next/Nuxt route recipes</a>.
           It validates the current turn and durable framework/generation before
           finishing; Pydantic final JSON remains a separate result part.
           Python profiles do not add native tool UI, reasoning display or approval
@@ -658,8 +658,8 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
         <p>
           The app keeps UI authentication and presentation history. Use the
           ordinary Agent Protocol result stream, then read the durable result.
-          See the <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_pydantic_ai">offline example</a>
-          and <a href="https://github.com/getrunkite/runkite/tree/main/python/adapters/pydantic_ai_adapter">adapter contract and tests</a>.
+          See the <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_pydantic_ai" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">offline example</a>
+          and <a href="https://github.com/getrunkite/runkite/tree/main/python/adapters/pydantic_ai_adapter" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">adapter contract and tests</a>.
         </p>
         <h2 id="managed-google-adk">Managed Google ADK (since v0.6.1)</h2>
         <p>
@@ -694,8 +694,8 @@ node typescript/runkite-runner/dist/cli.js --framework ai-sdk \
           although its model proposal can already have consumed tokens.
         </p>
         <p>
-          See the <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_google_adk">offline example</a>
-          and <a href="https://github.com/getrunkite/runkite/tree/main/python/adapters/google_adk_adapter">adapter contract and tests</a>
+          See the <a href="https://github.com/getrunkite/runkite/tree/main/examples/managed_google_adk" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">offline example</a>
+          and <a href="https://github.com/getrunkite/runkite/tree/main/python/adapters/google_adk_adapter" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">adapter contract and tests</a>
           for session scope, token accounting, telemetry privacy and installed-package checks.
         </p>
         <h2 id="new-security-controls">New controls keep the SDK boundary (v0.7.0)</h2>

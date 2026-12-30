@@ -76,7 +76,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <p class="kicker">Govern</p>
@@ -102,7 +102,7 @@
 
         <a id="conditional-publication"></a>
         <h2 id="policy-publication">Publish a complete SQL policy conditionally (v0.11.0)</h2>
-        <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> connects detached preview, exact SQL conditions
+        <p><a href="https://github.com/getrunkite/runkite/issues/125" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #125</a> connects detached preview, exact SQL conditions
           and operation recovery in <strong>Platform → Policy publication</strong>. Both source GET and mutation POST require verified
           explicit Admin access. Published v0.10.0 lacks this workflow. Existing Grants/HITL forms still save immediately and independently.</p>
         <p>Load a matching process/SQL source, edit the full canonical pair, evaluate declared cases, enter a reason and explicitly confirm.
@@ -117,10 +117,10 @@
           retry before current-source checks. Do not make a fresh UUID to recover a lost acknowledgement. Nothing here proves fleet application
           or grants execution permission. See the <a href="admin-guide.html#policy-publication">operator workflow</a>,
           <a href="ops.html#policy-publication">recovery runbook</a> and
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">design record</a>.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design record</a>.</p>
 
         <h2 id="applied-sql-authority">Applied SQL policy identity (v0.11.0)</h2>
-        <p><a href="https://github.com/getrunkite/runkite/issues/123">RFE #123</a> binds valid applied SQL lineage,
+        <p><a href="https://github.com/getrunkite/runkite/issues/123" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #123</a> binds valid applied SQL lineage,
           generation and publication/content identity into the existing <code>policy-v1-</code> hash. After a newer tuple
           applies locally, SQL content A-to-B-to-A does not restore the original approval revision. The prefix stays unchanged;
           it cannot establish support. Published v0.10.0 does not include this binding.</p>
@@ -133,7 +133,7 @@
           and full database restore/restart remain outside this local SQL guarantee. B3 alone adds no mutation action;
           the <a href="#policy-publication">conditional publication workflow</a> is separate.
           See <a href="ops.html#sql-policy-authority">rollout</a> and the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">engineering record</a>.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering record</a>.</p>
 
         <h2 id="recorded-policy-changes">Recorded policy changes (v0.11.0)</h2>
         <p>RFE #121 adds a read-only <strong>Platform → Recorded policy changes</strong> page and SQL head/history foundation.
@@ -149,7 +149,7 @@
           acknowledgement, while B2 runtime enforcement remains unchanged. Old binaries/direct SQL are not cooperatively
           fenced: upgrade every writer. See the <a href="admin-guide.html#recorded-policy-changes">Admin workflow</a>,
           <a href="ops.html#policy-history-foundation">migration/runbook</a> and
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">design record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design record</a>.
           Applied generation is reported separately in <a href="admin-guide.html#applied-sql-authority">process posture</a>. A historical After snapshot can be proposed as a fresh generation through the
           <a href="#policy-publication">conditional publication surface</a>.</p>
 
@@ -166,7 +166,7 @@
           admission, audit persistence, credentials, tool execution and fleet rollout. Existing Grants/HITL editors still
           save immediately and independently. A source conflict requires a manual reload, which resets editors.
           Nothing is saved in browser storage. See the <a href="admin-guide.html#policy-preview">operator guide</a> and
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md">RFE #117 design record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-change-preview.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #117 design record</a>.
           Read-only SQL history and <a href="#policy-publication">conditional publication/rollback</a> are separate surfaces.</p>
 
         <h2 id="security-posture">Observe local policy state (v0.11.0)</h2>
@@ -187,8 +187,8 @@
           or usage (2), and I/O or internal failure (3). This does not load your deployment
           configuration, authenticate fixture identities, call your external PDP or prove runtime
           enforcement. <a href="sim.html">Live simulation</a> remains a separate command that can
-          call real tools. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/policy-fixtures.md">fixture format and CLI guide</a>
-          and <a href="https://github.com/getrunkite/runkite/tree/main/examples/policy_fixtures">provider-free examples</a>.</p>
+          call real tools. See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/policy-fixtures.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">fixture format and CLI guide</a>
+          and <a href="https://github.com/getrunkite/runkite/tree/main/examples/policy_fixtures" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">provider-free examples</a>.</p>
 
         <h2>How to implement</h2>
         <ol class="steps">
@@ -208,7 +208,7 @@
 }</pre>
 
         <h2 id="exact-policy-identities">Exact policy identities (v0.10.0)</h2>
-        <p>v0.10.0 matches positive tenant, agent, connector and allow-list tool identities exactly. Restrictive predicate/HITL scope matching stays conservative, so padded configuration can deny more. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/exact-policy-identities.md">identity and rollout guide</a> explains policy revision binding, fresh managed reviews and the coordinated replica upgrade. Decisions and app-owned continuations already handed to an application are not revoked; affected callers must pause and discard/resubmit saved continuations under the existing review contract.</p>
+        <p>v0.10.0 matches positive tenant, agent, connector and allow-list tool identities exactly. Restrictive predicate/HITL scope matching stays conservative, so padded configuration can deny more. The <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/exact-policy-identities.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">identity and rollout guide</a> explains policy revision binding, fresh managed reviews and the coordinated replica upgrade. Decisions and app-owned continuations already handed to an application are not revoked; affected callers must pause and discard/resubmit saved continuations under the existing review contract.</p>
 
         <p class="note"><strong>v0.10.0 Admin grant form:</strong> loaded row ID, tenant, agent and connector values remain exact. Allow and deny tool fields accept JSON string arrays such as <code>["query", "getRecord"]</code>. A name containing a comma or space remains one string; malformed arrays are rejected before saving. Blank or empty allow lists impose no allow-list restriction, and deny entries still win. Preserving a padded name does not remove the evaluator's conservative restrictions.</p>
 
@@ -224,7 +224,7 @@
           applied snapshot and marker; unchanged rows are retried after recovery. This does not combine
           separate Admin edits into one publication transaction or add policy history.
           Released v0.10.0 has the earlier synchronization path. See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md">engineering record</a>.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-overlay-synchronization.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering record</a>.</p>
         <p>Successful grant/HITL writes keep their normal HTTP success status and
           report the local refresh through <code>X-Runkite-Policy-Reload</code>:
           <code>applied</code>, <code>pending</code> or <code>disabled</code>.
@@ -257,7 +257,7 @@
           <li><strong>Break-glass</strong>: timed bypass requires a durable use audit. Required-audit mode also requires the normal decision write to succeed; audit notes when mandatory HITL would have matched.</li>
         </ul>
         <p class="note">
-          Reference: <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md">docs/trust-governance.md</a>
+          Reference: <a href="https://github.com/getrunkite/runkite/blob/main/docs/trust-governance.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/trust-governance.md</a>
           · <a href="./grants.html">Grants &amp; HITL</a>
           · <a href="./kill.html">Kill &amp; break-glass</a>
         </p>
@@ -277,7 +277,7 @@
         <p>Published v0.10.0 keeps the earlier path. Upgrade every serving replica and preserve unbound records as history.
           This is current-revision fencing, not A-to-B-to-A protection or a durable publication ledger. See
           <a href="sdk-integration.html#approval-policy-binding">the application contract</a> and
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">design and future ledger plan</a>.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design and future ledger plan</a>.</p>
 
         <h2 id="declared-policy-revision">Declared policy revision (v0.7.0)</h2>
         <p>Managed approvals bind the effective configured policy as <code>policy-v1-</code>, including optional reviewer requirements and operator-declared <code>policy.webhook.revision</code>. Advance that nonsecret revision when remote PDP rules change. It is not remote attestation. Existing hard deny, mandatory HITL and required audit still run. <code>policy.action_export</code> is a durable action-evidence outbox, separate from best-effort decision hooks. See <a href="security-completion.html">Security operations</a>.</p>

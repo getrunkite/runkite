@@ -82,7 +82,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <h1>Ops</h1>
@@ -93,7 +93,7 @@
         </p>
         <p class="note">
           For getrunkite.com hosting and shared-demo availability, read the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/site-hosting.md">website and demo hosting runbook (Markdown on GitHub)</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/site-hosting.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">website and demo hosting runbook (Markdown on GitHub)</a>.
           The operations below apply to your own self-hosted control plane.
         </p>
 
@@ -101,7 +101,7 @@
         <h2 id="v0111-maintenance-upgrade">v0.11.1 maintenance upgrade</h2>
         <p>Use matching v0.11.1 planes and runners. Upgrading from v0.11.0 adds no Runkite-managed SQL migration. Preserve restorable backups, approvals and uncertain external outcomes. For older installations, the coordinated v0.11.0 boundary below still applies. Read the <a href="engineering.html#v0111-publication">artifact publication evidence and limits</a> before replacing runtime components.</p>
         <h2 id="v0110-candidate-upgrade">v0.11.0 coordinated upgrade</h2>
-        <p>v0.11.0 is published with matching plane and runner artifacts. The policy ledger and local authority changes require a coordinated maintenance window. Read the <a href="https://github.com/getrunkite/runkite/blob/v0.11.0/docs/internal/release-candidate-v0110.md#upgrade-sequence">complete tagged upgrade sequence</a> and <a href="engineering.html#v0110-candidate">final-artifact verification</a> before upgrading.</p>
+        <p>v0.11.0 is published with matching plane and runner artifacts. The policy ledger and local authority changes require a coordinated maintenance window. Read the <a href="https://github.com/getrunkite/runkite/blob/v0.11.0/docs/internal/release-candidate-v0110.md#upgrade-sequence" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">complete tagged upgrade sequence</a> and <a href="engineering.html#v0110-candidate">final-artifact verification</a> before upgrading.</p>
         <ol>
           <li>Pause submissions, cron, affected MCP callers and app-owned continuations. Drain assignments, stop every writer and retain restorable database, queue and receipt backups.</li>
           <li>With writers stopped, use the matching qualified v0.11.0 build for <code>runkite db upgrade</code>. The policy ledger requires Postgres/SQLite migration 24 or MySQL migration 25; earlier identity/accounting prerequisites remain.</li>
@@ -110,12 +110,12 @@
           <li>Choose per-agent recovery intentionally, inspect credential evidence separately from real access, and reconcile unknown outcomes before retry. Use investigation and bounded evidence files to preserve observations.</li>
           <li>Resume only after rollout/reconciliation checks. Pin matching qualified tags or digests. Policy content rollback creates a new generation; software/schema rollback needs a separate stopped-writer backup/restore plan.</li>
         </ol>
-        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#v0110-policy-authority-upgrade">operator runbook</a>
+        <p>The <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#v0110-policy-authority-upgrade" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">operator runbook</a>
           and <a href="engineering.html#v0110-candidate">publication and qualification record</a> retain the exact scope. A static website deployment does not update installed binaries or their embedded Admin.</p>
 
         <p class="note"><strong>v0.11.0:</strong> <a href="provider-verification.html">Explicit Vault token snapshot inspection</a> uses opt-in, audited Admin checks. Reported capabilities do not establish database access. Page reads and Review never trigger checks.</p>
         <h2 id="policy-publication">Conditional publication and rollback recovery (v0.11.0)</h2>
-        <p><a href="https://github.com/getrunkite/runkite/issues/125">RFE #125</a> requires B2 history and B3 applied authority,
+        <p><a href="https://github.com/getrunkite/runkite/issues/125" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">RFE #125</a> requires B2 history and B3 applied authority,
           every enforcing HTTP replica/custom integration upgraded, strict deployment permissions and a verified explicit Admin identity.
           No new policy flag is needed. Published v0.10.0 lacks the endpoint/UI. Source reads are read-only observations, not write reservations.</p>
         <p>Use <a href="admin-guide.html#policy-publication">Policy publication</a> to load matching process/SQL preconditions,
@@ -135,8 +135,8 @@
           Preserve the source record. Metadata-only, invalid or cross-lineage archives are not empty replacements. Unknown-origin current-row drift
           still blocks; public restore does not reconcile it. Configuration, actual PDP rules, run state, external effects and full database restoration
           keep their separate recovery procedures. See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#conditional-policy-publication-and-rollback-unreleased">full runbook</a>
-          and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md">engineering decisions</a>.</p>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#conditional-policy-publication-and-rollback-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">full runbook</a>
+          and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-publication-and-rollback.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering decisions</a>.</p>
 
         <h2 id="sql-policy-authority">SQL policy authority upgrade (v0.11.0)</h2>
         <p>RFE #123 adds no switch or migration beyond the B2 ledger. Upgrade every HTTP replica and custom store/engine
@@ -154,7 +154,7 @@
         <p>An observer may record an older captured evaluation before a final policy-change veto returns deny; an audit allow
           is not proof of returned permission or effect. Config/PDP-label ABA, stale replicas and full database restore/restart
           remain outside this local SQL guarantee. Restore requires reviewed traffic/writer/lineage/review procedures, not a live rollback button.
-          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md">design record</a>.</p>
+          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-authority-generation.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">design record</a>.</p>
 
         <h2 id="policy-history-foundation">Policy history foundation upgrade (v0.11.0)</h2>
         <p>Current source adds <code>policy_overlay_ledger</code> migration 24 on Postgres/SQLite and 25 on MySQL.
@@ -168,7 +168,7 @@
         <p>A lost internal commit acknowledgement can leave outcome unknown. Reconcile with the same operation ID;
           never apply an old receipt's content as the latest policy. Database downgrade/backup restore needs reviewed maintenance,
           not edited schema stamps or an older lineage. See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md">transaction and qualification record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/policy-history-foundation.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">transaction and qualification record</a>.
           Applied generation has a separate process-scoped contract. Use the distinct <a href="#policy-publication">conditional publication/restore workflow</a>; fleet acknowledgements remain future work.</p>
 
         <h2 id="app-owned-approval-policy-binding">App-owned approval revision upgrade (v0.11.0)</h2>
@@ -187,13 +187,13 @@
         </ol>
         <p>Polling checks current local revision and plan without a live PDP call. It is not a fleet or external-execution
           fence. See <a href="sdk-integration.html#approval-policy-binding">application continuation guidance</a> and the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md">engineering record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/embedded-approval-policy-binding.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering record</a>.
           B1 alone does not solve A-to-B-to-A reuse. See the separate <a href="#sql-policy-authority">applied SQL authority contract</a>;
           the separate <a href="#policy-publication">conditional publication/restore workflow</a> does not supply fleet acknowledgement.</p>
 
         <h2 id="assignment-identity-upgrade">Assignment identity and finalization upgrade (v0.10.0)</h2>
         <p>Stop submissions and cron dispatch, drain queued/inflight assignments and every writer, and verify database, queue and receipt backups. Apply <code>runkite db upgrade</code> with the new plane: Postgres/SQLite migration 23 or MySQL migration 24 adds original-record binding to usage events and holds. Startup also migrates. SQLite rebuilds the usage-events table; MySQL DDL commits implicitly. Keep writers stopped on failure and complete the upgrade before traffic resumes. Downgrade is refused; restore a reviewed backup and reconcile accounting if rollback is required.</p>
-        <p>Deploy matching planes, runners and custom stores together. Required worker capability 1 has no missing-proof fallback. Custom stores need the original-record usage/hold and terminal-hook capabilities used by their deployment. Legacy unbound accounting, bare hook claims and same-ID receipts stay intact. A collision can leave accounting or hook finalization unconfirmed even when the result is terminal. Reconcile operation, usage, reservation and delivery evidence explicitly; use fresh operation IDs for intentional new work. Do not bulk-delete or guess identities to bypass the refusal. See the <a href="runner-auth.html#assignment-identity">runner contract</a>, <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade">complete operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md#original-record-finalization-unreleased">finalization design</a>. Older artifacts retain their released contract. Follow the coordinated upgrade for v0.10.0.</p>
+        <p>Deploy matching planes, runners and custom stores together. Required worker capability 1 has no missing-proof fallback. Custom stores need the original-record usage/hold and terminal-hook capabilities used by their deployment. Legacy unbound accounting, bare hook claims and same-ID receipts stay intact. A collision can leave accounting or hook finalization unconfirmed even when the result is terminal. Reconcile operation, usage, reservation and delivery evidence explicitly; use fresh operation IDs for intentional new work. Do not bulk-delete or guess identities to bypass the refusal. See the <a href="runner-auth.html#assignment-identity">runner contract</a>, <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">complete operator procedure</a> and <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md#original-record-finalization-unreleased" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">finalization design</a>. Older artifacts retain their released contract. Follow the coordinated upgrade for v0.10.0.</p>
 
         <h2 id="per-agent-crash-recovery">Per-agent crash recovery (v0.11.0)</h2>
         <p>Configure exact graph IDs with <code>"crash_recovery": {"invoice": "reconcile"}</code>. Upgrade matching plane and runner builds together. The admitted manifest freezes the policy, and a legacy missing field retains <code>reclaim</code>. Invalid values fail configuration loading. <code>reconcile</code> recovers delivered terminals first, then records <code>reconciliation_required</code> with an explicitly <code>unknown</code> outcome instead of admitting another executable attempt after uncertain dispatch. It deliberately does not inspect an adapter-only receipt.</p>
@@ -252,7 +252,7 @@
           retaining unrelated values from previous turns; the run output remains that
           run's own result. These changes do not make external effects exactly once
           or establish a new multi-replica HA soak. See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md">runtime hardening engineering note</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">runtime hardening engineering note</a>.
         </p>
         <h2 id="local-recovery">v0.6.0 local recovery checks</h2>
         <p>
@@ -270,9 +270,9 @@
           provider. The local 120-second load rehearsal is below the 30-minute
           announce bar and is not a cloud HA result. Postgres and Redis remain
           running during these process-loss checks. Read the
-          <a href="https://github.com/getrunkite/runkite/blob/main/bench/soak/WRITEUP.md">commands and pass criteria</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/bench/soak/WRITEUP.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">commands and pass criteria</a>
           and the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/ha-recovery-validation.md">engineering validation record</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/ha-recovery-validation.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering validation record</a>
           before repeating the checks or making a recovery claim.
         </p>
         <p>
@@ -325,7 +325,7 @@
           Exact parent ownership is fenced through child writes, and Mongo parent/child
           deletion commits together. These follow-up changes need no schema migration;
           the separate MySQL v17 procedure below still applies to older installations.
-          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md">engineering rationale</a>.
+          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/atomic-results-and-identities.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering rationale</a>.
         </p>
         <p>
           <strong>Compatible NATS:</strong> run IDs must be nonempty ASCII letters/digits,
@@ -389,7 +389,7 @@
           foreign-key aliases and verifies that child rows belong to the owning
           thread's tenant. The migration prevents future identity confusion; it cannot
           reconstruct identities or data already overwritten under the old collation.
-          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md">engineering note</a>
+          See the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/runtime-hardening.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering note</a>
           before operating on an existing database.
         </p>
         <h3>When an outcome is not confirmed</h3>
@@ -414,7 +414,7 @@
           state. Available delivered usage is kept only for the matching attempt.
           Historical stuck threads are not rewritten automatically.
           See the
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/ha-recovery-validation.md#keep-retry-identity-and-leases-intact-on-failures">recovery design record</a>.
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/ha-recovery-validation.md#keep-retry-identity-and-leases-intact-on-failures" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">recovery design record</a>.
         </p>
         <p>
           For one specific run: cancel it from <a href="admin-guide.html#5-threads--runs">Admin
@@ -475,7 +475,7 @@
 
         <p class="note">
           Reference:
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md">docs/ops-runbook.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/ops-runbook.md</a>
           ·
           <a href="../design/fencing.html">Fencing note</a>
           ·
@@ -493,7 +493,7 @@
           <li>Deploy the matching new binary and consistent connector configuration to every replica before restoring traffic.</li>
           <li>Resubmit historical managed operations for fresh review. Missing target bindings are deliberately not backfilled, and old approvals cannot authorize the current target. Standalone expiring decisions retain their existing namespace and behavior.</li>
         </ol>
-        <p>Changing the configured target or nonsecret <code>mcp.revision</code> also requires fresh review. A <code>409</code> during approval can mean the target changed or is unavailable; inspect configuration and submit a new operation rather than editing an old approval. Reverting a binary is not a database downgrade. Recover from a failed rollout with the verified backup and its matching software. See <a href="connectors.html#target-bound-approvals">target-bound approvals</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/target-bound-approvals.md">engineering record</a>.</p>
+        <p>Changing the configured target or nonsecret <code>mcp.revision</code> also requires fresh review. A <code>409</code> during approval can mean the target changed or is unavailable; inspect configuration and submit a new operation rather than editing an old approval. Reverting a binary is not a database downgrade. Recover from a failed rollout with the verified backup and its matching software. See <a href="connectors.html#target-bound-approvals">target-bound approvals</a> and the <a href="https://github.com/getrunkite/runkite/blob/main/docs/internal/target-bound-approvals.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">engineering record</a>.</p>
 
         <h2 id="connector-action-evidence">Managed connector action evidence (v0.7.0)</h2>
         <p>v0.7.0 adds opt-in SQL recording for managed MCP tool attempts, with required audit. Admin separates the policy decision, final authority, dispatch intent and response observation. Unknown outcomes may have executed; action IDs do not provide execution idempotency. See <a href="connector-actions.html">Connector actions</a> for setup, investigation, retention and upgrade guidance. Published v0.6.1 binaries do not implement this mode.</p>

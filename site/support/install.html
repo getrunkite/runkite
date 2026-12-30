@@ -82,7 +82,7 @@
       <main class="main" id="main-content" tabindex="-1">
         <div class="topbar">
           <a href="../">← Product</a>
-          <a href="https://github.com/getrunkite/runkite">GitHub</a>
+          <a href="https://github.com/getrunkite/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">GitHub</a>
         </div>
 
         <h1>Install</h1>
@@ -114,18 +114,18 @@
             <thead><tr><th scope="col">Role</th><th scope="col">Published artifact</th><th scope="col">Use it for</th></tr></thead>
             <tbody>
               <tr><td>Go plane</td><td><a href="../downloads/"><code>runkite</code> v0.12.0 Go binaries</a></td><td>API, policy gates and embedded Admin. Prebuilt Linux/macOS binaries do not require Go; source builds do.</td></tr>
-              <tr><td>Plane image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite"><code>ghcr.io/getrunkite/runkite</code></a></td><td>The same control-plane role, packaged for containers.</td></tr>
-              <tr><td>Python runner</td><td><a href="https://pypi.org/project/runkite-runner/">PyPI: <code>runkite-runner</code></a></td><td>Execute managed assignments in Python. LangGraph is the default; documented SDK profiles use optional extras.</td></tr>
-              <tr><td>Node.js runner</td><td><a href="https://www.npmjs.com/package/runkite-runner">npm: <code>runkite-runner</code></a></td><td>Execute managed assignments with LangGraph.js or the optional AI SDK backend and its dependencies.</td></tr>
-              <tr><td>Python image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite-runner"><code>ghcr.io/getrunkite/runkite-runner</code></a></td><td>Containerized Python worker with the LangGraph default. The stock image does not install the four optional managed Python SDKs.</td></tr>
-              <tr><td>Node.js image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite-runner-ts"><code>ghcr.io/getrunkite/runkite-runner-ts</code></a></td><td>Containerized TypeScript/JavaScript worker for the documented managed profiles.</td></tr>
-              <tr><td>Python helper</td><td><a href="https://pypi.org/project/runkite-governance/">PyPI: <code>runkite-governance</code></a></td><td>Request tool decisions from an app-owned Python loop. Optional Microsoft function middleware is an extra of this same package.</td></tr>
-              <tr><td>JS/TS helper</td><td><a href="https://www.npmjs.com/package/runkite-governance">npm: <code>runkite-governance</code></a></td><td>Request tool decisions from your server-side Node app. Ships JavaScript and TypeScript declarations.</td></tr>
+              <tr><td>Plane image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab"><code>ghcr.io/getrunkite/runkite</code></a></td><td>The same control-plane role, packaged for containers.</td></tr>
+              <tr><td>Python runner</td><td><a href="https://pypi.org/project/runkite-runner/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PyPI: <code>runkite-runner</code></a></td><td>Execute managed assignments in Python. LangGraph is the default; documented SDK profiles use optional extras.</td></tr>
+              <tr><td>Node.js runner</td><td><a href="https://www.npmjs.com/package/runkite-runner" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">npm: <code>runkite-runner</code></a></td><td>Execute managed assignments with LangGraph.js or the optional AI SDK backend and its dependencies.</td></tr>
+              <tr><td>Python image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite-runner" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab"><code>ghcr.io/getrunkite/runkite-runner</code></a></td><td>Containerized Python worker with the LangGraph default. The stock image does not install the four optional managed Python SDKs.</td></tr>
+              <tr><td>Node.js image</td><td><a href="https://github.com/getrunkite/runkite/pkgs/container/runkite-runner-ts" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab"><code>ghcr.io/getrunkite/runkite-runner-ts</code></a></td><td>Containerized TypeScript/JavaScript worker for the documented managed profiles.</td></tr>
+              <tr><td>Python helper</td><td><a href="https://pypi.org/project/runkite-governance/" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">PyPI: <code>runkite-governance</code></a></td><td>Request tool decisions from an app-owned Python loop. Optional Microsoft function middleware is an extra of this same package.</td></tr>
+              <tr><td>JS/TS helper</td><td><a href="https://www.npmjs.com/package/runkite-governance" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">npm: <code>runkite-governance</code></a></td><td>Request tool decisions from your server-side Node app. Ships JavaScript and TypeScript declarations.</td></tr>
             </tbody>
           </table>
         </div>
         <p><strong>Choose the execution boundary:</strong> managed agents use a runner; apps that keep their own loop can use a decision helper. The helpers are independent of the runner packages. A Node runner does not require the JavaScript governance helper. Both paths connect to your self-hosted control plane; an app-owned decision creates no managed Thread or Run.</p>
-        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/deploy/helm/runkite">Helm chart</a> is installed from the repository, not a published chart registry. Framework extras are options on the Python package, not additional PyPI projects. The managed chat UI bridge and runnable examples remain checkout assets. The released v0.12.0 OpenAPI specifications are available in the <a href="../downloads/#openapi">website download mirror</a>. See <a href="sdk-integration.html">SDK integration contracts</a> for framework dependencies and capabilities. The Go binary is the server, not a separate Go client SDK.</p>
+        <p>The <a href="https://github.com/getrunkite/runkite/tree/main/deploy/helm/runkite" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Helm chart</a> is installed from the repository, not a published chart registry. Framework extras are options on the Python package, not additional PyPI projects. The managed chat UI bridge and runnable examples remain checkout assets. The released v0.12.0 OpenAPI specifications are available in the <a href="../downloads/#openapi">website download mirror</a>. See <a href="sdk-integration.html">SDK integration contracts</a> for framework dependencies and capabilities. The Go binary is the server, not a separate Go client SDK.</p>
 
         <p id="automated-downloads"><strong>Automated binary downloads:</strong> the <a href="../downloads/">public download catalog</a>, versioned manifests, checksum lists and archives support command-line clients, including Python <code>urllib</code>. No custom User-Agent is needed for these download paths. Verify the archive against its version's original SHA256 before extracting or running it. The <a href="https://getrunkite.github.io/runkite/downloads/">independent GitHub Pages catalog</a> provides the same original files when the custom domain is unavailable. This mirror serves release files; it does not run your control plane.</p>
 
@@ -220,7 +220,7 @@ docker compose -f docker-compose.dev.yml up -d --build</pre>
           token rotation, mid-run reclaim, and Ingress/NetworkPolicy, run the whole suite
           with <code>make kind-helm-all</code>) and with a named smoke test on real EKS
           (install, a real run, and a control-plane pod kill recovering cleanly, see
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/k8s-eks-soak-results.md">k8s-eks-soak-results.md</a>).
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/k8s-eks-soak-results.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">k8s-eks-soak-results.md</a>).
           What's <em>not</em> proven yet on cloud Kubernetes is a long, multi-availability-zone
           HA soak, the Compose multi-replica soak is still the deeper correctness proof today.
           Until that longer cloud soak exists, treat a Kubernetes install as "packaging and
@@ -242,9 +242,9 @@ docker compose -f docker-compose.dev.yml up -d --build</pre>
         </ul>
         <p class="note">
           Reference:
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/deployment.md">docs/deployment.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/deployment.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/deployment.md</a>
           ·
-          <a href="https://github.com/getrunkite/runkite/blob/main/docs/configuration.md">docs/configuration.md</a>
+          <a href="https://github.com/getrunkite/runkite/blob/main/docs/configuration.md" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">docs/configuration.md</a>
           ·
           <a href="./production.html">Production day-0</a>
           ·
