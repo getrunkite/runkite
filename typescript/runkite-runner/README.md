@@ -1,22 +1,5 @@
 # runkite-runner
 
-
-## Per-agent crash recovery (v0.11.0)
-
-The matching plane captures operator configuration such as
-`"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
-The default `reclaim` preserves existing bounded recovery. `reconcile` first
-recovers a matching terminal delivered to the plane; otherwise a possibly
-executed dispatch becomes an explicit unknown-outcome `error` before another
-executable attempt is admitted. An adapter-only receipt is not automatically
-recovered in this conservative mode. Existing isolated-launch restrictions
-remain stricter under both modes. Run callers cannot override the policy.
-
-Use matching plane and runner builds, investigate retained evidence and explicitly
-create new work only when appropriate. This adds no force-resume API, downstream
-idempotency or process-kill guarantee. See the [recovery guide](https://getrunkite.com/support/run-recovery.html)
-and [engineering contract](https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md).
-
 **TypeScript runner for [Runkite](https://github.com/getrunkite/runkite)** supports
 LangGraph.js and optional AI SDK agents through the self-hosted
 [Agent Protocol](https://github.com/langchain-ai/agent-protocol) control plane.
@@ -27,11 +10,9 @@ optional Postgres checkpoints. `runner_kind`: `typescript-langgraphjs`.
 
 Requires Node.js 22.19 or newer, matching the locked Undici HTTP client.
 
-Version 0.11.1 selects tsx 4.23.16 and Node declarations
-26.6.12 while retaining that runtime floor. The compiled LangGraph CLI now
-registers its loader before importing TypeScript agents, including enums and
-namespaces. Node declaration versions do not upgrade your Node executable or
-runtime fetch implementation. See the
+The CLI registers its loader before importing TypeScript agents, so you can
+use enums and namespaces. The Node type declarations have no effect on your
+installed Node version. See the
 [loader qualification](https://github.com/getrunkite/runkite/blob/main/docs/internal/runner-tooling-refresh-dec2026.md).
 
 ## Resuming a paused graph
@@ -48,13 +29,14 @@ Finish those tasks on the newer runner before rollback. Older readers expect
 one interrupt per row. Existing checkpoints are left in place.
 See the [runner guide](https://github.com/getrunkite/runkite/blob/main/docs/runners.md#typescript-interrupt-compatibility).
 
-The 0.10.0 package contract requires matching record-aware planes and workers.
-Version 0.9.0 packages do not implement that contract. For source development,
+## Installation
+
+Use matching plane and runner versions. For source development,
 build the plane from the same checkout and run this package with
 `npm ci && npm run build`, then `node dist/cli.js` from its directory. Unpinned
-registry installation below selects the available published version; check it
-against the plane before upgrading. Follow the
-[coordinated upgrade](../../docs/ops-runbook.md#assignment-identity-upgrade).
+registry installation below selects the published version. Check it against
+the plane before upgrading. Follow the
+[coordinated upgrade](https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md#assignment-identity-upgrade).
 
 | | |
 |---|---|
@@ -62,7 +44,7 @@ against the plane before upgrading. Follow the
 | **CLI** | `runkite-runner` |
 | **Control plane** | [GitHub Releases](https://github.com/getrunkite/runkite/releases) · `ghcr.io/getrunkite/runkite` |
 | **Docs** | [Runners](https://github.com/getrunkite/runkite/blob/main/docs/runners.md) · [Site](https://getrunkite.com/) |
-| **License** | [Apache-2.0](./LICENSE) |
+| **License** | [Apache-2.0](https://github.com/getrunkite/runkite/blob/main/typescript/runkite-runner/LICENSE) |
 
 This source revision is licensed under Apache-2.0. Previously published releases,
 including v0.6.0, retain the license shipped with their artifacts. The license
@@ -136,12 +118,14 @@ tools for contributors.
 
 ## Managed Vercel AI SDK agents
 
-Optional AI SDK backend alongside LangGraph.js (from v0.5.8). Install
-`ai@7.1.7` next to `runkite-runner`. Select it with `--framework ai-sdk`;
-the default runner kind is `typescript-ai-sdk`.
+For managed AI SDK agents, install the matching optional peer alongside
+`runkite-runner`. Use `ai@7.0.155` with runner 0.12.0 and `ai@7.1.7` with
+runner 0.12.1. Select `--framework ai-sdk` to use the `typescript-ai-sdk`
+runner kind.
 
 ```sh
-# From this checkout
+# From the repository root
+cd typescript/runkite-runner
 npm ci
 npm run build
 node dist/cli.js --framework ai-sdk --config path/to/langgraph.json \
@@ -175,9 +159,25 @@ limits the per-turn UI receipt to 8 MiB and final output to 3 MiB so it fits the
 existing gRPC message envelope. Oversized turns fail instead of committing an
 output that cannot be delivered or replayed.
 
-See the [managed AI SDK example](../../examples/managed_ai_sdk/README.md) for a
+See the [managed AI SDK example](https://github.com/getrunkite/runkite/blob/main/examples/managed_ai_sdk/README.md) for a
 working offline factory and an application-owned `useChat` stream bridge. That
 bridge keeps browser authentication and server credentials in your app.
+
+## Per-agent crash recovery (v0.11.0 and later)
+
+The matching plane captures operator configuration such as
+`"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
+The default `reclaim` preserves existing bounded recovery. `reconcile` first
+recovers a matching terminal delivered to the plane; otherwise a possibly
+executed dispatch becomes an explicit unknown-outcome `error` before another
+executable attempt is admitted. An adapter-only receipt is not automatically
+recovered in this conservative mode. Existing isolated-launch restrictions
+remain stricter under both modes. Run callers cannot override the policy.
+
+Use matching plane and runner builds, investigate retained evidence and explicitly
+create new work only when appropriate. This adds no force-resume API, downstream
+idempotency or process-kill guarantee. See the [recovery guide](https://getrunkite.com/support/run-recovery.html)
+and [engineering contract](https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md).
 
 ## Assignment identity upgrade (0.10.0 source contract)
 
@@ -198,8 +198,8 @@ The AI SDK committed receipt includes original identity: same-record reclaim
 replays without another model/tool cycle; a different record with the same public
 ID executes a fresh turn. A legacy same-ID receipt without proof fails closed,
 while legacy history from a different run remains readable.
-See the [operations guide](../../docs/ops-runbook.md) and
-[engineering rationale](../../docs/internal/assignment-identity.md).
+See the [operations guide](https://github.com/getrunkite/runkite/blob/main/docs/ops-runbook.md) and
+[engineering rationale](https://github.com/getrunkite/runkite/blob/main/docs/internal/assignment-identity.md).
 
 ## Contributor formatting
 
@@ -216,7 +216,7 @@ including tests, with the existing 120-column configuration. Generated `dist/`
 comes from `npm run build`. Keep source formatting and compiled-output checks
 separate. A formatter update can change output even within a patch release;
 review its diff and the linked example's copied runner declarations together.
-The [qualification record](../../docs/internal/formatter-refresh-dec2026.md)
+The [qualification record](https://github.com/getrunkite/runkite/blob/main/docs/internal/formatter-refresh-dec2026.md)
 includes the current debug-check limitation, actual commands and acceptance scope.
 
 ## Links

@@ -83,7 +83,9 @@ virtual-environment command below.
 
 Use fresh terminals without backend or credential settings from another Runkite
 deployment. This example uses local SQLite and in-process transport without
-authentication. Keep it on your machine; use the [production guide](https://getrunkite.com/support/production.html)
+authentication. The dev server listens on all interfaces. Use an isolated
+machine or block inbound access to ports 2026 and 50051. See the
+[production guide](https://getrunkite.com/support/production.html)
 for Postgres + Redis, client authentication, runner tokens and TLS.
 
 **Terminal 1: build the matching release and leave the plane running.**

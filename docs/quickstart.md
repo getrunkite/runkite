@@ -40,7 +40,7 @@ End-to-end walkthrough: build the control plane, run an agent, stream results vi
 | Control plane (Docker) | `docker pull ghcr.io/getrunkite/runkite:0.12.0` |
 | Python runner | `pip install runkite-runner==0.12.0` · [PyPI](https://pypi.org/project/runkite-runner/) |
 | TypeScript runner | `npm install -g runkite-runner@0.12.0` · [npm](https://www.npmjs.com/package/runkite-runner) |
-| Helm | Chart in-repo [`deploy/helm/runkite`](../deploy/helm/runkite) (defaults to GHCR images) |
+| Helm | [v0.12.0 chart](https://github.com/getrunkite/runkite/tree/v0.12.0/deploy/helm/runkite) with matching GHCR images |
 
 The walkthrough pins source and runner to v0.12.0. Use matching versioned binaries or image tags when selecting another installation form. Binaries and GHCR images publish through the Release workflow, separately from a source push.
 
@@ -69,8 +69,9 @@ python3 -m venv .venv
 This produces a `./runkite` binary in the project root and a Python virtual
 environment. Use fresh terminals without inherited Runkite backend or credential
 settings. The example below uses SQLite/in-process transport without client
-authentication and needs no model API key. Keep it local; production setup is
-linked at the end of this guide.
+authentication and needs no model API key. The dev server listens on all
+interfaces. Use an isolated machine or block inbound access to ports 2026
+and 50051. See the production setup at the end of this guide.
 
 ## 2. Create a Simple Agent
 
@@ -307,8 +308,12 @@ In a [separate active run](https://getrunkite.com/#refund-amount), approve
 $500, then request $5,000. Both amounts meet the review threshold. The
 larger request needs a separate decision. Retry the original $500 to see
 one call reach the fake bank. Trying it again needs another review.
-To verify the saved decisions and incoming calls locally, run this from
-the repository root with Go installed. The test runs without Compose.
+
+Both refund tests below were added after v0.12.0. In a separate checkout
+of [main](https://github.com/getrunkite/runkite/tree/main), run each command
+from the repository root with Go installed. Neither test requires Compose.
+Look for a `PASS` line naming each test. Go can exit successfully when no
+tests match.
 
 ```sh
 go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v
@@ -320,8 +325,7 @@ gets no reply. The outcome is **Unconfirmed**. Choose **Check bank record**,
 then **Check again**. Both lookups use the same reference, `RF-0044`,
 and show one refund. Neither sends another payment.
 
-Use a checkout that includes the following test. Look for the named test
-to pass. The v0.12.0 release predates this example.
+Run the second test from the same checkout of `main`.
 
 ```sh
 go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v

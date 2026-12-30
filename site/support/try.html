@@ -188,7 +188,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
         <p>Choose <strong>Retry $500</strong>. Only this matching request reaches the fake bank.
           Choose <strong>Try $500 again</strong> to see why the count stays at one.
           The first retry used the approval. <strong>Replay</strong> resets the simulation.</p>
-        <p>To check the behavior locally, run this command from the repository root with Go installed.
+        <p>This test was added after v0.12.0. Run it from the root of a checkout of <code>main</code> with Go installed.
           The test starts an in-memory SQLite store and a fake bank on localhost.
           It keeps one run active throughout, so you can run it without the Compose stack or a model key.</p>
         <pre class="mono-block">go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v</pre>

@@ -1,22 +1,5 @@
 # runkite-runner
 
-
-## Per-agent crash recovery (v0.11.0 and later)
-
-The matching plane captures operator configuration such as
-`"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
-The default `reclaim` preserves existing bounded recovery. `reconcile` first
-recovers a matching terminal delivered to the plane; otherwise a possibly
-executed dispatch becomes an explicit unknown-outcome `error` before another
-executable attempt is admitted. An adapter-only receipt is not automatically
-recovered in this conservative mode. Existing isolated-launch restrictions
-remain stricter under both modes. Run callers cannot override the policy.
-
-Use matching plane and runner builds, investigate retained evidence and explicitly
-create new work only when appropriate. This adds no force-resume API, downstream
-idempotency or process-kill guarantee. See the [recovery guide](https://getrunkite.com/support/run-recovery.html)
-and [engineering contract](https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md).
-
 **Python runner for [Runkite](https://github.com/getrunkite/runkite)**, a self-hosted
 [Agent Protocol](https://github.com/langchain-ai/agent-protocol) control plane.
 
@@ -103,31 +86,31 @@ Without the extra, the runner still starts; OTEL_* env vars log once and stay no
 
 ## Quick start
 
-**1. Control plane** (pick one):
+**1. Start the matching control plane.** In the environment where you
+installed the published runner, use its version to select the Docker image.
+This local demo has no authentication. Publish both ports on loopback only.
 
 ```bash
-# Docker
-docker pull ghcr.io/getrunkite/runkite:latest
-docker run --rm -p 2026:2026 -p 50051:50051 \
-  -e RUNKITE_ALLOW_INSECURE_SERVE=1 \
-  ghcr.io/getrunkite/runkite:latest \
+VERSION=$(python -c 'from importlib.metadata import version; print(version("runkite-runner"))')
+docker run --rm -p 127.0.0.1:2026:2026 -p 127.0.0.1:50051:50051 \
+  "ghcr.io/getrunkite/runkite:$VERSION" \
   dev --config /app/examples/echo_agent/langgraph.json
-
-# or binary from https://github.com/getrunkite/runkite/releases
 ```
 
-**2. Runner** (this package):
+**2. Start the runner.** Open another terminal with the same environment.
+From the root of the matching [source release](https://github.com/getrunkite/runkite/releases),
+load the echo graph that the plane registered.
 
 ```bash
 runkite-runner \
-  --config path/to/langgraph.json \
+  --config examples/echo_agent/langgraph.json \
   --grpc-address 127.0.0.1:50051 \
   --http-address http://127.0.0.1:2026
 ```
 
-**3. Admin UI:** http://127.0.0.1:2026/admin/
-
-Minimal `langgraph.json`:
+**3. Open [Admin](http://127.0.0.1:2026/admin/).** Try the echo agent
+using the [sample request](https://github.com/getrunkite/runkite/blob/main/README.md#quick-start).
+The example uses this `langgraph.json` file.
 
 ```json
 {
@@ -142,6 +125,22 @@ Examples live in the [Runkite repo](https://github.com/getrunkite/runkite/tree/m
 (`echo_agent`, `react_agent`, `approval_agent`, …).
 
 ---
+
+## Per-agent crash recovery (v0.11.0 and later)
+
+The matching plane captures operator configuration such as
+`"crash_recovery": {"invoice": "reconcile"}` in each admitted run manifest.
+The default `reclaim` preserves existing bounded recovery. `reconcile` first
+recovers a matching terminal delivered to the plane; otherwise a possibly
+executed dispatch becomes an explicit unknown-outcome `error` before another
+executable attempt is admitted. An adapter-only receipt is not automatically
+recovered in this conservative mode. Existing isolated-launch restrictions
+remain stricter under both modes. Run callers cannot override the policy.
+
+Use matching plane and runner builds, investigate retained evidence and explicitly
+create new work only when appropriate. This adds no force-resume API, downstream
+idempotency or process-kill guarantee. See the [recovery guide](https://getrunkite.com/support/run-recovery.html)
+and [engineering contract](https://github.com/getrunkite/runkite/blob/main/docs/internal/crash-recovery-policy.md).
 
 ## Features
 
