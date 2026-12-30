@@ -36,13 +36,14 @@ export interface RunnableGraph {
   checkpointer?: BaseCheckpointSaver | boolean;
   store?: BaseStore;
   stream(input: unknown, config?: unknown): Promise<AsyncIterable<unknown>>;
-  // Optional: present on every real compiled Pregel graph, used only to
-  // snapshot which message ids already existed before this run started
-  // (see executeRun.ts's usage-dedup comment). Optional because minimal
-  // test doubles for RunnableGraph in unit tests need not implement it.
+  // Compiled Pregel graphs expose saved state for usage accounting and
+  // interrupt targeting. Lightweight graph adapters may omit this hook.
   getState?(
     config: unknown,
-  ): Promise<{ values: unknown; tasks?: ReadonlyArray<{ interrupts?: ReadonlyArray<{ id?: string }> }> } | undefined>;
+  ): Promise<
+    | { values: unknown; tasks?: ReadonlyArray<{ result?: unknown; interrupts?: ReadonlyArray<{ id?: string }> }> }
+    | undefined
+  >;
 }
 
 interface LangGraphJsonConfig {

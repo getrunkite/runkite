@@ -259,13 +259,6 @@ export async function executeRun(
     ) {
       throw new Error("resume_command requires a response value; null is an explicit response");
     }
-    // The qualified LangGraph version drops falsy scalar resume writes. Its
-    // public interrupt-ID map retains each value without changing the graph's
-    // response schema. Explicit targets use that same public mechanism.
-    const targetResume =
-      resumeCommand != null &&
-      (Object.prototype.hasOwnProperty.call(resumeCommand, "interrupt_id") || !resumeCommand.response);
-
     const streamMode = streamModesReq.filter((m) => m === "values" || m === "updates" || m === "messages");
     const lgStreamMode = streamMode.length > 0 ? streamMode : ["values"];
 
@@ -315,22 +308,33 @@ export async function executeRun(
           }
         }
       } catch (err) {
-        if (targetResume) throw new Error("Cannot resume: saved native interrupt state is unavailable", { cause: err });
+        if (resumeCommand != null)
+          throw new Error("Cannot resume: saved native interrupt state is unavailable", { cause: err });
         logger.debug("could not snapshot prior state for usage dedup", err);
       }
 
       if (resumeCommand != null) {
         let resume = resumeCommand.response;
-        if (targetResume) {
-          const pending = priorState?.tasks?.flatMap((task) => task.interrupts ?? []) ?? [];
-          const ids = new Set(pending.map((item) => item.id));
-          const explicit = Object.prototype.hasOwnProperty.call(resumeCommand, "interrupt_id");
-          const id = explicit ? resumeCommand.interrupt_id : ids.size === 1 ? [...ids][0] : undefined;
-          // LangGraph 1.4.21 recognizes native ID maps only for its 32-hex
-          // interrupt IDs. Never substitute task IDs or emitted fallback IDs.
-          if (typeof id !== "string" || !/^[0-9a-f]{32}$/.test(id) || !ids.has(id)) {
+        // A completed sibling can still have its previous interrupt in the
+        // snapshot. Only unfinished tasks can receive a new response.
+        const pending =
+          priorState?.tasks?.flatMap((task) => (task.result === undefined ? (task.interrupts ?? []) : [])) ?? [];
+        const ids = new Set(pending.map((item) => item.id));
+        const explicit = Object.prototype.hasOwnProperty.call(resumeCommand, "interrupt_id");
+        const keys = typeof resume === "object" && resume !== null && !Array.isArray(resume) ? Object.keys(resume) : [];
+        const nativeId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f]{32}$/.test(id);
+        if (!explicit && keys.length > 0 && keys.every(nativeId)) {
+          // Validate the whole native map before dispatching any of its answers.
+          if (keys.some((key) => !ids.has(key))) {
+            throw new Error("Cannot resume: the response map includes an interrupt that is no longer pending");
+          }
+        } else if (explicit || !resume || priorState?.tasks !== undefined) {
+          const id = explicit ? resumeCommand.interrupt_id : pending.length === 1 ? pending[0].id : undefined;
+          if (!nativeId(id) || !ids.has(id)) {
             throw new Error("Cannot resume: provide a matching interrupt_id or exactly one saved native interrupt");
           }
+          // Even a truthy scalar must target the visible ID. An older nested
+          // checkpoint may expose only the first of several child interrupts.
           resume = { [id]: resume };
         }
         const { Command } = await import("@langchain/langgraph");

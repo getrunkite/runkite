@@ -40,6 +40,8 @@
 import {
   BaseCheckpointSaver,
   getCheckpointId,
+  INTERRUPT,
+  RESUME,
   type ChannelVersions,
   type Checkpoint,
   type CheckpointListOptions,
@@ -57,6 +59,24 @@ const HEADER_FRAMEWORK = "X-Runkite-Checkpoint-Framework";
 const HEADER_CHECKPOINT_ID = "X-Runkite-Checkpoint-Id";
 const LIST_FETCH_LIMIT = 1000;
 const CAS_MAX_ATTEMPTS = 8;
+
+// The interrupt and resume channels each occupy one slot per task.
+// Read old append-only snapshots the same way we write new snapshots.
+// An entire group of interrupts is one value. Never split its members.
+function latestTaskWrites(rows: unknown[]): unknown[] {
+  const lastInterrupt = new Map<string, number>();
+  const lastResume = new Map<string, number>();
+  const slots = (channel: unknown) =>
+    channel === INTERRUPT ? lastInterrupt : channel === RESUME ? lastResume : undefined;
+  for (const [index, row] of rows.entries()) {
+    if (Array.isArray(row)) slots(row[1])?.set(row[0], index);
+  }
+  return rows.filter((row, index) => {
+    if (!Array.isArray(row)) return true;
+    const last = slots(row[1])?.get(row[0]);
+    return last === undefined || last === index;
+  });
+}
 
 class CASConflict extends Error {
   constructor() {
@@ -239,7 +259,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
       : undefined;
 
     const pendingWrites: NonNullable<CheckpointTuple["pendingWrites"]> = [];
-    for (const item of (blob.writes as unknown[]) || []) {
+    for (const item of latestTaskWrites((blob.writes as unknown[]) || [])) {
       const row = item as unknown[];
       const taskId = row[0] as string;
       const channel = row[1] as string;
@@ -487,7 +507,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
           for (const [channel, value] of persistentWrites(writes)) {
             encoded.push([taskId, channel, await this.serde.dumpsTyped(value)]);
           }
-          blob.writes = encoded;
+          blob.writes = latestTaskWrites(encoded);
           try {
             await this.putCas(threadId, key, await this.encode(blob), headers, {
               etag,

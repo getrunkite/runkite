@@ -37,7 +37,7 @@
  * getTuple without checkpoint_id uses GET .../latest?ns= (one round-trip)
  * instead of list+N get.
  */
-import { BaseCheckpointSaver, getCheckpointId, } from "@langchain/langgraph-checkpoint";
+import { BaseCheckpointSaver, getCheckpointId, INTERRUPT, RESUME, } from "@langchain/langgraph-checkpoint";
 import { persistentWrites } from "./persistentWrites.js";
 import { storageThreadId, tenantHeaders } from "./tenantCtx.js";
 import { httpDispatcher } from "./tls.js";
@@ -46,6 +46,24 @@ const HEADER_FRAMEWORK = "X-Runkite-Checkpoint-Framework";
 const HEADER_CHECKPOINT_ID = "X-Runkite-Checkpoint-Id";
 const LIST_FETCH_LIMIT = 1000;
 const CAS_MAX_ATTEMPTS = 8;
+// The interrupt and resume channels each occupy one slot per task.
+// Read old append-only snapshots the same way we write new snapshots.
+// An entire group of interrupts is one value. Never split its members.
+function latestTaskWrites(rows) {
+    const lastInterrupt = new Map();
+    const lastResume = new Map();
+    const slots = (channel) => channel === INTERRUPT ? lastInterrupt : channel === RESUME ? lastResume : undefined;
+    for (const [index, row] of rows.entries()) {
+        if (Array.isArray(row))
+            slots(row[1])?.set(row[0], index);
+    }
+    return rows.filter((row, index) => {
+        if (!Array.isArray(row))
+            return true;
+        const last = slots(row[1])?.get(row[0]);
+        return last === undefined || last === index;
+    });
+}
 class CASConflict extends Error {
     constructor() {
         super("checkpoint CAS conflict (412)");
@@ -206,7 +224,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
             }
             : undefined;
         const pendingWrites = [];
-        for (const item of blob.writes || []) {
+        for (const item of latestTaskWrites(blob.writes || [])) {
             const row = item;
             const taskId = row[0];
             const channel = row[1];
@@ -451,7 +469,7 @@ export class ProxyCheckpointSaver extends BaseCheckpointSaver {
                 for (const [channel, value] of persistentWrites(writes)) {
                     encoded.push([taskId, channel, await this.serde.dumpsTyped(value)]);
                 }
-                blob.writes = encoded;
+                blob.writes = latestTaskWrites(encoded);
                 try {
                     await this.putCas(threadId, key, await this.encode(blob), headers, {
                         etag,
