@@ -10,9 +10,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { Annotation, Command, END, interrupt, START, StateGraph } from "@langchain/langgraph";
 import type { Checkpoint, CheckpointMetadata } from "@langchain/langgraph-checkpoint";
 import { ProxyCheckpointSaver } from "./proxyCheckpoint.js";
-import { resolveCheckpointHttpUrl } from "./checkpoint.js";
+import { LangGraphAdapter, type RunnableGraph } from "./adapter.js";
+import type { RunAssignment } from "./executeRun.js";
+import { CheckpointerManager, resolveCheckpointHttpUrl } from "./checkpoint.js";
 import { runWithBinding, runWithTenant } from "./tenantCtx.js";
 
 type StoreKey = string; // `${threadId}\0${checkpointId}`
@@ -204,6 +207,140 @@ test("proxy put+getTuple round-trip strips storageThreadId", async () => {
     });
   } finally {
     await saver.close();
+    await closeServer(mock.server);
+  }
+});
+
+test("persisted interrupts retain the singleton shape read by older runners", async () => {
+  const mock = makeMockServer();
+  await listen(mock.server);
+  const saver = new ProxyCheckpointSaver({ httpBaseUrl: mock.baseUrl() });
+  try {
+    await runWithTenant("default", async () => {
+      const cfg = { configurable: { thread_id: "upgrade", checkpoint_ns: "" } };
+      const saved = await saver.put(cfg, checkpoint("paused"), metadata(1), {});
+      const request = { id: "a".repeat(32), value: [false] };
+      const pair = [request, { id: "b".repeat(32), value: 0 }];
+      await saver.putWrites(saved, [["__interrupt__", [request]]], "review");
+      await saver.putWrites(saved, [["__interrupt__", pair]], "subgraph");
+      await saver.putWrites(saved, [["messages", [request]]], "output");
+      await saver.putWrites(saved, [["__interrupt__", request]], "legacy");
+
+      const tuple = await saver.getTuple(saved);
+      assert.deepEqual(tuple?.pendingWrites, [
+        ["review", "__interrupt__", request],
+        ["subgraph", "__interrupt__", pair],
+        ["output", "messages", [request]],
+        ["legacy", "__interrupt__", request],
+      ]);
+    });
+  } finally {
+    await saver.close();
+    await closeServer(mock.server);
+  }
+});
+
+test("proxy resumes answer only the current question and keep the full ordered answer list", async () => {
+  const mock = makeMockServer();
+  await listen(mock.server);
+  const state = Annotation.Root({ answers: Annotation<unknown[]>() });
+  const thread = "sequential";
+  let generation = 0;
+  const step = async (command?: RunAssignment["resume_command"]) => {
+    const manager = new CheckpointerManager();
+    const saver = new ProxyCheckpointSaver({ httpBaseUrl: mock.baseUrl() });
+    manager.mode = "proxy-http";
+    manager.checkpointer = saver;
+    try {
+      const graph = new StateGraph(state)
+        .addNode("review", () => ({ answers: [interrupt("one"), interrupt("two"), interrupt("three")] }))
+        .addEdge(START, "review")
+        .addEdge("review", END)
+        .compile({ checkpointer: saver });
+      const adapter = new LangGraphAdapter("unused.json");
+      adapter.attachCheckpointer(manager);
+      adapter.getGraph = () => graph as unknown as RunnableGraph;
+      generation++;
+      const status = await adapter.execute(
+        {
+          run_id: "run-" + generation,
+          generation,
+          thread_id: thread,
+          tenant_id: "default",
+          graph_id: "review",
+          ...(command ? { resume_command: command } : { input: {} }),
+        },
+        async () => {},
+        () => false,
+      );
+      const snapshot = await graph.getState({ configurable: { thread_id: thread } });
+      const pending = snapshot.tasks.flatMap((task) => task.interrupts ?? []);
+      return { status, pending, answers: snapshot.values.answers };
+    } finally {
+      await saver.close();
+    }
+  };
+  try {
+    const first = await step();
+    assert.equal(first.status, "interrupted");
+    const id = first.pending[0]?.id;
+    assert.ok(id);
+    const second = await step({ interrupt_id: id, response: "start" });
+    assert.equal(second.status, "interrupted");
+    assert.deepEqual(
+      second.pending.map((i) => i.value),
+      ["two"],
+    );
+    assert.notEqual(second.pending[0].id, id);
+    for (const stale of [{ interrupt_id: id, response: true }, { response: { [id]: true } }]) {
+      const rejected = await step(stale);
+      assert.equal(rejected.status, "error");
+      assert.deepEqual(rejected.pending, second.pending);
+    }
+    const third = await step({ response: false });
+    assert.equal(third.status, "interrupted");
+    assert.deepEqual(
+      third.pending.map((i) => i.value),
+      ["three"],
+    );
+    const done = await step({ interrupt_id: third.pending[0].id, response: "end" });
+    assert.equal(done.status, "success");
+    assert.deepEqual(done.answers, ["start", false, "end"]);
+  } finally {
+    await closeServer(mock.server);
+  }
+});
+
+test("a fresh graph can resume a persisted interrupt by the original ID", async () => {
+  const mock = makeMockServer();
+  await listen(mock.server);
+  const writer = new ProxyCheckpointSaver({ httpBaseUrl: mock.baseUrl() });
+  const reader = new ProxyCheckpointSaver({ httpBaseUrl: mock.baseUrl() });
+  try {
+    await runWithTenant("default", async () => {
+      const cfg = { configurable: { thread_id: "resume" } };
+      const state = Annotation.Root({ approved: Annotation<boolean>() });
+      const build = (saver: ProxyCheckpointSaver) =>
+        new StateGraph(state)
+          .addNode("review", () => ({ approved: interrupt({ question: "continue?" }) }))
+          .addEdge(START, "review")
+          .addEdge("review", END)
+          .compile({ checkpointer: saver });
+
+      const paused = await build(writer).invoke({}, cfg);
+      assert.ok("__interrupt__" in paused && Array.isArray(paused.__interrupt__));
+      const [request] = paused.__interrupt__;
+      assert.ok(request?.id);
+      const tuple = await reader.getTuple(cfg);
+      const row = tuple?.pendingWrites?.find(([, channel]) => channel === "__interrupt__");
+      // A 1.4 reader looks up the ID directly on the stored row value.
+      assert.deepEqual(row?.[2], request);
+      const resumed = await build(reader).invoke(new Command({ resume: { [request.id]: false } }), cfg);
+      assert.equal(resumed.approved, false);
+    });
+  } finally {
+    await writer.close();
+    await reader.close();
     await closeServer(mock.server);
   }
 });

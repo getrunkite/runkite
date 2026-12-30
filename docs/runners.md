@@ -110,6 +110,31 @@ alias. Check that ID and its pricebook rate in a finished test run before
 relying on USD budgets. [Example agent](../scripts/model-gateway/agent.py)
 uses a disposable test service and synthetic input only.
 
+### TypeScript interrupt compatibility (unreleased)
+
+The runner and echo example now lock LangGraph.js 1.8.1 and checkpoint
+1.2.3. The Postgres saver remains at 1.0.6. Install both projects from
+their own lockfiles when testing a rolling upgrade.
+
+LangGraph.js 1.8.1 groups interrupt writes by task. For each task with
+one interrupt, the runner stores the original object in Postgres and
+in the HTTP checkpoint proxy. The 1.4.21 reader can then match the saved
+ID when resuming an explicit target or a response such as `false`.
+This also covers parallel tasks that each pause on one interrupt.
+
+The HTTP proxy keeps the latest interrupt and response history per task.
+For sequential questions, a response must match the current question. Use
+the ID from the latest `input.requested` event, or a native map of pending
+IDs for parallel questions. With one visible prompt the runner targets its
+ID, including for a `true` answer. An untargeted answer with more than one
+pending prompt is rejected before the graph runs.
+
+Finish nested approvals before changing runner versions when possible.
+Multiple interrupts from a single task stay together in one row. Drain
+those tasks on the newer runner before a rollback. Older readers expect
+one interrupt object per row. This change only affects new writes and
+does not migrate existing checkpoints.
+
 <a id="typescript-graph-compatibility-unreleased-source"></a>
 
 ### TypeScript graph compatibility (v0.11.1)

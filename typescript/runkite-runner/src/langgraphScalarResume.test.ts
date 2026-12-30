@@ -242,15 +242,17 @@ test("parallel interrupts require a target and explicit targets preserve each sc
   assert.equal(paused.tasks.length, 2);
   const ids = Object.fromEntries(paused.tasks.map((task) => [task.name, task.interrupts?.[0]?.id]));
   assert.ok(ids.left && ids.right);
-  assert.equal(
-    await f.adapterFor(graph).execute(
-      { ...f.assignment, run_id: "ambiguous", input: undefined, resume_command: { response: false } },
-      async () => {},
-      () => false,
-    ),
-    "error",
-  );
-  assert.deepEqual((await graph.getState(f.config)).tasks, paused.tasks);
+  for (const response of [false, true, { approved: true }, { [ids.left]: false, ["0".repeat(32)]: true }]) {
+    assert.equal(
+      await f.adapterFor(graph).execute(
+        { ...f.assignment, run_id: "ambiguous", input: undefined, resume_command: { response } },
+        async () => {},
+        () => false,
+      ),
+      "error",
+    );
+    assert.deepEqual((await graph.getState(f.config)).tasks, paused.tasks);
+  }
   assert.equal(
     await f.adapterFor(f.build()).execute(
       {
@@ -268,6 +270,17 @@ test("parallel interrupts require a target and explicit targets preserve each sc
   const partial = await graph.getState(f.config);
   assert.deepEqual(partial.values.responses, { right: false });
   assert.deepEqual(partial.values.identities, { right: ["right-resume", 4] });
+  for (const command of [{ interrupt_id: ids.right, response: true }, { response: { [ids.right]: true } }]) {
+    assert.equal(
+      await f.adapterFor(f.build()).execute(
+        { ...f.assignment, run_id: "stale", input: undefined, resume_command: command },
+        async () => {},
+        () => false,
+      ),
+      "error",
+    );
+    assert.deepEqual((await graph.getState(f.config)).values.responses, { right: false });
+  }
   assert.equal(
     await f.adapterFor(f.build()).execute(
       {
@@ -275,7 +288,7 @@ test("parallel interrupts require a target and explicit targets preserve each sc
         run_id: "left-resume",
         generation: 5,
         input: undefined,
-        resume_command: { interrupt_id: ids.left, response: true },
+        resume_command: { response: true },
       },
       async () => {},
       () => false,
@@ -285,6 +298,36 @@ test("parallel interrupts require a target and explicit targets preserve each sc
   const final = await graph.getState(f.config);
   assert.deepEqual(final.values.responses, { left: true, right: false });
   assert.deepEqual(final.values.identities, { left: ["left-resume", 5], right: ["right-resume", 4] });
+});
+
+test("one visible ID in an older snapshot cannot approve two waiting branches", async () => {
+  const f = parallelFixture();
+  const graph = f.build();
+  const adapter = f.adapterFor(graph);
+  assert.equal(
+    await adapter.execute(
+      f.assignment,
+      async () => {},
+      () => false,
+    ),
+    "interrupted",
+  );
+  const read = graph.getState.bind(graph);
+  const snapshot = await read(f.config);
+  const left = snapshot.tasks.find((task) => task.name === "left");
+  assert.ok(left?.interrupts?.[0]?.id);
+  // Simulate an older parent exposing just the first child's interrupt.
+  const runnable = graph as unknown as RunnableGraph;
+  runnable.getState = async () => ({ values: snapshot.values, tasks: [left] });
+  assert.equal(
+    await adapter.execute(
+      { ...f.assignment, run_id: "one-visible", input: undefined, resume_command: { response: true } },
+      async () => {},
+      () => false,
+    ),
+    "interrupted",
+  );
+  assert.deepEqual((await read(f.config)).values.responses, { left: true });
 });
 
 test("existing native response maps preserve false and null across parallel interrupts", async () => {

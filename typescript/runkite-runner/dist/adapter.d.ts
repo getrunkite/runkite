@@ -16,6 +16,7 @@ export interface RunnableGraph {
     getState?(config: unknown): Promise<{
         values: unknown;
         tasks?: ReadonlyArray<{
+            result?: unknown;
             interrupts?: ReadonlyArray<{
                 id?: string;
             }>;
