@@ -178,7 +178,7 @@ The published Python and TypeScript runner runtimes implement the same Runner
 Protocol. The install commands above describe their LangGraph defaults. The
 managed AI SDK backend described below ships in `runkite-runner` from `v0.5.8`
 (`--framework ai-sdk`). The optional peer is `ai@7.0.155` for v0.12.0 and
-`ai@7.1.7` for the v0.12.1 source.
+`ai@7.1.7` for v0.12.1.
 
 | | Python (`python/runkite_runner/`) | TypeScript (`typescript/runkite-runner/`) |
 |---|---|---|
@@ -375,7 +375,7 @@ The optional `typescript-ai-sdk` backend runs native Vercel AI SDK agents as
 Runkite-managed runs. It uses a per-run factory returning public SDK settings,
 the existing Runner Protocol worker, and the plane's opaque checkpoint API.
 Use `--framework ai-sdk` and install the runner's exact optional peer.
-The v0.12.0 release uses `ai@7.0.155`. This checkout uses `ai@7.1.7`.
+Use `ai@7.1.7` for v0.12.1 and `ai@7.0.155` for v0.12.0.
 See the [managed AI SDK example](../examples/managed_ai_sdk/README.md).
 
 These runs appear in Admin Threads and Runs. Admission, queueing, cancel and

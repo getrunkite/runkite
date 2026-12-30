@@ -6,7 +6,9 @@ the website or project generator.
 
 ## December 30 maintenance
 
-The [published baseline](release-verification-v0120.md) remains v0.12.0.
+The [v0.12.1 publication record](release-verification-v0121.md) covers
+the release artifacts. During the December maintenance checks, the published
+baseline was [v0.12.0](release-verification-v0120.md).
 The checks below used local source `8569338bd083b0ffa66c16d692be39d01811b993`
 on top of `fad725dc`. Publication, the final candidate build and CI on the
 combined commit each have their own verification step.

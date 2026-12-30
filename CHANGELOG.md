@@ -4,7 +4,10 @@ All notable releases are documented here. Version source of truth: [`VERSION`](.
 
 ## Unreleased
 
-### v0.12.1 candidate
+## 0.12.1 (published)
+
+See the [publication record](docs/internal/release-verification-v0121.md)
+for the release files, package versions and image digests.
 
 - Resume the current LangGraph.js question by ID. Stale IDs and ambiguous
   answers to multiple pending questions fail before graph execution. Complete

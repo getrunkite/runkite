@@ -1207,7 +1207,7 @@ Details: [Deployment](deployment.md) · [Helm README](../deploy/helm/runkite/REA
 
 ### Health
 
-For a v0.12.0 Compose service, run
+For a v0.12.0 or v0.12.1 Compose service, run
 `docker compose exec -T runkite /usr/local/bin/runkite healthcheck`
 using your plane service name. Exit zero means the local readiness endpoint
 answered HTTP 200 within two seconds. A nonzero exit with an HTTP status

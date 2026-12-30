@@ -486,7 +486,8 @@ From the control plane's side, both modes below are the same mechanism: a revers
 
 **In-runner mode** (Python or TypeScript): the runner hosts your ASGI / Node `RequestListener` beside its poll loop. `custom_app.module` uses the same `path:symbol` convention as `graphs`. WSGI needs an ASGI adapter. A slow handler can delay runner work — prefer sidecar for isolation.
 
-### Qualified FastAPI example profile (unreleased source repair)
+<a id="qualified-fastapi-example-profile-unreleased-source-repair"></a>
+### Qualified FastAPI example profile
 
 For the checkout example, install its explicit combined profile:
 

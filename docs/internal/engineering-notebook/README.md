@@ -1,5 +1,11 @@
 # Runkite engineering notebook
 
+## v0.12.1 release
+
+Check the [publication record](../release-verification-v0121.md) for
+artifact identities and the [runner guide](../../runners.md#typescript-interrupt-compatibility)
+for resume and rollback behavior.
+
 ## December 22 dropped response experiment
 
 [Did the bank issue the refund?](../homepage-refund-demo.md#did-the-bank-issue-the-refund)

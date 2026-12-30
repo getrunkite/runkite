@@ -1,0 +1,56 @@
+{
+  "version": "0.12.1",
+  "source_commit": "bc80df53fc9047b96b1c1f3aed3b7532e3bb9580",
+  "original_release": "https://github.com/getrunkite/runkite/releases/tag/v0.12.1",
+  "release_id": 503793133,
+  "files": [
+    {
+      "name": "checksums.txt",
+      "asset_id": 971121999,
+      "size": 404,
+      "digest": "sha256:63930f88d8f7c2d13fe5417d80ba4d34a5ffe793e17d7e6b0e4b53a46c92c80e"
+    },
+    {
+      "name": "openapi-admin.json",
+      "asset_id": 971122073,
+      "size": 414254,
+      "digest": "sha256:010c9109b4cc8c6ece6d8cab83e4c36cc0fd5b07dce460a3c58fed5b4c604216"
+    },
+    {
+      "name": "openapi-internal.json",
+      "asset_id": 971122121,
+      "size": 82085,
+      "digest": "sha256:3649dbd7476c7c7dec07cf6ebd644742b1589a34fad44977fe5b1f4a946f1e37"
+    },
+    {
+      "name": "openapi.json",
+      "asset_id": 971122031,
+      "size": 163706,
+      "digest": "sha256:f65b33ef3bd7ee222b260f172d5e3b1a155a2f6de86fbb078fe8e6d6c6f15d34"
+    },
+    {
+      "name": "runkite_0.12.1_Darwin_arm64.tar.gz",
+      "asset_id": 971121789,
+      "size": 16170231,
+      "digest": "sha256:4df751b1f7db921534fe3f77e51eb345db31d2711ea11a1e35c7e7c0d7576c10"
+    },
+    {
+      "name": "runkite_0.12.1_Darwin_x86_64.tar.gz",
+      "asset_id": 971121794,
+      "size": 17319772,
+      "digest": "sha256:e06ef1da20d3cb87420a87786ba8192930734b3ddf2afebd9d572a958bf0b292"
+    },
+    {
+      "name": "runkite_0.12.1_Linux_arm64.tar.gz",
+      "asset_id": 971121792,
+      "size": 15430458,
+      "digest": "sha256:ad0b6c4f97bf4a8b75ce1efc0c18a162574b29b3816ecbb60ff68a76b2242e36"
+    },
+    {
+      "name": "runkite_0.12.1_Linux_x86_64.tar.gz",
+      "asset_id": 971121796,
+      "size": 16921070,
+      "digest": "sha256:d563facfb4e456084b4cff9cab2bf95a0eed58cf34ae5ad259791f4a5724d909"
+    }
+  ]
+}

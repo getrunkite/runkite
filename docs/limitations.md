@@ -8,16 +8,20 @@ Honest gaps, not hidden ones. Use the **Release summary** below in GitHub Releas
 
 <a id="current-release-boundaries-v0110"></a>
 
-## Current release boundaries (v0.12.0)
+<a id="current-release-boundaries-v0120"></a>
+
+## Current release boundaries (v0.12.1)
 
 The [integration guide](integrations.md#unreleased-current-source) distinguishes
-v0.12.0 runtime features from checkout-only examples and qualification tools.
-Use matching planes and runners. This release adds no SQL migration over v0.11.1.
+v0.12.1 runtime features from checkout-only examples and qualification tools.
+Use matching planes and runners. This release adds no Runkite-managed SQL
+migration over v0.12.0. Before rolling back a TypeScript runner,
+[finish tasks with grouped interrupts](runners.md#typescript-interrupt-compatibility).
 Older upgrades retain the [v0.11.0 upgrade procedure](ops-runbook.md#v0110-policy-authority-upgrade),
 including Postgres/SQLite migration 24 or MySQL migration 25. Versioned
 descriptions below retain their original introduction and tested boundaries.
-The [publication verification record](internal/release-verification-v0120.md) records actual published artifacts;
-a runtime release does not turn checkout assets into registry packages.
+The [publication record](internal/release-verification-v0121.md) covers
+the artifacts distributed for v0.12.1.
 
 - Assignment identity protocol 1 is available in v0.10.0 and requires
   matching planes and runners. Exact run ID, original record identity and

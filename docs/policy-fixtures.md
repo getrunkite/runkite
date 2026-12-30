@@ -23,7 +23,7 @@ exercise logical decisions from a declared snapshot only.
 
 ## Applied authority is separate from declared fixture content
 
-The unreleased RFE #123 Admin preview reports its captured process-local SQL
+Since v0.11.0, Admin preview (RFE #123) reports its captured process-local SQL
 binding when present and labels candidate revision scope
 `hypothetical_from_baseline`. It never creates a candidate publication ID or
 applies a policy. Missing authority on an older server is not reported. The
@@ -31,10 +31,11 @@ v0.10.0 CLI below still evaluates an operator-declared fixture, not a live SQL
 publication, so it cannot establish an active authority generation. See
 [the current process contract](admin.md#applied-sql-policy-identity-unreleased).
 
-## Active-source Admin comparison (unreleased)
+<a id="active-source-admin-comparison-unreleased"></a>
+## Admin policy comparison
 
-The separate [Policy preview page](admin.md#policy-preview-unreleased) in source
-builds containing RFE #117 captures one active HTTP-process evaluator and compares
+The separate [Policy preview page](admin.md#policy-preview-unreleased) introduced in
+v0.11.0 (RFE #117) captures one active HTTP-process evaluator and compares
 its applied overlay pair with a candidate. It reports paired outcomes and row
 changes, not CLI expectations. Configured rules/predicates remain fixed and
 private; unfixtured reached remote policy is indeterminate. This does not change

@@ -146,7 +146,7 @@ curl -sf http://localhost:2026/readyz && echo OK
         <h2 id="first-run">2. Complete one managed run</h2>
         <p>Open <code>http://localhost:2026/admin/</code>, choose <strong>Try agent</strong>, select <code>echo_agent</code> and send <code>hello</code>. Expect the assistant to return <code>hello</code> and a completed entry in <strong>Runs</strong>. The bundled echo graph uses no model provider or connector. This checks the plane-to-runner path before adding approval behavior.</p>
 
-        <p>On v0.12.0, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
+        <p>From v0.12.0 onward, <a href="admin-guide.html#run-checks">Run checks in Try agent</a> shows the stored outcome and links to a matching hold. On v0.11.1, inspect Runs and Pending directly.</p>
 
         <h2 id="approval">3. Refund that needs a human</h2>
         <p>
@@ -188,7 +188,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
         <p>Choose <strong>Retry $500</strong>. Only this matching request reaches the fake bank.
           Choose <strong>Try $500 again</strong> to see why the count stays at one.
           The first retry used the approval. <strong>Replay</strong> resets the simulation.</p>
-        <p>This test was added after v0.12.0. Run it from the root of a checkout of <code>main</code> with Go installed.
+        <p>Run this test from the root of a <code>v0.12.1</code> checkout with Go installed.
           The test starts an in-memory SQLite store and a fake bank on localhost.
           It keeps one run active throughout, so you can run it without the Compose stack or a model key.</p>
         <pre class="mono-block">go test ./internal/api -run '^TestRefundApprovalAmountBinding$' -count=1 -v</pre>
@@ -210,7 +210,7 @@ curl -sf -X POST "$BASE/threads/$THREAD/runs/wait" \
             The bank still has one refund.</li>
         </ol>
         <p>To reproduce this locally, run the following from the repository root with Go installed.
-          Use a checkout that includes this test. It was added after v0.12.0.</p>
+          Use the <code>v0.12.1</code> checkout for this test.</p>
         <pre class="mono-block">go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v</pre>
         <p>Look for the named test to pass. It checks one refund and two read-only lookups.
           See <a href="engineering.html#refund-timeout">why the connector outcome stays unknown</a>.</p>

@@ -5,20 +5,21 @@ own SDK loop, use the [decision-only helper](client-sdk.md#embedded-governance-h
 instead; it does not create Threads/Runs. For managed Vercel AI SDK execution,
 the [managed AI SDK example](../examples/managed_ai_sdk/README.md) includes
 the runner factory and app-side UI stream bridge. That TypeScript backend ships
-from v0.5.8. The v0.12.0 packages also include optional managed Microsoft,
+from v0.5.8. The v0.12.1 packages also include optional managed Microsoft,
 OpenAI Agents, Pydantic AI and Google ADK Python profiles. Compare their install
 commands and execution boundaries in
 [client integration guidance](client-sdk.md#choose-who-owns-execution).
 
-The commands below use the verified v0.12.0 artifacts. For the v0.12.1
-source, keep the plane and runner on the same revision. Managed AI SDK users
-need `ai@7.1.7` instead of `ai@7.0.155`. Before rolling back a TypeScript
-runner, [finish tasks with grouped interrupts](runners.md#typescript-interrupt-compatibility).
+Use matching v0.12.1 components. Managed AI SDK users need `ai@7.1.7`
+with this runner. Before rolling back the TypeScript runner,
+[finish tasks with grouped interrupts](runners.md#typescript-interrupt-compatibility)
+on the newer version.
 
-**Upgrading from 0.11.1 to 0.12.0:** no new Runkite-managed SQL migration is
-added. Use matching components and retain backups and uncertain-outcome evidence.
-For a custom Compose stack, [update the probe with the plane](deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane).
-See the [publication record](internal/release-verification-v0120.md).
+**Upgrading from v0.12.0 to v0.12.1** requires no new Runkite-managed SQL
+migration. Retain backups, approvals and evidence of uncertain outcomes.
+If your custom Compose stack predates v0.12.0,
+[update the probe with the plane](deployment.md#moving-a-custom-compose-service-to-the-v0120-control-plane).
+See the [publication record](internal/release-verification-v0121.md).
 
 **Crossing the v0.11.0 policy-authority boundary:** pause affected traffic and app-owned continuations,
 drain work, stop all policy/database and queue writers, and verify restorable
@@ -36,13 +37,13 @@ End-to-end walkthrough: build the control plane, run an agent, stream results vi
 
 | Piece | Command |
 |-------|---------|
-| Control plane (binary) | [v0.12.0 binaries](https://github.com/getrunkite/runkite/releases/tag/v0.12.0) · or `make build` below |
-| Control plane (Docker) | `docker pull ghcr.io/getrunkite/runkite:0.12.0` |
-| Python runner | `pip install runkite-runner==0.12.0` · [PyPI](https://pypi.org/project/runkite-runner/) |
-| TypeScript runner | `npm install -g runkite-runner@0.12.0` · [npm](https://www.npmjs.com/package/runkite-runner) |
-| Helm | [v0.12.0 chart](https://github.com/getrunkite/runkite/tree/v0.12.0/deploy/helm/runkite) with matching GHCR images |
+| Control plane (binary) | [v0.12.1 binaries](https://github.com/getrunkite/runkite/releases/tag/v0.12.1) · or `make build` below |
+| Control plane (Docker) | `docker pull ghcr.io/getrunkite/runkite:0.12.1` |
+| Python runner | `pip install runkite-runner==0.12.1` · [PyPI](https://pypi.org/project/runkite-runner/) |
+| TypeScript runner | `npm install -g runkite-runner@0.12.1` · [npm](https://www.npmjs.com/package/runkite-runner) |
+| Helm | [v0.12.1 chart](https://github.com/getrunkite/runkite/tree/v0.12.1/deploy/helm/runkite) with matching GHCR images |
 
-The walkthrough pins source and runner to v0.12.0. Use matching versioned binaries or image tags when selecting another installation form. Binaries and GHCR images publish through the Release workflow, separately from a source push.
+The walkthrough pins source and runner to v0.12.1. Use matching versioned binaries or image tags when selecting another installation form. Binaries and GHCR images publish through the Release workflow, separately from a source push.
 
 ## Prerequisites
 
@@ -59,9 +60,9 @@ older than 3.12, use an installed newer executable such as `python3.14` for
 ## 1. Clone and Build
 
 ```bash
-git clone --branch v0.12.0 --depth 1 \
-  https://github.com/getrunkite/runkite.git runkite-v0.12.0
-cd runkite-v0.12.0
+git clone --branch v0.12.1 --depth 1 \
+  https://github.com/getrunkite/runkite.git runkite-v0.12.1
+cd runkite-v0.12.1
 CGO_ENABLED=0 make build
 python3 -m venv .venv
 ```
@@ -158,8 +159,8 @@ curl -s http://localhost:2026/agents/echo_agent | .venv/bin/python -m json.tool
 In a second terminal:
 
 ```bash
-# From the same runkite-v0.12.0 checkout used in terminal 1
-.venv/bin/python -m pip install "runkite-runner==0.12.0"
+# From the same runkite-v0.12.1 checkout used in terminal 1
+.venv/bin/python -m pip install "runkite-runner==0.12.1"
 .venv/bin/runkite-runner --config langgraph.json \
   --grpc-address 127.0.0.1:50051 --http-address http://127.0.0.1:2026
 ```
@@ -309,9 +310,8 @@ $500, then request $5,000. Both amounts meet the review threshold. The
 larger request needs a separate decision. Retry the original $500 to see
 one call reach the fake bank. Trying it again needs another review.
 
-Both refund tests below were added after v0.12.0. In a separate checkout
-of [main](https://github.com/getrunkite/runkite/tree/main), run each command
-from the repository root with Go installed. Neither test requires Compose.
+Run both refund tests from the root of the same v0.12.1 checkout
+with Go installed. Neither test requires Compose.
 Look for a `PASS` line naming each test. Go can exit successfully when no
 tests match.
 
@@ -325,7 +325,7 @@ gets no reply. The outcome is **Unconfirmed**. Choose **Check bank record**,
 then **Check again**. Both lookups use the same reference, `RF-0044`,
 and show one refund. Neither sends another payment.
 
-Run the second test from the same checkout of `main`.
+Run the second test from the same directory.
 
 ```sh
 go test ./internal/api -run '^TestRefundDroppedResponseReconciliation$' -count=1 -v

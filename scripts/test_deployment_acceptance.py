@@ -278,11 +278,9 @@ class MountedReleaseAcceptanceTests(unittest.TestCase):
         self.fixture = fixture_module.ReleaseMirrorTest("test_prepare_and_offline_cache_preserve_exact_bytes")
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
-        _, source, _, _ = self.fixture.second_release()
-        _, third_source, _, _ = self.fixture.second_release("0.11.1", 2000)
-        _, fourth_source, _, _ = self.fixture.second_release("0.12.0", 3000)
+        self.versions = fixture_module.EXPECTED_VERSIONS
         fixture_module.mirror.prepare_versions(self.fixture.site, fixture_module.mirror.RELEASES,
-                                              {"0.10.0": self.fixture.source, "0.11.0": source, "0.11.1": third_source, "0.12.0": fourth_source})
+                                               self.fixture.release_sources())
         (self.fixture.site / "index.html").write_text('<a href="downloads/">Downloads</a>')
         (self.fixture.site / "downloads/index.html").write_text("<h1>Downloads</h1>")
         self.report = self.fixture.root / "pages-acceptance.json"
@@ -293,7 +291,7 @@ class MountedReleaseAcceptanceTests(unittest.TestCase):
         with patch.object(checker.sys, "argv", argv), patch.object(checker, "fetch", side_effect=fetch), redirect_stdout(io.StringIO()):
             return checker.main()
 
-    def test_both_release_sets_and_negative_routes_stay_mounted(self):
+    def test_all_release_sets_and_negative_routes_stay_mounted(self):
         tasks = []
 
         def checked(task, allowed_origin, limiter):
@@ -304,16 +302,18 @@ class MountedReleaseAcceptanceTests(unittest.TestCase):
 
         self.assertEqual(self.run_checker(checked), 0)
         report = json.loads(self.report.read_text())
-        self.assertEqual(report["summary"]["complete_archives"], 16)
+        self.assertEqual(report["summary"]["complete_archives"], 4 * len(self.versions))
         self.assertTrue(report["default_python_downloads_verified"])
         self.assertFalse(report["content_only_preview"])
         self.assertTrue(any(task["url"] == "https://getrunkite.github.io/runkite/downloads"
                             and task["file"] == self.fixture.site / "downloads/index.html" for task in tasks))
-        self.assertEqual(report["summary"]["complete_archives_by_version"], {"0.10.0": 4, "0.11.0": 4, "0.11.1": 4, "0.12.0": 4})
+        self.assertEqual(report["summary"]["complete_archives_by_version"],
+                         {version: 4 for version in self.versions})
         self.assertTrue(all(checker.urlsplit(task["url"]).path.startswith("/runkite/") for task in tasks))
         self.assertTrue(any("/runkite/healthz" in task["url"] and task["kind"] == "negative" for task in tasks))
-        self.assertTrue(any(task["url"].endswith("/runkite/downloads/v0.12.0/missing-file.tar.gz")
-                            and task["kind"] == "negative" for task in tasks))
+        negative = {checker.urlsplit(task["url"]).path for task in tasks if task["kind"] == "negative"}
+        for version in self.versions:
+            self.assertIn(f"/runkite/downloads/v{version}/missing-file.tar.gz", negative)
         self.assertTrue(all("/runkite/runkite/" not in task["url"] for task in tasks))
 
     def test_explicit_preview_mode_is_content_only_and_never_claims_python_compatibility(self):

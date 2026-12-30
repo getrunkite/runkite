@@ -21,10 +21,11 @@ Minimal Kubernetes packaging for a multi-replica Runkite control plane
 
 ## Coordinated upgrade
 
-This chart targets v0.12.1. Pin the plane and runner to matching, verified
-images. The default `latest` tags can still point to an earlier release.
+For v0.12.1, set `image.tag` and `runner.image.tag` to `0.12.1`.
+Compare the images with the [publication record](../../../docs/internal/release-verification-v0121.md).
+The default `latest` tags can change independently of your chart.
 Keep the HTTP probes and follow the [v0.12.0 upgrade](../../../docs/internal/release-candidate-v0120.md#upgrade-sequence)
-when crossing the distroless image change. The v0.12.1 source adds no
+when crossing the distroless image change. The v0.12.1 release adds no
 Runkite-managed SQL migration over v0.12.0. For versions before v0.11.0,
 follow the [v0.11.0 writer stop, backup and migration procedure](../../../docs/ops-runbook.md#v0110-policy-authority-upgrade)
 before replacing all enforcing planes and matching runners. A chart version

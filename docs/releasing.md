@@ -1,7 +1,7 @@
 # Releasing Runkite
 
-See the [v0.12.0 publication record](internal/release-verification-v0120.md)
-and [candidate gates](internal/release-candidate-v0120.md). For the next
+See the [v0.12.1 publication record](internal/release-verification-v0121.md)
+and [maintenance evidence](internal/maintenance-tracker.md#december-30-maintenance). For the next
 release, advance the three starter index digests, health check, checkout
 and package pins together after public payload verification. Exercise both
 generated projects against those exact images before promoting the website.
@@ -20,14 +20,20 @@ check the Python executable before creating its virtual environment.
 Release availability labels still need review on every feature release; a badge
 cannot make a checkout-only adapter part of an older registry artifact.
 
-## v0.12.1 candidate
+## v0.12.1 publication verification
 
 Check [the December maintenance evidence](internal/maintenance-tracker.md#december-30-maintenance)
 and [the runner rollback boundary](runners.md#typescript-interrupt-compatibility).
-Keep the verified install examples on v0.12.0 until the new payloads pass
-public checks. Then update the root README, quickstart, handbook, mirrors,
-starter pins and generated projects together. The two managed AI SDK versions
-use different optional peers. The decision-only AI SDK example has its own lock.
+The managed AI SDK runner uses `ai@7.1.7` in v0.12.1. The decision-only
+example retains `ai@7.0.155` in its own lockfile. Update the README,
+quickstart, handbook, mirrors and starter pins together after verifying
+the public artifacts. Check both generated projects before site promotion.
+
+## v0.12.0 publication verification
+
+See the [publication record](internal/release-verification-v0120.md)
+and [candidate gates](internal/release-candidate-v0120.md) for the
+distroless image change and native readiness check.
 
 ## v0.11.1 publication verification
 

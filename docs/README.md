@@ -2,6 +2,11 @@
 
 Focused guides extracted from the root README. Start with the [root README](../README.md) for a short overview, then dive in here.
 
+See the [v0.12.1 publication record](internal/release-verification-v0121.md)
+for downloads, packages and images. Read the
+[TypeScript upgrade notes](runners.md#typescript-interrupt-compatibility)
+before changing runners with pending LangGraph.js questions.
+
 The [v0.12.0 qualification record](internal/release-candidate-v0120.md)
 covers five priorities. Use it to distinguish the public starter, features
 in Admin and exercises that use sample data. See the
@@ -26,7 +31,11 @@ Read the [coordinated upgrade plan](ops-runbook.md#v0110-policy-authority-upgrad
 The [candidate record](internal/release-candidate-v0110.md) preserves dated
 qualification history and each earlier result's measured scope.
 
-Start with the **[integration guide](integrations.md#unreleased-current-source)** for advisory discovery, specialist authority, operator visibility and bounded caller/UI examples. Use matching v0.12.0 runtime artifacts; application examples and qualification tools keep their checkout-only installation contracts. Contributors should also use the [integration and qualification checklist](internal/ecosystem-integration-checklist.md).
+Start with the [integration guide](integrations.md#unreleased-current-source)
+for discovery, specialist authority, operator visibility and UI examples.
+Use matching v0.12.1 runtime artifacts. Application examples and qualification
+tools remain in the checkout. Contributors should also use the
+[integration and qualification checklist](internal/ecosystem-integration-checklist.md).
 
 | Doc | Topic |
 |-----|-------|
@@ -68,9 +77,9 @@ default-protocol export regression, with local and hosted evidence separated.
 The [OTLP proto 1.12 follow-up](internal/otlp-proto-112-qualification.md) qualifies
 the newer Go graph separately, preserving exporter configuration and immutable
 public v0.11.0 artifacts.
-The [next maintenance release plan](internal/next-release-readiness-dec2026.md)
-orders the remaining scope decisions, versioning, artifact qualification,
-publisher checks and independent website delivery.
+The [v0.11.1 preparation plan](internal/next-release-readiness-dec2026.md)
+records how the team selected changes, verified artifacts and prepared
+the package and website releases.
 The [TypeScript telemetry refresh](internal/typescript-telemetry-refresh-dec2026.md)
 records the paired SDK/exporter family, API peer bound, compatible protobuf
 security patch and actual source/installed-package wire qualification.

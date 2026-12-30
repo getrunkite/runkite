@@ -1,11 +1,19 @@
 # Website recovery on Cloudflare
 
+## v0.12.1 website delivery
+
+Use the [publication record](../docs/internal/release-verification-v0121.md)
+to check the new files and starter images. Retain all four older mirrors.
+Follow the [deployment procedure](../docs/site-hosting.md) and check the
+20 complete archives on each host. Record preview, promotion and live
+acceptance separately.
+
 ## December 19 v0.12.0 delivery
 
 The [artifact verification record](../docs/internal/release-verification-v0120.md)
 identifies the four archives and the image digests used by the setup builder.
-The [current deployment procedure](../docs/site-hosting.md) covers all four
-releases. Use the older sections below for incident history and rollback
+The [deployment procedure](../docs/site-hosting.md) covered four releases
+at that time. Use the older sections for incident history and rollback
 context. An earlier host check only applies to the files it tested.
 
 ## December 17 Python download compatibility
@@ -83,7 +91,8 @@ verified content rollback point. These are dated observations, not a claim
 that a later merge or upload has reached either host.
 
 Current CI and Pages
-hydrate original v0.10.0, v0.11.0, v0.11.1 and v0.12.0 files from GitHub through `--fetch-github`.
+hydrate files for v0.10.0, v0.11.0, v0.11.1, v0.12.0 and v0.12.1
+from GitHub through `--fetch-github`.
 Pages publishes only qualified current `main` at its separate `/runkite/`
 target. Cloudflare promotion remains manual. The
 [hosting runbook](../docs/site-hosting.md#independent-pages-publication-acceptance-and-recovery)
@@ -213,9 +222,10 @@ through Cloudflare Builds, after access and publication gates are reviewed.
 If GitHub Actions is selected instead, its ability to run remains a dependency.
 A website deployment never replaces normal software release qualification.
 
-The retained Pages workflow is `workflow_dispatch` only. It publishes to
-Pages, not to Cloudflare. A successful check, source push or Pages deployment
-does not establish that Cloudflare contains the new source.
+[GitHub Pages](../.github/workflows/pages.yml) publishes the current
+`main` commit after CI and Review HA both pass. Manual dispatch uses the same
+checks. Cloudflare has a separate [preview and promotion procedure](../docs/site-hosting.md#version-preview-and-promotion).
+Verify both production hostnames after promoting the tested Worker version.
 
 One actual client limit was observed: the default Python `urllib` user agent
 received Cloudflare HTTP 403 with error 1010. Chrome, default curl and the
