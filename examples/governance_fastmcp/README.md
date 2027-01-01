@@ -97,8 +97,11 @@ async def refund(operation_id: str, amount: int) -> str:
     return result.receipt_id
 ```
 
-The caller must reuse `operation_id` only when retrying that same refund and
-use a new ID for a second refund, even when its arguments happen to match.
+The ID should come from the business intent (for example, a refund request ID),
+not from the tool name and arguments or their hash. Reuse `operation_id` only
+when retrying that same refund, and use a new ID for a second refund even when
+its arguments happen to match. Identical call content can represent two
+distinct operations.
 Runkite can then reuse an open approval for the same run ID, tool, exact
 argument digest and policy binding. It does not bind one run ID to one
 argument digest across different requests, reject changed arguments under
