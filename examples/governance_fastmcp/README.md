@@ -79,6 +79,37 @@ agent, tool and amount in **Review > Approvals**, then approve within the
 timeout. Expect `99 False [99]`, `500 False [99, 500]` and
 `5000 True [99, 500]`. The list is the only simulated bank record.
 
+## Stable identity for a retry
+
+By default, every invocation gets a fresh correlation ID. If the caller has
+an operation ID that it can retain across reconnects, pass a provider to the
+decorator:
+
+```python
+@governance.tool(
+    server,
+    agent_id="support",
+    connector="payments",
+    run_id_provider=lambda args: args["operation_id"],
+)
+async def refund(operation_id: str, amount: int) -> str:
+    result = await payment_provider.refund(amount, idempotency_key=operation_id)
+    return result.receipt_id
+```
+
+The caller must reuse `operation_id` only when retrying that same refund and
+use a new ID for a second refund, even when its arguments happen to match.
+Runkite can then reuse an open approval for the same run ID, tool, exact
+argument digest and policy binding. It does not bind one run ID to one
+argument digest across different requests, reject changed arguments under
+that ID, or return a stored result after the handler has run. Keep the
+operation ID and canonical arguments in application-owned durable storage,
+reject an ID reused with different arguments, and return the stored result
+for completed operations before performing another side effect. For an
+external side effect, use the downstream provider's idempotency support or
+an atomic application transaction where available; this adapter cannot
+resolve a write whose acknowledgement was lost.
+
 ## Boundaries
 
 - Each registration binds one trusted agent and connector. Authenticate and
@@ -94,5 +125,6 @@ timeout. Expect `99 False [99]`, `500 False [99, 500]` and
   The adapter trusts the configured plane and checks the action ID on each poll.
 - A denial, timeout, mismatched response or cancellation while waiting stops
   that attempt. Approval alone cannot restart it. A new call gets a fresh
-  correlation ID. The application owns durable state, idempotency, reconciliation
+  correlation ID unless `run_id_provider` supplies an application-owned stable
+  operation ID. The application owns durable state, idempotency, reconciliation
   and any work already started.
