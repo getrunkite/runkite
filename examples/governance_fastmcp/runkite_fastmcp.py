@@ -48,8 +48,20 @@ class FastMCPGovernance(GovernanceClient):
             raise GovernanceError("Mismatched governance action", 502)
         return action
 
-    def tool(self, server: FastMCP, *, agent_id: str, connector: str) -> Callable[[Handler], Handler]:
-        """Use instead of @server.tool for an async function with named JSON inputs."""
+    def tool(
+        self,
+        server: FastMCP,
+        *,
+        agent_id: str,
+        connector: str,
+        run_id_provider: Callable[[dict[str, Any]], str] | None = None,
+    ) -> Callable[[Handler], Handler]:
+        """Register a governed tool, optionally with a caller-owned stable run ID.
+
+        A stable ID lets Runkite reuse an exact matching pending review. The
+        application must still persist the ID-to-arguments binding and completed
+        result if it needs safe retries after execution.
+        """
         if not agent_id.strip() or not connector.strip():
             raise ValueError("Provide an agent ID and connector")
 
@@ -69,7 +81,18 @@ class FastMCPGovernance(GovernanceClient):
                 bound = signature.bind(*args, **kwargs)
                 bound.apply_defaults()
                 proposal = _snapshot(bound.arguments)
-                await self._authorize(agent_id, connector, name, json.loads(proposal))
+                try:
+                    run_id = run_id_provider(json.loads(proposal)) if run_id_provider is not None else uuid4().hex
+                except Exception:
+                    raise ToolError("Could not identify tool operation.") from None
+                if (
+                    not isinstance(run_id, str)
+                    or not run_id
+                    or run_id != run_id.strip()
+                    or len(run_id.encode("utf-8")) > 256
+                ):
+                    raise ToolError("Could not identify tool operation.")
+                await self._authorize(agent_id, connector, name, json.loads(proposal), run_id)
                 return await handler(**json.loads(proposal))
 
             server.tool(guarded, name=name, task=False)
@@ -77,7 +100,9 @@ class FastMCPGovernance(GovernanceClient):
 
         return register
 
-    async def _authorize(self, agent_id: str, connector: str, name: str, arguments: dict[str, Any]) -> None:
+    async def _authorize(
+        self, agent_id: str, connector: str, name: str, arguments: dict[str, Any], run_id: str
+    ) -> None:
         cancelled = threading.Event()
         try:
             decision = await asyncio.to_thread(
@@ -86,7 +111,7 @@ class FastMCPGovernance(GovernanceClient):
                 connector=connector,
                 tool=name,
                 args=arguments,
-                run_id=uuid4().hex,
+                run_id=run_id,
                 cancelled=cancelled,
             )
         except Exception:
